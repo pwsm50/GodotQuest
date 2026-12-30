@@ -35,6 +35,15 @@ public partial class GameplaySession
                  (Doors.Missing.Count > 0 ? $", no model for {string.Join(", ", Doors.Missing)}" : "") + ".");
     }
 
+    /// <summary>In the Sleeper's Tomb: the crystals and the shell follow the warders and the Sleeper.</summary>
+    private void WireWards()
+    {
+        if (_world.ZoneCode != TombMagic.Tomb) return;
+        var crystals = _world.Zone.GetNodeOrNull<WardCrystalsNode>("WardCrystals");
+        var dome = Doors?.All.Select(d => d.Body.GetNodeOrNull<WardDomeNode>("WardDome")).FirstOrDefault(d => d != null);
+        if (crystals != null || dome != null) _world.WorldRoot.AddChild(new WardWatch(Content, crystals, dome, () => !IsShared || HasCreatures) { Name = "WardWatch" });
+    }
+
     private void LoadDoors()
     {
         DoorDef[] defs = ZoneDoorData.Load(_world.ZoneCode);
@@ -107,10 +116,10 @@ public partial class GameplaySession
         return Travel(new SpellDestination(to.Zone, to.X, to.Y, to.Z, to.Heading), onFoot);
     }
 
-    private bool Unlock(DoorDef door)
+    internal bool Unlock(DoorDef door)
     {
         if (!door.IsLocked) return true;
-        if (door.Keys is { } keys && keys.Any(k => QuestRecord.Memory.Keys.Contains(k) || DroppedItems.FindId(k) is { } id && Character.Inventory.AllIds().Contains(id))) return true;
+        if (door.Keys is { } keys && keys.Any(k => QuestRecord.Memory.Keys.Contains(k) || DroppedItems.FindId(k) is { } id && (Character.Inventory.AllIds().Contains(id) || Character.EquippedItemIds.Values.Contains(id)))) return true;
         if (door.Lock > 0 && SkillDatabase.IsUsable(Character, SkillDatabase.PickLock)
             && Lockpicks.FirstOrDefault(p => DroppedItems.FindId(p.Item) is { } id && Character.Inventory.AllIds().Contains(id)) is { Item: > 0 } tool)
         {

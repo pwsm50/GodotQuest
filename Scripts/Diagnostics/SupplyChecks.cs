@@ -119,6 +119,7 @@ internal static partial class SupplyChecks
         foreach (var npc in Here())
         {
             field.Check(npc.MaxHp > 0 && npc.Def.Level > 0, $"{npc.Name} has no strength");
+            if (npc.Name.StartsWith("Guard ")) field.Check(npc.Def.Kind == NpcKind.Guard && npc.Def.IsAttackable, $"{npc.Name} is no guard, see Guards.json");
             var brings = QuestSupply.Drops(field.Engine.World.TypeOf(npc)).SelectMany(g => g.Entries).Select(e => e.Item).ToHashSet();
             carried += Enumerable.Range(1, 400).Count(seed => LootTables.Roll(zone, npc.Def, new Random(seed)).Drops.Any(d => brings.Contains(DroppedItems.NumberOf(d.Id) ?? 0)));
         }

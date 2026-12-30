@@ -25,6 +25,10 @@ The death of each island's boss brings a different Sirran, who takes only that i
 
 The Key Master on the first island asks 420 platinum for the Key of Swords, 200 for the Key of the Misplaced and 1 copper for Efreeti's Key, at 75 charisma.
 
+## The Keeper of Souls
+
+The first carrier, harvester or tamer to die on his island starts 20 minutes, and then he comes. Details are under [scripted arrivals](zone-populations.md#scripted-arrivals).
+
 ## Falling off
 
 Below the islands is a zone line to East Freeport, so falling off takes you there.
@@ -34,10 +38,11 @@ Below the islands is a zone line to East Freeport, so falling off takes you ther
 - The two platforms that lead back, and any whose model the EverQuest installation lacks, are stand-ins: a stone disc with glowing runes. The others have [their own model](doors.md).
 - The two ways back were places to walk into. Here they are platforms to click.
 - Creatures that were chasing you give up when you use a platform. This is a choice for this game.
+- The Keeper of Souls comes 20 minutes after the first death on his island. In TAKP a tamer's death starts 48 to 80 minutes.
 - The keys vanish when you enter another zone, as in the later emulator.
 - Sirran's bracketed words that have no known answer, such as "hassle", are not written.
 
 ## Code and checks
 
 - `SkyPlatforms` holds the platforms, keys and items, `RunedPlatforms` draws and picks them, `CreatureTalk` has the trades and `GameplaySession.Sky.cs` connects them.
-- `CAMP_CHECK_RAID_ONLY=airplane` with `--self-test` makes every trade and uses every platform, with and without its key.
+- `CAMP_CHECK_RAID_ONLY=airplane` with `--self-test` makes every trade and uses every platform, with and without its key, and follows the Keeper's timer in the open world and in a private copy. `CAMP_CHECK_ONLINE_ONLY=keeper` with `--self-test --zone gfaydark` does it with two players on a server that is stopped in between.

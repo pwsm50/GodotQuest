@@ -221,6 +221,7 @@ public partial class GameplaySession : Node
         MakeGuildWindow();
         MakeSocial();
         Bank = new BankWindow(Sheet, () => Combat.CoinsCopper);
+        Keys = new KeyringWindow(Sheet, Character, () => QuestRecord.Memory.Keys);
         Skills = new SkillsWindow(Character, () => Combat.CoinsCopper);
         PetItems = new UI.PetInventoryWindow(Sheet, () => Combat.Pet, GiveToPet);
         LoadFerries();
@@ -518,6 +519,7 @@ public partial class GameplaySession : Node
         WireSkyTravel();
         WireFerries();
         WireDoors();
+        WireWards();
         WireQuests();
         Combat.PlayerDied += OnPlayerDied;
         Combat.NoRiding = () => !Mounts.Allows(_world.ZoneCode) ? "You can not summon a mount here." : _world.Player?.IsSwimming == true ? "You can summon a mount only on dry land." : null;

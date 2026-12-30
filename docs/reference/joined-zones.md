@@ -2,7 +2,7 @@
 
 Two or more of EverQuest's zones as one, without a zone line between them. The first is **The Commonlands** (`commonlands`), made of West and East Commonlands.
 
-**This is a trial.** Enable debug mode in the Escape menu and choose The Commonlands under the zones of the debug window. On a server that takes the debug tools. `commons` and `ecommons` stay as they are, and every zone line, spell and quest from elsewhere still leads to them.
+The old two are no places any more. `commons` and `ecommons` are only the names of the files that the joined zone is made of: every zone line, spell and quest leads to `commonlands`, and no list names the old ones.
 
 ## How it works
 
@@ -11,7 +11,7 @@ Nothing of EverQuest is in the repository. `Shared/JoinedZones.cs` says which zo
 - **On the player's computer**, by the converter (`ZoneJoiner.cs`), on the first visit. It cuts the ground of both at the seam, takes each object from the zone that owns the place it stands on, removes the zone lines between them, and writes `eq-assets/joined/<zone>`: 16 MB for the Commonlands, plus 90 MB in `godot-cache`, as for any zone. Textures and object shapes stay in the old zones' files.
 - **In the game**, when it reads the data (`JoinedContent.cs`): creatures, routes, events, ground items, doors, stations, quests, zone lines, loot, music, sounds and emitters of both, moved with their zone. A correction to one of the old zones counts for the joined one too.
 
-**Coordinates.** The first zone keeps its own, so all of West Commonlands has EverQuest's numbers. East Commonlands is moved by -6700.81 along X, which is where its ground covers the same ground of West Commonlands exactly. Scripts of each zone still see their own zone's code and coordinates. `/loc` and the bestiary give the numbers of the old zone, as guides do.
+**Coordinates.** The first zone keeps its own, so all of West Commonlands has EverQuest's numbers. East Commonlands is moved by -6700.81 along X, which is where its ground covers the same ground of West Commonlands exactly. Scripts of each zone still see their own zone's code and coordinates. `/loc` also gives the numbers of the old zone, as guides do. The bestiary has those of the joined zone.
 
 **Numbers.** Routes, spawn conditions, zone lines and doors have numbers that both zones use. Those of later parts are raised by 100,000 each (`JoinedZone.Number`). Creature types and spawn points are unique in all of EverQuest and stay.
 
@@ -21,6 +21,8 @@ Nothing of EverQuest is in the repository. `Shared/JoinedZones.cs` says which zo
   - `JoinedZones.Like(zone)`: for what a whole zone has one of (sky, weather, experience).
   - `JoinedZones.Holds(zone, other)`: whether a creature or place of `other` belongs here.
   - `JoinedContent.HomeOf(zone, type)`: the old zone of a creature, for loot, class, script, bestiary.
+  - `JoinedZones.Now(zone)`: the zone that is there now, for a code that comes from data, a save or a player.
+  - `SpellDestination.Now()` and `ZoneExits.Now(exit)`: the same for a place, moved with its zone.
   - `WorldSession.OldZoneAt(place)`: the old zone at a spot, for what depends on where one stands (music, foraging).
 - New data with one file or row per zone needs a reading rule for joined zones.
 - After a change to a joined zone's ground raise `JoinedZones.Version` and `Wire.Protocol`. The zone converts again by itself.
@@ -32,26 +34,49 @@ Nothing of EverQuest is in the repository. `Shared/JoinedZones.cs` says which zo
 3. Add a row to `JoinedZones.All`, a name to `ClassicZoneContentDatabase`, and a kind in `ZoneExits` if the era is not the first part's.
 4. Run the checks below. Zones turned against each other cannot be joined, only moved ones.
 
-## What a final switch needs
+## Which other zones fit
 
-So far nothing outside knows the joined zone. To replace the old ones, everything that names `commons` or `ecommons` has to end in `commonlands`, the East's with its shift. One function that turns an old zone and place into the new one, used at these points, does it:
+All neighbors in the game were compared on 2026-12-29: once by the corners of the whole ground, once by those near each zone line. The shift is what a place of the second zone gains to lie in the first one's coordinates, in EverQuest's units (X, Y, height). None is turned.
 
-| What | Where | Without it |
-| --- | --- | --- |
-| Zone lines in: Befallen, Kithicor, West Freeport, Nektulos, North Ro | `ZoneExits.Of`, `From` | One arrives in the old zone |
-| Travel spells (Ring and Circle of Commons, Common Gate and Portal, translocations), safe spots | `ZoneExits.Spells`, `Safe` | The same |
-| Quests of other zones that move somebody there or signal its creatures | `QuestEngine.Eq`, `Destination` | The same, or nobody hears it |
-| Characters saved there | `CharacterSave`: zone, position (world meters, so East moves by -2042.4 along Z) | They wake in the old zone or in the air |
-| Bind points, corpses, dropped items, waypoints | The same save, and `ServerStore` on a server | Lost or in the old zone |
-| Saved zones: who is dead until when, quest marks, shops, forced weather | `WorldSave`, `SharedZone` | Everything is back up once, traders forget what they bought |
-| Bestiary | `MobCatalog` | Lists the old zones, which is harmless and matches guides |
-| Lists of zones: debug window, GM commands, tracking of friends, loading ahead | `EqAssetsIndex.Load`, `ZoneNames` | Old zones can still be chosen |
+| First, second | Shift | Meeting |
+|---|---|---|
+| nro, oasis | 0, -4432, 0 | about 1,300 units across the whole width. At Y -2427 99% of the ground is within 1 unit. |
+| oasis, sro | 0, -3447, 0 | about 1,200 units, the ridge with its pass. The dunes differ by up to 5-20 units, so heights must be blended. |
+| ecommons, nro | -3073.31, -5069.53, 0 | the whole tunnel is in both. No straight line parts the lands: the seam must go by area. |
+| fieldofbone, warslikswood | 8281.28, 0, 0 | pass, 100% the same at X 4886 |
+| emeraldjungle, fieldofbone | 6624.44, 0, 0 | pass, 100% at X 5010 |
+| fieldofbone, swampofnohope | 0, -8950.97, 0 | pass, 100% at Y -4105 |
+| burningwood, dreadlands | 0, -8454.59, 0.84 | pass, 100% at Y -4824 |
+| frontiermtns, overthere | 0, 12038.88, 0 | pass, 100% at Y 4070 |
+| emeraldjungle, trakanon | 31.03, -7430.16, 0 | fits, walls inside the strip |
+| gfaydark, lfaydark | 86.25, -4806.94, 0 | tunnel, 100% at the best place |
+| innothule, sro | -1.5, 5778.44, 0 | tunnel, 100% at Y 2750 |
+| lavastorm, nektulos | -491.34, -5226.22, 0 | tunnel, 100% at Y -2479 |
+| innothule, feerrott | 5030, 0, 0 | tunnel, 100% at X 1923 |
+| qeytoqrg, qey2hh1 | -2571, 1133, 3 | tunnel, 100% at X -3386, height differs |
+| lakerathe, rathemtn | -5330, -894, 6 | tunnel, 100% at X -2248, height differs |
+| freporte, nro | -1044, -5474, -28 | neck of land, needs a height shift |
+| ecommons, freportw | -2394, 0, -26.25 | 100%, needs a height shift |
 
-Old saves have to be moved once and keep a mark that it is done. The server moves its own at the start, after a backup. The switch and its reverse should ship as one version, since a player and a server that disagree would stand in different zones.
+- **Same place, but the ground differs:** northkarana-southkarana (309.22, -7402.75), firiona-swampofnohope (0, 9438.75), lakerathe-southkarana (0, 12941.94), eastwastes-greatdivide (11810.22, 0), eastwastes-iceclad (-16640, 0), burningwood-skyfire (0, 10983), frontiermtns-lakeofillomen (-7951, 0), overthere-warslikswood (-8479, 0), ecommons-nektulos (1289, 4253), feerrott-rathemtn (6514, 1), gfaydark-butcher (5768, -330), commons-kithicor (5322, -588).
+- **No common ground found:** among others the rest of the Karanas, the city quarters of Qeynos and Freeport, Cabilis, Highpass and Highkeep, and Luclin.
+- **Not looked at closely:** dungeons in two parts with the same coordinates (Guk, Solusek's Eye, Neriak, the Hole and Paineel).
+- Zones that each fit a neighbor can lie on each other: Swamp of No Hope and Trakanon's Teeth do when both hang on Emerald Jungle and Field of Bone. Draw the whole chain before joining it.
+- What the joiner can't do yet: a seam by area, blending of heights that differ by more than 0.5 units, a height shift.
+
+## How the old zones went
+
+As soon as a row stands in `JoinedZones.All`, its parts are gone. Nothing else has to be switched:
+
+- **Ways in**: zone lines, portals, travel spells, doors, lines in the client's own files, and quests that move or bind somebody. They are moved while they are read (`ZoneExits`, `ZoneRegions`, `MobClasses`, `QuestEngine`).
+- **Lists**: `EqAssetsIndex.Zones`, `ZoneExits.Zones`, `ZonePopulation.Codes` and `MobCatalog` have only the joined zone. The files of the parts are in `EqAssetsIndex.Ingredients` and `ZonePopulation.Files`.
+- **Saved characters** (`CharacterSave.OldZones.cs`): place, bind point, corpses, loot and quest notes move when the character is read, also on a server.
+- **Saved zones**: which creatures were dead, what lay on the ground and what shops had bought is not taken over.
+- **Prepared files** of the old zones in `godot-cache` are deleted at the next start of the game (120 MB for the Commons). `eq-assets` keeps the originals, because the joined zone is made from them.
 
 ## Checks
 
-They need the real files of all parts and converted zones.
+They need the real files of all parts and converted zones. The converter still takes the code of an old zone (`--zone ecommons`), only for the comparison.
 
 - `CAMP_CHECK_JOINED_ONLY=commonlands` compares it with the old zones: every spawn point, route, event, door and ground item, loot, class, wares and scripts of every creature, the ground under all of them and on a 9 m grid, waters, zone lines, and the seam.
 - `CAMP_CHECK_ONLINE_ONLY=joined`: two players on a server, one on each side of the old border.

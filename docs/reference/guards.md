@@ -22,9 +22,21 @@ The patch of 12 May 2000, three weeks after Kunark, made the guards at city gate
 - The two versions never share a level. The level therefore tells saves and other players' games which one it is.
 - Guards in the cities of the old world come back after 6 minutes while only the classic game is open, and after the times of the spawn data later.
 
+In a private world and on a server the time also passes while nobody is in the zone (`RestoreWorld` in `WorldSave.cs`).
+
+## Guards who came later
+
+Thirteen guards joined older zones with a later expansion. They stand there only while it is open:
+
+- Velious: Shilster in North Karana.
+- Luclin: Teridsan, Eridals, Walorinags, Gnoosals, Fefslan and Deisnak in the Commonlands, Yalroen, Beris and Sironan in the Qeynos Hills, Gregor in West Karana and Trooper Vaurk in the Lake of Ill Omen.
+- Kunark: Clockwork VIIX in Ak'Anon.
+
+Their places are not in the population files but with the [quests](quests.md): `QuestSupply.json` and `Scripts/Game/Quests/Data`. `Guards.json` makes them guards there too. `CAMP_CHECK_QUESTS_ONLY=later:<zone>` checks it, alone and on a server.
+
 ## Rebuilding
 
-`node tools/build-guards.cjs <dump folder>` after `build-populations.cjs`, with the same dump folder. It prints how many guards of each sort it found and where the lists and the database still disagree. A guard with an unusual title needs a line in `TITLES`.
+`node tools/build-guards.cjs <dump folder>` after `build-populations.cjs`, `import-quests.cjs` and `build-quest-supply.cjs`, with the same dump folder. It prints how many guards of each sort it found and where the lists and the database still disagree. A guard with an unusual title needs a line in `TITLES`.
 
 ## Gaps
 
@@ -34,4 +46,4 @@ The patch of 12 May 2000, three weeks after Kunark, made the guards at city gate
 
 ## Tests
 
-`CAMP_CHECK_FACTION_ONLY=1` checks the numbers and that every guard can be fought, a zone code instead of `1` fights one there. `CAMP_CHECK_ONLINE_ONLY=1` does it on a server. `CAMP_CHECK_ONLINE_ONLY=songguards` sings beside one on a server, and `CAMP_CHECK_SPELLS_ONLY=1` tries every area song.
+`CAMP_CHECK_FACTION_ONLY=1` checks the numbers and that every guard can be fought, a zone code instead of `1` fights one there. `CAMP_CHECK_ONLINE_ONLY=1` does it on a server. `CAMP_CHECK_ONLINE_ONLY=songguards` sings beside one on a server, and `CAMP_CHECK_SPELLS_ONLY=1` tries every area song. `CAMP_CHECK_HEIGHTS=zone,zone` kills every guard of a zone and looks whether all have a place and are back a day later.

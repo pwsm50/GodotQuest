@@ -10,6 +10,7 @@ Written by `tools/build-guards.cjs`. [README.md](README.md) explains the columns
 | Clockwork IIZ | 30 | 1,150 | 13–68 every 3.0 s |  | 30–32 / 1,150–1,190 | 29–30 / 1,130–1,150 | 6 min, then 20 min |
 | Clockwork IVB | 29–30 | 1,112 | 11–60 every 3.0 s |  | 29–30 / 1,130–1,150 | 30–32 / 1,150–1,190 | 6 min, then 20 min |
 | Clockwork IZ | 29 | 1,130 | 10–56 every 3.0 s |  | 29 / 1,130 | 28–32 / 1,110–1,190 | 6 min, then 20 min |
+| Clockwork VIIX (from Kunark on) | 55 | 23,760 | 78–219 every 3.0 s |  |  |  | 20 min |
 | Clockwork XE | 28–29 | 1,091 | 11–58 every 3.0 s |  | 28–29 / 1,110–1,130 | 29–31 / 1,130–1,170 | 6 min, then 20 min |
 | Clockwork XIB | 30 | 1,150 | 13–66 every 3.0 s |  | 29–31 / 1,130–1,170 | 28–31 / 1,110–1,170 | 6 min, then 20 min |
 | Clockwork XIE | 30–32 | 1,116 | 15–78 every 3.0 s |  | 30–32 / 1,150–1,190 | 28–32 / 1,110–1,190 | 6 min, then 20 min |
@@ -116,8 +117,14 @@ Written by `tools/build-guards.cjs`. [README.md](README.md) explains the columns
 
 | Guard | Level | Hit points | Hits | From Kunark or Velious on | Winter 1999/2000 | Summer 2000 | Comes back |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| Guard Deisnak (from Luclin on) | 12 | 290 | 1–26 every 3.0 s |  |  |  | 10.7 min |
+| Guard Eridals (from Luclin on) | 13 | 310 | 1–28 every 3.0 s |  |  |  | 10.7 min |
+| Guard Fefslan (from Luclin on) | 13 | 310 | 1–28 every 3.0 s |  |  |  | 10.7 min |
+| Guard Gnoosals (from Luclin on) | 11 | 270 | 1–24 every 3.0 s |  |  |  | 10.7 min |
 | Guard Reskin | 25 | 810 | 3–52 every 3.0 s |  | 25 / 810 | 25 / 810 | 10.7 min |
+| Guard Teridsan (from Luclin on) | 12 | 290 | 1–26 every 3.0 s |  |  |  | 10.7 min |
 | Guard Tolus | 25 | 810 | 3–52 every 3.0 s |  | 25 / 810 | 25 / 810 | 10.7 min |
+| Guard Walorinags (from Luclin on) | 11 | 250 | 1–24 every 3.0 s |  |  |  | 10.7 min |
 | Sergeant Slate | 41 | 4,000 | 33–127 every 3.0 s |  | 41 / 4,000 | 41 / 4,000 | 10.7 min |
 
 ## Erudin (erudnext)
@@ -582,6 +589,7 @@ Written by `tools/build-guards.cjs`. [README.md](README.md) explains the columns
 | Guard Bartley | 30 | 1,150 | 12–64 every 3.0 s |  | 20–30 / 610–1,150 | 30 / 1,150 | 6 min |
 | Guard Fredrick | 30 | 1,150 | 12–64 every 3.0 s |  | 20–30 / 610–1,150 | 30 / 1,150–1,271 | 6 min |
 | Guard Oystin | 30 | 1,150 | 12–64 every 3.0 s |  | 17–30 / 586–1,150 | 30 / 1,150 | 6 min |
+| Guard Shilster (from Velious on) | 17 | 510 | 2–36 every 3.0 s |  |  |  | 24 min |
 | Guard Stanard | 30 | 1,150 | 12–64 every 3.0 s |  | 20–30 / 610–1,150 | 30 / 1,150 | 6 min |
 | Guard Westyn | 30 | 1,150 | 12–64 every 3.0 s |  | 15–30 / 410–1,271 | 30 / 1,150 | 6 min |
 | Lieutenant Midraim | 14 | 510 | 2–36 every 3.0 s |  | 14 / 380 |  | 1.7 min |
@@ -659,6 +667,7 @@ Written by `tools/build-guards.cjs`. [README.md](README.md) explains the columns
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Guard Ason | 30 | 1,150 | 12–64 every 3.0 s |  | 18–30 / 530–1,150 | 30 / 1,150 | 6.7 min |
 | Guard Donlan | 29–31 | 1,131 | 11–62 every 3.0 s |  | 15–29 / 410–1,130 | 29–31 / 1,130–1,170 | 6.7 min |
+| Guard Gregor (from Luclin on) | 12 | 290 | 1–26 every 3.0 s |  |  |  | 6.7 min |
 | Guard Justyn | 35 | 1,675 | 14–74 every 3.0 s |  | 34–35 / 1,486–1,675 | 35 / 1,675 | 6.7 min |
 | Guard Kilson | 30 | 1,150 | 12–64 every 3.0 s |  | 15–30 / 410–1,150 | 30 / 1,150 | 6.7 min |
 | Guard McCluskey | 34–38 | 1,866 | 14–76 every 3.0 s |  | 34–36 / 1,486–1,906 | 34–38 / 1,866–1,946 | 6.7 min |
@@ -719,6 +728,7 @@ Written by `tools/build-guards.cjs`. [README.md](README.md) explains the columns
 
 | Guard | Level | Hit points | Hits | From Kunark or Velious on | Winter 1999/2000 | Summer 2000 | Comes back |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| Guard Beris (from Luclin on) | 15 | 375 | 2–32 every 3.0 s |  |  |  | 6 min |
 | Guard Bixby | 22 | 704 | 2–46 every 3.0 s |  | 22 / 690 | 22 / 690–828 | 6 min |
 | Guard Cheslin | 2–4 | 28 | 1–6 every 3.0 s |  | 2 / 28 | 2–4 / 28–68 | 6 min |
 | Guard Chrighton | 40 | 3,250 | 32–124 every 3.0 s |  |  | 40 / 3,250–3,900 | 6 min |
@@ -728,7 +738,9 @@ Written by `tools/build-guards.cjs`. [README.md](README.md) explains the columns
 | Guard Monroe | 27 | 1,092 | 1–58 every 3.0 s |  |  | 27 / 1,092 | 6 min |
 | Guard Nash | 40 | 3,250 | 32–124 every 3.0 s |  | 40 / 3,250 | 40 / 3,250–3,900 | 6 min |
 | Guard Philbin | 25 | 810 | 3–52 every 3.0 s |  | 25 / 810 | 25 / 810–972 | 6 min |
+| Guard Sironan (from Luclin on) | 14 | 336 | 2–30 every 3.0 s |  |  |  | 6 min |
 | Guard Westyn | 30 | 1,259 | 12–63 every 3.0 s |  |  |  | 6 min |
+| Guard Yalroen (from Luclin on) | 12 | 264 | 1–26 every 3.0 s |  |  |  | 6 min |
 
 ## Rathe Mountains (rathemtn)
 
@@ -895,6 +907,7 @@ Written by `tools/build-guards.cjs`. [README.md](README.md) explains the columns
 | Trooper Kylpog | 50 | 30,000 | 90–187 every 2.0 s |  |  | 50 / 30,000–30,250 | 20 min |
 | Trooper Larrin | 50 | 30,000 | 90–187 every 2.0 s |  |  | 50 / 30,000–30,250 | 20 min |
 | Trooper Selbat | 50 | 30,000 | 90–187 every 2.0 s |  |  | 50 / 30,000–30,250 | 20 min |
+| Trooper Vaurk (from Luclin on) | 40 | 3,250 | 24–102 every 2.4 s |  |  |  | 20 min |
 | Warlord Geot | 51 | 30,000 | 75–207 every 2.0 s |  |  | 51 / 30,000–30,250 | 20 min |
 
 ## The Overthere (overthere)

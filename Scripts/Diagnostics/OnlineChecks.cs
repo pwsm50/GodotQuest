@@ -68,7 +68,7 @@ internal static class OnlineChecks
             foreach (string name in start.Environment.Keys.Where(k => k.StartsWith("CAMP_CHECK_")).ToList()) start.Environment.Remove(name);
             start.Environment["CAMPCHECK_USER_FOLDER"] = Path.Combine(folder.FullName, "server-user");
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "copies" or "raids") start.Environment["CAMPCHECK_COPY_SECONDS"] = "12";
-            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "storms") start.Environment["CAMPCHECK_CLOCK_AHEAD"] = StormChecks.UntilStorm("gfaydark").ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "storms") start.Environment["CAMPCHECK_CLOCK_AHEAD"] = StormChecks.UntilStorm("gfaydark", "butcher").ToString(System.Globalization.CultureInfo.InvariantCulture);
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "raids") start.Environment["CAMPCHECK_VISIT_SECONDS"] = OS.GetEnvironment("CAMP_CHECK_COPIES") != "" ? "9999" : RaidGroupChecks.VisitSeconds.ToString();
             server = Process.Start(start)!;
             void Hear(object _, DataReceivedEventArgs line)
@@ -186,10 +186,15 @@ internal static class OnlineChecks
             await Picture("2b-servers", .5);
             app.LoginPage!.FindChildren("*", "Button", true, false).OfType<Button>().First(b => b.Text == "Back").EmitSignal(BaseButton.SignalName.Pressed);
 
-            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "meteorite" or "falls" or "trunks" or "sight" or "skylights" or "crystals")
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "meteorite" or "falls" or "streams" or "trunks" or "sight" or "skylights" or "crystals")
             {
-                Tell("expansions kunark"); // the Burning Woods, Chardok and the City of Mist are closed on a new server
+                Tell("expansions kunark"); // the Burning Woods, Chardok, Firiona Vie and the City of Mist are closed on a new server
                 await Until(() => friend.Expansion == Expansions.Kunark, "word of the opened expansion", 10);
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "tomb")
+            {
+                Tell("expansions velious");
+                await Until(() => friend.Expansion == Expansions.Velious, "word of the opened expansion", 10);
             }
 
             // The first player's character is made on the server.
@@ -321,6 +326,59 @@ internal static class OnlineChecks
                 await OnTheGround(app, friend, there => friend.EnterAsync(guest.Id, there, look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)), Check, Until, Wait);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "keeper")
+            {
+                // The first death on the island of the Keeper of Souls, then the server stands still for almost 20 minutes.
+                const string sky = "airplane";
+                const int keeper = 71075;
+                game.Character.SetLevel(60);
+                game.Character.DebugUnkillable = true;
+                await app.TravelAsync(app.World!, sky, null);
+                game = app.World!.Gameplay!;
+                game.Character.DebugUnkillable = true;
+                look = look with { Level = 60 };
+                Check(app.World.ZoneCode == sky && await friend.EnterAsync(guest.Id, sky, look, Now(app.World.Player!.GlobalPosition, AvatarAnimState.Idle)) is null, "both come to the Plane of Sky");
+                await Until(() => game.HasCreatures, "the creatures", 30);
+                bool Up() => app.World?.Gameplay?.Content.Npcs.Any(n => n.IsAlive && n.Def.NpcTypeId == keeper) == true;
+                var victim = game.Content.Npcs.First(n => n.IsAlive && n.Def.NpcTypeId == 71017);
+                app.World.Player!.SetDebugMovement(true, true);
+                app.World.Player.TeleportTo(new Vector3(victim.WorldX + 3, victim.WorldY + 1, victim.WorldZ));
+                await Until(() => game.MobOf(victim) != null, victim.Name, 10);
+                game.Combat.DebugKill(game.MobOf(victim)!);
+                await Until(() => !victim.IsAlive, "the death of " + victim.Name, 10);
+                await Wait(5);
+                Check(!Up(), "a soul carrier is dead, and the Keeper of Souls is not there yet");
+                friend.Close();
+                Tell("stop");
+                await Until(() => app.Online == null && app.SelectReady && server!.HasExited, "the server's end", 40);
+                string plane = Path.Combine(files, "zones", sky + ".json");
+                var stored = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(plane))!;
+                Check(stored["Locks"]?[keeper.ToString()]?.GetValue<float>() is > 14300f and < 14400f, "the server remembers that he has been called");
+                stored["SleptMs"] = stored["SleptMs"]!.GetValue<long>() - 1_130_000;
+                File.WriteAllText(plane, stored.ToJsonString());
+                await StartServer();
+                app.OpenLogin();
+                await TryLogin("Paula", Password, "", false);
+                await Until(() => app.SelectReady && app.Menu?.Select != null && app.Stage?.Draft?.Name == "Firsty", "the character");
+                Press("EnterWorld");
+                await Until(() => app.World?.Gameplay != null && !app.Entering && app.World.ZoneCode == sky, "the Plane of Sky again", 60);
+                app.World!.Gameplay!.Character.DebugUnkillable = true;
+                friend = await OnlineClient.LogInAsync(app, form with { Create = false });
+                bool told = false;
+                friend.Shared += (kind, r) =>
+                {
+                    if (kind != Msg.Creatures) return;
+                    r.BaseStream.Position = 1;
+                    r.ReadBoolean();
+                    for (int n = r.ReadUInt16(); n > 0; n--) { var c = CreatureState.Read(r); if (c.Alive && c.Id.StartsWith(sky + "_event_") && app.World?.Gameplay?.Content.FindNpc(c.Id)?.Def.Point?.Event?.Spawn.Contains(keeper) == true) told = true; }
+                };
+                Check(await friend.EnterAsync(guest.Id, sky, look, Now(app.World.Player!.GlobalPosition, AvatarAnimState.Idle)) is null, "the second player is back too");
+                await Until(() => app.World.Gameplay!.HasCreatures, "the creatures", 30);
+                Check(!Up(), "after 19 minutes he is not there");
+                await Until(() => Up() && told, "the Keeper of Souls", 75);
+                Check(true, "after 20 minutes both players see the Keeper of Souls");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "hornets")
             {
                 Tell("expansions kunark");
@@ -416,6 +474,12 @@ internal static class OnlineChecks
                 Check(game.OtherPlayers.Any(), "with another player in the zone");
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "streams")
+            {
+                Check(await StreamChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "streams run downhill on a server");
+                Check(game.OtherPlayers.Any(), "with another player in the zone");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "joined")
             {
                 await JoinedZoneChecks.Online(app, friend, there => friend.EnterAsync(guest.Id, there, look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)), p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, async () =>
@@ -436,6 +500,18 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "temple")
             {
                 Check(await TempleChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "the slime and the orb of Cazic-Thule work on a server");
+                Check(game.OtherPlayers.Any(), "with another player in the zone");
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "tomb")
+            {
+                await Until(() => game.HasCreatures, "the server's creatures", 30);
+                Check(await TombChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait), npc =>
+                {
+                    // The other player does it, so this game only hears of it.
+                    friend.Move(Now(new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ), AvatarAnimState.Idle));
+                    friend.Tell(Msg.Hit, w => { w.Write(npc.Number); w.Write(5_000_000); w.Write(false); w.Write(false); w.Write(false); });
+                }), "the magic of the Sleeper's Tomb looks the same on a server");
                 Check(game.OtherPlayers.Any(), "with another player in the zone");
                 return failures == 0;
             }
@@ -630,6 +706,12 @@ internal static class OnlineChecks
                 await RaidGroupChecks.RunAsync(app, form, files, Restart, Tell, Said, Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "daylight")
+            {
+                // Each player's game works it out alone, from the same zone, so all that can differ is whether it runs here too.
+                await DaylightChecks.World(app.World!.Gameplay!, app.World, Check);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "fire")
             {
                 await OnlineFireChecks.Run(app, friend, guest.Id, look, Tell, moves, Check, Until, Wait);
@@ -695,6 +777,11 @@ internal static class OnlineChecks
             {
                 await HoverChecks.Run(game, Check, name => Picture(name, .2));
                 await ItemWindowChecks.Run(game, Check, name => Picture(name, .2));
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "keys")
+            {
+                await KeyringChecks.Online(app, Path.Combine(files, "characters"), Check, Until, name => Picture(name, .2));
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "drops")
@@ -2101,7 +2188,7 @@ internal static class OnlineChecks
         Check(true, "a heal on them goes to their game");
 
         // A spell that takes the whole group elsewhere, first the friend's, then the player's.
-        var way = AbilityDatabase.All.First(a => a.HasFlag("travel") && a.TargetType == AbilityTarget.Group && a.Destination is { Zone: "commons" or "ecommons" or "northkarana" or "nro" });
+        var way = AbilityDatabase.All.First(a => a.HasFlag("travel") && a.TargetType == AbilityTarget.Group && a.Destination is { Zone: "commonlands" or "northkarana" or "nro" });
         var ports = new List<string>();
         game.PortOpened += port => ports.Add($"open {port.Zone} {port.Seconds:0}");
         game.PortClosed += () => ports.Add("closed");
@@ -2766,7 +2853,7 @@ internal static class OnlineChecks
         foreach (var one in own.Take(2)) Ask(one.Name);
         await Until(() => game.Parties.Own?.Members.Count == 4, "two of the test players in it", 10);
         own[0].AddEffect(new ActiveEffect { Id = "travel_ward", Name = "Ward", Source = "Spell", AcModifier = 5, DurationSeconds = 3000 });
-        string from = app.World.ZoneCode, to = from == "butcher" ? "commons" : "butcher";
+        string from = app.World.ZoneCode, to = from == "butcher" ? "commonlands" : "butcher";
         var circle = AbilityDatabase.ForClass("DRUID").First(a => a is { TargetType: AbilityTarget.Group, Destination: { } place } && a.HasFlag("travel") && place.Zone == to);
         ushort me = app.Online!.Id;
         var gone = ids.ToDictionary();

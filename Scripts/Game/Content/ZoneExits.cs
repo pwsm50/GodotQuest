@@ -31,8 +31,20 @@ internal static class ZoneExits
         using var stream = typeof(ZoneExits).Assembly.GetManifestResourceStream("ZoneLines.json") ?? throw new InvalidOperationException("ZoneLines.json is not embedded");
         var table = JsonSerializer.Deserialize<Table>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
         foreach (var joined in JoinedZones.All) Join(table, joined);
+        // Everything that led to an old zone leads to the joined one.
+        foreach (var row in table.Zones.Values)
+            foreach (var (number, exit) in row.Lines?.ToList() ?? []) row.Lines![number] = Now(exit);
+        table.Portals.RemoveAll(p => JoinedZones.Around(p.Zone) != null);
+        for (int i = 0; i < table.Portals.Count; i++) table.Portals[i] = table.Portals[i] with { To = Now(table.Portals[i].To) };
+        for (int i = 0; i < table.Spells.Count; i++) if (table.Spells[i].At is { } at) table.Spells[i] = table.Spells[i] with { At = Now(at) };
         return table;
     });
+
+    /// <summary>The same way with the present place of its end.</summary>
+    internal static ZoneExit Now(ZoneExit exit) => JoinedZones.Around(exit.To) is not { } now ? exit : exit with
+    {
+        To = now.Zone.Code, X = exit.X + now.Part.ShiftX, Y = exit.Y + now.Part.ShiftY, ShiftX = exit.ShiftX + now.Part.ShiftX, ShiftY = exit.ShiftY + now.Part.ShiftY,
+    };
 
     /// <summary>A joined zone has the ways out of all its parts, except those from one to the other.</summary>
     private static void Join(Table table, JoinedZone zone)
@@ -48,9 +60,11 @@ internal static class ZoneExits
 
     internal static IReadOnlyList<Portal> Portals => Data.Value.Portals;
     internal static IReadOnlyList<TravelSpell> Spells => Data.Value.Spells;
-    internal static IEnumerable<string> Zones => Data.Value.Zones.Keys;
+    internal static IEnumerable<string> Zones => Data.Value.Zones.Keys.Where(z => JoinedZones.Around(z) == null);
     internal static bool Knows(string zone) => Data.Value.Zones.ContainsKey(zone);
-    internal static string NameOf(string zone) => Data.Value.Zones.TryGetValue(zone, out var row) ? row.Name : zone;
+    internal static string NameOf(string zone) => OldNameOf(JoinedZones.Now(zone));
+    /// <summary>The name that a part of a joined zone had by itself.</summary>
+    internal static string OldNameOf(string zone) => Data.Value.Zones.TryGetValue(zone, out var row) ? row.Name : zone;
     internal static IReadOnlyDictionary<int, ZoneExit> Of(string zone)
         => Data.Value.Zones.TryGetValue(zone, out var row) && row.Lines != null ? row.Lines : new Dictionary<int, ZoneExit>();
 

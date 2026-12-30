@@ -88,7 +88,7 @@ internal static class MapChecks
             if (EqZoneMapper.TryLoad(assets, zone, meta.UnitScale) is not { } mapper) { GD.Print($"MAP {zone} has no coordinates"); continue; }
             Vector3 At(string text) { var c = text.Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); return mapper.ToWorld(c[0], c[1], c[2]); }
             Expansions.Set(Expansions.PlanesOfPower);
-            var wanted = lines[zone].Where(c => c[5] != zone && ZoneExits.Knows(c[5]) && !c[8].Contains("does nothing") && !c[8].StartsWith("no volume") && !(zone == "airplane" && c[5] == "freporte")).Select(c => (To: c[5], A: At(c[3]), B: At(c[4])))
+            var wanted = lines[zone].Where(c => c[5] != zone && ZoneExits.Knows(c[5]) && !c[8].Contains("does nothing") && !c[8].StartsWith("no volume") && !(zone == "airplane" && c[5] == "freporte")).Select(c => (To: CampCheck.Shared.JoinedZones.Now(c[5]), A: At(c[3]), B: At(c[4])))
                 .Concat(ZoneDoorData.Load(zone).Where(d => d is { Kind: DoorKind.Teleporter, Present: true, Usable: true, To: not null } && d.To.Zone != zone).Select(d => (To: d.To!.Zone, A: mapper.ToWorld(d.X, d.Y, d.Z), B: mapper.ToWorld(d.X, d.Y, d.Z))))
                 .Concat(ZoneExits.Portals.Where(p => p.Zone == zone).Select(p => (To: p.To.To, A: mapper.ToWorld(p.At[0], p.At[1], p.At[2]), B: mapper.ToWorld(p.At[0], p.At[1], p.At[2])))).ToArray();
             var missing = wanted.Where(w => !map.Exits.Any(e => e.To == w.To

@@ -204,6 +204,8 @@ public sealed class ItemDef
     public bool IsPoison => Kind == ItemKind.Other && ItemType == "Poison" && Proc != null;
     /// <summary>It holds a spell or a song, to be written into the spell book.</summary>
     public bool IsScroll => Kind == ItemKind.Other && MerchantStock.ScrollName(Name) != null;
+    /// <summary>EverQuest's own type for keys.</summary>
+    internal bool IsKeyInSource { get; set; }
     /// <summary>A book, a note or a letter.</summary>
     public bool IsReadable => Text != "" && Click == null;
     public bool IsUsable => Click != null || IsPoison || IsEdible || IsScroll || IsReadable;

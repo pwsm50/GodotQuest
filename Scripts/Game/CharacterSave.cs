@@ -27,7 +27,7 @@ public sealed class HotbarSave
     public List<ScreenPlace>? Places {get;set;}
 }
 
-public sealed class CharacterSave
+public sealed partial class CharacterSave
 {
     public sealed record ClassLoadout(Dictionary<EquipSlot,string> Gear, string[] Bag,
         Dictionary<string,int> Skills, Dictionary<string,string> Abilities, HotbarSave[] Hotbars, string[] Gems, Inventory? Pack=null,
@@ -354,6 +354,7 @@ public sealed class CharacterSave
             || save.Gems == null || save.Quests == null || save.Completed == null || save.Location == null
             || save.Cooldowns == null || save.Effects == null || save.Effects.Any(e=>e==null))
             throw new InvalidDataException("Invalid character record");
+        save.LeaveOldZones();
         return save;
     }
 

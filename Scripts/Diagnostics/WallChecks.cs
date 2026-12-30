@@ -32,9 +32,8 @@ internal static partial class WallChecks
         int whole = surfaces.Sum(s => s.Corners.Length / 3);
         var spots = WallGain.Named(world);
         int most = int.TryParse(OS.GetEnvironment("CAMP_CHECK_WALLS_SPOTS"), out int wanted) ? wanted : draws ? 3 : 14;
-        if (OS.GetEnvironment("CAMP_CHECK_WALLS_AT") is { Length: > 0 } text)
-            foreach (var one in text.Split(';')) { var n = one.Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); spots.Add(new(n[0], n[1], n[2])); }
-        else if (spots.Count == 0) foreach (var npc in Living().OrderBy(n => (n.Id + "x").Sum(c => c * 7919) % 1009))
+        bool named = spots.Count > 0;
+        if (!named) foreach (var npc in Living().OrderBy(n => (n.Id + "x").Sum(c => c * 7919) % 1009))
         {
             var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             if (spots.All(s => s.DistanceTo(at) > 40)) spots.Add(at);
@@ -44,7 +43,7 @@ internal static partial class WallChecks
         // And anywhere on the ground, because in the cloud creatures may stand in the wrong places.
         var random = new Random(5);
         var tops = world.Zone.Ground.SelectMany(g => g.Chunk(3)).Where(t => (t[1] - t[0]).Cross(t[2] - t[0]).Length() > 8f).ToArray();
-        for (int i = 0; i < 2000 && OS.GetEnvironment("CAMP_CHECK_WALLS_LOC") == "" && spots.Count < most * 2 && tops.Length > 0; i++)
+        for (int i = 0; i < 2000 && !named && spots.Count < most * 2 && tops.Length > 0; i++)
         {
             var t = tops[random.Next(tops.Length)];
             var at = (t[0] + t[1] + t[2]) / 3f;

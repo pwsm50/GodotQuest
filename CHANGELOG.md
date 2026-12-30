@@ -1,5 +1,59 @@
 # EverQuest changelog
 
+## Unreleased — Keyring
+
+- Keys have a keyring of their own and take no place in the bags. Whatever opens a door, a zone or a teleporter goes there by itself, from loot, quests, trades and the ground. Keys that a character has now move there from the bags and the bank.
+- The key at the lower right of the character sheet opens it. A key can be picked up from there to give, trade, drop or destroy it.
+- The dead keep their keyring. See [the keyring](docs/reference/keyring.md).
+- The buttons of the character sheet stand in a footer as wide as the window.
+
+## Unreleased — The Keeper of Souls comes sooner
+
+- The first creature killed on the Keeper of Souls' island in the Plane of Sky now brings him exactly 20 minutes later. Before, a tamer had to die, and he took 48 to 80 minutes. The time also passes while nobody is there.
+- In a private copy he and Bazzt Zzzt no longer leave when nobody fights them.
+- Leaving the plane no longer lets you call the Keeper again before the 4 hours are over.
+
+## Unreleased — Later guards are guards
+
+- Thirteen guards who come to older zones with Kunark, Velious or Luclin were treated as ordinary creatures. They now behave like all others: they protect their post, bards' area songs pass over them while they are at peace, and the bestiary lists them as guards. They are six guards in the Commonlands, three in the Qeynos Hills, Shilster in North Karana, Gregor in West Karana, Trooper Vaurk in the Lake of Ill Omen and Clockwork VIIX in Ak'Anon. See [guards](docs/reference/guards.md#guards-who-came-later).
+
+## Unreleased — The magic of the Sleeper's Tomb
+
+- The orb on the altar in the Eastern Wastes is round and deep, with something breathing inside. Runes and bands glow on the stone, power climbs the ribs, and its cold light falls on the ice.
+- The sphere around the Sleeper is a smooth shell of runes. It weakens with each dead warder and breaks when the Sleeper wakes.
+- The Sleeper no longer has holes in his body and wings, and his scales shimmer. Aerin`Dar had the same holes and is whole too.
+- The crystals over the four warders shine in each dragon's color, and go dark when their dragon dies.
+- Servers don't change. See [the Sleeper's Tomb](docs/reference/sleepers-tomb.md).
+
+## Unreleased — The dead come back while you are away
+
+- In a private world the timers of killed creatures stood still while nobody was in the zone. City guards take almost 11 minutes, so a city could stay without them for days of short visits. The timers now go on while you are elsewhere or the game is closed, as they already did on servers. Raid bosses count in real time too.
+- Private copies are unchanged: nothing comes back there.
+
+## Unreleased — The Commonlands
+
+- East and West Commonlands are one zone now, The Commonlands, without a zone line between them. The ground, the road and the walls run on where the border was. Creatures, merchants, quests, doors, waters and music stand where they always stood.
+- The old two are gone. Every zone line, travel spell and quest leads to The Commonlands, and characters who logged out in one of the old zones stand at the same spot of the new one.
+- `/loc` also gives the numbers of the old zone, as guides have them. See [joined zones](docs/reference/joined-zones.md).
+- Servers and games have to be updated together. A server on a computer without EverQuest needs `server-files.cmd` once more for the new zone.
+
+## Unreleased — Streams run downhill
+
+- The stream in Firiona Vie was a flat, dark sheet above eye level, and below it so clear that its bed looked dry. It runs downhill now: ripples and streaks follow its bends, it gets fast and white where it is steep, breaks at rocks and banks, and sprays where it falls.
+- The same goes for the streams of the Lake of Ill Omen, Warsliks Woods, the Stonebrunt Mountains, the Great Divide, Hollowshade Moor and the Plane of Growth. See [streams](docs/reference/water.md#streams).
+- No zone has to be prepared again, and servers don't change.
+
+## Unreleased — The pink plate in Cazic-Thule
+
+- The flat pink octagon under the bone fountain of the Temple of Cazic-Thule is gone. It was a stand-in picture in EverQuest's own files for something see-through, and did nothing. So is a blue strip reading TRANSPARENT on a floor in the Tower of Frozen Shadow. See [stand-in pictures](docs/reference/cutout-textures.md#stand-in-pictures).
+
+## Unreleased — No sun inside
+
+- Tunnels, caves and houses in outdoor zones, such as the East Commons tunnel, are dark inside by day. Daylight still falls in at mouths, doors and windows and fades over 10 to 15 m. Open canopies stay light.
+- The sun no longer shines through ceilings onto floors and walls.
+- Torches and lamps inside are strong by day too. Infravision and ultravision help inside at any hour.
+- It is each player's own picture. Servers don't change, and no zone has to be prepared again. See [daylight](docs/reference/daylight.md).
+
 ## Unreleased — Trees stand where they belong
 
 - In 29 zones, most of them in Kunark and Velious, trees stood too high or too low and their branches beside the trunk, because our first reading of EverQuest's files was wrong. In the Swamp of No Hope about 3,000 hung in the air. Each of these zones is read again by itself on your next visit, which takes some seconds more, once. Thousands of missing plants come back with it. See [trees taken apart](docs/reference/eq-extractor.md#trees-taken-apart).
@@ -10,14 +64,8 @@
 
 - The crystals of the Crystal Caverns, Great Divide, Western Wastes, Thurgadin and Siren's Grotto are ice: blue and cloudy with depth, cracks, rime on the edges and a sheen, a denser version of the blocks in Vox's lair. So are the icicles of Velketor's Labyrinth and Thurgadin and the columns between Iceclad and the Eastern Wastes.
 - The ice blocks in the Dreadlands and the blue walls of its caves are the same ice. The picture on the walls no longer repeats.
+- The frozen lake of the Dreadlands is smooth ice with long cracks, and snow drifts onto it from the shore instead of ending in a hard edge.
 - Only the look changed. No zone has to be prepared again. See [dense ice](docs/reference/crystal-ice.md).
-
-## Unreleased — The Commonlands, a trial
-
-- East and West Commonlands as one zone, without a zone line between them. The ground, the road and the walls run on where the border was. Creatures, merchants, quests, doors, waters and music stand where they always stood.
-- It is a zone of its own beside the old two, which are unchanged. To see it, enable debug mode and port to The Commonlands. The first visit prepares it from the EverQuest files on the computer.
-- `/loc` there also gives the numbers of the old zone, as guides have them. See [joined zones](docs/reference/joined-zones.md).
-- Servers and games have to be updated together. A server on a computer without EverQuest needs `server-files.cmd` once more for the new zone.
 
 ## Unreleased — The slime and the orb of Cazic-Thule
 
@@ -80,7 +128,7 @@
 ## Unreleased — Blizzards, thunderstorms and dust storms
 
 - About once an hour each open zone gets a great storm of 5 to 9 minutes: blizzards where it snows, thunderstorms with great bolts of lightning elsewhere, dust storms in the deserts. They hide what is far away, but not what is near. Everyone on a server has the same storm and sees the same bolts.
-- Graphics settings turn storms and lightning flashes down. In debug mode `/weather storm` starts one. A server's host can ask `weather` when the next one comes. See [great storms](docs/reference/storms.md).
+- Graphics settings turn storms and lightning flashes down. Storms, rain and snow stay out of buildings and tunnels, but not from under trees and open canopies. Rain and snow also show before the calm water along shores. In debug mode `/weather storm` starts one. A server's host can ask `weather` when the next one comes. See [great storms](docs/reference/storms.md).
 
 ## Unreleased — Keys on the hotbar
 
@@ -295,6 +343,7 @@
 - Turning back frees the memory again. Only one zone at a time is loaded ahead.
 - The picture stands still for less time at the crossing, because closed windows and far creatures follow right after it, and because the graphics card has drawn the new zone before.
 - Cleaning up memory no longer holds up the picture for up to a tenth of a second now and then.
+- The first zone that loads ahead after an update no longer freezes the picture for up to three seconds. The graphics card gets ready for it behind the first loading screen.
 - Online, the guild window of the zone you left no longer gets in the way of the next one's.
 - Whole raid zones still use the loading screen, because the game first asks which copy you want.
 

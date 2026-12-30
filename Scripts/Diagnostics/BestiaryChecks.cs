@@ -127,8 +127,8 @@ internal static class BestiaryChecks
         await Press(Key.Y);
         check(book.Visible, "Y opens the window");
         await Until(() => !book.IsBusy && list.Rows.Count > 0, "the book");
-        check(list.Rows.All(m => CampCheck.Shared.JoinedZones.Holds(here, m.Zone)) && list.Rows.Count == MobCatalog.Catalog.Mobs.Count(m => CampCheck.Shared.JoinedZones.Holds(here, m.Zone)), $"it starts with all {list.Rows.Count} creatures of this zone");
-        check(book.ZonesForTest.ToHashSet().SetEquals(MobCatalog.Catalog.Mobs.Select(m => m.Zone).Append("").Append(CampCheck.Shared.JoinedZones.Find(here) != null ? here : "")), "every zone can be chosen, closed ones too");
+        check(list.Rows.All(m => m.Zone == here) && list.Rows.Count == MobCatalog.Catalog.Mobs.Count(m => m.Zone == here), $"it starts with all {list.Rows.Count} creatures of this zone");
+        check(book.ZonesForTest.ToHashSet().SetEquals(MobCatalog.Catalog.Mobs.Select(m => m.Zone).Append("")), "every zone can be chosen, closed ones too");
         await Click(list, new Vector2(60, CreatureList.RowHigh * 2.5f));
         check(book.OpenForTest?.Mob == list.Rows[2], $"a click opens a creature ({book.OpenForTest?.Mob.Name} for {list.Rows[2].Name})");
         await Until(() => !book.IsBusy, "the model");
@@ -137,7 +137,7 @@ internal static class BestiaryChecks
 
         // ----- search and filters
         await Search("orc pawn");
-        check(list.Rows.Count > 0 && list.Rows.All(m => m.Name.Contains("orc pawn", StringComparison.OrdinalIgnoreCase) && CampCheck.Shared.JoinedZones.Holds(here, m.Zone)), "the search narrows the zone");
+        check(list.Rows.Count > 0 && list.Rows.All(m => m.Name.Contains("orc pawn", StringComparison.OrdinalIgnoreCase) && m.Zone == here), "the search narrows the zone");
         book.FilterForTest(zone: "");
         await Search("nagafen");
         check(list.Rows.Any(m => m.Zone == "soldungb"), "all zones together find Lord Nagafen");
@@ -182,7 +182,7 @@ internal static class BestiaryChecks
         await Click(book.TabForTest(BestiaryWindow.Page.Abilities));
         check(book.TextForTest.Contains("Summons whoever fights it"), $"Lord Nagafen summons ({book.TextForTest.Replace('\n', '|')})");
         await capture("bestiary-4-raid");
-        var merchant = MobCatalog.Catalog.Mobs.First(m => CampCheck.Shared.JoinedZones.Holds(here, m.Zone) && Book.Of(m).IsMerchant && Book.Open(m).Sells.Count > 3);
+        var merchant = MobCatalog.Catalog.Mobs.First(m => m.Zone == here && Book.Of(m).IsMerchant && Book.Open(m).Sells.Count > 3);
         book.Open(merchant);
         await Frames();
         await Click(book.TabForTest(BestiaryWindow.Page.Goods));
@@ -193,9 +193,8 @@ internal static class BestiaryChecks
         await Click(book.TabForTest(BestiaryWindow.Page.Spawns));
 
         // ----- the map of the zone where the player is, against the creatures that stand there
-        string from = CampCheck.Shared.JoinedZones.Find(here)?.Parts[^1].Code ?? here;
-        var home = MobCatalog.Catalog.Mobs.Where(m => m.Zone == from).Select(Book.Open).Where(p => p.Places is > 4 and < 60 && p.Sets[0].Spots.Count > 1 && p.Sets.Any(s => s.Placeholders.Any())).MaxBy(p => p.Places)
-            ?? MobCatalog.Catalog.Mobs.Where(m => m.Zone == from).Select(Book.Open).MaxBy(p => p.Places)!;
+        var home = MobCatalog.Catalog.Mobs.Where(m => m.Zone == here).Select(Book.Open).Where(p => p.Places is > 4 and < 60 && p.Sets[0].Spots.Count > 1 && p.Sets.Any(s => s.Placeholders.Any())).MaxBy(p => p.Places)
+            ?? MobCatalog.Catalog.Mobs.Where(m => m.Zone == here).Select(Book.Open).MaxBy(p => p.Places)!;
         book.Open(home.Mob);
         await Until(() => !book.IsBusy && book.MapForTest.Spots.Count == home.Places, "the map");
         check(book.MapForTest.HasTerrain, "the map shows the terrain of this zone");
@@ -243,7 +242,7 @@ internal static class BestiaryChecks
         game.SelectTarget(standing);
         game.ChatInput("/bestiary");
         await Frames();
-        check(book.Visible && book.OpenForTest!.Mob.Name == standing.Def.Name && CampCheck.Shared.JoinedZones.Holds(here, book.OpenForTest.Mob.Zone), $"/bestiary opens at the target, {standing.Def.Name}");
+        check(book.Visible && book.OpenForTest!.Mob.Name == standing.Def.Name && book.OpenForTest.Mob.Zone == here, $"/bestiary opens at the target, {standing.Def.Name}");
         game.ChatInput("/bestiary fippy darkpaw");
         await Frames();
         check(book.OpenForTest!.Mob.Name.Contains("Fippy", StringComparison.OrdinalIgnoreCase), "/bestiary with a name searches");
@@ -409,9 +408,7 @@ internal static class BestiaryChecks
     /// <summary>Where the game itself puts this place.</summary>
     private static Vector2 Own(GameplaySession game, NpcDef def)
     {
-        // A joined zone has the same places, moved.
-        var part = CampCheck.Shared.JoinedZones.Find(game.World.ZoneCode)?.Parts[^1];
-        var npc = game.Content.Npcs.First(n => MathF.Abs(n.Def.EqX - def.EqX - (part?.ShiftX ?? 0)) < .01f && MathF.Abs(n.Def.EqY - def.EqY - (part?.ShiftY ?? 0)) < .01f && n.Def.HasEqCoords);
+        var npc = game.Content.Npcs.First(n => MathF.Abs(n.Def.EqX - def.EqX) < .01f && MathF.Abs(n.Def.EqY - def.EqY) < .01f && n.Def.HasEqCoords);
         return new(npc.Def.OffsetX + game.Content.OriginX, npc.Def.OffsetZ + game.Content.OriginZ);
     }
 }

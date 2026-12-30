@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_back, specular_schlick_ggx;
+stencil_mode write, compare_always, 2; // glows by itself, so daylight_sheet.gdshader leaves it as it is
 // Burnt crust, broken into plates, over a core that still glows. EverQuest's own picture makes the fine veins in it.
 #include "res://Shaders/meteorite.gdshaderinc"
 uniform sampler2D painted : source_color, repeat_enable, filter_linear_mipmap_anisotropic;

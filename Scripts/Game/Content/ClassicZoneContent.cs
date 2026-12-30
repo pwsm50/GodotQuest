@@ -38,7 +38,7 @@ public static partial class ClassicZoneContentDatabase
 
     public static string ZoneDisplayName(string zoneCode)
     {
-        return _zoneNames.TryGetValue(zoneCode, out string? name) ? name : zoneCode;
+        return _zoneNames.TryGetValue(Shared.JoinedZones.Now(zoneCode), out string? name) ? name : zoneCode;
     }
 
     public static GuildHallDef? GetGuildHall(string zoneCode, string className)
@@ -110,8 +110,6 @@ public static partial class ClassicZoneContentDatabase
             ["freportw"] = "West Freeport",
             ["freportn"] = "North Freeport",
             ["freporte"] = "East Freeport",
-            ["ecommons"] = "East Commonlands",
-            ["commons"] = "West Commonlands",
             ["commonlands"] = "The Commonlands",
             ["nro"] = "Northern Desert of Ro",
             ["oot"] = "Ocean of Tears",

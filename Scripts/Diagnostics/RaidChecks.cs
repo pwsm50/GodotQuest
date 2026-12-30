@@ -296,7 +296,12 @@ internal static class RaidChecks
         _failures = 0;
         var player = world.Player!;
         game.Character.DebugUnkillable = true;
-        if (game.Content.Population != null) { Residents(game, world); return Done(); }
+        if (game.Content.Population != null)
+        {
+            Residents(game, world);
+            if (world.ZoneCode == "airplane") KeeperOfSouls(game);
+            return Done();
+        }
         // Everything else stays out of this.
         foreach (CombatMob mob in game.Combat.Mobs) mob.AttacksOnSight = false;
         Vector3 at = player.GlobalPosition;
@@ -354,6 +359,92 @@ internal static class RaidChecks
         await Wait(.3);
         Check(ranFirst && died && game.Character.IsAlive && !game.Character.IsFeared && player.DrivenDirection == null && player.InputEnabled, "death ends the fear, and the player wakes up in control");
         return Done();
+    }
+
+    /// <summary>
+    /// The Keeper of Souls comes 20 minutes after the first death on his island, whoever it was, and that also while nobody is there.
+    /// In the open world he leaves again, and 4 hours pass before another death calls him. In a private copy he waits.
+    /// </summary>
+    private static void KeeperOfSouls(GameplaySession game)
+    {
+        const int keeper = 71075, carrier = 71017, harvester = 71018;
+        static bool Up(ContentRuntime c) => c.Populated.Any(n => n.IsAlive && n.Def.OccupantType == keeper);
+        static bool Kill(ContentRuntime c, int type)
+        {
+            if (c.Populated.FirstOrDefault(n => n.IsAlive && n.Def.OccupantType == type) is not { } npc) return false;
+            c.NotifyNpcKilled(npc.Id, "a check", credited: false);
+            return !npc.IsAlive;
+        }
+        static void Pass(ContentRuntime c, float minutes) { for (int i = 0; i < minutes * 120; i++) c.Tick(.5f); }
+
+        foreach (var copy in new[] { null, RaidGates.Of("sky") })
+        {
+            string where = copy == null ? "in the open world" : "in a private copy";
+            foreach (int first in new[] { carrier, harvester, 71070, 71110, 71071, 71100 })
+            {
+                var plane = new ContentRuntime(game.Content.Zone, copy: copy);
+                string name = plane.Population!.Types[first].Name;
+                // Those who come from others: their forebears die, and only the last death counts here.
+                foreach (int before in first switch { 71070 => new[] { carrier }, 71110 => [harvester], 71071 => [carrier, 71070], 71100 => [harvester, 71110], _ => [] })
+                    if (!Kill(plane, before)) Check(false, $"no {before} to kill");
+                foreach (var n in plane.Populated.Where(n => !n.IsAlive && n.Def.Point!.Event?.Spawn.Contains(keeper) == true)) n.RespawnTimer = -1f;
+                plane._eventLocks.Clear();
+                Pass(plane, 60);
+                bool calm = !Up(plane), fell = Kill(plane, first);
+                Pass(plane, 10);
+                // Another one in between changes nothing.
+                Kill(plane, carrier);
+                Pass(plane, 9.9f);
+                bool early = Up(plane);
+                Pass(plane, .2f);
+                Check(calm && fell && !early && Up(plane), $"{where} the Keeper of Souls comes 20 minutes after the death of {name}, not before and not without it");
+                if (first is not (carrier or harvester)) continue;
+                Pass(plane, 47);
+                bool stays = Up(plane);
+                Pass(plane, 5);
+                Check(stays && Up(plane) == (copy != null), copy == null ? "and leaves after 48 minutes" : "and waits for the raid, however long that takes");
+                if (copy != null) { Pass(plane, 240); Check(Up(plane), "also after hours"); continue; }
+                bool again = Kill(plane, harvester);
+                Pass(plane, 21);
+                Check(again && !Up(plane), "another death does not call him so soon");
+                Pass(plane, 150);
+                again = Kill(plane, harvester);
+                Pass(plane, 20.1f);
+                Check(again && Up(plane), "but 4 hours after the first one it does");
+            }
+        }
+
+        // Nobody is there, or the game is closed.
+        ContentRuntime content = game.Content;
+        foreach (var n in content.Populated.Where(n => n.IsAlive && n.Def.OccupantType is keeper).ToList()) content.Vanish(n);
+        foreach (var n in content.Populated.Where(n => n.Def.Point!.Event?.Spawn.Contains(keeper) == true)) n.RespawnTimer = -1f;
+        content._eventLocks.Clear();
+        game.Repopulate();
+        bool killed = Kill(content, carrier);
+        WorldSave save = game.CaptureWorld("");
+        game.RestoreWorld(save);
+        content.Tick(.5f);
+        bool soon = Up(content);
+        save.SavedMs -= 19 * 60_000;
+        game.RestoreWorld(save);
+        content.Tick(.5f);
+        bool almost = Up(content);
+        save.SavedMs -= 61_000;
+        game.RestoreWorld(save);
+        content.Tick(.5f);
+        Check(killed && !soon && !almost && Up(content), "his 20 minutes go on while nobody is in the zone");
+        Kill(content, keeper);
+        save = game.CaptureWorld("");
+        content._eventLocks.Clear();
+        game.RestoreWorld(save);
+        killed = Kill(content, harvester);
+        Pass(content, 21);
+        Check(killed && !Up(content), "whoever leaves and comes back cannot call him again at once");
+        save.SavedMs -= 4 * 3_600_000;
+        game.RestoreWorld(save);
+        killed = Kill(content, harvester);
+        Pass(content, 20.1f);
+        Check(killed && Up(content), "4 hours later they can");
     }
 
     /// <summary>The bosses of a zone as its spawn data brings them, each through the deaths that call it, and again after its own.</summary>
