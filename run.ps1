@@ -106,7 +106,8 @@ if (-not $godotExe) {
 Write-Host "Godot: $godotExe"
 
 if ($Mode -eq "package") {
-    & (Join-Path $root "tools\package.ps1") -Godot $godotExe
+    # Apart from the releases of the control panel, which lie in "dist" itself.
+    & (Join-Path $root "tools\package.ps1") -Godot $godotExe -Output (Join-Path $root "dist\by-hand")
     exit 0
 }
 
@@ -116,6 +117,19 @@ if ($Mode -eq "panel") {
     exit $LASTEXITCODE
 }
 
+# The hosted server changes only with a release, and the project may be ahead of it. When the two no longer understand each other, the game of
+# the last release is started, as the other players have it. With -Private it is always the project's own. docs/reference/releases.md
+$released = $null
+if ($Mode -eq "game" -and -not $Private) {
+    try {
+        $shelf = Join-Path $env:LOCALAPPDATA "CampCheck\released"
+        $last = @(Get-Content -LiteralPath (Join-Path $shelf "releases.json") -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json | ForEach-Object { $_ })[0]
+        $own = [int][regex]::Match((Get-Content -LiteralPath (Join-Path $root "Scripts\Net\Wire.cs") -Raw), "int Protocol = (\d+)").Groups[1].Value
+        $exe = Join-Path $shelf "$($last.Version)\CampCheck.exe"
+        if ($last.Protocol -ne $own -and (Test-Path -LiteralPath $exe -PathType Leaf)) { $released = $exe }
+    } catch { }
+}
+
 $convProj = Join-Path $root "tools\CampCheck.Converter\CampCheck.Converter.csproj"
 $gameProj = Join-Path $root "CampCheckGodot.csproj"
 if (-not (Test-Path -LiteralPath $convProj -PathType Leaf)) {
@@ -123,17 +137,21 @@ if (-not (Test-Path -LiteralPath $convProj -PathType Leaf)) {
 }
 
 # The server needs the converter too, to prepare its zones.
-Write-Step "Building converter (Release)"
-& dotnet build $convProj -c Release --nologo -v:minimal
-if ($LASTEXITCODE -ne 0) { Fail "Converter build failed." }
+if (-not $released) {
+    Write-Step "Building converter (Release)"
+    & dotnet build $convProj -c Release --nologo -v:minimal
+    if ($LASTEXITCODE -ne 0) { Fail "Converter build failed." }
+}
 if ($Mode -eq "server") {
     & dotnet build (Join-Path $root "tools\EqExtractor") -c Release --nologo -v:minimal
     if ($LASTEXITCODE -ne 0) { Fail "Extractor build failed." }
 }
 
-Write-Step "Building Godot project (Debug)"
-& dotnet build $gameProj -c Debug --nologo -v:minimal
-if ($LASTEXITCODE -ne 0) { Fail "Godot C# build failed." }
+if (-not $released) {
+    Write-Step "Building Godot project (Debug)"
+    & dotnet build $gameProj -c Debug --nologo -v:minimal
+    if ($LASTEXITCODE -ne 0) { Fail "Godot C# build failed." }
+}
 
 if ($Mode -eq "server") {
     Write-Step "Starting the server. Type stop in this window to end it."
@@ -178,6 +196,17 @@ if ([string]::IsNullOrWhiteSpace($Cache)) {
 }
 $Assets = [System.IO.Path]::GetFullPath($Assets)
 $Cache = [System.IO.Path]::GetFullPath($Cache)
+
+if ($released) {
+    Write-Step "Starting the released game, $($last.Number)"
+    Write-Host "The server still runs this version. The latest one is there with: play.cmd -Private"
+    $a = @("--")
+    if (Test-Path -LiteralPath (Join-Path $Assets "manifest.json") -PathType Leaf) { $a += @("--assets", $Assets, "--cache", $Cache) }
+    # A program with a window of its own does not keep PowerShell waiting by itself.
+    $game = Start-Process -FilePath $released -ArgumentList ($a | ForEach-Object { if ($_ -match "\s") { "`"$_`"" } else { $_ } }) -PassThru -Wait
+    if ($game.ExitCode -ne 0) { Fail "Game exited with code $($game.ExitCode)" }
+    exit 0
+}
 
 # Nothing is ready on this computer yet. The game asks for the folder and gets it ready itself.
 if ($Mode -eq "game" -and (-not (Test-Path -LiteralPath (Join-Path $Assets "manifest.json") -PathType Leaf) -or (Test-Path -LiteralPath (Join-Path $Assets "setup-unfinished.txt") -PathType Leaf))) {

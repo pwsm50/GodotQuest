@@ -70,7 +70,7 @@ Do this on the computer that has the project.
 
 1. Double-click `package.cmd`. The first time it downloads two free tools, about 1.2 GB. 🔸
 2. It takes the place of the [login server](reference/login-server.md) from `eq-files/login.json` and stops without that file. Players only get to servers that this login lists.
-3. A folder opens with `CampCheck-Setup-<date>.exe`. Hand it out yourself. Anybody who has it can make an account.
+3. The folder `dist\by-hand` opens with `CampCheck-Setup-<date>.exe`. Hand it out yourself. Anybody who has it can make an account.
 
 [Packaging](reference/packaging.md) explains what is in it.
 
@@ -144,7 +144,7 @@ A ban also stops new accounts from the same internet address. From another one t
 
 ### Updates
 
-Make a new setup file with `package.cmd`, and run it on the server computer and on every player's. It installs over the old one, and keeps characters, settings and prepared files. A running server saves, stops, and starts again by itself when the setup is done. 🔸
+The rented server gets its versions from the control panel, see [releases](reference/releases.md). For a server of your own, make a new setup file with `package.cmd`, and run it on the server computer and on every player's. It installs over the old one, and keeps characters, settings and prepared files. A running server saves, stops, and starts again by itself when the setup is done. 🔸
 
 After an update that changes online play, server and players must all have the new one. If somebody forgets, the game says whether the game or the server is too old.
 

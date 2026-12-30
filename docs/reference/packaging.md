@@ -1,10 +1,13 @@
 # The setup file and the first launch
 
-`package.cmd` makes `dist/CampCheck-Setup-<date>.exe`: the game, the server and the tools that read EverQuest's files. It needs no .NET, Godot or Git on the other computer, installs for one Windows user, and has none of EverQuest's files. [Host a server](../hosting.md) has the steps for hosts and players.
+For the players of the hosted server the [control panel makes it](releases.md), together with the server's update. `package.cmd` makes one by hand from the project folder, for trying it out or for a server of your own: `dist/by-hand/CampCheck-Setup-<date>.exe`.
+
+It has the game, the server and the tools that read EverQuest's files. It needs no .NET, Godot or Git on the other computer, installs for one Windows user, and has none of EverQuest's files. [Host a server](../hosting.md) has the steps for hosts and players.
 
 ## Making it
 
 - `tools/package.ps1` downloads Godot's export templates and NSIS once, with fixed checksums, exports the game with `export_presets.cfg`, publishes the two tools, and runs `tools/setup/setup.nsi`.
+- With `-Login`, `-Day`, `-Commit` and `-Output` it works in a folder without Git, as for a release.
 - It stops when it finds an EverQuest file type in the result.
 - It needs `eq-files/login.json` in the project, the place of the [common login](login-server.md), and stops without it.
 - Files the game reads at run time must be embedded in `CampCheckGodot.csproj` or be Godot resources. The project folder does not exist in the packaged game.

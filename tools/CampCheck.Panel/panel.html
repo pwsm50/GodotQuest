@@ -67,7 +67,7 @@
   .menu > div button:hover { background: #2a2318; color: var(--bright); } .menu > div button.danger { color: var(--bad); }
   ol { padding-left: 22px; line-height: 1.8; } a { color: var(--gold); } code { color: var(--bright); }
   ul.changes { margin: 0; padding: 0; list-style: none; } ul.changes li { padding: 7px 0; border-top: 1px solid var(--line); } ul.changes small { color: var(--dim); margin-right: 12px; }
-  .advice { margin: 16px 0; padding: 14px 18px 2px; background: #2c1712; border: 1px solid #a5533a; border-radius: 9px; } .advice b { display: block; margin-bottom: 4px; color: #f0b49c; font-size: 19px; font-weight: normal; } .advice p { margin: 0 0 12px; color: var(--text); }
+  .advice { margin: 16px 0; padding: 14px 18px 2px; background: #2c1712; border: 1px solid #a5533a; border-radius: 9px; } .advice b { display: block; margin-bottom: 4px; color: #f0b49c; font-size: 19px; font-weight: normal; } .advice p { margin: 0 0 12px; color: var(--text); } .advice.calm { background: #1a1712; border-color: var(--edge); } .advice.calm b { color: var(--gold); }
   .chart { position: relative; padding: 14px 16px 8px; background: var(--card); border: 1px solid var(--line); border-radius: 9px; }
   .chart svg { display: block; width: 100%; } .chart text { fill: var(--dim); font: 13px Georgia, serif; } .chart .mark-bar { fill: #b8873a; } .chart .hit { fill: transparent; outline: none; } .chart .hit:hover + .mark-bar, .chart .hit:focus + .mark-bar { fill: #d9a854; }
   .tip { position: absolute; pointer-events: none; padding: 5px 10px; background: #1f212a; border: 1px solid #5a4a30; border-radius: 7px; font-size: 14px; white-space: nowrap; z-index: 3; } .tip b { color: var(--bright); font-weight: normal; font-size: 16px; } .tip small { display: block; color: var(--dim); font-size: 13px; }
@@ -168,7 +168,7 @@ const when = date => new Date(date).toLocaleString(undefined, { weekday: 'short'
 const long = s => s >= 86400 ? `${Math.floor(s / 86400)} d ${Math.floor(s % 86400 / 3600)} h` : s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.floor(s % 3600 / 60)} min` : `${Math.floor(s / 60)} min`;
 const gb = mb => mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : mb + ' MB';
 const stamp = v => { const m = /^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)-(\w+)$/.exec(v || ''); return m ? { date: new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5])), code: m[6] } : null; };
-const versionText = v => { const s = stamp(v); return s ? when(s.date) : v || 'unknown'; };
+const versionText = v => { const s = stamp(v), known = (now.releases || []).find(r => r.version === v); if (known) return known.number; return s ? when(s.date) : v || 'unknown'; };
 const backupDate = n => { const m = /^server-(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(\d\d)/.exec(n); return new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6])); };
 const waits = { name: 'minutes', label: 'Warn the players and wait. With nobody online it happens at once.', options: [[0, 'Do not wait'], [1, '1 minute'], [2, '2 minutes'], [5, '5 minutes'], [10, '10 minutes'], [15, '15 minutes'], [30, '30 minutes']], value: 5 };
 const reason = { name: 'words', label: 'What to tell them as well (may be left out)', most: 200 };
@@ -187,7 +187,7 @@ function banner() {
   if (job && job.phase !== 'done') {
     const left = job.until ? Math.max(0, Math.round(job.until - Date.now() / 1000)) : 0;
     show = job.phase === 'waiting' ? { text: `${job.text.replace(/ in [^.]*$/, '')} in ${left >= 60 ? Math.floor(left / 60) + ' min ' : ''}${left % 60} s. The players have been told.`, kind: '', button: 'Call it off', click: () => order('cancel') } : { text: job.text + '…', kind: '' };
-  } else if (build.busy) show = { text: (build.server === now.server ? '' : `Update of ${(servers().find(s => s.id === build.server) || {}).name || build.server}: `) + build.text + '…', kind: '', button: 'Call it off', click: () => attempt(() => call('api/update/cancel', true)) };
+  } else if (build.busy) show = { text: (build.server === now.server ? '' : `Release for ${(servers().find(s => s.id === build.server) || {}).name || build.server}: `) + build.text + '…', kind: '', button: 'Call it off', click: () => attempt(() => call('api/release/cancel', true)) };
   else if (shout && shout.until > Date.now()) show = shout;
   else if (now.problem) show = { text: now.problem, kind: 'bad' };
   bar.hidden = !show;
@@ -202,7 +202,7 @@ function banner() {
 // ---------------------------------------------------------------- pages
 const tabs = {
   server: ['Server', serverPage], players: ['Players', playersPage], history: ['Player history', historyPage], accounts: ['Accounts', accountsPage], rights: ['Rights', rightsPage], world: ['World settings', () => hostPage('world')], help: ['Petitions and GMs', () => hostPage('help')],
-  cheats: ['Cheating', () => hostPage('cheats')], backups: ['Backups', backupsPage], updates: ['Game updates', updatesPage], console: ['Command line', consolePage],
+  cheats: ['Cheating', () => hostPage('cheats')], backups: ['Backups', backupsPage], updates: ['Releases', releasesPage], console: ['Command line', consolePage],
   servers: ['All servers', serversPage],
 };
 for (const [id, [name]] of Object.entries(tabs)) $('tabs').append(el('button', { type: 'button', id: 'tab-' + id, textContent: name, click: () => { tab = id; drawn = ''; draw(); } }));
@@ -459,7 +459,7 @@ const ranks = [['None', 'off', 'Ordinary player', ''], ['Guide', 'guide', 'Guide
 function rightsPage() {
   const box = el('div', {}, el('h2', { textContent: 'Rights' }));
   if (!open()) { box.append(el('p', { textContent: closedNote() })); return box; }
-  if (!panel().rights) { box.append(el('p', { textContent: 'This server runs an older game version that does not know this page yet. Update it on the page Game updates.' })); return box; }
+  if (!panel().rights) { box.append(el('p', { textContent: 'This server runs an older game version that does not know this page yet. Make a release on the page Releases.' })); return box; }
   const lower = t => t.toLowerCase(), all = panel().accounts, world = all.some(a => 'worldSettings' in a);
   const has = a => !!(a.debug || a.worldSettings || a.characters.some(c => c.rank && c.rank !== 'None'));
   const right = (a, on, what, verb, text) => el('td', {}, on ? el('span', { className: 'mark', textContent: 'allowed' }) : '', on ? ' ' : '',
@@ -541,30 +541,54 @@ function backupsPage() {
   return box;
 }
 
-function updatesPage() {
-  const look = now.look, box = el('div', {}, el('h2', { textContent: 'Game updates' }));
+const warnFirst = () => ask({ title: 'Do not wait any longer', text: 'The players are warned, then the server restarts with the new version. They need the new setup to come back.', fields: [{ ...waits, label: 'Warn them this long before' }, reason], go: 'Go on' });
+function releasesPage() {
+  const look = now.look, box = el('div', {}, el('h2', { textContent: 'Releases' }));
   if (!look) { box.append(el('p', { textContent: closedNote() })); return box; }
-  box.append(el('p', { textContent: `The server runs the version of ${versionText(look.version)}.` }));
+  const build = now.build && now.build.server === now.server ? now.build : {}, all = now.releases || [], last = all.find(r => r.server === now.server && r.version === look.version);
+  box.append(el('p', { textContent: `The server runs ${last ? last.number : `the version of ${versionText(look.version)}`}.` + (last ? '' : ' No setup for the players was made with it on this computer.') }));
+  if (build.waiting) {
+    const n = build.waiting, names = n.length > 6 ? n.slice(0, 6).join(', ') + ` and ${n.length - 6} more` : n.join(', ');
+    box.append(el('div', { className: 'advice calm' }, el('b', { textContent: 'The release is ready and waits' }),
+      el('p', { textContent: n.length ? `Playing now: ${names}. The server gets the new version as soon as nobody plays.` : 'The server does not say who is playing. This goes on once it does.' }),
+      el('div', { className: 'row' }, btn('Warn them and go on', async () => { const a = await warnFirst(); if (a) attempt(() => call('api/release/go', timed(a))); }), btn('Call it off', () => attempt(() => call('api/release/cancel', true)), 'plain'))));
+  }
+  if (last && last.setup) {
+    const text = el('textarea', { value: last.post, rows: Math.min(14, last.post.split('\n').length + 2), style: 'width:100%', ariaLabel: 'The post for Discord' });
+    box.append(el('h3', { textContent: 'For the players' }), el('p', { textContent: `Give them this one file, whether they are new or have the game already: ${last.setup}` }),
+      last.sent ? el('p', { textContent: 'The download link for the players gives this file too.' }) : el('p', { style: 'color:var(--gold)', textContent: 'The download link for the players still gives the setup from before.' }),
+      el('div', { className: 'row' }, btn('Show the file', () => attempt(() => call('api/release/show', true))), ...(last.sent || busy() ? [] : [btn('Put it behind the link', () => attempt(() => call('api/release/send', true)), 'plain')])),
+      ...(last.post ? [el('p', { style: 'margin:16px 0 6px', textContent: 'The post for Discord:' }), text,
+      btn('Copy the post', () => { text.select(); if (document.execCommand('copy')) say('Copied.'); text.blur(); }, 'plain')] : [el('p', { style: 'color:var(--gold)', textContent: 'There is no post for Discord, because the download address is missing on this computer. Ask Claude for it.' })]));
+  }
   const fetchNews = async () => { news = 'asking'; drawn = ''; draw(); news = await call('api/news').catch(e => ({ problem: e.message })); drawn = ''; draw(); };
+  box.append(el('h3', { textContent: 'New release' }));
+  if (build.good === false && build.text) box.append(el('p', { style: 'color:var(--bad)', textContent: build.text }));
   if (!news) { setTimeout(fetchNews); return box; }
   if (news === 'asking') { box.append(el('p', { textContent: 'Looking on GitHub…' })); return box; }
   if (news.problem) { box.append(el('p', { textContent: news.problem }), btn('Try again', fetchNews)); return box; }
   const same = news.known && !news.changes.length, joins = panel() && news.protocol && news.protocol !== panel().protocol;
-  const update = async () => {
-    const a = await ask({ title: 'Update the server', text: `This computer builds the latest version and sends it to the server. That takes a few minutes, and people can go on playing meanwhile. Then the server restarts.${joins ? ' Players need the new version of the game too, or they cannot join.' : ''} If the new version does not start, the present one comes back by itself.`, fields: [waits, reason], go: 'Update' });
-    if (a) attempt(async () => { await call('api/update', timed(a)); say(''); });
+  const release = async () => {
+    const [small, more, full] = now.numbers, kinds = !more ? [[small, `The first one: ${small}`]] : [[small, `Small changes: ${small}`], [more, `Much new: ${more}`], ...(full ? [[full, `The full release, no longer beta: ${full}`]] : [])];
+    const a = await ask({ title: 'Make a release', fields: [{ name: 'kind', label: 'Version', options: kinds }, { name: 'own', label: 'Or another number', hint: small, most: 24 }], text: `This computer makes the setup for the players and the new version for the server, both the same. That takes several minutes, and everybody can go on playing. Then the server makes a backup and restarts, as soon as nobody plays.${joins ? ' Afterwards the players need the new setup to join.' : ''} If anything goes wrong, all stays as it is.`, go: 'Make it' });
+    if (a) attempt(async () => { await call('api/release', { number: a.own || a.kind }); say(''); });
   };
-  box.append(el('div', { className: 'row' }, btn(same ? 'Build it again' : 'Update', update, same ? 'plain' : ''), btn('Look again', fetchNews, 'plain')));
-  box.querySelectorAll('.do').forEach(b => b.disabled = busy());
-  if (now.build && now.build.server === now.server && now.build.good === false && now.build.text) box.append(el('p', { style: 'color:var(--bad)', textContent: now.build.text }));
-  if (joins) box.append(el('p', { style: 'color:var(--gold)', textContent: 'This update changes online play. Everybody needs the new version of the game to join afterwards.' }));
+  const make = btn(same ? 'Make it again' : 'Make a release', release, same && last && last.setup ? 'plain' : '');
+  make.disabled = busy();
+  box.append(el('div', { className: 'row' }, make, btn('Look again', fetchNews, 'plain')));
+  if (joins && !same) box.append(el('p', { style: 'color:var(--gold)', textContent: 'Everybody needs the new setup to join after this release. Whoever still has the old one is told so in the list of servers.' }));
+  else if (!same) box.append(el('p', { textContent: 'Players can still join with the setup they have, but not everything new will be in their game.' }));
+  if (same) box.append(el('p', { textContent: 'Nothing new on GitHub.' }));
+  else box.append(el('details', { style: 'margin-top:0' }, el('summary', { textContent: news.known ? `Not released yet (${news.changes.length})` : 'Latest changes on GitHub' }), el('ul', { className: 'changes' }, ...news.changes.map(c => el('li', {}, el('small', { textContent: when(c.when) }), c.text)))));
   const older = look.builds.filter(b => b !== look.version);
   if (older.length) {
-    box.append(el('h3', { textContent: 'Versions kept on the server' }));
-    box.append(el('table', {}, ...older.map(b => el('tr', {}, el('td', {}, el('b', { textContent: versionText(b) }), ' ', el('small', { textContent: stamp(b).code })), el('td', { className: 'end' }, btn('Run this one', async () => { const a = await ask({ title: 'Run the version of ' + versionText(b), text: 'Characters stay as they are. A backup is made first.', fields: [waits, reason], go: 'Run it', danger: true }); if (a) order('update', { ...timed(a), version: b }); }, 'plain'))))));
+    const setupOf = b => (all.find(r => r.version === b) || {}).setup;
+    const back = async b => {
+      const setup = setupOf(b), a = await ask({ title: 'Run the version of ' + versionText(b), text: 'Characters stay as they are. A backup is made first. ' + (setup ? `Players may need the setup of that version again: ${setup}` : 'Players with a newer setup may not be able to join, and this computer has no setup of that version.'), fields: [waits, reason], go: 'Run it', danger: true });
+      if (a) order('update', { ...timed(a), version: b });
+    };
+    box.append(el('h3', { textContent: 'Versions kept on the server' }), el('table', {}, ...older.map(b => { const run = btn('Run this one', () => back(b), 'plain'); run.disabled = busy(); return el('tr', {}, el('td', {}, el('b', { textContent: versionText(b) }), ' ', el('small', { textContent: stamp(b).code + (setupOf(b) ? ', with setup' : '') })), el('td', { className: 'end' }, run)); })));
   }
-  box.append(el('h3', { textContent: same ? 'Nothing new on GitHub' : news.known ? `New since then (${news.changes.length})` : 'Latest changes on GitHub' }));
-  if (!same) box.append(el('ul', { className: 'changes' }, ...news.changes.map(c => el('li', {}, el('small', { textContent: when(c.when) }), c.text))));
   return box;
 }
 
@@ -721,9 +745,9 @@ function draw() {
   banner();
   // The page is only drawn again when what it shows has changed, and never under somebody's hands.
   const page = !now.key ? 'key' : tab, host = ['world', 'help', 'cheats', 'console'].includes(tab);
-  const shown = JSON.stringify([page, !!open(), now.server, tab === 'servers' && now.servers, (tab === 'servers' || tab === 'accounts') && now.login && [now.login.servers, now.login.accounts], !!now.login, now.power, busy(), !host && [now.credit, look && [look.service, look.version, look.builds, tab === 'backups' && look.backups, tab === 'server' && [look.machine, p && [p.players.length, p.name, p.greeting, p.zones.length, Math.floor(p.up / 60)]], tab === 'players' && p && p.players, (tab === 'accounts' || tab === 'rights') && p && p.accounts, tab === 'history' && [days, pastAt, Math.floor(Date.now() / 300000)]]], tab === 'updates' && now.build]);
+  const shown = JSON.stringify([page, !!open(), now.server, tab === 'servers' && now.servers, (tab === 'servers' || tab === 'accounts') && now.login && [now.login.servers, now.login.accounts], !!now.login, now.power, busy(), !host && [now.credit, look && [look.service, look.version, look.builds, tab === 'backups' && look.backups, tab === 'server' && [look.machine, p && [p.players.length, p.name, p.greeting, p.zones.length, Math.floor(p.up / 60)]], tab === 'players' && p && p.players, (tab === 'accounts' || tab === 'rights') && p && p.accounts, tab === 'history' && [days, pastAt, Math.floor(Date.now() / 300000)]]], tab === 'updates' && [now.build && [now.build.busy, now.build.good, now.build.waiting, now.build.server], now.releases, now.numbers]]);
   if (shown === drawn) return;
-  const box = $('page'), typing = box.contains(document.activeElement) && ['INPUT', 'SELECT'].includes(document.activeElement.tagName) || box.querySelector('.menu > div');
+  const box = $('page'), typing = box.contains(document.activeElement) && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName) || box.querySelector('.menu > div');
   if (typing && drawn && JSON.parse(drawn)[0] === page && !!open() === JSON.parse(drawn)[1]) return;
   drawn = shown;
   const top = box.dataset.page === page ? box.scrollTop : 0;
@@ -743,10 +767,12 @@ async function refresh() {
     if (now.self && fresh.self.id !== now.self.id) return location.reload();
     if (fresh.self.problem && !(now.self && now.self.problem)) say(fresh.self.problem, 'bad');
     if (now.server && fresh.server !== now.server) forget();
+    const built = now.build && now.build.busy;
     now = { ...fresh };
     write(fresh.log);
     const job = now.look && now.look.job;
     if (job && job.phase === 'done' && job.at !== doneSeen) { if (doneSeen !== '' && job.text) say(job.text, job.ok ? 'good' : 'bad'); doneSeen = job.at; if (job.kind === 'update') news = null; }
+    if (built && !now.build.busy) { say(now.build.text, now.build.good ? 'good' : 'bad'); news = null; }
     else if (!doneSeen && now.look) doneSeen = 'none';
   } catch (e) {
     // The old panel has ended and the new one is not there yet.

@@ -64,6 +64,7 @@ internal sealed partial class GameServer
             rights = true,
             port = _store.Settings.Port,
             protocol = Wire.Protocol,
+            release = GameVersion.Number,
             up = (int)Now,
             memory = self.WorkingSet64 >> 20,
             busy = Math.Round(RoundShare),

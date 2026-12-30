@@ -11,6 +11,7 @@ from pathlib import Path
 # EQ_ROOT and EQ_RUN are for the check on another computer.
 ROOT = Path(os.environ.get("EQ_ROOT", "/srv/eq"))
 RUN = Path(os.environ.get("EQ_RUN", "/run/eq-control"))
+LOGIN_ROOT = Path(os.environ.get("EQ_LOGIN_ROOT", "/srv/eq-login"))
 DATA, BUILDS, BACKUPS = ROOT / "data", ROOT / "builds", ROOT / "backups"
 JOB, LOCK, UNIT, MOST = RUN / "job.json", RUN / "lock", "eq-server", 20000
 VERSION = re.compile(r"\d{8}-\d{4}-[0-9a-f]{7,12}")
@@ -384,6 +385,21 @@ def switch(version):
     link.replace(ROOT / "current")
 
 
+def login_version(version):
+    """The common login of all servers, where it is on this machine, goes along: players and it must understand each other. Whoever plays goes on."""
+    if not (LOGIN_ROOT / "current").is_symlink() or not (ROOT / "hosting/install-login.sh").is_file():
+        return ""
+    if Path(os.readlink(LOGIN_ROOT / "current")).name == version:
+        return ""
+    note(phase="working", text="Updating the login")
+    try:
+        # The script is from the last deployment, never from the panel's build. It goes back to the version before by itself.
+        sh("bash", str(ROOT / "hosting/install-login.sh"), version, "again")
+        return " So does the login."
+    except Problem as problem:
+        return f" The login did not take it and runs its version from before: {str(problem)[-300:]}"
+
+
 def run_version(version, minutes, words):
     before = current()
     warn("The server restarts for an update", minutes, words)
@@ -407,7 +423,7 @@ def run_version(version, minutes, words):
 
 # ---------------------------------------------------------------- jobs, one at a time
 
-def job(kind, minutes=0, words="", name="", what="", version=""):
+def job(kind, minutes=0, words="", name="", what="", version="", login=False):
     if kind == "start":
         start()
         return "The server is open."
@@ -455,7 +471,7 @@ def job(kind, minutes=0, words="", name="", what="", version=""):
     if kind == "update":
         if version not in builds():
             fetch(version)
-        return run_version(version, minutes, words)
+        return run_version(version, minutes, words) + (login_version(version) if login else "")
     raise Problem("There is no such job.")
 
 
@@ -475,6 +491,7 @@ def begin(kind, data):
         more["version"] = str(data.get("version", ""))
         if not VERSION.fullmatch(more["version"]):
             raise Problem("That is not a version.")
+        more["login"] = data.get("login") is True
     if sh("systemctl", "is-active", "eq-job", check=False) in ("active", "activating"):
         raise Problem("The server is still busy with something else.")
     JOB.unlink(missing_ok=True)

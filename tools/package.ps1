@@ -1,9 +1,14 @@
 # Builds the one setup file that players run: the game, .NET, and the programs that read their EverQuest installation.
-# Started by package.cmd, or: run.cmd package. docs/reference/packaging.md
+# The control panel starts it for a release, on a copy of what is on GitHub. By hand: package.cmd, or run.cmd package. docs/reference/packaging.md
 param(
     [Parameter(Mandatory)] [string]$Godot,
     [string]$Output = "",
     [string]$MakeNsis = "",
+    # The place of the common login, when it is not in this folder.
+    [string]$Login = "",
+    # Date and commit for the name and version of the setup, where this folder has no Git.
+    [string]$Day = "",
+    [string]$Commit = "",
     [switch]$KeepFolder
 )
 $ErrorActionPreference = "Stop"
@@ -23,8 +28,8 @@ function Fetch([string]$url, [string]$file) {
 }
 
 # Players only get in through the common login: their build has no private world and takes no addresses (Scripts/App/ProjectCopy.cs).
-$login = Join-Path $root "eq-files\login.json"
-if (-not (Test-Path -LiteralPath $login)) { throw "eq-files\login.json is missing. Without it nobody could log in with this setup. docs/reference/login-server.md says what is in it." }
+if (-not $Login) { $Login = Join-Path $root "eq-files/login.json" }
+if (-not (Test-Path -LiteralPath $Login)) { throw "eq-files\login.json is missing. Without it nobody could log in with this setup. docs/reference/login-server.md says what is in it." }
 
 New-Item -ItemType Directory -Force -Path $Output | Out-Null
 $stage = Join-Path $Output "files"
@@ -52,6 +57,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $templates "windows_release_x86_64.e
 }
 
 # ---- the program that makes the setup file, once
+if (-not $MakeNsis -and -not $onWindows) { $MakeNsis = (Get-Command makensis -ErrorAction Stop).Source }
 if (-not $MakeNsis) {
     $nsis = Join-Path $data "CampCheck\nsis-3.11"
     $MakeNsis = Join-Path $nsis "makensis.exe"
@@ -89,18 +95,18 @@ $zip = [System.IO.Compression.ZipFile]::Open((Join-Path $licenses "quest-scripts
 try { if (-not $zip.GetEntry("LICENSE")) { [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Join-Path $root "Quests/LICENSE"), "LICENSE") | Out-Null } } finally { $zip.Dispose() }
 New-Item -ItemType Directory -Path (Join-Path $stage "host") | Out-Null
 foreach ($file in "Host a server.cmd", "host.ps1") { Copy-Item -LiteralPath (Join-Path $root "tools/setup/$file") -Destination (Join-Path $stage "host") }
-Copy-Item -LiteralPath $login -Destination (Join-Path $stage "login.json")
-$commit = & git -C $root rev-parse --short HEAD
-$day = Get-Date -Format "yyyy-MM-dd-HHmm"
-Set-Content -LiteralPath (Join-Path $stage "version.txt") -Value "$day $commit" -Encoding ASCII
+Copy-Item -LiteralPath $Login -Destination (Join-Path $stage "login.json")
+if (-not $Commit) { $Commit = & git -C $root rev-parse --short HEAD }
+if (-not $Day) { $Day = Get-Date -Format "yyyy-MM-dd-HHmm" }
+Set-Content -LiteralPath (Join-Path $stage "version.txt") -Value "$Day $Commit" -Encoding ASCII
 
 # Nothing of EverQuest may be in what is handed out, whatever lies around in the project.
 $foreign = Get-ChildItem -LiteralPath $stage -Recurse -File | Where-Object { $_.Extension -in ".s3d", ".eqg", ".pfs", ".wld", ".gltf", ".glb", ".dds", ".bmp", ".tga", ".mp3", ".xmi", ".wav" }
 if ($foreign) { throw "These files do not belong in the setup: $($foreign.FullName -join ', ')" }
 
 Step "Making the setup file"
-$setup = Join-Path $Output "CampCheck-Setup-$day.exe"
-& $MakeNsis -V2 "-DSOURCE=$stage" "-DOUTPUT=$setup" "-DVERSION=$day" (Join-Path $root "tools/setup/setup.nsi")
+$setup = Join-Path $Output "CampCheck-Setup-$Day.exe"
+& $MakeNsis -V2 "-DSOURCE=$stage" "-DOUTPUT=$setup" "-DVERSION=$Day" (Join-Path $root "tools/setup/setup.nsi")
 Check "The setup file"
 if (-not $KeepFolder) { Remove-Item -LiteralPath $stage -Recurse -Force }
 # Older ones only fill the disk.

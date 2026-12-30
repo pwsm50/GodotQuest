@@ -1,5 +1,12 @@
 # CampCheck changelog
 
+## Unreleased — New versions
+
+- If your game is too old for a server, the list of servers says **Update needed** and what to do. The new setup file installs over the old game, and your characters stay.
+- Logging out and in again in a zone that you had reached by a port or zone line no longer ends in "The game could not be started".
+- Settings that only a newer version knows are kept when an older one runs in between.
+- For hosts: the page **Releases** of the control panel makes the players' setup file and updates the server to the same version, as soon as nobody plays. See [releases](docs/reference/releases.md).
+
 ## Unreleased — Leaving, answering and news of friends
 
 - Whoever quits the game or closes its window leaves the group and raid at once, as with camping. Only a lost connection keeps the place for 4 minutes.

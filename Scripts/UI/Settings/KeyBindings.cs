@@ -277,6 +277,8 @@ public static class KeyBindings
         Changed?.Invoke();
     }
 
+    internal static bool Knows(string section, string key) => section == Section && Enum.TryParse<GameAction>(key, out _);
+
     internal static void Save(ConfigFile file)
     {
         foreach (var e in All)

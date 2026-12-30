@@ -164,6 +164,8 @@ internal static class TitleArt
         root.AddChild(strip);
         var text = Txt(strip, string.Join("\n", Notice), 0, 0, 100, 100, 21, "ff6257", align: Center, bold: true, wrap: true);
         text.ClipText = false;
+        // Players name it when something is wrong.
+        var version = Txt(root, GameVersion.Text, 0, 0, 500, 32, 21, "b9b3a4");
         void Place()
         {
             float scale = Scale(root.Size), wide = Math.Min(root.Size.X / scale - 60, 2100);
@@ -174,6 +176,8 @@ internal static class TitleArt
             strip.Size = new Vector2(root.Size.X, (high + 28) * scale);
             strip.Position = new Vector2(0, root.Size.Y - strip.Size.Y);
             text.Position = new Vector2((root.Size.X - wide * scale) / 2, 14 * scale);
+            version.Scale = Vector2.One * scale;
+            version.Position = new Vector2(24 * scale, strip.Position.Y - 44 * scale);
         }
         root.Resized += Place;
         root.Ready += Place;

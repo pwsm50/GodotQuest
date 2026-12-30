@@ -295,7 +295,7 @@ internal sealed partial class OnlinePage : Control
         if (KnownServer.Split(where) is not { } place) return;
         var known = KnownServer.Read();
         var server = known.Find(s => s.Where.Equals(where, StringComparison.OrdinalIgnoreCase)) ?? new KnownServer { Address = place.Address, Port = place.Port };
-        string state, account = "";
+        string state, account = "", news = "";
         try
         {
             var (players, certificate) = await OnlineClient.LookAsync(this, server);
@@ -303,8 +303,10 @@ internal sealed partial class OnlinePage : Control
             // The same server as before at another address: the player still has an account there.
             if (Listed(where) == null) account = known.Find(s => s.Certificate == certificate && !s.Common)?.Account ?? "";
         }
-        catch (OnlineException ex) { state = ex.Final ? "Another version" : "Offline"; }
+        catch (OnlineException ex) { (state, news) = (ex.Outdated ? "Update needed" : ex.Final ? "Another version" : "Offline", ex.Outdated ? ex.Message : ""); }
         if (!IsInstanceValid(this) || !IsInsideTree()) return;
+        // Said before anybody presses Play in vain.
+        if (news != "" && _view != View.LogIn && _status.Text == "") Report(news);
         _answers[where] = (state, account);
         if (_chosen == where && _account.Text == "") _account.Text = account;
         ShowServers();

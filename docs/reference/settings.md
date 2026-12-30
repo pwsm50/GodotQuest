@@ -25,6 +25,14 @@ A search text is not a setting: it is empty again in the next zone. Neither is w
 - Files with choices are saved with `SaveSafely`. It writes a new file beside the old one and then swaps them, and keeps the one before as `.bak`. A damaged `settings.cfg` is read from there.
 - `GameSettings.Version` counts changes. A zone that was loaded ahead with an older one is loaded again.
 
+## Two versions at once
+
+On the host's computer a [released game](releases.md) and a newer one share these files, and players go from one version to the next. So:
+
+- A file is never written anew from what this version knows. `KeptChoices` and the window places read the file before they change their lines, `settings.cfg` and the layout use `KeepUnknown`. A setting that is left out on purpose, because it has its first value, goes into the list `left` in `GameSettings.SaveView`, or it would come back.
+- Never give an existing key another meaning or type. Take a new name, and read the old one where the new one is missing.
+- A new value in a list of choices is read by an older game as its nearest one.
+
 ## What went wrong before
 
 Until 29 December 2026 each zone read `settings.cfg` anew. The help window of a zone that was loaded ahead and then dropped went on listening for changed keys. Reading the keys called it, it was gone, and the error ended the reading there. The 21 settings that come after the keys, turn radius among them, fell back to their first values, and the next change of any setting saved them like that.

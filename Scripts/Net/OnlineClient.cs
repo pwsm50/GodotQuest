@@ -325,8 +325,11 @@ internal sealed partial class OnlineClient : Node
             _login = r.BaseStream.Position < r.BaseStream.Length ? r.ReadShort() : "";
         }
         else
-            throw new OnlineException(protocol > Wire.Protocol ? "This game is older than the server. " + (EqTools.Packaged ? "Ask the host for the newest zip." : "Close it and start it with play.cmd to update.")
-                : "The server is older than this game. " + (EqTools.Packaged ? "The host has to update it with the newest zip." : "It has to be restarted with server.cmd to update."), final: true);
+            throw new OnlineException(protocol > Wire.Protocol
+                ? EqTools.Packaged ? $"This server needs a newer version of CampCheck than {GameVersion.Text}. Get the new setup file from whoever gave you the game, and run it. Your characters stay."
+                    : "The server is newer than this game. Close the game and start play.cmd again."
+                : EqTools.Packaged ? "This server still runs an older version of CampCheck than yours. Its host has to update it."
+                    : "The server still runs the version of the last release. Close the game and start play.cmd without -Private: it brings the fitting version.", final: true) { Outdated = protocol > Wire.Protocol };
         _trouble = "The connection to the server was lost.";
         return sent;
     }
@@ -712,6 +715,8 @@ internal sealed class OnlineException(string message, bool final = false) : Exce
 {
     /// <summary>The server has said no, so trying again does not help.</summary>
     internal bool Final => final;
+    /// <summary>This game is too old for the server.</summary>
+    internal bool Outdated { get; init; }
     /// <summary>A server with another certificate than the remembered one.</summary>
     internal bool Another { get; init; }
     /// <summary>The server lets nobody make an account without its password.</summary>
