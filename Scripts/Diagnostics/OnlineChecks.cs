@@ -68,7 +68,7 @@ internal static class OnlineChecks
             foreach (string name in start.Environment.Keys.Where(k => k.StartsWith("CAMP_CHECK_")).ToList()) start.Environment.Remove(name);
             start.Environment["CAMPCHECK_USER_FOLDER"] = Path.Combine(folder.FullName, "server-user");
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "copies" or "raids") start.Environment["CAMPCHECK_COPY_SECONDS"] = "12";
-            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "storms") start.Environment["CAMPCHECK_CLOCK_AHEAD"] = StormChecks.UntilStorm("gfaydark").ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "storms") start.Environment["CAMPCHECK_CLOCK_AHEAD"] = StormChecks.UntilStorm("gfaydark", "butcher").ToString(System.Globalization.CultureInfo.InvariantCulture);
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "raids") start.Environment["CAMPCHECK_VISIT_SECONDS"] = OS.GetEnvironment("CAMP_CHECK_COPIES") != "" ? "9999" : RaidGroupChecks.VisitSeconds.ToString();
             server = Process.Start(start)!;
             void Hear(object _, DataReceivedEventArgs line)
@@ -190,6 +190,11 @@ internal static class OnlineChecks
             {
                 Tell("expansions kunark"); // the Burning Woods, Chardok, Firiona Vie and the City of Mist are closed on a new server
                 await Until(() => friend.Expansion == Expansions.Kunark, "word of the opened expansion", 10);
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "tomb")
+            {
+                Tell("expansions velious");
+                await Until(() => friend.Expansion == Expansions.Velious, "word of the opened expansion", 10);
             }
 
             // The first player's character is made on the server.
@@ -442,6 +447,18 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "temple")
             {
                 Check(await TempleChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "the slime and the orb of Cazic-Thule work on a server");
+                Check(game.OtherPlayers.Any(), "with another player in the zone");
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "tomb")
+            {
+                await Until(() => game.HasCreatures, "the server's creatures", 30);
+                Check(await TombChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait), npc =>
+                {
+                    // The other player does it, so this game only hears of it.
+                    friend.Move(Now(new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ), AvatarAnimState.Idle));
+                    friend.Tell(Msg.Hit, w => { w.Write(npc.Number); w.Write(5_000_000); w.Write(false); w.Write(false); w.Write(false); });
+                }), "the magic of the Sleeper's Tomb looks the same on a server");
                 Check(game.OtherPlayers.Any(), "with another player in the zone");
                 return failures == 0;
             }

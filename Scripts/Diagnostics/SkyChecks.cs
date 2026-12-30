@@ -27,7 +27,7 @@ internal static class SkyChecks
         GameClock.Fixed = fixedBefore;
         Check(GameplaySession.ParseHour("9 pm") == 21 && GameplaySession.ParseHour("12am") == 0 && GameplaySession.ParseHour("6:30") == 6.5 && GameplaySession.ParseHour("25") == null, "hours are read");
 
-        var missing = ZoneExits.Zones.Except(ZoneMood.Zones).ToArray();
+        var missing = ZoneExits.Zones.Where(z => !ZoneMood.Zones.Contains(Shared.JoinedZones.Like(z))).ToArray();
         Check(missing.Length == 0, $"every zone has a sky {string.Join(' ', missing)}");
         Check(ZoneMood.Of("unrest").Hour == 0 && ZoneMood.Of("fearplane") is { Hour: 0, Sky: 5 } && ZoneMood.Of("gfaydark").Light < 1, "Unrest and Fear are always night, Greater Faydark is darker");
         var mist = ZoneMood.Of("citymist");
