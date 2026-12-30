@@ -17,15 +17,21 @@ public static class RestoredZones
         "growthplane", "wakening", "mischiefplane", "eastwastes", "greatdivide", "iceclad", "templeveeshan", "westwastes",
     };
 
+    /// <summary>Zones that were read correctly, but where EverQuest left trees in the air. They are only converted again. See the converter's HangingTrees.</summary>
+    private static readonly HashSet<string> Cleared = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "eastkarana", "gfaydark", "hohonora", "innothule", "jaggedpine", "kithicor", "lfaydark", "nektulos", "northkarana", "oot", "qey2hh1", "rathemtn", "southkarana", "sro",
+    };
+
     /// <summary>What zone.json has to say for the objects of a zone to be up to date.</summary>
-    public static int VersionOf(string zone) => Zones.Contains(zone) ? Version : 0;
+    public static int VersionOf(string zone) => Zones.Contains(zone) || Cleared.Contains(zone) ? Version : 0;
 
     /// <summary>The extractor leaves this beside every zone that it writes.</summary>
     public const string Mark = "bones.txt";
 
     /// <summary>Whether an extracted zone still has its objects taken apart.</summary>
     public static bool IsOld(string zone, string gltf)
-        => VersionOf(zone) > 0 && !(File.Exists(MarkOf(gltf)) && int.TryParse(File.ReadAllText(MarkOf(gltf)), out int made) && made >= Version);
+        => Zones.Contains(zone) && !(File.Exists(MarkOf(gltf)) && int.TryParse(File.ReadAllText(MarkOf(gltf)), out int made) && made >= Version);
 
     /// <summary>For the extractor, once a zone is complete.</summary>
     public static void SetMark(string gltf) => File.WriteAllText(MarkOf(gltf), Version.ToString());

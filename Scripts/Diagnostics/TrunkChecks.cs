@@ -47,6 +47,14 @@ internal static class TrunkChecks
                 bool good = first.AsSpan().SequenceEqual(again) && blocked >= tried * .97f && !inside.Any(n => n.Def.RoamPathId == null && world.TrunkAt(new Vector3(n.WorldX, n.WorldY, n.WorldZ)) is { } trunk && trunk.Low < n.WorldY + .5f);
                 ok &= good;
                 GD.Print($"TRUNKS {zone} {(good ? "ok" : "ISSUE")}: {world.Trunks.Length} things solid ({world.Trunks.Count(t => t.Radius > 0)} trees), {meta.Collision.Triangles:N0} + {first.Length / 9 - meta.Collision.Triangles:N0} triangles, {blocked} of {tried} stop a ray, {hanging} hang above the head, found in {search:0} ms, read in {read:0} ms; {game.Content.Npcs.Count} creatures, {inside.Count} in a trunk ({string.Join(", ", inside.Take(4).Select(n => n.Def.Name + (n.Def.RoamPathId != null ? " on its route" : "")))}); 30 m in sight {Sight(world):P0}");
+                if (OS.GetEnvironment("CAMP_CHECK_TRUNKS_LIST") == "1")
+                    foreach (var n in inside)
+                    {
+                        Vector3 at = new(n.WorldX, n.WorldY, n.WorldZ), up = Vector3.Up;
+                        var trunk = world.TrunkAt(at)!.Value;
+                        var free = Enumerable.Range(0, 16).Select(i => { var to = new Vector3(MathF.Cos(i * MathF.Tau / 16), 0, MathF.Sin(i * MathF.Tau / 16)); return Hits(world, at + up, at + up + to * (trunk.Radius * 2 + 2)) ? 'x' : '-'; });
+                        GD.Print($"TRUNKS      {n.Def.Name} at {at}, roams {n.Def.RoamRadius}, {trunk}, away {new Vector2(at.X, at.Z).DistanceTo(trunk.Middle):0.0}, ways out {new string([.. free])}, put {world.OutOfTrunk(at)}, floor {world.ClosestFloor(at.X, at.Z, at.Y, 3f, float.NaN)}");
+                    }
             }
             catch (Exception e) { GD.Print($"TRUNKS {zone} ISSUE {e}"); ok = false; }
             finally { space.QueueFree(); folder.Delete(true); }
