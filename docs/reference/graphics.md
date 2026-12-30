@@ -71,7 +71,7 @@ Graphics card time per frame on 2026-12-28 (RTX 3070 Laptop, 3440x1440), in six 
 
 ## Rules for new code
 
-- Drawing has a thread of its own (`driver/threads/thread_model=2`, experimental in Godot 4.8). `play.cmd -OneThread` starts without it, `--render-thread safe` does the same for a check. On Neptune it took The Wilds of Faydwer from 65 to 100 fps.
+- Drawing can have a thread of its own (`driver/threads/thread_model=2`, experimental in Godot 4.8). It is off: with it the game froze once and crashed once while a zone loaded. `play.cmd -DrawThread` starts with it, `--render-thread separate` does the same for a check. On Neptune it took The Wilds of Faydwer from 65 to 100 fps.
 - Never ask the renderer anything during play (`RenderingServer.…Get…`, `InstancesCull…`, `SurfaceGetArrays`, pictures of viewports). Each question waits until the other thread has finished its picture. Godot warns with "causing RenderingServer synchronizations" when that happens in several frames in a row. Shapes of models come from `BodyShape`.
 - A new effect gets a field in `WorldEffects`, a control in `EscapeMenuUI.Graphics.cs`, a line in load and save of `GameSettings`, and a place in the presets.
 - Settings are saved only where they differ from High, so a better default reaches everybody who chose nothing.
