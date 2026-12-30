@@ -94,7 +94,7 @@ internal sealed class Workshop
             .DistinctBy(r=>r.Id);
 
     internal static Dictionary<string,int> Counts(CharacterState actor) =>
-        actor.Inventory.Root.Contents().Where(i=>!i.Contents().Any()).GroupBy(i=>i.Id)
+        actor.Inventory.Stock.Where(i=>!i.Contents().Any()).GroupBy(i=>i.Id)
             .ToDictionary(g=>g.Key,g=>g.Sum(i=>i.Count));
 
     internal static bool Ready(Recipe r,Dictionary<string,int> have) =>
@@ -131,7 +131,7 @@ internal sealed class Workshop
             needs[id]=needs.GetValueOrDefault(id)+count;
         }
         var picks=new List<(InventoryItem Bag,int Slot,int Count)>();
-        var bags=pack.Root.Contents().Where(i=>i.Slots.Length>0).Prepend(pack.Root).ToArray();
+        var bags=pack.Root.Contents().Where(i=>i.Slots.Length>0).Prepend(pack.Root).Append(pack.KeyRing).ToArray();
         string? kit=bench.BagId>0 ? DroppedItems.FindId(bench.BagId) : null;
         var holder=bags.FirstOrDefault(i=>i.Id==kit && (!r.Replace || !i.Contents().Any()));
         if(kit!=null && holder==null) return new(false,"Empty the consumed kit first.");

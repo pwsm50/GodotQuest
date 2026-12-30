@@ -50,6 +50,7 @@ public partial class CharacterSheetUI : CanvasLayer
     private readonly string _city;
     private readonly Button _close;
     private readonly Button[] _windows;
+    private readonly Button _keys;
     private readonly Dictionary<EquipSlot, Button> _gear = new();
     private readonly Dictionary<EquipSlot, (string? Id, TextureRect Icon)> _worn = new();
     private readonly Dictionary<EquipSlot, StackBadge> _wornCounts = new();
@@ -106,6 +107,9 @@ public partial class CharacterSheetUI : CanvasLayer
     internal Label IdentityForTest => _identity;
     internal IReadOnlyList<Button> WindowButtonsForTest => _windows;
     internal Button CloseForTest => _close;
+    internal Button KeyringForTest => _keys;
+    /// <summary>EverQuest's picture of an ordinary key, or the drawn one without its icons.</summary>
+    internal static string KeyPicture => ItemSymbol(ItemDatabase.Get(DroppedItems.IdOf(20600))!).Item1;
     internal IEnumerable<string> RowKeysForTest => _values.Keys;
     internal IEnumerable<Control> RowsForTest => _values.Values.Select(v => v.row);
 
@@ -123,17 +127,17 @@ public partial class CharacterSheetUI : CanvasLayer
         Corners(p, Wide, High);
         Txt(p, character.Name, 184, 42, 572, 60, 40, Gold, true, Center);
         _identity = Txt(p, "", 184, 100, 572, 72, 22, Muted, align: Center);
-        Box(p, 194, 404, 552, 552, "0a0d13", "29231c", 276);
+        Box(p, 194, 366, 552, 552, "0a0d13", "29231c", 276);
         _doll = new CharacterDollView { CustomMinimumSize = Vector2.Zero };
         _doll.SetAutoRotate(false);
-        At(p, _doll, 180, 186, 580, 1002);
+        At(p, _doll, 180, 186, 580, 926);
         // Both columns end level with the panel of numbers beside them.
         for (int i = 0; i < LeftSlots.Length; i++)
-            AddSlot(LeftSlots[i], 58, 48 + i * 1190 / (LeftSlots.Length - 1));
+            AddSlot(LeftSlots[i], 58, 48 + i * 1114 / (LeftSlots.Length - 1));
         for (int i = 0; i < RightSlots.Length; i++)
-            AddSlot(RightSlots[i], 774, 48 + i * 1190 / (RightSlots.Length - 1));
+            AddSlot(RightSlots[i], 774, 48 + i * 1114 / (RightSlots.Length - 1));
         for (int i = 0; i < LowerSlots.Length; i++)
-            AddSlot(LowerSlots[i], 200 + i * 144, 1238);
+            AddSlot(LowerSlots[i], 200 + i * 144, 1162);
 
         void AddSlot(EquipSlot slot, int x, int y)
         {
@@ -150,10 +154,11 @@ public partial class CharacterSheetUI : CanvasLayer
             if (slot == EquipSlot.Head) AddHelmetLight(p, x + 108, y + 54);
             BindGear(b, slot);
         }
-        Box(p, 930, 48, 856, 1298);
-        Section(p, "Vitals", 964, 144, 374); Section(p, "Resists", 1378, 144, 374);
-        Section(p, "Attributes", 964, 440, 374);
-        const int step = 58, defense = 498;
+        Box(p, 930, 48, 856, 1222);
+        // The second heading leaves room for the button that closes the window.
+        Section(p, "Vitals", 964, 68, 374); Section(p, "Resists", 1378, 68, 300);
+        Section(p, "Attributes", 964, 364, 374);
+        const int step = 58, defense = 422;
         Section(p, "Defense", 1378, defense, 374);
         BuildInventory(p);
         var lines = character.GetAttributeLines();
@@ -170,13 +175,20 @@ public partial class CharacterSheetUI : CanvasLayer
                 y += step;
             }
         }
-        Column(964, 190, ["HP", "END", "RUN_SPEED", "MANA"]);
-        Column(964, 488, ["STR", "STA", "AGI", "DEX", "WIS", "INT", "CHA"]);
-        Column(1378, 190, ["SV_MAGIC", "SV_FIRE", "SV_COLD", "SV_DISEASE", "SV_POISON"], step);
+        Column(964, 114, ["HP", "END", "RUN_SPEED", "MANA"]);
+        Column(964, 412, ["STR", "STA", "AGI", "DEX", "WIS", "INT", "CHA"]);
+        Column(1378, 114, ["SV_MAGIC", "SV_FIRE", "SV_COLD", "SV_DISEASE", "SV_POISON"], step);
         Column(1378, defense + 48, ["AC", "ATK", "HASTE", "WEIGHT", "FOOD", "DRINK"], step);
         (string Name, Action Open)[] windows = [("Skills", () => OpenSkills?.Invoke()), ("Loot", () => OpenLoot?.Invoke()), ("Book", () => OpenBook?.Invoke()), ("Journal", () => OpenJournal?.Invoke()), ("Lockouts", () => OpenLockouts?.Invoke()), ("Factions", () => OpenFactions?.Invoke())];
-        _windows = [.. windows.Select((w, i) => Btn(p, w.Name, 964 + i * 120, 68, 114, 54, w.Open, size: 21))];
-        _close = Btn(p, "×", 1694, 66, 58, 58, Close, size: 32);
+        // The footer is as wide as the window, whatever is in it. The key at its end has the height of the row as its width.
+        const int foot = 1286, footHigh = 60, from = 58, to = 1786, gap = 10;
+        int keyAt = to - footHigh;
+        float each = (keyAt - from) / (float)windows.Length;
+        _windows = [.. windows.Select((w, i) => Btn(p, w.Name, from + (int)(i * each), foot, (int)((i + 1) * each) - (int)(i * each) - gap, footHigh, w.Open, size: 24))];
+        _keys = Btn(p, "", keyAt, foot, footHigh, footHigh, () => OpenKeyring?.Invoke());
+        Icon(_keys, KeyPicture, 4, 4, footHigh - 8);
+        HoverCard.Attach(_keys, () => [Card.Hint("Keyring")]);
+        _close = Btn(p, "×", 1704, 56, 52, 52, Close, size: 32);
         _character.Changed += OnCharacterChanged;
         Refresh();
         SetOpen(false);

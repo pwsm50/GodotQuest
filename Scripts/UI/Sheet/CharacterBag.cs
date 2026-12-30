@@ -61,6 +61,9 @@ public partial class CharacterSheetUI
     internal event Action? OpenSkills;
     internal event Action? OpenLockouts;
     internal event Action? OpenFactions;
+    internal event Action? OpenKeyring;
+    /// <summary>Tells of keys that have come on the keyring.</summary>
+    internal event Action<IReadOnlyList<string>>? KeysHung;
     internal event Action<string>? Notice;
     public Func<int>? Coins { get; set; }
     private Button _delete=null!;
@@ -88,22 +91,22 @@ public partial class CharacterSheetUI
     internal string? CarriedId=>_carried?.Id;
 
     internal static (string,int) ItemSymbol(ItemDef item)=>GameIcons.Item(item.Id) is {} icon ? (icon,0) :
-        item.Kind==ItemKind.Other ? (item.Id,item.BagSlots>0?2:4) : Symbol(item.Slot);
+        item.Kind==ItemKind.Other ? (Keyring.IsKey(item.Id) ? "key" : item.Id,item.BagSlots>0?2:4) : Symbol(item.Slot);
 
     private void BuildInventory(Control p)
     {
         AddChild(_prompt);
         AddChild(_coinPrompt);
-        Txt(p,"INVENTORY",964,928,340,56,30,Gold,true);
-        _money=Txt(p,"",1306,928,442,56,25,Gold,align:Right);
+        Txt(p,"INVENTORY",964,852,340,56,30,Gold,true);
+        _money=Txt(p,"",1306,852,442,56,25,Gold,align:Right);
         TakeCoinsFrom(_money,false);
         HoverCard.Attach(_money,()=>IsCarrying ? [] : CampCheck.UI.Coins.Weights(Coins?.Invoke()??0));
-        Rule(p,964,988,788);
-        _delete=Btn(p,"Destroy",1632,998,112,56,DeleteCarried,size:21);
+        Rule(p,964,912,788);
+        _delete=Btn(p,"Destroy",1632,922,112,56,DeleteCarried,size:21);
         ItemDrag.Source(_delete,()=>null,item=>ThrownAway?.Invoke(item,Input.IsKeyPressed(Key.Shift) ? 1 : 0));
-        _waiting=Txt(p,"",964,994,640,58,20,Muted);
+        _waiting=Txt(p,"",964,918,640,58,20,Muted);
         for(int i=0;i<_cells.Length;i++)
-            _cells[i]=MakeCell(p,964+i%6*132,1064+i/6*144,128,()=>_character.Inventory.Root,i);
+            _cells[i]=MakeCell(p,964+i%6*132,988+i/6*144,128,()=>_character.Inventory.Root,i);
     }
 
     internal ItemCell MakeCell(Control parent,int x,int y,int height,Func<InventoryItem> bag,int i)
@@ -175,6 +178,7 @@ public partial class CharacterSheetUI
     private string Refusal(DraggedItem item,InventoryItem to)=>
         _character.Inventory.LeavesOwner(to) && ItemDatabase.Get(item.Id) is {IsNoDrop:true} bound ?
             $"{bound.Name} is No Drop and cannot be {(_character.Inventory.InOffer(to) ? "traded" : "shared")}."
+        : to.Id==Keyring.RingId ? "Only keys go on the keyring."
         : _character.Inventory.IsInner(to) ? InnerBag
         : !Inventory.Takes(to,item.Id) ? $"{ItemDatabase.Get(item.Id)!.Name} is too large for {ItemDatabase.Get(to.Id)!.Name}."
         : ItemDatabase.Get(item.Id) is {BagSlots:>0} bag && (to.Id!="" || _character.Inventory.InOffer(to)) ?
@@ -555,6 +559,12 @@ public partial class CharacterSheetUI
         if(_carriedStack!=null && (_source!.Slots[_index]!=_carriedStack || !_character.Inventory.Holds(_source)) ||
             _carriedGear is {} slot && _character.GetEquippedItem(slot)?.Id!=_carried?.Id || InHand && _carriedStack!.Count!=_pictured) LetGo();
         CarryLifted();
+        if(KeysHung!=null && _character.Inventory.NewKeys is {Count:>0} hung)
+        {
+            string[] news=[..hung];
+            hung.Clear();
+            KeysHung(news);
+        }
         int extra=_character.Inventory.Waiting;
         _waiting.Text=extra>0 ? $"{extra} items waiting for space" : "";
         foreach(var cell in _cells) cell.Update(IsCarried(cell));

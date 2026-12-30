@@ -198,7 +198,7 @@ public partial class GameplaySession
     /// <summary>Something from the ground comes up on the pointer. When that has something already, it goes into the bags.</summary>
     private void LiftUp(InventoryItem what)
     {
-        if (Sheet.IsCarrying || !Character.Inventory.Lift(what)) Character.Inventory.Receive(what);
+        if (Sheet.IsCarrying || Keyring.IsKey(what.Id) || !Character.Inventory.Lift(what)) Character.Inventory.Receive(what);
         Sheet.UpdateBag();
         Journal.Refresh();
         WorldChanged?.Invoke();

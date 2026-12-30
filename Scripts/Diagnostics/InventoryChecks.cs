@@ -18,6 +18,7 @@ internal static class InventoryChecks
         if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="hoverall") { await HoverChecks.Every(game,Check,1); return; }
         if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="hotbars") { await HotbarKeyChecks.Run(game,Check,capture); GD.Print("INV passed"); return; }
         if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="hover") { await HoverChecks.Run(game,Check,capture); return; }
+        if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="keys") { await KeyringChecks.Run(game,Check,capture); GD.Print("INV passed"); return; }
         await SlotPictureChecks.Run(game,Check,capture);
         if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="slots") { GD.Print("INV passed"); return; }
         await CoinChecks.Run(game,Check,capture);

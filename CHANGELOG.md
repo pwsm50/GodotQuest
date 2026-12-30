@@ -1,5 +1,13 @@
 # EverQuest changelog
 
+## Unreleased — Keyring
+
+- Keys have a keyring of their own and take no place in the bags. Whatever opens a door, a zone or a teleporter goes there by itself, from loot, quests, trades and the ground. Keys that a character has now move there from the bags and the bank.
+- The key at the lower right of the character sheet opens it. A key can be picked up from there to give, trade, drop or destroy it.
+- The dead keep their keyring. See [the keyring](docs/reference/keyring.md).
+- The buttons of the character sheet stand in a footer as wide as the window.
+- Servers and games have to be updated together.
+
 ## Unreleased — Later guards are guards
 
 - Thirteen guards who come to older zones with Kunark, Velious or Luclin were treated as ordinary creatures. They now behave like all others: they protect their post, bards' area songs pass over them while they are at peace, and the bestiary lists them as guards. They are six guards in the Commonlands, three in the Qeynos Hills, Shilster in North Karana, Gregor in West Karana, Trooper Vaurk in the Lake of Ill Omen and Clockwork VIIX in Ak'Anon. See [guards](docs/reference/guards.md#guards-who-came-later).

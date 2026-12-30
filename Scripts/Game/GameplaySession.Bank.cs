@@ -10,6 +10,7 @@ namespace CampCheck;
 public partial class GameplaySession
 {
     internal BankWindow Bank { get; private set; } = null!;
+    internal KeyringWindow Keys { get; private set; } = null!;
     private SpawnedNpc? _banker;
 
     internal Godot.Vector3 SpotForTest { get => _world.Player!.GlobalPosition; set => _world.Player!.TeleportTo(value); }
@@ -17,6 +18,9 @@ public partial class GameplaySession
     private void WireBank()
     {
         AddWindow(Bank);
+        AddWindow(Keys);
+        Sheet.OpenKeyring += Keys.Toggle;
+        Sheet.KeysHung += keys => Say(ChatKind.Loot, keys.Count == 1 ? $"{ItemDatabase.Get(keys[0])!.Name} is now on your keyring." : $"{keys.Count} keys are now on your keyring.");
         Bank.Moved += MoveCoins;
         Sheet.CoinsBanked += MoveCoins;
         Bank.Closed += CloseBank;
