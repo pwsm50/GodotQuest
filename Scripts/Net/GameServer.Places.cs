@@ -64,13 +64,13 @@ internal sealed partial class GameServer
         string[] words = arg.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         // Somebody who is playing may not have been saved yet.
         var account = words.Length == 0 ? null : _guests.Values.FirstOrDefault(g => g.Look?.Name.Equals(words[0], StringComparison.OrdinalIgnoreCase) == true)?.Account ?? _store.Owner(words[0]);
-        if (account == null) { GD.Print("Use: ban <account or character> [reason]"); return; }
+        if (account == null) { Print("Use: ban <account or character> [reason]"); return; }
         string reason = Plainly(words.ElementAtOrDefault(1) ?? "");
         _store.Ban(account, true, reason.Length > 200 ? reason[..200] : reason);
         foreach (var g in _guests.Values.Where(g => g.Account == account).ToList()) Close(g, BanText(account));
         if (_held.TryGetValue(account.Name, out var place)) _held[account.Name] = place with { Until = 0 };
         NoteDeed(null, "bans", account, words[0], reason);
         ShowAlike(account);
-        GD.Print("They cannot make a new account from the same address either. From another one they still can.\nTo make that harder, type serverpassword and a password that they do not know. Existing players do not need it.");
+        Print("They cannot make a new account from the same address either. From another one they still can.\nTo make that harder, type serverpassword and a password that they do not know. Existing players do not need it.");
     }
 }

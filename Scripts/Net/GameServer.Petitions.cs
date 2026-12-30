@@ -227,6 +227,6 @@ internal sealed partial class GameServer
         _fromPage = true;
         try { run(words, said.Add); } finally { _fromPage = false; }
         _pageSaid = said.FirstOrDefault() ?? "";
-        foreach (string line in said) GD.Print(line);
+        foreach (string line in said) Print(line);
     });
 }

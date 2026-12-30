@@ -1,0 +1,12 @@
+[Unit]
+Description=Cap on outgoing traffic, the only thing that a flood could make expensive
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'tc qdisc replace dev $(ip -o route show default | awk "{print \\$5; exit}") root tbf rate 20mbit burst 256k latency 200ms'
+
+[Install]
+WantedBy=multi-user.target
