@@ -187,7 +187,7 @@ internal static class ZoneLineChecks
             // Debug mode knows every spell and never fizzles.
             game.Escape.SetDebugEnabled(true);
             game.SetAllAbilities(true);
-            foreach (var (id, to) in new[] { ("wizard_common_gate", "commons"), ("cleric_gate", "gfaydark") })
+            foreach (var (id, to) in new[] { ("wizard_common_gate", "commonlands"), ("cleric_gate", "gfaydark") })
             {
                 asked = null;
                 bool began = game.Combat.TryUseAbility(id);

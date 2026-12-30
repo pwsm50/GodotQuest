@@ -113,8 +113,8 @@ internal sealed class ZoneRegions
         // to keep the heading.
         float? Read(string name, float keep) => line.GetProperty(name) is { ValueKind: JsonValueKind.Number } v && v.GetSingle() < keep ? v.GetSingle() : null;
         string to = line.GetProperty("zone").GetString() ?? "";
-        return new Line(-1, ZoneExits.Knows(to) ? new ZoneExit(to, Read("y", 900000), Read("x", 900000), Read("z", 900000), Read("heading", 512),
-            line.TryGetProperty("shiftX", out var x) ? x.GetSingle() : 0f, line.TryGetProperty("shiftY", out var y) ? y.GetSingle() : 0f) : null);
+        return new Line(-1, ZoneExits.Knows(to) ? ZoneExits.Now(new ZoneExit(to, Read("y", 900000), Read("x", 900000), Read("z", 900000), Read("heading", 512),
+            line.TryGetProperty("shiftX", out var x) ? x.GetSingle() : 0f, line.TryGetProperty("shiftY", out var y) ? y.GetSingle() : 0f)) : null);
     }
 
     /// <summary>Whether a point is in water, slime or lava.</summary>

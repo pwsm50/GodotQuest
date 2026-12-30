@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using CampCheck.Game.Content;
+using CampCheck.Shared;
 
 namespace CampCheck.Game.Quests;
 
@@ -46,6 +47,8 @@ internal static partial class ScriptArrivals
         var found = new Dictionary<int, ScriptArrival>();
         foreach (string file in QuestScripts.In(zone).Order(StringComparer.Ordinal))
         {
+            // Scripts in a part of a joined zone have that part's coordinates.
+            var moved = JoinedZones.Find(zone)?.Part(file[..file.IndexOf('/')]);
             string text = Comment().Replace(QuestScripts.Read(file)!, "");
             var starts = Function().Matches(text);
             var parts = new List<Part> { new("", text[..(starts.Count > 0 ? starts[0].Index : text.Length)], []) };
@@ -111,7 +114,7 @@ internal static partial class ScriptArrivals
                         foreach (string cause in causes) Add(arrival, cause);
                         if (args.Count >= 6 && Number(args[3]) is { } x && Number(args[4]) is { } y && Number(args[5]) is { } z)
                         {
-                            if ((x != 0 || y != 0) && !arrival.Spots.Contains((x, y, z))) arrival.Spots.Add((x, y, z));
+                            if ((x != 0 || y != 0) && (x + (moved?.ShiftX ?? 0), y + (moved?.ShiftY ?? 0), z) is var at && !arrival.Spots.Contains(at)) arrival.Spots.Add(at);
                         }
                         else if (args.Count >= 6 && args[3].Contains("self:GetX")) Add(arrival, own != null ? $"It appears where {own} is." : "It appears beside whoever brings it.");
                     }

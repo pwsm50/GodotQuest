@@ -82,7 +82,7 @@ internal static class AssetList
             {
                 var index = EqAssetsIndex.Load(ready);
                 var zones = prepared.Select(r => System.Text.RegularExpressions.Regex.Match(r.Path, @"/([^/]+)/zone/\1\.gltf$")).Where(m => m.Success).Select(m => m.Groups[1].Value).Distinct().ToList();
-                var gone = zones.Where(z => !index.Zones.TryGetValue(z, out var there) || !File.Exists(there.FileFull)).ToList();
+                var gone = zones.Where(z => !(index.Zones.TryGetValue(z, out var there) || index.Ingredients.TryGetValue(z, out there)) || !File.Exists(there.FileFull)).ToList();
                 expected += zones.Count; missing += gone.Count;
                 lines.Add($"These files were made ready again and differ in small ways, so only the zones are compared: {zones.Count - gone.Count} of {zones.Count} are here.");
                 lines.AddRange(gone.Select(z => $"MISSING    zone {UI.ZoneNames.Of(z)} ({z})"));

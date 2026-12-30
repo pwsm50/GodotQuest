@@ -989,8 +989,8 @@ public partial class GameplaySession
         }
         private SpellDestination Destination(string code, EqPlace to)
         {
-            // Scripts of a joined zone still name the part and its coordinates.
-            if (JoinedZones.Find(Zone)?.Part(code) is { } part) (code, to) = (Zone, to with { X = to.X + part.ShiftX, Y = to.Y + part.ShiftY });
+            // Scripts still name the parts of a joined zone, with their coordinates.
+            if (JoinedZones.Around(code) is { } now) (code, to) = (now.Zone.Code, to with { X = to.X + now.Part.ShiftX, Y = to.Y + now.Part.ShiftY });
             return new(code, to.X, to.Y, to.Z, to.Heading * 2);
         }
         public override void Rewarded(QuestGift gift) => _game._wasRewarded |= gift.Items.Count > 0 || gift.Copper > 0 || gift.Experience > 0;
