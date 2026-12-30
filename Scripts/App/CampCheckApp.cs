@@ -1390,6 +1390,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("WALLS failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "reach")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-reach", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "gfaydark",null,"Cost of a frame");
+                if (_session?.Gameplay is not {} reachGame) { Leave(1); return; }
+                int wrongs=0;
+                try { await ZoneReach.Measure(reachGame,_session,(ok,what)=>{ GD.Print($"REACH {(ok ? "ok  " : "FAIL")} {what}"); if(!ok) wrongs++; }); Leave(wrongs==0 ? 0 : 1); }
+                catch (Exception e) { GD.Print("REACH failed "+e); Leave(1); }
+                return;
+            }
             if (feel == "zonecost")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-zonecost", Guid.NewGuid().ToString("N"));
