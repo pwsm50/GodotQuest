@@ -1448,7 +1448,7 @@ public abstract partial class CampCheckApp : Node3D
             if (feel != "")
             {
                 if (feel is "glass" or "fearportal" or "glassfire" or "moving" or "sludge" or "ice" or "skybehind") CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-glass", Guid.NewGuid().ToString("N"));
-                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "banners" or "falls" ? opts.Zone ?? "chardok" : feel is "fire" or "shadows" or "ambience" or "smoke" or "rainbow" or "click" or "kill" or "lava" or "slime" or "sludge" or "liquid" or "waves" or "climbout" or "swimmers" or "jump" ? opts.Zone ?? "gfaydark" : feel is "glass" or "moving" ? opts.Zone ?? "potorment" : feel is "skybehind" ? opts.Zone ?? "fearplane" : feel is "ice" ? opts.Zone ?? "permafrost" : feel is "glassfire" ? opts.Zone ?? "poearthb" : feel is "fearportal" ? opts.Zone ?? "feerrott" : feel is "temple" ? opts.Zone ?? "cazicthule" : feel is "meteorite" ? opts.Zone ?? "burningwood" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "banners" or "falls" ? opts.Zone ?? "chardok" : feel is "fire" or "shadows" or "ambience" or "smoke" or "rainbow" or "click" or "kill" or "lava" or "slime" or "sludge" or "liquid" or "waves" or "climbout" or "swimmers" or "jump" ? opts.Zone ?? "gfaydark" : feel is "glass" or "moving" ? opts.Zone ?? "potorment" : feel is "skybehind" ? opts.Zone ?? "fearplane" : feel is "ice" ? opts.Zone ?? "permafrost" : feel is "glassfire" ? opts.Zone ?? "poearthb" : feel is "fearportal" ? opts.Zone ?? "feerrott" : feel is "temple" ? opts.Zone ?? "cazicthule" : feel is "meteorite" ? opts.Zone ?? "burningwood" : feel is "skylights" ? opts.Zone ?? "hole" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
                 if (_session?.Gameplay is not {} feelGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 if (feel=="dive") { Leave(await CheckDivingAsync() ? 0 : 1); return; }
@@ -1512,6 +1512,12 @@ public abstract partial class CampCheckApp : Node3D
                 {
                     try { Leave(await MeteoriteChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
                     catch (Exception e) { GD.Print("METEORITE failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel=="skylights")
+                {
+                    try { Leave(await SkylightChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("SKYLIGHTS failed "+e); Leave(1); }
                     return;
                 }
                 if (feel=="moving")

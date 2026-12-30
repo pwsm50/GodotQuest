@@ -45,7 +45,7 @@ Code: `ContentRuntime.Heights.cs`, for the game and the server alike.
 - **Routes through rock.** Many round trips close with a straight line through solid rock. A creature on such a route turns back at its end. Where a route picks its next point at random, it picks one with ground on the way. Someone whose own place has no way to the route begins on it. Gaps of under 4 m are crossed.
 - **Steep roofs** count as ground for whoever stands on them, as in the Plane of Hate.
 - **Changed on purpose.** `types` and `groups` in `population-rules.json` replace values of a creature or a spawn group. So far only [Terrorantula](terrorantula.md), who stands alone at his old place.
-- **Places outside the map.** One that never walks and has no ground within 60 m does not come up. The check lists these as "left out". A place with an obvious correction gets a `move` rule in `population-rules.json`, with `estimate` when no source confirms it: so far only A Guardian of the Arx in Sanctus Seru (352280), whose listed height is under the city. Left out: a bandit in East Karana (329564), one of the places of the Lower Guk basilisk (11449460), and those in [later zones](later-zones.md#known-gaps). Our own quest animals wander near the closest researched creature when their made-up place has no ground.
+- **Places outside the map.** One that never walks and has no ground within 60 m does not come up. The check lists these as "left out". A place with an obvious correction gets a `move` rule in `population-rules.json`, with `estimate` when no source confirms it: so far A Guardian of the Arx in Sanctus Seru (352280), whose listed height is under the city, and the six under [later zones](later-zones.md#changed-on-purpose). Left out: a bandit in East Karana (329564), one of the places of the Lower Guk basilisk (11449460), and those in [later zones](later-zones.md#known-gaps). Our own quest animals wander near the closest researched creature when their made-up place has no ground.
 - **Saves.** A creature that an older save left in the air comes down when the zone loads.
 
 `CAMP_CHECK_HEIGHTS=zone,zone` with `--self-test` looks for creatures in the air and fish on land: every spawn point, every route and twenty minutes of walking. It needs converted zones but loads no pictures. `CAMP_CHECK_FEEL_ONLY=swimmers` with `--zone` checks animation and a chase, and takes pictures with a display.
@@ -60,6 +60,17 @@ Roamers have an area instead of a point and come up at a random place in it. The
 - **Saves.** Whoever an older save left on a treetop goes back to where it comes up.
 
 `CAMP_CHECK_HEIGHTS` counts creatures "on treetops or roofs", says how much of the roaming area lies under something, and puts creatures on treetops to see them come down. `CAMP_CHECK_ONLINE_ONLY=treetops` looks at Feerrott and Toxxulia Forest with two players on a server, and needs both zones.
+
+## Under the ground
+
+Water regions go on under the land, the invisible box around a zone has a bottom, and a straight line between two route points leads through a hill. So creatures walked and swam where nobody could see them. On December 29, 2026 the check found about 60 in the Twilight Sea, 45 in the Swamp of No Hope and some 30 elsewhere.
+
+- **The rule.** `WorldSession.GroundOver` gives the ground above a place that lies under it. The next surface overhead decides: under the ground one sees the back of a floor, while a cave or a room has a ceiling. Loose rocks, trees and houses have no inner side and do not count. In open country only the box's broad, flat bottom counts as "no floor", because floors under other floors can be real.
+- **Walking and swimming.** `HeightAt` puts a creature on that ground, and a fish turns back. Where a line cuts through a mountain and there is nothing to stand on, it keeps to the line and is not lifted more than 25 m. A roamer turns back before it slips into a bridge or a hill.
+- **Zones whose land hangs together badly** (Twilight Sea, Cobalt Scar, Eastern Wastes, Stonebrunt): there every upper side counts, because `OpenGround` knows less than three quarters of the land.
+- **Saves.** Whoever an older save left under the ground goes back to where it comes up (`HasLeftRange`), in every zone.
+
+`CAMP_CHECK_HEIGHTS` reports them as "below the ground". Checked with 88 real zones: all of Velious, Luclin and Planes of Power that have creatures, and 17 of classic and Kunark. The code is the same in the others, but they were not run.
 
 ## Scripted arrivals
 
