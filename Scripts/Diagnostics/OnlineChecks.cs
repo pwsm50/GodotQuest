@@ -186,9 +186,9 @@ internal static class OnlineChecks
             await Picture("2b-servers", .5);
             app.LoginPage!.FindChildren("*", "Button", true, false).OfType<Button>().First(b => b.Text == "Back").EmitSignal(BaseButton.SignalName.Pressed);
 
-            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "meteorite" or "falls" or "trunks")
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "meteorite" or "falls" or "trunks" or "sight")
             {
-                Tell("expansions kunark"); // the Burning Woods and Chardok are closed on a new server
+                Tell("expansions kunark"); // the Burning Woods, Chardok and the City of Mist are closed on a new server
                 await Until(() => friend.Expansion == Expansions.Kunark, "word of the opened expansion", 10);
             }
 
@@ -379,6 +379,12 @@ internal static class OnlineChecks
                     if (there == 0 && app.World?.Gameplay != null && !app.Entering) there = Time.GetTicksMsec();
                 }
                 Check(app.World?.Sky == sky && wrong == 0, $"and nothing changes on entering: {wrong} of {frames} frames differ");
+                if (sky.Mood.Hour is { } always)
+                {
+                    // The server's clock runs on, by day and by night, but the zone keeps its own hour.
+                    var own = SkyLook.Of(sky.Mood, always, sky.Falls).For(sky.Eyes);
+                    Check(sky.Look.Light.IsEqualApprox(own.Light) && sky.Look.Fog.IsEqualApprox(own.Fog), $"at {GameClock.Describe()} on the server it is {always:0} o'clock in {app.World!.ZoneCode}");
+                }
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "places")

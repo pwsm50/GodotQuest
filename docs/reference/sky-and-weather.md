@@ -23,6 +23,8 @@ Now and then a [great storm](storms.md) comes on top of it: a blizzard, a thunde
 
 - **Source:** `ZoneSkies.json`, from the TAKP database of 2026-11-18, a later rebuild of early EverQuest. Rebuild it with `node tools/build-skies.cjs <dump.sql>`.
 - **By hand**, in `ZoneMood.Change`: Paul asked for a red sky and night in the Plane of Fear, a darker Greater Faydark and night in Unrest. Claude added night in Mistmoore, and darker light in Lesser Faydark, Nektulos, Kithicor, Toxxulia and Feerrott.
+- **City of Mist:** Paul wants it very dark and gloomy. It is always night, with about 40% of the light of another city's night (`Light`, and `DarkNight` 1, which lets a darker light count in full at night). The mist is as thick as in the thickest swamp and grayer than EverQuest's green, which would paint the walls. It gets ordinary rain but no great storm, because lightning would brighten it. Lamps, carried lights and eyes that see in the dark make a clear difference.
+- **Temple of Cazic-Thule:** Paul wants dark skies, so it is always night. The bright teal "sky" over the green orb of the Avatar of Fear was the pool above that room, seen from below. Water shines with the light of the hour, so the night darkens it too.
 - **Red rain:** Paul asked for it in the Plane of Fear (`RainColor`). EverQuest's data lets it rain there for a minute at most, so Claude gave it 6 to 12 minutes at a time, about a fifth of the time.
 - **Indoor zones** have no sun, sky or weather. They get a dim light in the color of their fog. Indoor cities are brighter.
 - **Nights** are dark but playable without a torch. A zone with darker light loses less of it at night.
@@ -65,6 +67,8 @@ Hot air over fires and torches bends a copy of the screen that the dark air is n
 In debug mode: `/time 9 pm`, `/weather rain 3`, `/weather snow`, `/weather storm`, `/weather clear`, `/weather auto`. Setting the hour also moves the spawns that depend on it.
 
 `CAMP_CHECK_SKY_ONLY=1` with `--self-test` checks the rules. Zone codes instead of 1, such as `unrest,gfaydark`, also take pictures. `CAMP_CHECK_SKY_HOURS=13,0` picks the hours. The pictures show an open place, the sky, a place under a roof in the rain, puddles and streams by day and night, a shore and the edge of a roof in the rain, water from above and below, and the moon. `CAMP_CHECK_SKY_TIMING=1` with `CAMP_CHECK_OFFSCREEN=full` prints the GPU time of clouds, heavy rain and wet ground instead, looking ahead and down. Start Godot with `--disable-vsync` for it, or an idle graphics card slows its clock and the times grow. The check also prints the longest frame as the first rain falls. `CAMP_CHECK_SKY_RAIN=1` makes it rain in the benchmark.
+
+`CAMP_CHECK_SKY_PLACES=6` with a zone code takes pictures of the arrival and five spots far apart instead, the last also with each kind of eyes and a lightstone. It prints the places. Give that list instead of the number to compare a change at the same places, `x:y:z:turn:tilt` for a view of your own. `CAMP_CHECK_ONLINE_ONLY=sight` with `--zone citymist` checks that a zone keeps its own hour on a server.
 
 ## Eyes in the dark
 
