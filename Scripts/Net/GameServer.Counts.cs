@@ -17,7 +17,7 @@ internal sealed partial class GameServer
     private void SweepCounts()
     {
         long minute = DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 60, slot = minute / CountMinutes, hour = minute / 60;
-        if (_countSlot < 0) { _countSlot = slot; _countHour = hour; ForgetCounts(minute); }
+        if (_countSlot < 0) { _countSlot = slot; _countHour = hour; ForgetLines(CountsFile, minute, CountDays); }
         if (slot != _countSlot || hour != _countHour) WriteCounts(hour != _countHour);
         (_countSlot, _countHour) = (slot, hour);
         int playing = Playing;
@@ -39,18 +39,20 @@ internal sealed partial class GameServer
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.PushWarning("The player count could not be written: " + ex.Message); }
     }
 
-    private void ForgetCounts(long minute)
+    /// <summary>Drops the lines that are older than the days. The minute is the first number in each.</summary>
+    private void ForgetLines(string name, long minute, int days)
     {
-        string file = Path.Combine(_store.Folder, CountsFile);
+        string file = Path.Combine(_store.Folder, name);
         try
         {
             if (!File.Exists(file)) return;
-            long oldest = minute - CountDays * 1440L;
-            if (File.ReadLines(file).FirstOrDefault()?.Split(',') is not [_, var first, ..] || long.TryParse(first, out long begins) && begins >= oldest) return;
-            var kept = File.ReadLines(file).Where(l => l.Split(',') is [_, var at, ..] && long.TryParse(at, out long when) && when >= oldest).ToList();
+            long oldest = minute - days * 1440L;
+            static bool Minute(string line, out long minute) => long.TryParse(line.Split(',').FirstOrDefault(p => p.Length > 0 && char.IsAsciiDigit(p[0])), out minute);
+            if (File.ReadLines(file).FirstOrDefault() is not { } first || Minute(first, out long begins) && begins >= oldest) return;
+            var kept = File.ReadLines(file).Where(l => Minute(l, out long when) && when >= oldest).ToList();
             File.WriteAllLines(file + ".tmp", kept);
             File.Move(file + ".tmp", file, true);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.PushWarning("Old player counts could not be deleted: " + ex.Message); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.PushWarning($"Old lines of {name} could not be deleted: " + ex.Message); }
     }
 }

@@ -20,8 +20,8 @@ cp hosting/*.service hosting/*.socket hosting/*.timer /etc/systemd/system/
 # Rules that do not parse stop everything here, and the running server stays as it is.
 nft -c -f hosting/nftables.conf; cp hosting/nftables.conf /etc/nftables.conf; nft -f /etc/nftables.conf
 systemctl daemon-reload
-systemctl enable -q nftables eq-shape eq-server.socket eq-server eq-backup.timer
-systemctl restart eq-shape; systemctl restart eq-backup.timer
+systemctl enable -q nftables eq-shape eq-server.socket eq-server eq-backup.timer eq-watch.timer
+systemctl restart eq-shape; systemctl restart eq-backup.timer eq-watch.timer
 # Starts a build and waits until it is open.
 run() {
   local since; since=$(date +%s)

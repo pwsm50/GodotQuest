@@ -64,6 +64,7 @@
   .menu > div button:hover { background: #2a2318; color: var(--bright); } .menu > div button.danger { color: var(--bad); }
   ol { padding-left: 22px; line-height: 1.8; } a { color: var(--gold); } code { color: var(--bright); }
   ul.changes { margin: 0; padding: 0; list-style: none; } ul.changes li { padding: 7px 0; border-top: 1px solid var(--line); } ul.changes small { color: var(--dim); margin-right: 12px; }
+  .advice { margin: 16px 0; padding: 14px 18px 2px; background: #2c1712; border: 1px solid #a5533a; border-radius: 9px; } .advice b { display: block; margin-bottom: 4px; color: #f0b49c; font-size: 19px; font-weight: normal; } .advice p { margin: 0 0 12px; color: var(--text); }
   .chart { position: relative; padding: 14px 16px 8px; background: var(--card); border: 1px solid var(--line); border-radius: 9px; }
   .chart svg { display: block; width: 100%; } .chart text { fill: var(--dim); font: 13px Georgia, serif; } .chart .mark-bar { fill: #b8873a; } .chart .hit { fill: transparent; outline: none; } .chart .hit:hover + .mark-bar, .chart .hit:focus + .mark-bar { fill: #d9a854; }
   .tip { position: absolute; pointer-events: none; padding: 5px 10px; background: #1f212a; border: 1px solid #5a4a30; border-radius: 7px; font-size: 14px; white-space: nowrap; z-index: 3; } .tip b { color: var(--bright); font-weight: normal; font-size: 16px; } .tip small { display: block; color: var(--dim); font-size: 13px; }
@@ -206,6 +207,22 @@ function closedNote() {
   return now.look ? 'The server is closed. Start it on the page Server.' : 'Connecting to the server…';
 }
 
+const strain = () => now.look && now.look.machine && now.look.machine.strain;
+const needsBigger = () => { const s = strain(); return !!s && ['memory', 'processor', 'allowance'].some(k => s.tight[k]); };
+function roomPart() {
+  const s = strain();
+  if (!s) return [];
+  const when = v => new Date(v.at * 60000).toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: '2-digit' }) + `, with ${v.zones} zone${v.zones === 1 ? '' : 's'} in use and ${v.players} player${v.players === 1 ? '' : 's'} online`;
+  const t = s.tight, why = [], out = [];
+  if (t.memory) why.push(`The memory was ${t.memory.value}% full on ${when(t.memory)}. When it is full, the server stutters and may close.`);
+  if (t.processor) why.push(`The processor had too much to do on ${when(t.processor)}. Creatures and fights stutter then.`);
+  if (t.allowance) why.push(`The processor worked harder than Amazon allows this machine for hours, last on ${when(t.allowance)}. Amazon slows it down then.`);
+  if (why.length) out.push(el('div', { className: 'advice' }, el('b', { textContent: 'Time for a bigger machine' }), ...why.map(textContent => el('p', { textContent })), el('p', { textContent: 'Ask Claude to upgrade the server. It is closed for a few minutes, and nothing is lost. The credit at Amazon runs out faster afterwards.' })));
+  if (t.disk) out.push(el('div', { className: 'advice' }, el('b', { textContent: 'The disk is nearly full' }), el('p', { textContent: `It is ${t.disk.value}% full. Ask Claude for a larger disk.` })));
+  if (!why.length && s.memory) out.push(el('p', { style: 'margin-top: 16px', textContent: `The machine is big enough. Most in the last 7 days: ${s.memory.value}% of the memory on ${when(s.memory)}.` }));
+  return out;
+}
+
 function serverPage() {
   const look = now.look, on = look && look.service === 'active', p = panel(), m = look && look.machine;
   const off = now.power === 'stopped';
@@ -227,9 +244,10 @@ function serverPage() {
   const credit = now.credit;
   box.append(el('div', { className: 'tiles' },
     tile(p ? p.players.length : '–', 'players online'), tile(p ? long(p.up) : '–', 'open for'),
-    tile(m ? `${gb(m.memory)}` : '–', m ? `memory of ${gb(m.memoryAll)}` : 'memory'), tile(m ? Math.round(m.load / m.cores * 100) + '%' : '–', 'processor'),
-    tile(m ? gb(m.disk) : '–', m ? `disk of ${gb(m.diskAll)}` : 'disk'), tile(p ? p.zones.length : '–', 'zones awake'),
+    tile(m ? `${gb(m.memory)}` : '–', m ? `memory of ${gb(m.memoryAll)}` : 'memory'), tile(m ? Math.round(Math.min(100, Math.max(m.load / m.cores * 100, p && p.busy || 0))) + '%' : '–', 'processor'),
+    tile(m ? gb(m.disk) : '–', m ? `disk of ${gb(m.diskAll)}` : 'disk'), tile(p ? p.zones.length : '–', 'zones in use'),
     credit && credit.left != null && tile('$' + Number(credit.left).toFixed(0), 'credit at Amazon')));
+  box.append(...roomPart());
   if (!p) { if (look && !on) box.append(el('p', { textContent: 'The server is closed.' })); return box; }
   const line = (label, hint, value, go, send, most) => {
     const input = el('input', { className: 'wide', placeholder: hint, value: value || '', maxLength: most, autocomplete: 'off', ariaLabel: label });
@@ -545,6 +563,7 @@ function draw() {
   state.textContent = text; state.className = kind;
   for (const id of Object.keys(tabs)) $('tab-' + id).className = id === tab ? 'on' : '';
   const count = (id, n) => $('tab-' + id).replaceChildren(tabs[id][0], ...(n ? [el('span', { textContent: n })] : []));
+  count('server', needsBigger() ? '!' : 0);
   count('players', p && p.players.length);
   count('help', now.petitions); count('cheats', now.cases);
   $('foot').textContent = look ? 'Version ' + versionText(look.version) : '';

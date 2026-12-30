@@ -18,6 +18,7 @@
 - `panel.cmd` opens a window that runs the hosted server without Claude: start, restart, close, update, messages, players, accounts, world settings, petitions, cheat reports, backups and every command. See [the control panel](docs/reference/control-panel.md).
 - The world, or one character alone, can go back to any hour of the last two days or any of the last 30 days.
 - The server counts its players every five minutes. The panel shows that as charts from a day to a year.
+- The panel says when the server needs a bigger machine, judged by the memory and processor it really used in the last seven days.
 - Two new commands of the host: `greeting` for a text that everybody reads who comes online, and `servername`.
 
 ## Unreleased — Faster ports to crowded zones

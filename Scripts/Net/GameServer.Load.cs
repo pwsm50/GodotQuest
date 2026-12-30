@@ -67,6 +67,7 @@ internal sealed partial class GameServer
         _lastRound = took;
         _frames++;
         _frameSum += took;
+        CountStrain(took);
     }
 
     /// <summary>What has been going on since the last time somebody asked.</summary>

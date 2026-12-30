@@ -192,6 +192,7 @@ internal sealed partial class GameServer : Node
             SweepOmens();
             SweepGuard();
             SweepCounts();
+            SweepStrain();
             Sweep(now);
             if (now >= _nextName) UpdateName();
             if (now >= _nextBackup) Backup();
