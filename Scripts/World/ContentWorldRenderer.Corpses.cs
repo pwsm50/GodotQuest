@@ -33,15 +33,34 @@ public partial class ContentWorldRenderer
     /// <summary>The body that a creature without loot left, while it lies there.</summary>
     internal Node3D? UnclaimedCorpseOf(string npc)=>_fading.TryGetValue(npc,out var lying) ? CorpseOf(lying.Id) : null;
 
-    internal void ShowCorpse(PlayerCorpse corpse,bool restored)
+    /// <summary>How a body was posed and how high it was when a corpse took its place. Down: it was already falling or lying.</summary>
+    internal readonly record struct LastPose(string Clip,double At,bool Down,float Y)
+    {
+        internal static LastPose Of(AnimationPlayer player,string? falls,float y)
+        {
+            // A clip that has ended is no longer the current one, only the assigned one.
+            bool runs=player.CurrentAnimation!="", down=falls!=null && (runs ? player.CurrentAnimation : player.AssignedAnimation)==falls;
+            return new(runs ? player.CurrentAnimation : "",runs ? player.CurrentAnimationPosition : double.MaxValue,down,y);
+        }
+    }
+
+    /// <summary>How another player's body is posed now.</summary>
+    internal LastPose? PoseOf(string npc)
+        =>_actors.TryGetValue(npc,out var a) && a.AnimPlayers.FirstOrDefault() is {} ap ? LastPose.Of(ap.Player,ap.Clips.GetValueOrDefault(AvatarAnimState.Death),a.Holder.Position.Y) : null;
+
+    /// <summary>How far a corpse has fallen, in seconds of its clip, or null without such a clip. For checks.</summary>
+    internal double? FallOf(string id)
+        =>_corpses.GetValueOrDefault(id)?.AnimPlayers.FirstOrDefault(a=>a.Clips.ContainsKey(AvatarAnimState.Death))?.Player is {} p ? p.CurrentAnimation!="" ? p.CurrentAnimationPosition : double.MaxValue : null;
+
+    internal void ShowCorpse(PlayerCorpse corpse,bool restored,LastPose? from=null)
         =>ShowCorpse(new Remains {Id=corpse.Id,Name=corpse.Name,Model=corpse.Model,Height=corpse.Height,X=corpse.X,Y=corpse.Y,Z=corpse.Z,Yaw=corpse.Yaw,
-            Worn=WornGear.Of(corpse).Items,Face=corpse.Face},restored,named:true);
+            Worn=WornGear.Of(corpse).Items,Face=corpse.Face},restored,named:true,from);
 
     /// <summary>Bodies that would fade by themselves, by the creature they were.</summary>
     private readonly Dictionary<string,(string Id,Tween Fade)> _fading=new();
 
     /// <summary>Another player's corpse or kill. A kill that already lies there is kept from fading.</summary>
-    internal void ShowBody(Remains record,bool named,string source)
+    internal void ShowBody(Remains record,bool named,string source,LastPose? from=null)
     {
         if(source.Length>0 && _fading.Remove(source,out var lying) && _corpses.Remove(lying.Id,out var body))
         {
@@ -51,13 +70,13 @@ public partial class ContentWorldRenderer
         else
         {
             if(record.Source.Length==0) record.Source=source;
-            ShowCorpse(record,true,named);
+            ShowCorpse(record,from==null,named,from);
         }
     }
 
     internal void ShowCorpse(Remains record,bool restored)=>ShowCorpse(record,restored,named:false);
 
-    private void ShowCorpse(Remains record,bool restored,bool named)
+    private void ShowCorpse(Remains record,bool restored,bool named,LastPose? from=null)
     {
         if(_corpses.ContainsKey(record.Id)) return;
         if(record.Chest) { ShowChest(record); return; }
@@ -79,7 +98,8 @@ public partial class ContentWorldRenderer
             return;
         }
         float duration=0;
-        var last=_actors.Values.FirstOrDefault(a=>a.Npc.Name==record.Name && a.Npc.WorldX==record.X && a.Npc.WorldZ==record.Z)?.AnimPlayers.FirstOrDefault();
+        var last=from!=null ? null : _actors.Values.FirstOrDefault(a=>a.Npc.Name==record.Name && a.Npc.WorldX==record.X && a.Npc.WorldZ==record.Z)?.AnimPlayers.FirstOrDefault();
+        var pose=from ?? (last is {Player: var body} ? LastPose.Of(body,null,record.Y) : default);
         foreach(var ap in actor.AnimPlayers)
         {
             var player=ap.Player;
@@ -89,10 +109,10 @@ public partial class ContentWorldRenderer
             if(end<=0) continue;
             if(!restored && last is {} winged && winged.Player.CurrentAnimation.ToString().StartsWith("flight/",StringComparison.Ordinal)) DragonFlight.Teach(player,actor.Rig);
             // Fall from whatever the creature was doing.
-            if(!restored && last is {Player: var from} && from.CurrentAnimation!="" && from.CurrentAnimation!=clip && player.HasAnimation(from.CurrentAnimation))
+            if(!restored && !pose.Down && !string.IsNullOrEmpty(pose.Clip) && pose.Clip!=clip && player.HasAnimation(pose.Clip))
             {
-                player.Play(from.CurrentAnimation,0);
-                player.Seek(from.CurrentAnimationPosition,true);
+                player.Play(pose.Clip,0);
+                player.Seek(pose.At,true);
                 player.Play(clip,.1);
             }
             else player.Play(clip,0);
@@ -103,8 +123,13 @@ public partial class ContentWorldRenderer
                 player.Seek(end,true);
                 player.Pause();
             }
-            if(restored) Freeze();
-            else player.AnimationFinished+=_=>Freeze();
+            if(restored || pose.Down && pose.At>=end) Freeze();
+            else
+            {
+                // The rest of a fall that had already begun.
+                if(pose.Down) player.Seek(pose.At,true);
+                player.AnimationFinished+=_=>Freeze();
+            }
         }
         if(duration>0 && EqModelSizes.CorpseOrigin(Path.GetFileNameWithoutExtension(actor.Template.SourcePath),record.Height) is {} origin)
         {
@@ -133,6 +158,12 @@ public partial class ContentWorldRenderer
         {
             holder.Position+=Vector3.Up*flew.Hover;
             holder.CreateTween().TweenProperty(holder,"position:y",record.Y,.85f).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+        }
+        // Whoever died in the air comes down to where the corpse lies.
+        if(from is {} high && high.Y-record.Y is >.3f and var drop)
+        {
+            holder.Position=new Vector3(record.X,high.Y,record.Z);
+            holder.CreateTween().TweenProperty(holder,"position:y",record.Y,Math.Min(1.2f,MathF.Sqrt(drop/4.9f))).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
         }
         // Even instant auto-loot should let the death animation finish.
         if(!restored) holder.SetMeta("death_end",(long)Time.GetTicksMsec()+(long)(duration*1000)+40);

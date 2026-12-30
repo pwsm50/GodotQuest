@@ -25,7 +25,7 @@ public sealed partial class CombatEngine
         if (!CanSit(effect.IllusionRace)) Dismount();
         if (effect.MountSpell != 0) StandUp();
         if (effect.IsInvulnerable) StopAutoAttack();
-        if (_player.IsHelpless) { StopAutoAttack(); InterruptCast("Your spell is interrupted."); }
+        if (_player.IsHelpless) { if (_player.IsHeld) StopAutoAttack(); InterruptCast("Your spell is interrupted."); }
         return null;
     }
 }

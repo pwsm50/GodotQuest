@@ -36,7 +36,13 @@ A build that does not open its port within 90 seconds is replaced by the one bef
 
 ## How much it can take
 
-Measured with the real zones: about 680 MB at the start, and about 75 MB more for each zone or raid copy that is awake (30 to 300, large outdoor zones most). The machine has 2 GB, so about ten zones may be awake at the same time before it starts to use the disk as memory. A zone sleeps five minutes after the last player has left. For more, change the type of the machine while it is off (`aws ec2 modify-instance-attribute`), which takes some minutes.
+Measured on December 30, 2026 with the real zones and one simulated player walking in each, in the cloud with the memory held to what a 2 GB machine leaves for the game: about 30 zones or raid copies run smoothly, and 40 with pauses of up to half a second. At 51 the memory was full. Not measured on the machine itself. A zone sleeps two minutes after the last player has left.
+
+- A zone takes 20 to 40 MB, large outdoor zones most. Copies of one zone share its ground.
+- All zones run on one processor: 30 of them need 9 ms of the 33 ms of a round. A second one looks for ways, in one thread for all zones.
+- `routes.bin` beside each zone's files holds the ways of its patrols. Without them a zone needs up to some minutes of a processor after it wakes. After a change to the ground or to path finding, make them again with `CAMP_CHECK_ROUTES`, see [pathfinding](pathfinding.md#on-a-server), and put them into the private storage with the zones.
+
+For more, change the type of the machine while it is off, which takes some minutes.
 
 **When it needs a bigger machine:** the machine reports the metric `NeedsBigger` in the namespace `EverQuest`, 1 or 0. The alarm `eq-server-needs-bigger` passes a 1 on to the topic `eq-server-news`, and so do the emergency stops. Whoever has confirmed an email subscription there gets a mail.
 

@@ -26,6 +26,9 @@ public partial class GameplaySession
         internal SpawnedNpc Actor = actor;
         /// <summary>Stands for them in fights with the server's creatures.</summary>
         internal CampCheck.Game.Combat.CombatEngine? Engine;
+        /// <summary>The corpse that is shown in place of their body while they are dead.</summary>
+        internal string? Corpse;
+        internal bool WasDead;
         internal readonly List<PlayerMove> Path = [];
         /// <summary>This computer's clock minus theirs, by the quickest message so far.</summary>
         internal double Ahead = double.MaxValue;
@@ -173,8 +176,10 @@ public partial class GameplaySession
         {
             Follow(peer);
             Veil(peer.Actor);
+            Bury(peer);
             peer.Engine?.SetPlayerPosition(peer.Actor.WorldX, peer.Actor.WorldY, peer.Actor.WorldZ);
         }
+        LayOut();
         TickFarParties(dt);
         TickTrade();
         TickStall(dt);

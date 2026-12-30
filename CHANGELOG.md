@@ -4,6 +4,17 @@
 
 - Black wolves, young coyotes and other small wolves stand on the ground. They hung a hand's breadth above it in every zone.
 
+## Unreleased — One body for every death
+
+- Whoever dies leaves one body on the ground. Before, the corpse fell a second time beside the player who already lay there, most visibly after being knocked out. Other players see one as well.
+- Auto-attack stays on or off through a knockout, as you had it.
+
+## Unreleased — Room for more zones on a server
+
+- A server fits about three to four times as many zones into the same memory, and a private copy of a zone that is already awake shares its ground with it.
+- Zones wake several times faster. The server remembers the routes of patrols instead of working them out each time.
+- An empty zone goes to sleep after two minutes instead of five. The dead still come back on time.
+
 ## Unreleased — One account for all servers
 
 - The game begins with the login. Then comes one list of servers, **Play**, and the characters of that server. **This Computer** leads to the private world without a login.
