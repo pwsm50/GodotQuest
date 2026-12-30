@@ -43,7 +43,7 @@ internal sealed partial class ZoneSky
     }
 
     /// <summary>The air is clearer for whoever stands under a roof, or a house would be full of the storm.</summary>
-    private float Thickness(SkyLook look) => Mathf.Lerp(look.FogDensity, look.ClearDensity, _shelter * .75f);
+    private float Thickness(SkyLook look) => Mathf.Lerp(look.FogDensity, look.ClearDensity, _shelter);
 
     private void Rage(float delta)
     {
@@ -55,25 +55,21 @@ internal sealed partial class ZoneSky
         if (_drops is { Visible: true }) ((ShaderMaterial)_drops.Mesh.SurfaceGetMaterial(0)).SetShaderParameter("drift", _drift);
         var eye = GetViewport()?.GetCamera3D();
         float rage = _shown.Rage;
-        if (!_aside) RenderingServer.GlobalShaderParameterSet("storm_rage", _murk == null ? rage : 0f);
-        Shelter(eye, rage, step);
+        if (!_aside) RenderingServer.GlobalShaderParameterSet("storm_rage", _murk == null ? rage * (1f - _shelter) : 0f);
+        Shelter(eye, step);
         Gusts(rage, step);
         Strike(eye);
     }
 
-    private void Shelter(Camera3D? eye, float rage, float step)
+    /// <summary>How much of the weather gets to a place of the zone on screen, from 0 to 1. weather_in.gdshaderinc says the same.</summary>
+    internal static float Reach(Vector3 at) => Mathf.SmoothStep(.15f, .65f, Daylight.At(at));
+
+    private void Shelter(Camera3D? eye, float step)
     {
-        float goal = 0f;
-        if (rage > 0f && eye != null && _cover is { } roof)
-        {
-            var at = eye.GlobalPosition;
-            // One tree is no house.
-            foreach (var (x, z) in new[] { (0f, 0f), (5f, 0f), (-5f, 0f), (0f, 5f), (0f, -5f) })
-                if (roof.At(at.X + x, at.Z + z) > at.Y + 1f) goal += .2f;
-            goal = Mathf.SmoothStep(.3f, .9f, goal);
-        }
+        float goal = _aside || Falls.Strength <= 0f || eye == null ? 0f : 1f - Reach(eye.GlobalPosition);
         if (Mathf.IsEqualApprox(goal, _shelter)) return;
-        _shelter = Mathf.MoveToward(_shelter, goal, step / 1.5f);
+        // Places blend into each other by themselves. This is for doors and teleports.
+        _shelter = Mathf.MoveToward(_shelter, goal, step / .5f);
         if (_murk == null) Air(Look);
     }
 
@@ -98,7 +94,7 @@ internal sealed partial class ZoneSky
     private void Gusts(float rage, float step)
     {
         var detail = WorldEffects.Now.StormDetail;
-        bool shown = rage > .01f && _murk == null && detail != StormDetail.Low || _warming > 0;
+        bool blows = rage > .01f && detail != StormDetail.Low, shown = _murk == null && (blows || _shelter > .01f && Falls.Strength > 0f) || _warming > 0;
         if (_gusts != null) _gusts.Visible = shown;
         if (_warming > 0 && --_warming == 0) { _boltSample?.QueueFree(); _boltSample = null; }
         if (!shown) return;
@@ -112,19 +108,16 @@ internal sealed partial class ZoneSky
         }
         var (speed, thickness, trails) = _shown.Kind switch { Falling.Snow => (17f, .015f, 11f), Falling.Dust => (19f, .032f, 7f), _ => (12f, .007f, 0f) };
         _blown = (_blown + speed * step) % GustRound;
-        if (_cover != null)
-        {
-            _gust!.SetShaderParameter("roof_tex", _cover.Texture);
-            _gust.SetShaderParameter("roof_from", _cover.From);
-            _gust.SetShaderParameter("roof_size", _cover.Size);
-        }
         var air = _env.FogLightColor.SrgbToLinear() * _env.FogLightEnergy;
         _gust!.SetShaderParameter("air_color", new Vector3(air.R, air.G, air.B));
         _gust.SetShaderParameter("drift", _blown);
-        _gust.SetShaderParameter("rage", rage * (1f - .6f * _shelter));
-        _gust.SetShaderParameter("thickness", thickness);
+        _gust.SetShaderParameter("rage", rage);
+        _gust.SetShaderParameter("here", _aside ? 0f : 1f);
+        // Whoever stands in a tunnel still sees the storm at its end.
+        _gust.SetShaderParameter("outside", Look.FogDensity - Thickness(Look));
+        _gust.SetShaderParameter("thickness", detail == StormDetail.Low ? 0f : thickness);
         _gust.SetShaderParameter("shade", _shown.Kind == Falling.Dust ? .56f : .86f);
-        _gust.SetShaderParameter("ground_drift", _cover != null ? trails : 0f);
+        _gust.SetShaderParameter("ground_drift", detail == StormDetail.Low ? 0f : trails);
         _gust.SetShaderParameter("steps", detail == StormDetail.High ? 12 : 7);
     }
 
@@ -167,7 +160,7 @@ internal sealed partial class ZoneSky
         if (_murk != null || _aside) return;
         if (_dome != null) Share(Look);
         // Little of it comes into a house.
-        float open = bright * (1f - .8f * _shelter);
+        float open = bright * (1f - .95f * _shelter);
         _env.AmbientLightEnergy = Look.AmbientEnergy + open * .35f;
         _env.FogLightColor = Look.Fog.Lerp(new Color(.70f, .76f, .92f), open * .32f);
         if (_bolts.Count == 0) return;
