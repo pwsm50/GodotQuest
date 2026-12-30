@@ -16,7 +16,7 @@ internal readonly record struct SkyLook
     internal Color GroundHorizon { get; private init; }
     internal Color Fog { get; private init; }
     internal float FogDensity { get; private init; }
-    /// <summary>The same without the great storm, for those who stand under a roof.</summary>
+    /// <summary>The same without any weather, for those who are inside.</summary>
     internal float ClearDensity { get; private init; }
     /// <summary>How much of the fog lies over the sky.</summary>
     internal float FogSky { get; private init; }
@@ -98,7 +98,7 @@ internal readonly record struct SkyLook
         (top, horizon, haze) = (Times(top, light), Times(horizon, light), Times(haze, light));
 
         // A great storm hides most of the land, but not what is near: something at 60 meters keeps two thirds of its colors.
-        float thick = density * (1f + 1.6f * wet + (weather.Kind == Falling.Snow ? 1.2f * wet : 0f)), clear = thick, over = open ? Mathf.Lerp(.15f, .5f, gloom) : .6f;
+        float thick = density * (1f + 1.6f * wet + (weather.Kind == Falling.Snow ? 1.2f * wet : 0f)), clear = density, over = open ? Mathf.Lerp(.15f, .5f, gloom) : .6f;
         if (weather.Rage > 0f)
         {
             // At night about as bright as the ground, or snow and sand would look like soot before it.

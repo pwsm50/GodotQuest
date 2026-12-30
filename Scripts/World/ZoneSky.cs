@@ -329,6 +329,7 @@ internal sealed partial class ZoneSky : Node3D
         look.SetShaderParameter("roof_tex", _cover.Texture);
         look.SetShaderParameter("roof_from", _cover.From);
         look.SetShaderParameter("roof_size", _cover.Size);
+        look.SetShaderParameter("here", _aside ? 0f : 1f);
         look.SetShaderParameter("snow", snow ? 1f : 0f);
         look.SetShaderParameter("dust", dust ? 1f : 0f);
         look.SetShaderParameter("rage", rage);
@@ -342,7 +343,7 @@ internal sealed partial class ZoneSky : Node3D
         look.SetShaderParameter("amount", Mathf.Lerp(dust ? 0f : Falls.Strength * Falls.Force / 3f * UsualCards / _cards, 1f, rage));
     }
 
-    // Quieter under a roof.
+    // Quieter inside.
     private void Patter(float strength)
     {
         if (strength <= 0f)
@@ -357,8 +358,7 @@ internal sealed partial class ZoneSky : Node3D
             _patter = Sound(sound, -60f, false);
             _patter.Finished += () => _patter?.Play();
         }
-        bool inside = GetViewport().GetCamera3D() is { } camera && _cover is { } roof && roof.At(camera.GlobalPosition.X, camera.GlobalPosition.Z) > camera.GlobalPosition.Y;
-        _patter.VolumeDb = Mathf.LinearToDb(Mathf.Max(.001f, strength * (.12f + .1f * Falls.Force) * (inside ? .35f : 1f)));
+        _patter.VolumeDb = Mathf.LinearToDb(Mathf.Max(.001f, strength * (.12f + .1f * Falls.Force) * (1f - .75f * _shelter)));
     }
 
     /// <summary>The number of each drop is where it starts in the box. The second coordinate says from which strength on it is shown.</summary>

@@ -7,6 +7,7 @@ global uniform vec3 zone_light;
 uniform sampler2D roof_tex : filter_nearest, repeat_disable;
 uniform vec2 roof_from = vec2(0.0);
 uniform vec2 roof_size = vec2(1.0);
+#include "res://Shaders/weather_in.gdshaderinc"
 uniform vec3 box = vec3(30.0, 18.0, 30.0);
 uniform vec3 fall = vec3(1.5, -19.0, 0.8);
 uniform vec3 drift = vec3(0.0); // how far they have fallen, begun anew after 20 boxes
@@ -31,11 +32,18 @@ void vertex() {
 	at = eye + mod(at - eye, box) - box * 0.5;
 	vec2 spot = (at.xz - roof_from) / roof_size;
 	bool outside = any(lessThan(spot, vec2(0.0))) || any(greaterThan(spot, vec2(1.0)));
-	float roof = outside ? -1e9 : textureLod(roof_tex, spot, 0.0).r;
+	// What falls is stopped by any roof, though not by crowns. A storm's snow and dust fly in wherever there is no wall.
+	float roof = here * day_ready > 0.0 ? roof_at(at.xz) : outside ? -1e9 : textureLod(roof_tex, spot, 0.0).r;
+	bool gone = at.y < roof;
+	if (here * day_ready > 0.0) {
+		// A little stricter than weather_in: next to a thin wall some of the daylight of its other side counts.
+		bool inside = own * 0.98 + 0.01 > smoothstep(0.35, 0.8, daylight(at));
+		gone = inside || gone && rage * max(snow, dust) < 0.5;
+	}
 	vec3 off = abs(at - eye) / (box * 0.5);
 	float reach = distance(at, eye);
 	fade = smoothstep(1.0, 0.75, max(off.x, max(off.y, off.z))) * smoothstep(0.5, 1.6 + 1.6 * rage * (snow + dust), reach);
-	if (UV2.x > amount || at.y < roof || fade <= 0.0) {
+	if (UV2.x > amount || gone || fade <= 0.0) {
 		POSITION = vec4(2.0, 2.0, 2.0, 1.0);
 	} else {
 		vec3 gaze = normalize(at - eye);
