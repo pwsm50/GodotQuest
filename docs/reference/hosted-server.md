@@ -36,7 +36,7 @@ Measured with the real zones: about 680 MB at the start, and about 75 MB more fo
 | --- | --- |
 | Somebody logs in to the machine | There is no way in from the internet: SSH is off, and only the game's UDP port is open. Commands arrive through Amazon's own signed service |
 | A break-in through the game | The game's user cannot reach the internet, the machine's keys or other files (`nftables.conf`, `eq-server.service`) |
-| A flood of packets | One address may send 1,500 packets a second and start 60 connections a minute. The game has [limits of its own](online.md) |
+| A flood of packets | One address may send 1,500 packets a second and start 120 connections a minute. The game has [limits of its own](server-attacks.md) |
 | A flood that costs money | Only outgoing traffic costs anything. It is capped at 20 Mbit/s, and the machine turns itself off above 5 GB in an hour or 25 GB in a day |
 | Costs that creep up | A budget turns the machine off at $40 in a month. Amazon's figures are some hours late, so the traffic limits come first |
 | A stolen or misused key | It works in one region only, cannot rent large machines, buy anything or switch the account to the paid plan. It is still an administrator's key, so keep it secret |
