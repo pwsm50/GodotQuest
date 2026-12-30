@@ -58,6 +58,7 @@ internal sealed partial class GameServer
         return JsonSerializer.Serialize(new
         {
             name = _store.Settings.Name,
+            greeting = _store.Settings.Greeting,
             port = _store.Settings.Port,
             protocol = Wire.Protocol,
             up = (int)Now,
@@ -72,8 +73,85 @@ internal sealed partial class GameServer
             {
                 name = a.Name, banned = a.Banned, reason = a.BanReason, muted = Later(a.MutedUntil), suspended = Later(a.SuspendedUntil), why = a.SuspendReason, debug = a.Debug,
                 online = _guests.Values.Any(g => g.Account == a),
-                characters = _store.Of(a).Select(c => new { name = c.Draft.Name, level = c.Level, job = c.Draft.Class.ToString(), zone = ZoneName(c.Zone) }).ToList(),
+                characters = _store.Of(a).Select(c => new { id = c.Id, name = c.Draft.Name, level = c.Level, job = c.Draft.Class.ToString(), zone = ZoneName(c.Zone) }).ToList(),
             }).ToList(),
         });
     }) ?? "";
+
+    // ------------------------------------------------------------------------------------------------ characters from a backup
+
+    /// <summary>Where the panel puts a character that it has taken out of a backup: "id.json", as the backup has it.</summary>
+    internal const string PutBackFolder = "putback";
+
+    /// <summary>Gives a character an older state. Whoever plays it is sent away. Returns why not, or null.</summary>
+    private string? PutBack(Account account, string id, string text)
+    {
+        foreach (var g in _guests.Values.Where(g => g.Account == account).ToList())
+        {
+            Close(g, "The host has put your character back to how it was before.");
+            // Its last save would undo that again.
+            g.Character = "";
+        }
+        _held.Remove(account.Name);
+        // A save that is being looked at right now belongs to the old story.
+        _records.Remove(id);
+        _vaults.Remove(account.Name);
+        var hadRelic = MythicalOf(id);
+        if (_store.Restore(account, id, BeforeRestore(text, hadRelic)) is { } problem) return problem;
+        AfterRestore(id, hadRelic);
+        return null;
+    }
+
+    /// <summary>"putback id account": the panel has laid the character from a backup into the folder. It may have been deleted since.</summary>
+    private void PutBackFromFile(string arg)
+    {
+        string[] words = arg.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length != 2 || !Guid.TryParseExact(words[0], "N", out _) || _store.Find(words[1]) is not { } account) { Print("The control panel uses this to put a character from a backup back."); return; }
+        string file = Path.Combine(_store.Folder, PutBackFolder, words[0] + ".json");
+        try
+        {
+            string text = File.ReadAllText(file);
+            File.Delete(file);
+            string name = System.Text.Json.Nodes.JsonNode.Parse(text)?["Draft"]?["Name"]?.GetValue<string>() ?? "";
+            bool gone = !account.Characters.Contains(words[0]);
+            if (gone && _store.Readmit(account, words[0], text, name) is { } problem || !gone && (problem = PutBack(account, words[0], text)) != null) { Print(problem); return; }
+            NoteDeed(null, "puts back from a backup", account, name, gone ? "it had been deleted" : "");
+            Print($"{name} of {account.Name} is as in the backup.{(gone ? " It had been deleted." : "")} What they have given to others since is still there.");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException) { Print("The character could not be read: " + ex.Message); }
+    }
+
+    // ------------------------------------------------------------------------------------------------ the server's name and greeting
+
+    private void Rename(string name)
+    {
+        if (name.Length is < 1 or > 40) { Print($"This server is called {_store.Settings.Name}. Use: servername <name>, at most 40 characters"); return; }
+        _store.Settings.Name = Plainly(name);
+        _store.SaveSettings();
+        Print($"This server is now called {_store.Settings.Name}.");
+    }
+
+    private void SetGreeting(string text)
+    {
+        if (text.Length > 400) { Print("A greeting has at most 400 characters."); return; }
+        if (text != "")
+        {
+            _store.Settings.Greeting = text.Equals("off", StringComparison.OrdinalIgnoreCase) ? "" : Plainly(text);
+            _store.SaveSettings();
+        }
+        Print(_store.Settings.Greeting == "" ? "Nobody is greeted. Use: greeting <text>" : $"Whoever comes online reads: {_store.Settings.Greeting}");
+    }
+}
+
+internal sealed partial class ServerStore
+{
+    /// <summary>Takes a deleted character back in, as a backup has it. Returns why not, or null.</summary>
+    internal string? Readmit(Account account, string id, string text, string name)
+    {
+        if (WhyNotCharacter(account, id, name) is { } problem) return problem;
+        account.Characters.Add(id);
+        if (Restore(account, id, text) is { } wrong) { account.Characters.Remove(id); return wrong; }
+        PutAccounts();
+        return null;
+    }
 }

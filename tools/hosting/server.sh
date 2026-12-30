@@ -68,6 +68,6 @@ case "${1:-}" in
     say who; say load ;;
   start) aws ec2 start-instances --instance-ids "$(machine InstanceId)" --query 'StartingInstances[].CurrentState.Name' --output text ;;
   stop) on 'systemctl stop eq-server' || true; aws ec2 stop-instances --instance-ids "$(machine InstanceId)" --query 'StoppingInstances[].CurrentState.Name' --output text ;;
-  backup) on /srv/eq/hosting/backup.sh ;;
+  backup) on '/usr/local/sbin/eq-control hourly' ;;
   *) echo "server.sh deploy [--now] | status | say \"<server command>\" | on \"<shell command>\" | backup | start | stop"; exit 1 ;;
 esac

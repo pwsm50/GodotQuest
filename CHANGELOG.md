@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — A control panel for the server
+
+- `panel.cmd` opens a window that runs the hosted server without Claude: start, restart, close, update, messages, players, accounts, world settings, petitions, cheat reports, backups and every command. See [the control panel](docs/reference/control-panel.md).
+- The world, or one character alone, can go back to any hour of the last two days or any of the last 30 days.
+- Two new commands of the host: `greeting` for a text that everybody reads who comes online, and `servername`.
+
 ## Unreleased — Faster ports to crowded zones
 
 - A teleport spell now loads the creatures and windows of the destination from the start of the cast, not only the zone. Books and stones did so already when you came close.

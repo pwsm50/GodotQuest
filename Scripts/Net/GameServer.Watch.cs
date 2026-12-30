@@ -418,19 +418,7 @@ internal sealed partial class GameServer
                 break;
             case "undo":
                 if (account == null || !one.CanUndo || Book.Before(one) is not { } text) return $"Report {one.Number} has no character from before.";
-                foreach (var g in here)
-                {
-                    Close(g, "The host has put your character back to how it was before.");
-                    // Its last save would undo that again.
-                    g.Character = "";
-                }
-                _held.Remove(account.Name);
-                // A save that is being looked at right now belongs to the old story.
-                _records.Remove(one.CharacterId);
-                _vaults.Remove(account.Name);
-                var hadRelic = MythicalOf(one.CharacterId);
-                if (_store.Restore(account, one.CharacterId, BeforeRestore(text, hadRelic)) is { } problem) return problem;
-                AfterRestore(one.CharacterId, hadRelic);
+                if (PutBack(account, one.CharacterId, text) is { } problem) return problem;
                 Book.Close(one, "character put back" + who);
                 answer = $"{one.Character} is as before {one.First:yyyy-MM-dd HH:mm} UTC. Everything since then is gone, also what was earned honestly. What they have given to others since is still there.";
                 break;

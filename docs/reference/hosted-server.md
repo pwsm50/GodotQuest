@@ -1,6 +1,6 @@
 # The hosted server
 
-A rented machine at Amazon (AWS) runs the server day and night, so nobody has to leave a computer on. Claude manages it from cloud sessions with `tools/hosting/server.sh`. For a server on your own computer, see [host a server](../hosting.md).
+A rented machine at Amazon (AWS) runs the server day and night, so nobody has to leave a computer on. Claude manages it from cloud sessions with `tools/hosting/server.sh`. For a server on your own computer, see [host a server](../hosting.md). The host has a window of its own for it, see [the control panel](control-panel.md).
 
 ## Managing it
 

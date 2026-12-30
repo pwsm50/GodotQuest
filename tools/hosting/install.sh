@@ -2,7 +2,9 @@
 # Runs on the server as root. install.sh <version>: takes that build from the private storage and starts it.
 set -euo pipefail
 version=$1; . /etc/eq-server.env
-cd /srv/eq; mkdir -p builds data
+cd /srv/eq; mkdir -p builds data /run/eq-control
+# Never while the control panel puts a backup back or changes the version.
+exec 9> /run/eq-control/lock; flock -w 900 9
 if [ ! -d "builds/$version" ]; then
   rm -rf builds/.new; mkdir builds/.new
   /snap/bin/aws s3 cp --only-show-errors "s3://$BUCKET/builds/$version.tar.gz" - | tar -xz -C builds/.new
@@ -10,12 +12,14 @@ if [ ! -d "builds/$version" ]; then
 fi
 chown -R root:root builds; chmod -R go-w builds; chown eq:eq data
 rm -rf hosting; cp -r "builds/$version/hosting" hosting; chmod 755 hosting/*.sh
+# What the control panel and the hourly backup run. The panel's own updates never bring a new one.
+install -m 755 hosting/eq-control.py /usr/local/sbin/eq-control
 cp hosting/*.service hosting/*.socket hosting/*.timer /etc/systemd/system/
 # Rules that do not parse stop everything here, and the running server stays as it is.
 nft -c -f hosting/nftables.conf; cp hosting/nftables.conf /etc/nftables.conf; nft -f /etc/nftables.conf
 systemctl daemon-reload
 systemctl enable -q nftables eq-shape eq-server.socket eq-server eq-backup.timer
-systemctl restart eq-shape; systemctl start eq-backup.timer
+systemctl restart eq-shape; systemctl restart eq-backup.timer
 # Starts a build and waits until it is open.
 run() {
   local since; since=$(date +%s)

@@ -11,6 +11,8 @@ namespace CampCheck.Net;
 internal sealed class ServerSettings
 {
     public string Name { get; set; } = "EverQuest";
+    /// <summary>What everybody reads who comes online, or empty.</summary>
+    public string Greeting { get; set; } = "";
     /// <summary>Tells this world from all others. Its characters carry it and are worth nothing elsewhere.</summary>
     public string World { get; set; } = "";
     public int Port { get; set; } = Wire.DefaultPort;

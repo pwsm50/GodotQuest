@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EverQuest server</title>
+<style>
+  :root { color-scheme: dark; --back: #0b0d12; --card: #12141b; --line: #2b2620; --gold: #e6c47c; --edge: #c9a662; --text: #d8d0c0; --bright: #f2ece0; --dim: #a79e8f; --good: #b9d59a; --bad: #e8a27a; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; height: 100vh; display: grid; grid-template-columns: 210px 1fr; background: var(--back); color: var(--text); font: 16px/1.5 Georgia, "Times New Roman", serif; }
+  nav { display: flex; flex-direction: column; padding: 24px 0; border-right: 1px solid var(--line); background: #090a0e; }
+  nav h1 { margin: 0 20px 2px; color: var(--gold); font-size: 21px; font-weight: normal; overflow-wrap: anywhere; }
+  #state { margin: 0 20px 20px; font-size: 15px; color: var(--dim); }
+  #state::before { content: "●"; margin-right: 7px; color: var(--dim); }
+  #state.good::before { color: #8fbf5f; } #state.wait::before { color: #e0b040; } #state.bad::before { color: #d0603f; }
+  nav button { padding: 9px 20px; border: 0; border-left: 3px solid transparent; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+  nav button:hover { background: #14161d; }
+  nav button.on { border-color: var(--edge); background: #17171b; color: var(--bright); }
+  nav button span { float: right; min-width: 22px; padding: 0 6px; border-radius: 11px; background: #5a4a30; color: var(--bright); font-size: 13px; line-height: 22px; text-align: center; }
+  nav footer { margin-top: auto; padding: 0 20px; color: var(--dim); font-size: 14px; }
+  main { display: flex; flex-direction: column; min-width: 0; height: 100vh; }
+  #page { flex: 1; overflow: auto; padding: 28px 36px; }
+  #page > div { max-width: 1040px; }
+  #page > div.full { max-width: none; height: 100%; display: flex; flex-direction: column; }
+  h2 { margin: 0 0 4px; color: var(--gold); font-size: 27px; font-weight: normal; }
+  h3 { margin: 30px 0 8px; color: var(--gold); font-size: 20px; font-weight: normal; }
+  p { margin: 0 0 16px; color: var(--dim); }
+  button.do { padding: 8px 18px; background: #2a2318; color: var(--gold); border: 1px solid var(--edge); border-radius: 7px; font: inherit; cursor: pointer; }
+  button.do:hover { background: #3a3020; } button.do:disabled { opacity: .4; cursor: default; }
+  button.do.plain { background: #14161d; border-color: #433a2c; color: var(--text); }
+  button.do.danger { background: #2c1712; border-color: #a5533a; color: #f0b49c; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  input, select, textarea { padding: 8px 12px; background: #05070a; color: var(--bright); border: 1px solid #433a2c; border-radius: 7px; font: inherit; }
+  .row input.wide { flex: 1; min-width: 200px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 12px; margin: 20px 0 8px; }
+  .tiles div { padding: 12px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 9px; }
+  .tiles b { display: block; color: var(--bright); font-size: 22px; font-weight: normal; line-height: 1.3; }
+  .tiles small { color: var(--dim); font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { padding: 6px 10px; color: var(--dim); font-weight: normal; font-size: 14px; text-align: left; }
+  td { padding: 9px 10px; border-top: 1px solid var(--line); vertical-align: middle; }
+  td b { color: var(--bright); font-weight: normal; }
+  td small, .dim { color: var(--dim); font-size: 14px; }
+  td.end { text-align: right; white-space: nowrap; }
+  .mark { display: inline-block; margin-left: 6px; padding: 0 7px; border: 1px solid #5a4a30; border-radius: 9px; color: var(--gold); font-size: 13px; }
+  .mark.bad { border-color: #a5533a; color: var(--bad); }
+  #news { margin: 0; padding: 12px 36px; border-bottom: 1px solid var(--line); background: #1a1712; color: var(--bright); display: flex; gap: 16px; align-items: center; }
+  #news.bad { background: #2c1712; } #news.good { background: #161d12; }
+  #news span { flex: 1; }
+  iframe { flex: 1; width: 100%; border: 0; background: var(--back); }
+  #log { flex: 1; min-height: 0; overflow: auto; padding: 12px 14px; background: #05070a; border: 1px solid var(--line); border-radius: 9px 9px 0 0; font: 14px/1.5 Consolas, "DejaVu Sans Mono", monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #log .mine { color: var(--gold); } #log .trouble { color: var(--bad); }
+  #typed { display: flex; gap: 0; } #typed input { flex: 1; border-radius: 0 0 9px 9px; border-top: 0; font: 15px Consolas, "DejaVu Sans Mono", monospace; }
+  dialog { width: 520px; max-width: 92vw; padding: 24px 28px; background: #14161d; color: var(--text); border: 1px solid var(--edge); border-radius: 12px; }
+  dialog::backdrop { background: #000a; }
+  dialog h3 { margin: 0 0 8px; } dialog label { display: block; margin: 0 0 14px; } dialog label input, dialog label select { display: block; width: 100%; margin-top: 4px; }
+  dialog pre { max-height: 50vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.5 Consolas, "DejaVu Sans Mono", monospace; }
+  dialog .row { justify-content: flex-end; margin: 18px 0 0; }
+  .menu { position: relative; display: inline-block; }
+  .menu > div { position: absolute; right: 0; top: 100%; z-index: 5; min-width: 220px; padding: 6px 0; background: #1a1c24; border: 1px solid #5a4a30; border-radius: 9px; box-shadow: 0 8px 24px #000a; text-align: left; }
+  .menu > div.up { top: auto; bottom: 100%; }
+  .menu > div button { display: block; width: 100%; padding: 6px 16px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+  .menu > div button:hover { background: #2a2318; color: var(--bright); } .menu > div button.danger { color: var(--bad); }
+  ol { padding-left: 22px; line-height: 1.8; } a { color: var(--gold); } code { color: var(--bright); }
+  ul.changes { margin: 0; padding: 0; list-style: none; } ul.changes li { padding: 7px 0; border-top: 1px solid var(--line); } ul.changes small { color: var(--dim); margin-right: 12px; }
+</style>
+</head>
+<body>
+<nav>
+  <h1 id="name">EverQuest</h1>
+  <div id="state">Connecting</div>
+  <div id="tabs" style="display:contents"></div>
+  <footer id="foot"></footer>
+</nav>
+<main>
+  <div id="news" role="status" hidden><span></span><button class="do plain"></button></div>
+  <div id="page"></div>
+</main>
+<dialog id="ask"></dialog>
+<script>
+// ---------------------------------------------------------------- small helpers
+const $ = id => document.getElementById(id);
+function el(tag, more = {}, ...inside) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(more)) if (k === 'click') e.addEventListener('click', v); else if (k in e) e[k] = v; else e.setAttribute(k, v);
+  e.append(...inside.filter(x => x !== null && x !== undefined && x !== false));
+  return e;
+}
+const btn = (text, click, kind = '') => el('button', { type: 'button', className: 'do ' + kind, textContent: text, click });
+async function call(path, body) {
+  let answer;
+  try { answer = await fetch(path, body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }); }
+  catch { throw new Error('The control panel itself has ended. Open it again with panel.cmd.'); }
+  if (!answer.ok) throw new Error(await answer.text() || 'That did not work.');
+  return answer.json();
+}
+let shout = null;
+function say(text, kind = 'good') { shout = text ? { text, kind, until: Date.now() + (kind === 'bad' ? 20000 : 7000) } : null; banner(); }
+async function attempt(what) { try { return await what(); } catch (e) { say(e.message, 'bad'); return null; } }
+/** Runs one of the server's commands and shows what it says. */
+async function run(line, show) {
+  const answer = await attempt(() => call('api/do/command', { line }));
+  if (!answer) return null;
+  const said = (answer.said || '').replace(/^\d\d:\d\d:\d\d  /gm, '').trim();
+  if (show) tellAll(show, said || 'Done.'); else say(said.split('\n')[0] || 'Done.');
+  return said;
+}
+const order = (verb, data = {}) => attempt(async () => { now.look.job = (await call('api/do/' + verb, data)).job; say(''); banner(); return true; });
+function ask({ title, text, fields = [], go, danger, word }) {
+  return new Promise(done => {
+    const box = $('ask'), inputs = {};
+    const ok = btn(go, () => { const all = Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value.trim()])); if (fields.some(f => f.need && !all[f.name])) return; result = all; box.close(); }, danger ? 'danger' : '');
+    let result = null;
+    const form = el('form', { method: 'dialog' }, el('h3', { textContent: title }), text && el('p', { textContent: text }));
+    for (const f of fields) {
+      const input = f.options ? el('select', {}, ...f.options.map(([value, label]) => el('option', { value, textContent: label }))) : el('input', { placeholder: f.hint || '', maxLength: f.most || 300, autocomplete: 'off', type: f.type || 'text' });
+      if (f.value !== undefined) input.value = f.value;
+      inputs[f.name] = input;
+      form.append(el('label', {}, f.label, input));
+    }
+    if (word) {
+      const check = el('input', { autocomplete: 'off' });
+      check.addEventListener('input', () => ok.disabled = check.value.trim().toUpperCase() !== word);
+      ok.disabled = true;
+      form.append(el('label', {}, `Type ${word} to go on`, check));
+    }
+    form.append(el('div', { className: 'row' }, btn('Cancel', () => box.close(), 'plain'), ok));
+    form.addEventListener('submit', e => { e.preventDefault(); if (!ok.disabled) ok.click(); });
+    box.replaceChildren(form);
+    box.onclose = () => done(result);
+    box.showModal();
+    (Object.values(inputs)[0] || ok).focus();
+  });
+}
+function tellAll(title, text) {
+  const box = $('ask');
+  box.replaceChildren(el('h3', { textContent: title }), el('pre', { textContent: text }), el('div', { className: 'row' }, btn('Close', () => box.close())));
+  box.onclose = null;
+  box.showModal();
+}
+function menu(text, items) {
+  const box = el('div', { className: 'menu' });
+  box.append(btn(text, e => {
+    e.stopPropagation();
+    const open = box.children[1];
+    closeMenus();
+    if (open) return;
+    const list = el('div', {}, ...items.filter(Boolean).map(([label, click, danger]) => el('button', { type: 'button', textContent: label, className: danger ? 'danger' : '', click: () => { closeMenus(); click(); } })));
+    box.append(list);
+    if (list.getBoundingClientRect().bottom > innerHeight) list.className = 'up';
+  }, 'plain'));
+  return box;
+}
+const closeMenus = () => document.querySelectorAll('.menu > div').forEach(m => m.remove());
+document.addEventListener('click', closeMenus);
+const when = date => new Date(date).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const long = s => s >= 86400 ? `${Math.floor(s / 86400)} d ${Math.floor(s % 86400 / 3600)} h` : s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.floor(s % 3600 / 60)} min` : `${Math.floor(s / 60)} min`;
+const gb = mb => mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : mb + ' MB';
+const stamp = v => { const m = /^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)-(\w+)$/.exec(v || ''); return m ? { date: new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5])), code: m[6] } : null; };
+const versionText = v => { const s = stamp(v); return s ? when(s.date) : v || 'unknown'; };
+const backupDate = n => { const m = /^server-(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(\d\d)/.exec(n); return new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6])); };
+const waits = { name: 'minutes', label: 'Warn the players and wait. With nobody online it happens at once.', options: [[0, 'Do not wait'], [1, '1 minute'], [2, '2 minutes'], [5, '5 minutes'], [10, '10 minutes'], [15, '15 minutes'], [30, '30 minutes']], value: 5 };
+const reason = { name: 'words', label: 'What to tell them as well (may be left out)', most: 200 };
+const timed = a => ({ ...a, minutes: Number(a.minutes) });
+const periods = [['30m', '30 minutes'], ['2h', '2 hours'], ['12h', '12 hours'], ['1d', '1 day'], ['3d', '3 days'], ['7d', '7 days'], ['30d', '30 days'], ['365d', '1 year']];
+
+// ---------------------------------------------------------------- what the panel knows
+let now = { key: true, look: null }, lines = [], last = 0, tab = 'server', drawn = '', news = null;
+const panel = () => now.look && now.look.panel, open = () => now.look && now.look.service === 'active' && panel();
+const busy = () => now.look && now.look.job && now.look.job.phase !== 'done' || now.build && now.build.busy;
+let doneSeen = '';
+
+function banner() {
+  const bar = $('news'), text = bar.querySelector('span'), button = bar.querySelector('button'), job = now.look && now.look.job, build = now.build || {};
+  let show = null;
+  if (job && job.phase !== 'done') {
+    const left = job.until ? Math.max(0, Math.round(job.until - Date.now() / 1000)) : 0;
+    show = job.phase === 'waiting' ? { text: `${job.text.replace(/ in [^.]*$/, '')} in ${left >= 60 ? Math.floor(left / 60) + ' min ' : ''}${left % 60} s. The players have been told.`, kind: '', button: 'Call it off', click: () => order('cancel') } : { text: job.text + '…', kind: '' };
+  } else if (build.busy) show = { text: build.text + '…', kind: '', button: 'Call it off', click: () => attempt(() => call('api/update/cancel', true)) };
+  else if (shout && shout.until > Date.now()) show = shout;
+  else if (now.problem) show = { text: now.problem, kind: 'bad' };
+  bar.hidden = !show;
+  if (!show) return;
+  bar.className = show.kind || '';
+  text.textContent = show.text;
+  button.hidden = !show.button;
+  button.textContent = show.button || '';
+  button.onclick = show.click;
+}
+
+// ---------------------------------------------------------------- pages
+const tabs = {
+  server: ['Server', serverPage], players: ['Players', playersPage], accounts: ['Accounts', accountsPage], world: ['World settings', () => hostPage('world')], help: ['Petitions and GMs', () => hostPage('help')],
+  cheats: ['Cheating', () => hostPage('cheats')], backups: ['Backups', backupsPage], updates: ['Updates', updatesPage], console: ['Command line', consolePage],
+};
+for (const [id, [name]] of Object.entries(tabs)) $('tabs').append(el('button', { type: 'button', id: 'tab-' + id, textContent: name, click: () => { tab = id; drawn = ''; draw(); } }));
+
+function closedNote() {
+  if (now.power && now.power !== 'running') return 'The machine is off.';
+  return now.look ? 'The server is closed. Start it on the page Server.' : 'Connecting to the server…';
+}
+
+function serverPage() {
+  const look = now.look, on = look && look.service === 'active', p = panel(), m = look && look.machine;
+  const off = now.power === 'stopped';
+  const restart = async () => { const a = await ask({ title: 'Restart the server', text: 'Everything is saved first. Players have to log in again.', fields: [waits, reason], go: 'Restart' }); if (a) order('restart', timed(a)); };
+  const stop = async () => { const a = await ask({ title: 'Close the server', text: 'Everything is saved first. Nobody can play until you start it again.', fields: [waits, reason], go: 'Close it', danger: true }); if (a) order('stop', timed(a)); };
+  const reboot = async () => { const a = await ask({ title: 'Restart the whole machine', text: 'Only needed when the server does not behave after an ordinary restart. It takes a minute or two.', fields: [waits, reason], go: 'Restart the machine', danger: true }); if (a) order('reboot', timed(a)); };
+  const turnOff = async () => { if (await ask({ title: 'Turn the machine off', text: on ? 'The server saves and closes. The machine costs almost nothing while it is off, and nobody can play.' : 'The machine costs almost nothing while it is off, and nobody can play.', go: 'Turn it off', danger: true })) attempt(async () => { await call('api/power', false); say('The machine is turning off.'); }); };
+  const box = el('div', {}, el('h2', { textContent: 'Server' }));
+  if (off || now.power === 'stopping' || now.power === 'pending') {
+    box.append(el('p', { textContent: off ? 'The machine is off.' : now.power === 'pending' ? 'The machine is starting. The server opens by itself in a minute or two.' : 'The machine is turning off.' }));
+    if (off) box.append(btn('Turn it on', () => attempt(async () => { await call('api/power', true); say('The machine is starting. The server opens by itself in a minute or two.'); })));
+    return box;
+  }
+  box.append(el('div', { className: 'row', style: 'margin-top:14px' },
+    ...(on ? [btn('Restart', restart), btn('Close', stop, 'danger')] : [btn('Start', () => order('start'))]),
+    menu('More', [['Restart the machine', reboot, true], ['Turn the machine off', turnOff, true]])));
+  box.querySelectorAll('.do').forEach(b => b.disabled = !look || busy());
+  const tile = (value, label) => el('div', {}, el('b', { textContent: value }), el('small', { textContent: label }));
+  const credit = now.credit;
+  box.append(el('div', { className: 'tiles' },
+    tile(p ? p.players.length : '–', 'players online'), tile(p ? long(p.up) : '–', 'open for'),
+    tile(m ? `${gb(m.memory)}` : '–', m ? `memory of ${gb(m.memoryAll)}` : 'memory'), tile(m ? Math.round(m.load / m.cores * 100) + '%' : '–', 'processor'),
+    tile(m ? gb(m.disk) : '–', m ? `disk of ${gb(m.diskAll)}` : 'disk'), tile(p ? p.zones.length : '–', 'zones awake'),
+    credit && credit.left != null && tile('$' + Number(credit.left).toFixed(0), 'credit at Amazon')));
+  if (!p) { if (look && !on) box.append(el('p', { textContent: 'The server is closed.' })); return box; }
+  const line = (label, hint, value, go, send, most) => {
+    const input = el('input', { className: 'wide', placeholder: hint, value: value || '', maxLength: most, autocomplete: 'off', ariaLabel: label });
+    const form = el('form', { className: 'row' }, input, el('button', { className: 'do', textContent: go }));
+    form.addEventListener('submit', async e => { e.preventDefault(); if (await send(input.value.trim()) !== null && !value) input.value = ''; });
+    return [el('h3', { textContent: label }), form];
+  };
+  box.append(...line('Message to everybody', 'Tonight at 8 we go to Lower Guk', '', 'Send', t => t ? run('broadcast ' + t).then(s => { if (s !== null) say('Everybody who is online has read it.'); return s; }) : null, 400),
+    ...line('Greeting', 'Nobody is greeted', p.greeting, 'Save', t => run('greeting ' + (t || 'off')), 400),
+    ...line('Name of the server', 'EverQuest', p.name, 'Save', t => t ? run('servername ' + t) : null, 40));
+  return box;
+}
+
+const muteFields = [{ name: 'time', label: 'For how long', options: periods }, { name: 'why', label: 'Why (they read this)', most: 200 }];
+function person(name, account, x) {
+  const does = (title, go, verb, danger, text, fields) => async () => { const a = await ask({ title, text, fields: fields || [], go, danger }); if (a) run([verb, name, a.time, a.why || a.text].filter(Boolean).join(' ')); };
+  return {
+    message: ['Write to them', does('Write to ' + name, 'Send', 'warn', false, 'They read it at once, or when they come back. It arrives as a warning from the host.', [{ name: 'text', label: 'Text', need: true }])],
+    kick: ['Send away', does('Send ' + name + ' away', 'Send away', 'kick', true, 'They can log in again.'), true],
+    mute: x.muted ? ['Let them talk again', () => run('unmute ' + name)] : ['Mute', does('Mute ' + name, 'Mute', 'mute', false, 'They cannot use the chat. They can still ask for help.', muteFields)],
+    freeze: x.frozen ? ['Unfreeze', () => run('unfreeze ' + name)] : ['Freeze', () => run('freeze ' + name)],
+    suspend: x.suspended ? ['End the suspension', () => run('unsuspend ' + name)] : ['Suspend', does('Suspend ' + name, 'Suspend', 'suspend', true, 'They cannot log in for a while. It counts for the whole account.', muteFields), true],
+    ban: x.banned ? ['Lift the ban', () => run('unban ' + name)] : ['Ban', does('Ban ' + name, 'Ban', 'ban', true, 'For good, until you lift it. It counts for the whole account.', [{ name: 'why', label: 'Why (they read this)', most: 200 }]), true],
+    history: ['What was done before', () => run('history ' + name, 'History of ' + name)],
+    note: ['Write a note about them', does('Note about ' + name, 'Save', 'note', false, 'Only you and the game masters can read it.', [{ name: 'text', label: 'Note', need: true }])],
+  };
+}
+function characterItems(name) {
+  return [
+    ['Heal', () => run('heal ' + name)], ['Call back to their corpse', () => run('revive ' + name)],
+    ['Give back a lost item', async () => { const a = await ask({ title: 'Give ' + name + ' an item', fields: [{ name: 'item', label: 'Name of the item', need: true }], go: 'Give' }); if (a) run(`gmgive ${name} ${a.item}`, 'Item for ' + name); }],
+    ['Game master rank', async () => { const a = await ask({ title: 'Rank of ' + name, fields: [{ name: 'rank', label: 'Rank', options: [['off', 'Ordinary player'], ['guide', 'Guide'], ['senior', 'Senior Guide'], ['gm', 'GM']] }], go: 'Save' }); if (a) run(`gm ${name} ${a.rank}`); }],
+  ];
+}
+
+function playersPage() {
+  const box = el('div', {}, el('h2', { textContent: 'Players' }));
+  if (!open()) { box.append(el('p', { textContent: closedNote() })); return box; }
+  const all = panel().players;
+  box.append(el('p', { textContent: all.length ? `${all.length} online.` : 'Nobody is online. Everybody who has ever made an account is on the page Accounts.' }));
+  if (!all.length) return box;
+  const table = el('table', {}, el('tr', {}, ...['Character', 'Where', 'Account', 'Delay', ''].map(t => el('th', { textContent: t }))));
+  for (const g of all) {
+    const p = person(g.name, g.account, g);
+    table.append(el('tr', {}, el('td', {}, el('b', { textContent: g.name }), g.rank && el('span', { className: 'mark', textContent: g.rank }), g.muted && el('span', { className: 'mark bad', textContent: 'muted' }), g.frozen && el('span', { className: 'mark bad', textContent: 'frozen' }), g.hidden && el('span', { className: 'mark', textContent: 'hidden' }), el('br'), el('small', { textContent: `Level ${g.level} ${g.job}` })),
+      el('td', { textContent: g.zone }), el('td', { textContent: g.account }), el('td', { textContent: g.ping + ' ms' }),
+      el('td', { className: 'end' }, menu('Actions', [p.message, ...characterItems(g.name), p.mute, p.freeze, p.history, p.note, p.kick, p.suspend, p.ban]))));
+  }
+  box.append(table);
+  return box;
+}
+
+let wanted = '';
+function accountsPage() {
+  const box = el('div', {}, el('h2', { textContent: 'Accounts' }));
+  if (!open()) { box.append(el('p', { textContent: closedNote() })); return box; }
+  const all = panel().accounts, table = el('table');
+  const fill = () => {
+    const word = wanted.toLowerCase(), some = all.filter(a => !word || a.name.toLowerCase().includes(word) || a.characters.some(c => c.name.toLowerCase().includes(word)));
+    table.replaceChildren(...some.map(a => {
+      const p = person(a.name, a.name, a);
+      const password = async () => { const n = await ask({ title: 'New password for ' + a.name, text: 'Tell it to the player. They can change it above their characters.', fields: [{ name: 'text', label: 'Password, at least 8 characters', need: true, most: 100 }], go: 'Set' }); if (n) run(`password ${a.name} ${n.text}`); };
+      const debug = async () => { if (a.debug || await ask({ title: 'Debug tools for ' + a.name, text: 'They can then give themselves anything and go everywhere.', go: 'Allow', danger: true })) run('debug ' + a.name); };
+      return el('tr', {}, el('td', { style: 'width:32%' }, el('b', { textContent: a.name }), a.online && el('span', { className: 'mark', textContent: 'online' }), a.debug && el('span', { className: 'mark', textContent: 'debug tools' }), a.banned && el('span', { className: 'mark bad', textContent: 'banned' }), a.suspended && el('span', { className: 'mark bad', textContent: 'suspended' }), a.muted && el('span', { className: 'mark bad', textContent: 'muted' }),
+        (a.banned && a.reason || a.suspended) && el('br'), (a.banned && a.reason || a.suspended) && el('small', { textContent: a.banned ? a.reason : `until ${when(a.suspended)}${a.why ? ': ' + a.why : ''}` })),
+        el('td', {}, a.characters.length ? el('span', {}, ...a.characters.map(c => el('div', {}, c.name + ' ', el('small', { textContent: `level ${c.level} ${c.job}, ${c.zone}` })))) : el('small', { textContent: 'No characters' })),
+        el('td', { className: 'end' }, menu('Actions', [['New password', password], p.message, p.mute, p.history, p.note, [a.debug ? 'Take the debug tools back' : 'Allow the debug tools', debug], a.online && p.kick, p.suspend, p.ban])));
+    }));
+  };
+  const search = el('input', { className: 'wide', placeholder: 'Find an account or a character', value: wanted });
+  search.addEventListener('input', () => { wanted = search.value; fill(); });
+  fill();
+  box.append(el('p', { textContent: `${all.length} accounts. Mute, suspend and ban count for all characters of an account.` }), el('div', { className: 'row' }, search), table);
+  return box;
+}
+
+function hostPage(part) {
+  const box = el('div', { className: 'full' });
+  if (!open()) { box.append(el('p', { textContent: closedNote() })); return box; }
+  if (part === 'world') {
+    const field = (label, hint, verb) => [label, async () => { const now_ = await run(verb, null); if (now_ === null) return; const a = await ask({ title: label, text: now_, fields: [{ name: 'n', label: hint, need: true }], go: 'Save' }); if (a) run(`${verb} ${a.n}`); }];
+    const zone = async () => { const said = await run('weather'); if (said !== null) tellAll('Weather', said || 'Every zone sleeps.'); };
+    box.append(el('h2', { textContent: 'World settings' }), el('div', { className: 'row', style: 'margin-top:8px' }, menu('Private raids and dungeons', [
+      field('Wait after a private raid', 'Hours', 'raidwait'), field('How long a copy is kept', 'Hours', 'copywait'), field('Most private raids at once', 'Number, or off for no limit', 'copies')]),
+      btn('Zones in use', () => run('zones', 'Zones in use'), 'plain'), btn('Weather', zone, 'plain'), btn('What takes the time', () => run('load', 'Load'), 'plain')));
+  }
+  box.append(el('iframe', { src: 'host/#' + part, title: tabs[part][0] }));
+  return box;
+}
+
+const kinds = { update: 'before an update', before: 'before going back or a reset', manual: 'made by hand' };
+function backupsPage() {
+  const box = el('div', {}, el('h2', { textContent: 'Backups' }), el('p', { textContent: 'One is made every hour. All of the last two days stay, and one of each day for 30 days. A copy of each is kept in your storage at Amazon.' }));
+  if (!now.look) { box.append(el('p', { textContent: closedNote() })); return box; }
+  const reset = async () => {
+    const a = await ask({ title: 'Begin the world anew', text: 'A backup of the present is made first, so you can go back to it for 30 days. Your settings stay.', fields: [{ name: 'what', label: 'What to delete', options: [['characters', 'All characters and guilds. Accounts and bans stay'], ['everything', 'All accounts too']] }, waits], go: 'Reset', danger: true, word: 'RESET' });
+    if (a) order('reset', timed(a));
+  };
+  box.append(el('div', { className: 'row' }, btn('Back up now', () => order('backup')), btn('Reset the world', reset, 'danger')));
+  box.querySelectorAll('.do').forEach(b => b.disabled = busy());
+  const table = el('table');
+  let day = '';
+  for (const b of now.look.backups) {
+    const date = backupDate(b.name), kind = /-([a-z]+)\.zip$/.exec(b.name), today = date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+    if (today !== day) { day = today; table.append(el('tr', {}, el('th', { textContent: today, colSpan: 3 }))); }
+    const back = async () => { const a = await ask({ title: 'Go back to ' + when(date), text: 'All characters, guilds and progress become what they were then, and everything since is gone. Accounts made since then are gone too. Settings, passwords and bans stay as they are now. A backup of the present is made first.', fields: [waits, reason], go: 'Go back', danger: true, word: 'BACK' }); if (a) order('restore', { ...timed(a), name: b.name }); };
+    const one = async () => {
+      const found = await attempt(() => call('api/do/people', { name: b.name }));
+      if (!found) return;
+      if (!found.people.length) { say('There are no characters in that backup.', 'bad'); return; }
+      const a = await ask({ title: 'Put one character back', text: `As it was at ${when(date)}. Also works for one that was deleted. Whoever plays it is sent away for a moment. Items that it has given to others since exist twice afterwards.`, fields: [{ name: 'who', label: 'Character', options: found.people.map((c, i) => [i, `${c.name}, level ${c.level} (${c.account})`]) }], go: 'Put it back', danger: true });
+      if (a) attempt(async () => { const c = found.people[a.who]; say((await call('api/do/character', { name: b.name, id: c.id, account: c.account })).said.split('\n').pop()); });
+    };
+    table.append(el('tr', {}, el('td', {}, el('b', { textContent: date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) }), ' ', el('small', { textContent: kind ? kinds[kind[1]] || '' : '' })), el('td', {}, el('small', { textContent: b.size >= 1 << 20 ? (b.size / (1 << 20)).toFixed(1) + ' MB' : Math.ceil(b.size / 1024) + ' KB' })),
+      el('td', { className: 'end' }, menu('Go back', [['One character', one], ['The whole world', back, true]]))));
+  }
+  box.append(now.look.backups.length ? table : el('p', { textContent: 'There are none yet.' }));
+  return box;
+}
+
+function updatesPage() {
+  const look = now.look, box = el('div', {}, el('h2', { textContent: 'Updates' }));
+  if (!look) { box.append(el('p', { textContent: closedNote() })); return box; }
+  box.append(el('p', { textContent: `The server runs the version of ${versionText(look.version)}.` }));
+  const fetchNews = async () => { news = 'asking'; drawn = ''; draw(); news = await call('api/news').catch(e => ({ problem: e.message })); drawn = ''; draw(); };
+  if (!news) { setTimeout(fetchNews); return box; }
+  if (news === 'asking') { box.append(el('p', { textContent: 'Looking on GitHub…' })); return box; }
+  if (news.problem) { box.append(el('p', { textContent: news.problem }), btn('Try again', fetchNews)); return box; }
+  const same = news.known && !news.changes.length, joins = panel() && news.protocol && news.protocol !== panel().protocol;
+  const update = async () => {
+    const a = await ask({ title: 'Update the server', text: `This computer builds the latest version and sends it to the server. That takes a few minutes, and people can go on playing meanwhile. Then the server restarts.${joins ? ' Players need the new version of the game too, or they cannot join.' : ''} If the new version does not start, the present one comes back by itself.`, fields: [waits, reason], go: 'Update' });
+    if (a) attempt(async () => { await call('api/update', timed(a)); say(''); });
+  };
+  box.append(el('div', { className: 'row' }, btn(same ? 'Build it again' : 'Update', update, same ? 'plain' : ''), btn('Look again', fetchNews, 'plain')));
+  box.querySelectorAll('.do').forEach(b => b.disabled = busy());
+  if (now.build && now.build.good === false && now.build.text) box.append(el('p', { style: 'color:var(--bad)', textContent: now.build.text }));
+  if (joins) box.append(el('p', { style: 'color:var(--gold)', textContent: 'This update changes online play. Everybody needs the new version of the game to join afterwards.' }));
+  const older = look.builds.filter(b => b !== look.version);
+  if (older.length) {
+    box.append(el('h3', { textContent: 'Versions kept on the server' }));
+    box.append(el('table', {}, ...older.map(b => el('tr', {}, el('td', {}, el('b', { textContent: versionText(b) }), ' ', el('small', { textContent: stamp(b).code })), el('td', { className: 'end' }, btn('Run this one', async () => { const a = await ask({ title: 'Run the version of ' + versionText(b), text: 'Characters stay as they are. A backup is made first.', fields: [waits, reason], go: 'Run it', danger: true }); if (a) order('update', { ...timed(a), version: b }); }, 'plain'))))));
+  }
+  box.append(el('h3', { textContent: same ? 'Nothing new on GitHub' : news.known ? `New since then (${news.changes.length})` : 'Latest changes on GitHub' }));
+  if (!same) box.append(el('ul', { className: 'changes' }, ...news.changes.map(c => el('li', {}, el('small', { textContent: when(c.when) }), c.text))));
+  return box;
+}
+
+let help = [], typed = [], place = 0;
+function consolePage() {
+  const box = el('div', { className: 'full' }, el('h2', { textContent: 'Command line' }), el('p', { textContent: 'What the server writes, and every command of the host. Type help for all of them.' }));
+  const log = el('div', { id: 'log' }), input = el('input', { placeholder: open() ? 'Command, such as who' : closedNote(), autocomplete: 'off', maxLength: 1000, ariaLabel: 'Command' }), form = el('form', { id: 'typed' }, input);
+  input.setAttribute('list', 'commands');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const line = input.value.trim();
+    if (!line) return;
+    typed.push(line); place = typed.length; input.value = '';
+    try { await call('api/do/command', { line }); } catch (e) { say(e.message, 'bad'); }
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown' || !typed.length) return;
+    e.preventDefault();
+    place = Math.max(0, Math.min(typed.length, place + (e.key === 'ArrowUp' ? -1 : 1)));
+    input.value = typed[place] || '';
+  });
+  box.append(log, form, el('datalist', { id: 'commands' }, ...help.map(([c, about]) => el('option', { value: c, textContent: about }))));
+  if (!help.length && open()) attempt(async () => { help = (await call('api/do/command', { line: 'help' })).said.split('\n').map(l => [l.split(/[ <[]/)[0], l]); $('commands')?.replaceChildren(...help.map(([c, about]) => el('option', { value: c, textContent: about }))); });
+  setTimeout(() => { write(lines); input.focus(); });
+  return box;
+}
+function write(some) {
+  const log = $('log');
+  if (!log) return;
+  const end = log.scrollHeight - log.scrollTop - log.clientHeight < 40 || !log.childElementCount;
+  for (const [, time, text] of some) log.append(el('div', { className: / Panel: /.test(text) ? 'mine' : /ERROR|Exception|failed|damaged/.test(text) ? 'trouble' : '', textContent: (/^\d\d:\d\d:\d\d  /.test(text) ? new Date(time).toLocaleTimeString() + '  ' + text.slice(10) : text) || ' ' }));
+  if (end) log.scrollTop = log.scrollHeight;
+}
+
+function keyPage() {
+  const id = el('input', { className: 'wide', autocomplete: 'off', placeholder: 'AKIA…' }), secret = el('input', { className: 'wide', autocomplete: 'off', type: 'password' });
+  const form = el('form', {}, el('label', {}, 'Access key', el('div', { className: 'row' }, id)), el('label', {}, 'Secret access key', el('div', { className: 'row' }, secret)), el('button', { className: 'do', textContent: 'Connect' }));
+  form.addEventListener('submit', async e => { e.preventDefault(); if (await attempt(() => call('api/key', { id: id.value, secret: secret.value }))) { say('Connected.'); drawn = ''; } });
+  return el('div', {}, el('h2', { textContent: 'Connect to your server' }), el('p', { textContent: 'The panel has a sign-in of its own at Amazon, named eq-panel. It can run this server and nothing else. You make its key once.' }),
+    el('ol', {}, el('li', {}, 'Open ', el('a', { href: 'https://console.aws.amazon.com/iam/home#/users/details/eq-panel?section=security_credentials', target: '_blank', rel: 'noopener', textContent: 'eq-panel at Amazon' }), ' and sign in.'), el('li', { textContent: 'Press Create access key, choose Other, then Next and Create access key.' }), el('li', { textContent: 'Copy both parts into the fields below. Amazon shows the secret one only this once.' })), form,
+    el('p', { style: 'margin-top:18px', textContent: 'The key is kept on this computer, readable only for your Windows account. Do not send it to anybody, also not in a chat.' }));
+}
+
+// ---------------------------------------------------------------- drawing
+function draw() {
+  const p = panel(), look = now.look, state = $('state');
+  document.title = $('name').textContent = p ? p.name : $('name').textContent;
+  const job = look && look.job && look.job.phase === 'working';
+  const [text, kind] = !now.key ? ['No key yet', ''] : now.power && now.power !== 'running' ? [{ stopped: 'Machine off', pending: 'Machine starting', stopping: 'Machine turning off' }[now.power] || now.power, now.power === 'stopped' ? 'bad' : 'wait']
+    : !look ? [now.problem ? 'No connection' : 'Connecting', now.problem ? 'bad' : 'wait'] : now.age > 25 ? ['No answer', 'bad'] : job ? ['Busy', 'wait'] : look.service === 'active' ? p ? ['Open', 'good'] : ['Starting', 'wait'] : look.service === 'failed' ? ['Crashed', 'bad'] : ['Closed', 'bad'];
+  state.textContent = text; state.className = kind;
+  for (const id of Object.keys(tabs)) $('tab-' + id).className = id === tab ? 'on' : '';
+  const count = (id, n) => $('tab-' + id).replaceChildren(tabs[id][0], ...(n ? [el('span', { textContent: n })] : []));
+  count('players', p && p.players.length);
+  count('help', now.petitions); count('cheats', now.cases);
+  $('foot').textContent = look ? 'Version ' + versionText(look.version) : '';
+  banner();
+  // The page is only drawn again when what it shows has changed, and never under somebody's hands.
+  const page = !now.key ? 'key' : tab, host = ['world', 'help', 'cheats', 'console'].includes(tab);
+  const shown = JSON.stringify([page, !!open(), now.power, busy(), !host && [now.credit, look && [look.service, look.version, look.builds, tab === 'backups' && look.backups, tab === 'server' && [look.machine, p && [p.players.length, p.name, p.greeting, p.zones.length, Math.floor(p.up / 60)]], tab === 'players' && p && p.players, tab === 'accounts' && p && p.accounts]], tab === 'updates' && now.build]);
+  if (shown === drawn) return;
+  const box = $('page'), typing = box.contains(document.activeElement) && ['INPUT', 'SELECT'].includes(document.activeElement.tagName) || box.querySelector('.menu > div');
+  if (typing && drawn && JSON.parse(drawn)[0] === page && !!open() === JSON.parse(drawn)[1]) return;
+  drawn = shown;
+  const top = box.dataset.page === page ? box.scrollTop : 0;
+  box.dataset.page = page;
+  box.replaceChildren(now.key ? tabs[tab][1]() : keyPage());
+  box.scrollTop = top;
+}
+
+async function refresh() {
+  try {
+    const fresh = await call('api/state?after=' + last);
+    if (fresh.last < last) { lines = []; last = 0; return; }
+    last = fresh.last;
+    lines = lines.concat(fresh.log).slice(-3000);
+    now = { ...fresh };
+    write(fresh.log);
+    const job = now.look && now.look.job;
+    if (job && job.phase === 'done' && job.at !== doneSeen) { if (doneSeen !== '' && job.text) say(job.text, job.ok ? 'good' : 'bad'); doneSeen = job.at; if (job.kind === 'update') news = null; }
+    else if (!doneSeen && now.look) doneSeen = 'none';
+  } catch (e) { now.problem = e.message; }
+  draw();
+}
+refresh();
+setInterval(refresh, 1000);
+</script>
+</body>
+</html>

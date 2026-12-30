@@ -1,6 +1,6 @@
 [Unit]
-Description=Copy the EverQuest server's backup to the private storage
+Description=Back up the EverQuest server and copy it to the private storage
 
 [Service]
 Type=oneshot
-ExecStart=/srv/eq/hosting/backup.sh
+ExecStart=/usr/local/sbin/eq-control hourly

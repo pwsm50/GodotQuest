@@ -30,11 +30,18 @@
   input.rate { width: 90px; height: 32px; margin: 0; padding: 0 8px; background: #14171f; color: #f2ece0; border: 1px solid #433a2c; font: inherit; }
   #said { min-height: 26px; margin-top: 24px; color: #b9d59a; }
   #said.bad { color: #e8a27a; }
+  /* The control panel shows one part at a time inside its own page. */
+  .part main { max-width: none; padding: 0 0 24px; }
+  .part #name, .part section { display: none; }
+  .part section.shown { display: block; }
+  .part section.shown > h2:first-child { margin-top: 0; }
+  .part #said { position: sticky; bottom: 0; background: #0b0d12; }
 </style>
 </head>
 <body>
 <main>
   <h1 id="name">Server</h1>
+  <section id="world">
   <p>Check an expansion to open it for everyone. Each one needs those above it. Changes work at once and are kept.</p>
   <form id="list"></form>
   <h2>New players</h2>
@@ -50,6 +57,8 @@
   <form id="teams"></form>
   <h3>Belongings</h3>
   <form id="items"></form>
+  </section>
+  <section id="help">
   <h2>Game masters</h2>
   <p>Characters who may help other players and keep order. A Guide helps, warns, mutes and freezes. A Senior Guide can also suspend for up to a week and end creatures. A GM can also ban, give back lost items and decide about reports of cheating.</p>
   <div id="staff"></div>
@@ -58,14 +67,19 @@
   <div id="petitions"></div>
   <h3>What the game masters have done</h3>
   <div id="stafflog" class="log"></div>
+  </section>
+  <section id="cheats">
   <h2>Cheating</h2>
   <p>The server never punishes anybody by itself. It writes a report, and you decide.</p>
   <form id="cheating"></form>
   <h3>Open reports</h3>
   <div id="cases"></div>
+  </section>
   <div id="said" role="status"></div>
 </main>
 <script>
+const chosen = document.getElementById(location.hash.slice(1) || 'none');
+if (chosen && chosen.tagName === 'SECTION') { document.body.className = 'part'; chosen.className = 'shown'; }
 const list = document.getElementById('list'), killing = document.getElementById('killing'), said = document.getElementById('said');
 function say(text, bad) { said.textContent = text; said.className = bad ? 'bad' : ''; }
 function show(state) {
@@ -109,7 +123,7 @@ function reports(cases) {
     when.textContent = c.when;
     text.textContent = c.summary;
     link.textContent = 'Read report ' + c.number;
-    link.href = '/report/' + c.number;
+    link.href = 'report/' + c.number;
     link.target = '_blank';
     row.append(title, when, text, link);
     decisions.filter(d => d[0] !== 'undo' || c.canUndo).forEach(d => {
@@ -211,7 +225,7 @@ function radios(form, rule, path) {
   form.querySelectorAll('input').forEach((box, i) => { box.checked = i === rule.open; });
 }
 async function ask(path, options) {
-  const answer = await fetch(path, options);
+  const answer = await fetch(path.slice(1), options);
   if (!answer.ok) throw new Error(await answer.text());
   return answer.json();
 }
