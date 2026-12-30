@@ -63,7 +63,7 @@ internal static class CrystalChecks
             var hit = space.IntersectRay(new PhysicsRayQueryParameters3D { From = from, To = from + way * most, CollisionMask = 1, HitBackFaces = true });
             return hit.Count > 0 ? from.DistanceTo((Vector3)hit["position"]) : most;
         }
-        float off = lake ? 16f : walls ? 11f : world.ZoneCode is "dreadlands" or "westwastes" ? 24f : world.ZoneCode is "iceclad" or "eastwastes" ? 14f : 5.5f;
+        float off = lake ? 16f : walls ? 11f : world.ZoneCode is "burningdread" or "westwastes" ? 24f : world.ZoneCode is "iceclad" or "eastwastes" ? 14f : 5.5f;
         // Large groups, first those that hang from a ceiling, each from the side with the best view.
         var views = new List<(Vector3 Eye, Vector3 Middle, bool Hangs)>();
         foreach (var some in points.Values.OrderByDescending(p => p.Count).Take(400))

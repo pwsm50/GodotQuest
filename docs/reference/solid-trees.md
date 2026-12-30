@@ -38,6 +38,6 @@ Most of the trees that once hung in the Swamp of No Hope were a mistake of ours,
 
 - The converter's `--hanging` names the trees that hang in the air in every zone, and changes nothing.
 - `CAMP_CHECK_TRUNKS=<zone>,<zone>` with `--self-test`: rays against trunks, creatures inside them, how far one sees. `CAMP_CHECK_TRUNKS_LIST=1` names the trunks that a ray misses.
-- `CAMP_CHECK_FEEL_ONLY=trunks --zone burningwood` runs a player into eight trunks. `CAMP_CHECK_ONLINE_ONLY=trunks` does it on a server with a second player.
+- `CAMP_CHECK_FEEL_ONLY=trunks --zone burningdread` runs a player into eight trunks. `CAMP_CHECK_ONLINE_ONLY=trunks` does it on a server with a second player.
 
 They need real zone files. The other 110 or so zones were not looked at one by one; the same rule applies there.

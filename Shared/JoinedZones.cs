@@ -125,7 +125,7 @@ public static class JoinedZones
         [
             new("burningwood", 0f, 0f, new Land(MinY: -4484f)),
             new("dreadlands", 0f, -8454.59f, new Land(MaxY: -4484f)),
-        ], 300f, true),
+        ], 300f),
         new("overthefrontier", "The Overthere Frontier",
         [
             new("frontiermtns", 0f, 0f, new Land(MaxY: 6026f)),

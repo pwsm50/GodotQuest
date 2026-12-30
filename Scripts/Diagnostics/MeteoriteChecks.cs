@@ -1,4 +1,5 @@
 using CampCheck.Game;
+using CampCheck.Shared;
 using CampCheck.World;
 using Godot;
 
@@ -12,7 +13,7 @@ internal static class MeteoriteChecks
         bool ok = true;
         void Check(bool good, string text) { GD.Print($"METEORITE {(good ? "ok  " : "FAIL")} {text}"); ok &= good; }
         var node = world.Zone.GetNodeOrNull<MeteoriteNode>("Meteorite");
-        if (world.ZoneCode != "burningwood")
+        if (!JoinedZones.Holds(world.ZoneCode, "burningwood"))
         {
             Check(node == null, $"none in {world.ZoneCode}");
             return ok;

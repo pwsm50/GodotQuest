@@ -22,7 +22,7 @@ The host of a server decides which expansions are open. A new server, and the pr
 | --- | --- |
 | Kunark | Ships from the Oasis of Marr and Butcherblock, by way of Timorous Deep |
 | Velious | A ship from North Ro to the Iceclad Ocean, and another on to the mainland |
-| Luclin | The spires in Greater Faydark, Toxxulia Forest, North Karana, the Dreadlands and the Great Divide lead to the Nexus and back. Stay inside the circle for ten seconds |
+| Luclin | The spires in Greater Faydark, Toxxulia Forest, North Karana, The Burning Dreadlands and the Great Divide lead to the Nexus and back. Stay inside the circle for ten seconds |
 | Planes of Power | The books of Knowledge in and around the cities |
 
 | Expansion | People | Highest level | Spells |

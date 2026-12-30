@@ -21,9 +21,9 @@ A row with `Trial: true` stands beside its old zones. Nothing leads to it but de
 
 | Zone | Made of | Borders |
 |---|---|---|
-| `desertofro` The Desert of Ro | North Ro, Oasis, South Ro | Y -1447; Y -5798 to -6900 in steps, because only the Oasis has the sea |
+| `desertofro` The Desert of Ro (final) | North Ro, Oasis, South Ro | Y -1447; Y -5798 to -6900 in steps, because only the Oasis has the sea |
 | `cabilisreach` The Cabilis Reach | Field of Bone, Warsliks Woods, Emerald Jungle, Swamp of No Hope | X 4916, X -1594, Y -4140 |
-| `burningdread` The Burning Dreadlands | Burning Woods, Dreadlands | Y -4484 |
+| `burningdread` The Burning Dreadlands (final) | Burning Woods, Dreadlands | Y -4484 |
 | `overthefrontier` The Overthere Frontier | Frontier Mountains, The Overthere | Y 6026 |
 | `faydwer` The Wilds of Faydwer | Greater Faydark, Butcherblock, Lesser Faydark, Steamfont | passes at X 2620, Y -2650 and X -2161; open ground from X 3140 to 4062 at Y -2800; rock elsewhere |
 
