@@ -21,7 +21,7 @@ One model unit at size 5 is as long as one unit of the zone, **0.3048 m**. A sta
 - **Old dragons ignore their size.** Nagafen, Vox and wurms are always drawn at their full geometry. The size 6 in the creature data is a placeholder, and reading it as 6 feet is what once made both dragons as tall as a person.
 - **The tiger and the genderless wolf** are drawn at 0.45 of what their size says.
 - **Women of most races are about 9% shorter than men**, because their models are. Halflings, gnomes and dwarves hardly differ, and ogre women are taller.
-- **Flyers hang in the air.** Every model has its feet about 3.1 units below its origin. One whose idle pose stays above that, such as a bat, wisp or drake, keeps that distance and hovers. Models that stand are placed on the ground by their lowest point.
+- **Flyers hang in the air.** Every model has its feet about 3.1 units below its origin. One whose idle pose stays above that, such as a bat, wisp or drake, keeps that distance and hovers. Models that stand are placed on the ground by their lowest point. The small wolf (`woe`: black wolves, young coyotes) has its feet only 2.1 units below its origin and hung in the air like a flyer until 2026-12-30. It is listed in `Walkers`. Its death clip falls to the usual 3.1 units, so its corpse is raised by the difference while it falls (`CorpseOrigin`), or it would lie in the ground. The other models in that range that were looked at, such as gargoyles, ghosts and vampires, really float.
 - **The player's body is lower than the model.** `PlayerController.BodyShare` is 0.88, so walls and ceilings stop the same body as before the change, and a tall head may brush a lintel. EverQuest's body is lower still, about three quarters of the model.
 - The converter's table still says 0.36 m. Only the crowd of the benchmark uses it, and a change there prepares every zone anew.
 
@@ -56,6 +56,8 @@ Unsure: the thought bleeders (race 108, Eye of Zomm) keep the eye with tendrils.
 ## Checks
 
 `CAMP_CHECK_SIZES=permafrost,soldungb` with the self-test compares every body in those zones with the table and the ground. With a display it also saves pictures to `BenchmarkResults/visual`: the boss beside the player, or rows of races and creatures in an open zone such as `southkarana`. The normal self-test checks the rule, all twelve races and that every creature's model is measured.
+
+`CAMP_CHECK_FEEL_ONLY=footing`, and `CAMP_CHECK_ONLINE_ONLY=footing` on a server, measure the small wolf standing and lying dead.
 
 ## Heads
 

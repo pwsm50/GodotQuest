@@ -22,6 +22,10 @@ internal static class ModelSizeChecks
         Near("Hill giant", EqModelSizes.Height("gia", 24), 9.88f);
         if (EqModelSizes.Height("dra", 6) != EqModelSizes.Height("dra", 30)) errors.Add("A dragon's listed size changes its model.");
         if (EqModelSizes.Length("rat", 2) is < .5f or > 1f) errors.Add("Rat length " + EqModelSizes.Length("rat", 2));
+        foreach (string code in new[] { "woe", "wof", "wol" })
+            if (EqModelSizes.HoverOrigin(code, EqModelSizes.Lowest(code)) != null) errors.Add($"The wolf {code} floats above the ground.");
+        foreach (string code in new[] { "bat", "wil", "gar", "faf" })
+            if (EqModelSizes.HoverOrigin(code, EqModelSizes.Lowest(code)) == null) errors.Add($"The flyer {code} stands on the ground.");
         foreach (RaceId race in Enum.GetValues<RaceId>())
         {
             RaceDef def = ClassicCharacterData.GetRace(race);

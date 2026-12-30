@@ -1764,6 +1764,12 @@ public abstract partial class CampCheckApp : Node3D
                     catch (Exception e) { GD.Print("POSTURE failed "+e); Leave(1); }
                     return;
                 }
+                if (feel=="footing")
+                {
+                    try { Leave(await FootingChecks.Run(feelGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("FOOTING failed "+e); Leave(1); }
+                    return;
+                }
                 if (feel=="gait")
                 {
                     try { Leave(await GaitChecks.Run(feelGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }

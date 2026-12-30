@@ -775,6 +775,11 @@ internal static class OnlineChecks
                 await PostureChecks.Online(app, friend, Now, Check);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "footing")
+            {
+                await FootingChecks.Online(game, app.World, Check);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "gait")
             {
                 await GaitChecks.Online(game, app.World, Check);
