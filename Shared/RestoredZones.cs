@@ -24,7 +24,8 @@ public static class RestoredZones
     };
 
     /// <summary>What zone.json has to say for the objects of a zone to be up to date.</summary>
-    public static int VersionOf(string zone) => Zones.Contains(zone) || Cleared.Contains(zone) ? Version : 0;
+    public static int VersionOf(string zone)
+        => JoinedZones.Find(zone) is { } joined ? joined.Parts.Max(p => VersionOf(p.Code)) : Zones.Contains(zone) || Cleared.Contains(zone) ? Version : 0;
 
     /// <summary>The extractor leaves this beside every zone that it writes.</summary>
     public const string Mark = "bones.txt";
@@ -32,6 +33,9 @@ public static class RestoredZones
     /// <summary>Whether an extracted zone still has its objects taken apart.</summary>
     public static bool IsOld(string zone, string gltf)
         => Zones.Contains(zone) && !(File.Exists(MarkOf(gltf)) && int.TryParse(File.ReadAllText(MarkOf(gltf)), out int made) && made >= Version);
+
+    /// <summary>The same for a zone of the game. A joined one is old as long as one of its parts is.</summary>
+    public static bool IsOld(EqZoneRef zone) => zone.Parts.Length > 0 ? Array.Exists(zone.Parts, IsOld) : IsOld(zone.Code, zone.FileFull);
 
     /// <summary>For the extractor, once a zone is complete.</summary>
     public static void SetMark(string gltf) => File.WriteAllText(MarkOf(gltf), Version.ToString());

@@ -405,7 +405,7 @@ public partial class GameplaySession : Node
 
     private float GroundHeight(float x, float z, float hintY)
     {
-        if (_world.ZoneCode == "gfaydark" && float.IsFinite(hintY))
+        if (float.IsFinite(hintY) && _world.OldZoneAt(new Vector3(x, 0, z)) == "gfaydark")
             return _world.ClosestFloor(x, z, hintY, hintY > 14f ? 2.5f : 10f);
         float fallback = _world.Meta.Focus.Y;
         if (!_world.Map.Contains(x, z)) return fallback;

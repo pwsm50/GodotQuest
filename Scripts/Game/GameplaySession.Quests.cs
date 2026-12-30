@@ -594,7 +594,7 @@ public partial class GameplaySession
         {
             _game = game;
             Scripted = game.Content.Zone.Scripted;
-            foreach (var type in (Scripted?.Types.Values.AsEnumerable() ?? []).OrderBy(t => QuestScripts.Find(Zone, t.Id, t.Name) == null)) _typesByName.TryAdd(type.Name, type.Id);
+            foreach (var type in (Scripted?.Types.Values.AsEnumerable() ?? []).OrderBy(t => JoinedZones.Find(Zone) != null && JoinedContent.HomeOf(Zone, t.Id) != "gfaydark").ThenBy(t => QuestScripts.Find(Zone, t.Id, t.Name) == null)) _typesByName.TryAdd(type.Name, type.Id);
             foreach (var npc in Content.Npcs) if (npc.Def.SourcePoint is { } point) _points.TryAdd(point, npc);
         }
 
@@ -617,7 +617,7 @@ public partial class GameplaySession
 
         /// <summary>Greater Faydark's own spawns carry ProjectEQ's numbers, so they are matched by name.</summary>
         public override int TypeOf(SpawnedNpc npc)
-            => npc.Def.SummonedAs != null ? MobCatalog.Catalog.ScriptType(npc.Def) : Zone == "gfaydark" && npc.Def.Point == null ? _typesByName.GetValueOrDefault(npc.Name) : npc.Def.NpcTypeId;
+            => npc.Def.SummonedAs != null ? MobCatalog.Catalog.ScriptType(npc.Def) : npc.Def.IsOfFaydark(Zone) && npc.Def.Point == null ? _typesByName.GetValueOrDefault(npc.Name) : npc.Def.NpcTypeId;
 
         internal void Tick(float dt)
         {
@@ -994,7 +994,7 @@ public partial class GameplaySession
         private SpellDestination Destination(string code, EqPlace to)
         {
             // Scripts still name the parts of a joined zone, with their coordinates.
-            if (JoinedZones.Around(code) is { } now) (code, to) = (now.Zone.Code, to with { X = to.X + now.Part.ShiftX, Y = to.Y + now.Part.ShiftY });
+            if (JoinedZones.Around(code) is { } now) (code, to) = (now.Zone.Code, to with { X = to.X + now.Part.ShiftX, Y = to.Y + now.Part.ShiftY, Z = to.Z + now.Part.ShiftZ });
             return new(code, to.X, to.Y, to.Z, to.Heading * 2);
         }
         public override void Rewarded(QuestGift gift) => _game._wasRewarded |= gift.Items.Count > 0 || gift.Copper > 0 || gift.Experience > 0;

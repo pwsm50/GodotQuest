@@ -27,7 +27,7 @@ public sealed partial class ContentRuntime
         var group = new SpawnGroup { Id = -100000 - number };
         var def = new NpcDef
         {
-            Id = id ?? QuestPrefix + number, HasEqCoords = true, OffsetX = at.X - OriginX, OffsetZ = at.Z - OriginZ, GroundHintY = at.Y, SpawnYaw = yaw, RoamPathId = route?.Id,
+            Id = id ?? QuestPrefix + number, HasEqCoords = true, OffsetX = at.X - OriginX, OffsetZ = at.Z - OriginZ, GroundHintY = at.Y, SpawnYaw = yaw, OldZone = JoinedContent.OwnListOf(_zone.ZoneCode, type.Id), RoamPathId = route?.Id,
             Point = new SpawnPoint { Id = -100000 - number, Zone = zone, Group = group, RespawnSeconds = 1e6f, InWater = type.Swims },
         }.As(type, level > 0 ? level : _rolls.Next(type.Level, Math.Max(type.Level, type.MaxLevel) + 1));
         var npc = new SpawnedNpc { Def = def, OriginX = OriginX, OriginZ = OriginZ };
