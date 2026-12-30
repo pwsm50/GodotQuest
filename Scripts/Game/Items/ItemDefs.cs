@@ -85,6 +85,8 @@ public sealed class ArmorVisualDef
     /// <summary>The older material that a Velious one follows, for its helmet and for bodies without its textures. Its wearers are the leather, chain, plate and monk classes.</summary>
     public int OlderLook => Older(Look);
     public static int Older(int look) => look switch { 17 or 20 => 1, 18 or 21 => 2, 19 or 22 => 3, 23 => 4, _ => look };
+    /// <summary>Prismatic light over the picture, a style of prism_armor.gdshader. 0 is none.</summary>
+    public int Prism { get; set; }
     private int? _look;
 }
 
