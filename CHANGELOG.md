@@ -343,6 +343,7 @@
 - Turning back frees the memory again. Only one zone at a time is loaded ahead.
 - The picture stands still for less time at the crossing, because closed windows and far creatures follow right after it, and because the graphics card has drawn the new zone before.
 - Cleaning up memory no longer holds up the picture for up to a tenth of a second now and then.
+- The first zone that loads ahead after an update no longer freezes the picture for up to three seconds. The graphics card gets ready for it behind the first loading screen.
 - Online, the guild window of the zone you left no longer gets in the way of the next one's.
 - Whole raid zones still use the loading screen, because the game first asks which copy you want.
 
