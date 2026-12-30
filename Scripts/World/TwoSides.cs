@@ -32,7 +32,7 @@ internal static class TwoSides
     internal static int Part(List<MeshSurfaceData>[] cells, List<Material> materials)
     {
         var both = materials.Select(m => m is StandardMaterial3D { CullMode: BaseMaterial3D.CullModeEnum.Disabled, Transparency: not BaseMaterial3D.TransparencyEnum.Alpha }).ToArray();
-        bool Both(MeshSurfaceData s) => s.MaterialId >= 0 && s.MaterialId < both.Length && both[s.MaterialId] && s.Sway.Length == 0;
+        bool Both(MeshSurfaceData s) => s.MaterialId >= 0 && s.MaterialId < both.Length && both[s.MaterialId] && s.Sway.Length == 0 && s.Ice.Length == 0;
         bool Solid(MeshSurfaceData s) => s.MaterialId >= 0 && s.MaterialId < both.Length && materials[s.MaterialId] is StandardMaterial3D { Transparency: not BaseMaterial3D.TransparencyEnum.Alpha };
 
         var sheets = cells.SelectMany(c => c).Where(Both).SelectMany(Sheets).ToList();

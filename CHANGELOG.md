@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Crystals, blocks and caves of ice
+
+- The crystals of the Crystal Caverns, Great Divide, Western Wastes, Thurgadin and Siren's Grotto are ice: blue and cloudy with depth, cracks, rime on the edges and a sheen, a denser version of the blocks in Vox's lair. So are the icicles of Velketor's Labyrinth and Thurgadin and the columns between Iceclad and the Eastern Wastes.
+- The ice blocks in the Dreadlands and the blue walls of its caves are the same ice. The picture on the walls no longer repeats.
+- Only the look changed. No zone has to be prepared again. See [dense ice](docs/reference/crystal-ice.md).
+
 ## Unreleased — Trees are solid everywhere
 
 - One could run through the trees of the Burning Woods and 20 other zones of Kunark, Velious and later. Their trunks now stop players and creatures, and hide targets. Leaves and bushes stay open. Totems, posts, crates and barrels that were open are solid as well.
