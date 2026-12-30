@@ -122,7 +122,7 @@ public sealed class NearMobTemplate
     /// <summary>The shape of a mesh that copies of this model wear. The model's own are read when its standing pose is fitted.</summary>
     internal BodyShape ShapeOf(Mesh mesh)
     {
-        if (!_shapes.TryGetValue(mesh.GetInstanceId(), out var shape)) _shapes[mesh.GetInstanceId()] = shape = BodyShape.Read(mesh);
+        if (!_shapes.TryGetValue(mesh.GetInstanceId(), out var shape)) _shapes[mesh.GetInstanceId()] = shape = BodyShape.Of(mesh);
         return shape;
     }
 
@@ -183,7 +183,7 @@ public sealed class NearMobTemplate
                     if (!skin.GetBindName(i).IsEmpty) bone=skeleton.FindBone(skin.GetBindName(i));
                     if (bone>=0 && bone<count) binds[i]=pose[bone]*skin.GetBindPose(i);
                 }
-                foreach (var (verts,_,bones,weights) in (shapes?.ShapeOf(part.Mesh) ?? BodyShape.Read(part.Mesh)).Surfaces)
+                foreach (var (verts,_,bones,weights) in (shapes?.ShapeOf(part.Mesh) ?? BodyShape.Of(part.Mesh)).Surfaces)
                 {
                     if (verts.Length==0 || bones.Length==0 || weights.Length!=bones.Length) continue;
                     int stride=bones.Length/verts.Length;
@@ -318,6 +318,11 @@ public sealed class NearMobTemplate
             LoadedFromSceneCache = fromCache,
             SourcePath = sourcePath,
         };
+        // Beside the scene, and as old as that: a scene made anew just now may be another one.
+        var meshes = FindAll<MeshInstance3D>(template).Select(part => part.Mesh).OfType<Mesh>().Distinct().ToArray();
+        string shapesFile = Path.ChangeExtension(userAbs, ".shapes");
+        var shapes = BodyShape.Stored(shapesFile, meshes, anew: !fromCache);
+        for (int i = 0; i < meshes.Length; i++) templateInfo._shapes[meshes[i].GetInstanceId()] = shapes[i];
         templateInfo.Inspect();
         log($"Near mob '{mob.Code}': {(fromCache ? "scene cache" : "glTF import")}, " +
             $"{templateInfo.MeshInstanceCount} mesh instance(s), {templateInfo.SkeletonCount} skeleton(s), " +
