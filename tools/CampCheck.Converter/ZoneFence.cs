@@ -22,7 +22,7 @@ internal sealed class ZoneFence
     public Func<int, Vector3, Vector3, Vector3, bool> Seen { get; }
 
     /// <param name="walls">All solid triangles of each part, where they lie in the joined zone, three corners each.</param>
-    public ZoneFence(IReadOnlyList<Vector3[]> walls, Func<int, Vector3, Vector3, Vector3, bool> isSeen, Action<string> log)
+    public ZoneFence(IReadOnlyList<Vector3[]> walls, Func<int, Vector3, Vector3, Vector3, bool> isSeen, Action<string> log, Land? opening = null)
     {
         Seen = isSeen;
         var upright = walls.Select(w => Enumerable.Range(0, w.Length / 3).Where(t => IsWall(w[t * 3], w[t * 3 + 1], w[t * 3 + 2])).ToArray()).ToArray();
@@ -69,6 +69,9 @@ internal sealed class ZoneFence
             log($"  fence of part {p + 1}: {fence.Count(f => f):N0} cells, {land.Count * Cell * Cell * 9.290304e-6f:0.0} km2 inside" + (joined > 0 ? $", {joined} holes closed" : ""));
             if (land.Count < Around(fence) / 5) throw new InvalidDataException("The fence of a part is open, so its land cannot be told from the rest.");
         }
+        // Nothing stands in the way of the opening either, where a mountain between two parts was cut down.
+        if (opening is { } open)
+            for (int i = 0; i < _inside.Length; i++) if (open.Has((i / _wide * Cell + _top) * 10f, (i % _wide * Cell + _left) * -10f)) _inside[i] = true;
         if (Environment.GetEnvironmentVariable("FENCE_MAP") is { Length: > 0 } file)
         {
             using var to = File.Create(file);

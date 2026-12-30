@@ -66,9 +66,10 @@ internal static class JoinedContent
         {
             var stops = route["w"]!.AsArray();
             foreach (var stop in stops) Place(stop);
-            // Behind a rock wall there is no ground of this part any more.
+            // Behind a rock wall there is no ground of this part any more, but where the border is open one can go on.
+            bool Reached(JsonNode at) => Own(at) || zone.Opening is { } open && open.Has(at[0]!.GetValue<float>(), at[1]!.GetValue<float>());
             if (zone.Cliffs && stops.Any(s => Own(s!)))
-                foreach (var stop in stops.Where(s => !Own(s!)).ToList()) stops.Remove(stop);
+                foreach (var stop in stops.Where(s => !Reached(s!)).ToList()) stops.Remove(stop);
         }
         if (data["grids"] is JsonObject routes)
             foreach (var (name, route) in routes.ToList()) { routes.Remove(name); routes[zone.Number(part, int.Parse(name)).ToString()] = route; }

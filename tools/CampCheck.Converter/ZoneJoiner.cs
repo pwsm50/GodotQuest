@@ -14,7 +14,7 @@ namespace CampCheck.Converter;
 /// read it like any other. The ground is cut at the seam, objects go with the zone that owns the place they stand on, and the
 /// zone lines between the parts are gone. Pictures and the shapes of objects stay in the parts' own files. docs/reference/joined-zones.md
 /// </summary>
-internal sealed class ZoneJoiner
+internal sealed partial class ZoneJoiner
 {
     /// <summary>In units of the zone file, ten of EverQuest's. Corners this close to the seam move onto it, so that no slivers are left.</summary>
     private const float OnSeam = .02f;
@@ -47,6 +47,7 @@ internal sealed class ZoneJoiner
     {
         var models = _target.Parts.Select(p => new Model(p.FileFull)).ToArray();
         var grounds = new List<Surface>[models.Length];
+        FindRidges(models);
         for (int p = 0; p < models.Length; p++) grounds[p] = Ground(models[p], p);
         var seams = new List<Vector3>[_zone.Seams.Count];
         if (_zone.Blend == 0) for (int s = 0; s < seams.Length; s++) seams[s] = Sew(s, grounds);
@@ -142,7 +143,14 @@ internal sealed class ZoneJoiner
                 Normal = raw.Normals.Length > 0 ? new Vector3(raw.Normals[i * 3], raw.Normals[i * 3 + 1], raw.Normals[i * 3 + 2]) : Vector3.UnitY,
                 Uv = raw.Uvs.Length > 0 ? new Vector2(raw.Uvs[i * 2], raw.Uvs[i * 2 + 1]) : Vector2.Zero,
             };
-            for (int t = 0; t + 2 < raw.Indices.Length; t += 3) Cut(part, At(raw.Indices[t]), At(raw.Indices[t + 1]), At(raw.Indices[t + 2]), surface.Corners);
+            for (int t = 0; t + 2 < raw.Indices.Length; t += 3) surface.Corners.AddRange([At(raw.Indices[t]), At(raw.Indices[t + 1]), At(raw.Indices[t + 2])]);
+        }
+        CutDown(part, [.. found.Values]);
+        foreach (var surface in found.Values)
+        {
+            var own = new List<Corner>(surface.Corners.Count);
+            for (int t = 0; t < surface.Corners.Count; t += 3) Cut(part, surface.Corners[t], surface.Corners[t + 1], surface.Corners[t + 2], own);
+            surface.Corners = own;
         }
         if (found.Count == 0) throw new InvalidDataException($"{_target.Parts[part].Name} has no ground.");
         return found.Values.ToList();
@@ -509,7 +517,7 @@ internal sealed class ZoneJoiner
                 var place = models[p].PlaceOf(n) + shift;
                 if (!Owns(p, place)) { left++; continue; }
                 kept++;
-                var node = Copy(models[p].NodeAt(n), c => Move(c, shift with { Y = shift.Y + Lift(p, place) }));
+                var node = Copy(models[p].NodeAt(n), c => Move(c, shift with { Y = shift.Y + LiftOf(p, place) }));
                 int meshIndex = (int)node["mesh"]!;
                 node["mesh"] = meshes.Count;
                 inScene.Add(nodes.Count);
@@ -597,8 +605,8 @@ internal sealed class ZoneJoiner
                 var body = models[p].Read([n]).ToList();
                 var corners = body.SelectMany(b => Enumerable.Range(0, b.Positions.Length / 3).Select(i => At(b.Positions, i * 3) + shift));
                 bool mine = Owns(p, models[p].PlaceOf(n) + shift);
-                float lift = mine ? Lift(p, models[p].PlaceOf(n) + shift) : 0;
-                if (lift == 0 && corners.All(c => IsOnLand(p, c) == mine)) continue;
+                float lift = mine ? LiftOf(p, models[p].PlaceOf(n) + shift) : 0;
+                if (lift == 0 && !IsAtOpening(p, models[p].PlaceOf(n) + shift) && corners.All(c => IsOnLand(p, c) == mine)) continue;
                 foreach (var b in body)
                     for (int t = 0; t + 2 < b.Indices.Length; t += 3)
                     {
@@ -631,7 +639,13 @@ internal sealed class ZoneJoiner
                     continue;
                 }
                 cut.Clear();
-                Cut(p, new Corner { At = a }, new Corner { At = b }, new Corner { At = c }, cut);
+                if (_zone.Opening == null || !IsUncutGround(p, (a + b + c) / 3)) Cut(p, new Corner { At = a }, new Corner { At = b }, new Corner { At = c }, cut);
+                else
+                {
+                    var fine = Refine(p, [new Corner { At = a }, new Corner { At = b }, new Corner { At = c }]);
+                    for (int i = 0; i < fine.Count; i++) if (Top(p, fine[i].At) is { } top && fine[i].At.Y > top) fine[i] = fine[i] with { At = fine[i].At with { Y = top } };
+                    for (int i = 0; i < fine.Count; i += 3) Cut(p, fine[i], fine[i + 1], fine[i + 2], cut);
+                }
                 var sewn = cut;
                 if (_zone.Blend > 0) sewn = Meet(p, sewn);
                 else for (int s = 0; s < seams.Length; s++) if (_zone.Seams[s] is var seam && (seam.First == p || seam.Second == p) && sewn.Exists(v => IsOn(s, v.At))) sewn = Stitch(s, sewn, seams[s]);
@@ -717,7 +731,7 @@ internal sealed class ZoneJoiner
                 for (int j = -1; j <= 1; j++)
                     for (int k = -1; k <= 1; k++) if (seen[p].Contains((x + i, y + j, z + k))) return true;
             return false;
-        }, _log);
+        }, _log, _zone.Opening);
 
         static (int, int, int) Spot(Vector3 v) => ((int)MathF.Round(v.X * 50), (int)MathF.Round(v.Y * 50), (int)MathF.Round(v.Z * 50));
     }
@@ -820,7 +834,7 @@ internal sealed class ZoneJoiner
                 float x = float.Parse(f[1], CultureInfo.InvariantCulture) + part.ShiftY, z = float.Parse(f[3], CultureInfo.InvariantCulture) + part.ShiftX;
                 var place = new Vector3(-x, float.Parse(f[2], CultureInfo.InvariantCulture) + part.ShiftZ, z) * .1f;
                 if (!Owns(p, place)) continue;
-                if (Lift(p, place) is var lift && (lift != 0 || part.ShiftZ != 0)) f[2] = ((place.Y + lift) * 10).ToString("R", CultureInfo.InvariantCulture);
+                if (LiftOf(p, place) is var lift && (lift != 0 || part.ShiftZ != 0)) f[2] = ((place.Y + lift) * 10).ToString("R", CultureInfo.InvariantCulture);
                 (f[1], f[3]) = (x.ToString("R", CultureInfo.InvariantCulture), z.ToString("R", CultureInfo.InvariantCulture));
                 lines.Add(string.Join(',', f));
             }
@@ -840,7 +854,7 @@ internal sealed class ZoneJoiner
                 var at = emitter["at"]!.AsArray();
                 var place = new Vector3(at[0]!.GetValue<float>(), at[1]!.GetValue<float>(), at[2]!.GetValue<float>()) + Shift(_zone.Parts[p]);
                 if (!Owns(p, place)) continue;
-                emitter["at"] = new JsonArray(place.X, place.Y + Lift(p, place), place.Z);
+                emitter["at"] = new JsonArray(place.X, place.Y + LiftOf(p, place), place.Z);
                 all.Add(emitter);
             }
         }

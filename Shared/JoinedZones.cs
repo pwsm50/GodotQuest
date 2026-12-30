@@ -20,12 +20,23 @@ public sealed record ZonePart(string Code, float ShiftX, float ShiftY, params La
 /// <param name="From">Where it begins and ends on the other axis.</param>
 public sealed record ZoneSeam(int First, int Second, bool AlongX, float At, float From, float To);
 
+/// <summary>Thick fog over a sea from which one would see the unfinished backs of other zones' cliffs. All in the joined zone's coordinates.</summary>
+/// <param name="Edge">How far outside of its lands it begins, in EverQuest's units.</param>
+/// <param name="Density">How much of the view it takes away per meter.</param>
+public sealed record SeaFog(float Edge, float Density, params Land[] Lands);
+
 /// <summary>Several of EverQuest's zones without the zone lines between them.</summary>
 /// <param name="Blend">How far from a border the ground of both sides is raised or lowered so that it meets there, in EverQuest's units. 0 when it is the same anyway.</param>
 /// <param name="Trial">It stands beside the old zones, which stay as they are, and only debug mode's list of zones leads to it.</param>
 /// <param name="Cliffs">Where the ground of one side ends far above that of the other, a wall of rock closes the gap.</param>
 public sealed record JoinedZone(string Code, string Name, ZonePart[] Parts, float Blend = 0f, bool Trial = false, bool Cliffs = false)
 {
+    /// <summary>Where the mountains along a border are cut down, so that players walk straight across. In the joined zone's coordinates.</summary>
+    public Land? Opening { get; init; }
+    /// <summary>How high the ground is at the border there.</summary>
+    public float OpeningHeight { get; init; }
+    public SeaFog? SeaFog { get; init; }
+
     /// <summary>Which of the original zones a place in the joined zone belongs to. Where lands overlap, it is the first.</summary>
     public ZonePart At(float x, float y)
     {
@@ -67,7 +78,7 @@ public sealed record JoinedZone(string Code, string Name, ZonePart[] Parts, floa
 public static class JoinedZones
 {
     /// <summary>Raise this when the converter joins them differently. They are converted again then.</summary>
-    public const int Version = 2;
+    public const int Version = 3;
     /// <summary>The folder among the extracted files that holds the joined ones.</summary>
     public const string Folder = "joined";
 
@@ -104,7 +115,12 @@ public static class JoinedZones
             new("warslikswood", 8281.28f, 0f, new Land(MinX: WarsliksSeam, MinY: SwampSeam)),
             new("emeraldjungle", -6624.44f, 0f, new Land(MaxX: JungleSeam, MinY: SwampSeam)),
             new("swampofnohope", 0f, -8950.97f, new Land(MaxY: SwampSeam)),
-        ], 100f, true),
+        ], 100f, true)
+        {
+            // The three seas in the north are one here. From the islands at Y 3500 the backs of the cliffs of Warsliks Wood would show,
+            // 550 meters away, and the walls around the Emerald Jungle.
+            SeaFog = new(450f, .0105f, new Land(-1500f, 4700f, 3000f), new Land(MinX: 4700f, MinY: 4000f)),
+        },
         new("burningdread", "The Burning Dreadlands",
         [
             new("burningwood", 0f, 0f, new Land(MinY: -4484f)),
@@ -123,7 +139,11 @@ public static class JoinedZones
             new("butcher", 5767.44f, -330.08f, new Land(MinX: 2535f, MinY: -1400f), new Land(2620f, MinY: -1800f, MaxY: -1400f), new Land(2535f, MinY: -2800f, MaxY: -1800f), new Land(4062f, MaxY: -2800f)),
             new("lfaydark", 86.25f, -4806.94f, new Land(-2161f, 4062f, MaxY: -2800f), new Land(-2161f, 2535f, -2800f, -2650f), new Land(-2161f, -1400f, -2650f, -2500f), new Land(-800f, 2535f, -2650f, -2500f)),
             new("steamfont", -4311.22f, -4472.45f, new Land(MaxX: -2161f, MaxY: -2500f), new Land(MaxX: -2500f, MinY: -2500f, MaxY: -2000f)) { ShiftZ = 108.47f },
-        ], 100f, true, true),
+        ], 100f, true, true)
+        {
+            // Two valleys of Butcherblock end at the ridge around Lesser Faydark, one with a tower in it.
+            Opening = new Land(3140f, 4200f, -3040f, -2440f), OpeningHeight = -3f,
+        },
     ];
 
     /// <summary>The joined zone that an old zone has become a part of, or null for any other. A trial leaves its parts where they are.</summary>
