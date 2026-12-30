@@ -913,6 +913,20 @@ internal static class OnlineChecks
                 await SocialChecks.Online(app, friend, look, (p, veiled) => friend.Move(Now(p, AvatarAnimState.Idle) with { Veiled = veiled }), Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "dkp")
+            {
+                async Task Restart(Func<Task> between)
+                {
+                    server!.Kill();
+                    await server.WaitForExitAsync();
+                    await between();
+                    await StartServer();
+                }
+                var third = await OnlineClient.LogInAsync(app, form with { Account = "third", Create = true, JoinPassword = "open sesame" });
+                Check(await third.EnterAsync(Guid.NewGuid().ToString("N"), zone, look with { Name = "Third" }, Now(at, AvatarAnimState.Idle)) == null, "a third player comes along");
+                await DkpChecks.RunAsync(app, friend, third, guest.Id, files, p => Now(p, AvatarAnimState.Idle), Restart, Check, Until, Wait, Picture);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "guilds")
             {
                 await Guilds(app, friend, ServerSaves, Check, Until, Wait, Picture);

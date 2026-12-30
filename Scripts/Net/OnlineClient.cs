@@ -156,6 +156,8 @@ internal sealed partial class OnlineClient : Node
     /// <summary>Whether another character of the account is in the world, and the newest of the bank's shared places.</summary>
     internal event Action<bool, long, string>? Banked;
     internal event Action<Msg, BinaryReader>? Guilded;
+    /// <summary>The items up for bids that have opened the loot window once. A new zone has a new window.</summary>
+    internal HashSet<int> LotsSeen { get; } = [];
     internal event Action<Msg, BinaryReader>? Dueled;
     /// <summary>The server lets the player have test players. How they were asked for, and the id and name of each.</summary>
     internal event Action<ushort, IReadOnlyList<(ushort Id, string Name)>>? BotsGranted;
@@ -431,7 +433,7 @@ internal sealed partial class OnlineClient : Node
             // On the way between two zones nobody listens, and an item or a death must not get lost.
             case >= Msg.RivalFall and <= Msg.RivalGift when Quarrelled == null: _unheard.Add(data); break;
             case >= Msg.Rivals and <= Msg.RivalGift: Quarrelled?.Invoke(kind, r); break;
-            case >= Msg.GuildAsk and <= Msg.GuildWord: Guilded?.Invoke(kind, r); break;
+            case >= Msg.GuildAsk and <= Msg.DkpPeople: Guilded?.Invoke(kind, r); break;
             case >= Msg.Party and <= Msg.Aid: Partied?.Invoke(kind, r); break;
         }
     }

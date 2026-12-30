@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — DKP and bidding for loot
+
+- Guilds on a server keep points for raiding: awards by zone, boss or time, items with winner and price, adjustments, decay and attendance, in a DKP tab of the guild window. Points can be hidden from members.
+- With the raid's loot set to DKP, items go up for bids in the loot window. When time is up, whoever keeps the points confirms who gets each item. See [DKP](docs/reference/dkp.md).
+
 ## Unreleased — The Desert of Ro
 
 - North Ro, the Oasis of Marr and South Ro are one zone, The Desert of Ro. Ships, travel spells, quests and zone lines lead there. See [joined zones](docs/reference/joined-zones.md).

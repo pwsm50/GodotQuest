@@ -7,7 +7,9 @@ namespace CampCheck.Net;
 internal enum GuildMay : uint
 {
     None = 0, Speak = 1, Hear = 2, Invite = 4, Remove = 8, Promote = 16, Motto = 32, Ranks = 64, Notes = 128, OfficerNotes = 256, Events = 512, AllEvents = 1024, Raids = 2048,
-    All = 4095,
+    /// <summary>To keep the points: awards, loot and who gets it. And to change the rules of the points.</summary>
+    Dkp = 4096, DkpRules = 8192,
+    All = 16383,
 }
 
 /// <summary>What somebody wants of their guild.</summary>
@@ -18,6 +20,8 @@ internal enum GuildAct : byte
     Watch, SetRank, Note, EditRank, AddRank, DropRank, Event, DropEvent, Reply,
     /// <summary>With the days it lasts.</summary>
     War, Peace,
+    /// <summary>Points for raids, with a <see cref="DkpAct"/> and what belongs to it.</summary>
+    Dkp,
 }
 
 internal enum GuildReply : byte { None, Going, Maybe, No }
@@ -95,6 +99,8 @@ internal sealed class Guild
     public List<GuildDeed> Deeds { get; set; } = [];
     /// <summary>Its ranks have been asked about private raids. False in guilds from before there was such a permission.</summary>
     public bool KnowsRaids { get; set; }
+    /// <summary>The same for the points.</summary>
+    public bool KnowsDkp { get; set; }
     /// <summary>The last id given to a rank or an event.</summary>
     public int LastId { get; set; }
 
@@ -119,7 +125,7 @@ internal sealed class Guild
             [
                 new() { Id = 1, Name = "Leader", May = GuildMay.All },
                 new() { Id = 2, Name = "Senior Officer", May = GuildMay.All },
-                new() { Id = 3, Name = "Officer", May = GuildMay.All & ~GuildMay.Ranks },
+                new() { Id = 3, Name = "Officer", May = GuildMay.All & ~(GuildMay.Ranks | GuildMay.DkpRules) },
                 new() { Id = 4, Name = "Member", May = talk | GuildMay.Events },
                 new() { Id = 5, Name = "Recruit", May = talk },
             ];
@@ -130,6 +136,10 @@ internal sealed class Guild
         // Officers of older guilds may open private raids too, until somebody changes that.
         if (!KnowsRaids) foreach (var rank in Ranks.Where(k => k.May.HasFlag(GuildMay.Remove))) rank.May |= GuildMay.Raids;
         KnowsRaids = true;
+        if (!KnowsDkp)
+            foreach (var rank in Ranks)
+                rank.May |= (rank.May.HasFlag(GuildMay.Remove) ? GuildMay.Dkp : GuildMay.None) | (rank.May.HasFlag(GuildMay.Ranks) ? GuildMay.DkpRules : GuildMay.None);
+        KnowsDkp = true;
         foreach (var m in Members) m.Rank = Math.Clamp(m.Rank, 0, Lowest);
     }
 
@@ -230,6 +240,7 @@ internal sealed partial class ServerStore
     internal void Disband(Guild guild)
     {
         _guilds.Remove(guild);
+        DropDkp(guild);
         SaveGuilds();
     }
 
@@ -243,7 +254,7 @@ internal sealed partial class ServerStore
             e.Replies.Remove(character);
             if (e.By == character) e.By = "";
         }
-        if (guild.Members.Count == 0) _guilds.Remove(guild);
+        if (guild.Members.Count == 0) { _guilds.Remove(guild); DropDkp(guild); }
         else if (!guild.Members.Exists(m => m.Rank == 0))
         {
             var next = guild.Members.MinBy(m => m.Rank)!;

@@ -13,7 +13,9 @@ internal partial class PartyWindows
     private const int CellW=190,CellH=35,Pad=5,Gap=5,Margin=15;
     private const string LayoutKey="RaidList";
     private static readonly string[] Icons=["sword","cross","shield","bow","Face","leaf","Hands","note","sword","book","moon","star","Finger","eye","paw"];
-    private static readonly string[] LootNames=["Free for all","Leader assigned","Round robin","Random","Best roll out of"];
+    private static readonly string[] LootNames=["Free for all","Leader assigned","Round robin","Random","Best roll out of","DKP bidding"];
+    /// <summary>Opens the window for awards, for a player who may give them. Null for everybody else.</summary>
+    internal Func<Action?>? Awards;
     // Groups side by side, and members side by side within a group.
     private static readonly (int Across,int Inner)[] Layouts=
         (from across in new[]{1,2,3,4} from inner in new[]{1,2,3,6} select (across,inner)).ToArray();
@@ -293,6 +295,8 @@ internal partial class PartyWindows
             for(int i=0;i<LootNames.Length;i++)
             {
                 var mode=(RaidLoot)i;
+                // Points need a guild and its server.
+                if(mode==RaidLoot.Dkp && Awards==null) continue;
                 Add(LootNames[i]+(mode==RaidLoot.Roll?$" {_roster.Dice}":""),()=>{
                     _roster.SetLoot(me,mode,_roster.Dice);
                     // Reopen once the window is rebuilt, to set the highest roll.
@@ -313,6 +317,7 @@ internal partial class PartyWindows
             Txt(_menu,"Loot rule: "+LootNames[(int)_roster.Mode]+(_roster.Mode==RaidLoot.Roll?$" {_roster.Dice}":""),18,y,264,30,18,Muted);
             y+=36;
         }
+        if(Awards?.Invoke() is {} award) Add("Award DKP",award);
         Add("Leave raid",()=>_roster.Leave(me));
         if(leads) Add("Disband raid",()=>_roster.DisbandRaid(me));
         _menu.Size=new(300,y+7);

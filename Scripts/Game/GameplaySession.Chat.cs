@@ -233,7 +233,7 @@ public partial class GameplaySession
                 case "/surrender": if(Combat.Foe==null) Info("You are not in a duel."); else YieldDuel(); break;
                 case "/guild": case "/guildcreate": case "/guildinvite": case "/guildremove": case "/guildleave": case "/guildpromote":
                 case "/guilddemote": case "/guildleader": case "/guildmotd": case "/guilddelete": case "/guildstatus": case "/guildwar": case "/guildpeace":
-                case "/guildlist": case "/guildrank": case "/guildevents":
+                case "/guildlist": case "/guildrank": case "/guildevents": case "/dkp":
                     GuildCommand(cmd,arg); break;
                 case "/raid": case "/rs": Social(ChatKind.Raid); break;
                 case "/loot": LootPanel.Open(); break;

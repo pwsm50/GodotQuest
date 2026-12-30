@@ -103,6 +103,11 @@ internal sealed partial class SharedZone : IZoneEar
     internal Action<SpawnedNpc, IReadOnlyCollection<ushort>, ushort, IReadOnlyList<int>, LootRoll> Credit = (_, _, _, _, _) => { };
     /// <summary>The one breastplate of the server: lets a player take it off a corpse, and whether they may. docs/reference/sleepers-tomb.md.</summary>
     internal Func<ushort, bool> OfferRelic = _ => false, IsOfferedRelic = _ => false;
+    /// <summary>
+    /// A raid that bids for its loot: takes what a creature leaves and returns what of it lies there for everybody. Null when the loot is somebody's as usual.
+    /// Gets who took part, whose loot it would be, all of it, and whether the one breastplate is with it. docs/reference/dkp.md.
+    /// </summary>
+    internal Func<SpawnedNpc, IReadOnlyCollection<ushort>, ushort, LootRoll, bool, List<InventoryItem>?> Auction = (_, _, _, _, _) => null;
     internal bool HasRelic => _game.Dropped.Values.Any(d => Relic.Is(d.What?.Id) || d.What?.Contents().Any(i => Relic.Is(i.Id)) == true);
 
     /// <summary>Somebody has it.</summary>
@@ -755,8 +760,12 @@ internal sealed partial class SharedZone : IZoneEar
         shares.RemoveWhere(id => _bots.ContainsKey(id) && !Allies(id).Any(a => _here.Contains(a) && shares.Contains(a)));
         ushort most = Looter(damage, _here);
         var extra = _game.QuestLootOf(npc);
-        Credit(npc, shares, most, extra, _game.LeftOn(npc));
-        if (most != 0 && _game.HoldsRelic(npc) && OfferRelic(most)) extra = [.. extra, Relic.Number];
+        var left = _game.LeftOn(npc);
+        bool relic = most != 0 && _game.HoldsRelic(npc);
+        var free = most == 0 ? null : Auction(npc, shares, most, new(left.Copper, [.. left.Drops, .. extra.Select(DroppedItems.FindId).OfType<string>().Select(i => new InventoryItem { Id = i })]), relic);
+        if (free != null) (most, extra, relic) = (0, [], false);
+        Credit(npc, shares, most, extra, left);
+        if (relic && OfferRelic(most)) extra = [.. extra, Relic.Number];
         foreach (ushort id in _here)
             Send(id, Msg.Died, w =>
             {
@@ -765,6 +774,19 @@ internal sealed partial class SharedZone : IZoneEar
                 w.Write((byte)Math.Min(255, own.Count));
                 foreach (int item in own.Take(255)) w.Write(item);
             });
+        if (free is { Count: > 0 }) LayFree(Remains.Of(Zone, npc), free, npc.Id);
+    }
+
+    /// <summary>Leaves things on a body for whoever takes them first.</summary>
+    /// <param name="source">The creature, if it has fallen just now.</param>
+    internal void LayFree(Remains body, List<InventoryItem> things, string source = "")
+    {
+        var what = body.Bare();
+        (what.Id, what.Drops) = (Guid.NewGuid().ToString("N"), things);
+        _game.FreeCorpses[what.Id] = what;
+        _game.Changed = true;
+        if (_game.FreeCorpses.Count > MostBodies) Bury(_game.FreeCorpses.Keys.First());
+        All(Msg.Bodies, w => WriteBodies(w, [new SharedBody { What = what, Free = true, Source = source }]));
     }
 
     public void Removed(SpawnedNpc npc)

@@ -51,6 +51,7 @@ internal partial class LootWindow
     public override void _Process(double delta)
     {
         if(!Visible || _rules) return;
+        TickLots();
         string? over=null;
         bool onList=false;
         for(Node? at=GetViewport().GuiGetHoveredControl();at!=null && at!=this;at=at.GetParent())

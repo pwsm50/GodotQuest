@@ -46,6 +46,7 @@ A sale to a merchant that breaks off with the connection can lose what the merch
 ## New code
 
 - Something for a player that must arrive: `Owe` in `GameServer`. If it comes out of a zone, add its message to `GameServer.Brings`. `Earnings.Hear` has to read it too, or the server takes what it brings for cheating.
+- An item that a raid bids for belongs to nobody until it is confirmed: `GameServer.Deliver`, see [DKP](dkp.md).
 - Something a player gives away: `GiveAway`, and add the message to `GameServer.TakeGift`.
 - Something that goes from hand to hand on the ground of a zone: set `GameplaySession.Changed`.
 

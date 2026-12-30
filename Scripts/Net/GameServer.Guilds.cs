@@ -37,6 +37,9 @@ internal sealed partial class GameServer
         }
         TellGuild(guest);
         OfferGuild(guest);
+        // A new zone has new windows, which know nothing yet.
+        (guest.WatchesDkp, guest.WatchesAwards) = (null, false);
+        TellLots(guest);
     }
 
     /// <summary>The message of the day and what is planned for the next day.</summary>
@@ -71,6 +74,7 @@ internal sealed partial class GameServer
     {
         _store.SaveGuilds();
         _guildNews.Add(guild);
+        _dkpNews.Add(guild);
     }
 
     private void SendGuildNews(double now)
@@ -92,7 +96,7 @@ internal sealed partial class GameServer
         Send(guest, Msg.Guild, w =>
         {
             w.Write(guest.Look!.Guild); w.Write(guest.Look.Rank);
-            w.Write(guild?.Ranks[guest.Look.Rank].Name ?? ""); w.Write((uint)(guild == null ? GuildMay.None : guild.MayOf(guest.Look.Rank)));
+            w.Write(guild?.Ranks[guest.Look.Rank].Name ?? ""); w.Write((uint)(guild == null ? GuildMay.None : guild.MayOf(guest.Look.Rank) | (KeepsDkp(guild, guest.Character) ? GuildMay.Dkp : GuildMay.None)));
         });
     }
 
@@ -162,6 +166,7 @@ internal sealed partial class GameServer
         bool leads = me.Rank == 0;
         switch (act)
         {
+            case GuildAct.Dkp: return ActOnDkp(guest, guild, me, text, r);
             case GuildAct.Invite:
                 if (!May(GuildMay.Invite)) return "Your rank may not invite.";
                 if (GuestNamed(text) is not { } other || !Sees(guest, other)) return $"{text} is not online.";

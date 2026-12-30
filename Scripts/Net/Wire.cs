@@ -48,6 +48,8 @@ internal enum Msg : byte
     Bank = 140,
     // Guilds.
     GuildAsk = 130, GuildOffer, GuildAnswer, Guild, GuildList, GuildSoon, GuildWord,
+    // From the server: the points for raids, the items that raiders bid for, and whom an award can go to. docs/reference/dkp.md.
+    DkpPage, DkpLoot, DkpPeople,
     // Duels.
     DuelAsk = 150, DuelOffer, DuelAnswer, DuelBegun, DuelBlow, DuelState, DuelYield, DuelEnd,
     // The pets of a player, both ways.
@@ -96,7 +98,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 99;
+    internal const int Protocol = 100;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>

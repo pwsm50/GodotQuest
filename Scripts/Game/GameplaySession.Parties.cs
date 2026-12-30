@@ -103,7 +103,7 @@ public partial class GameplaySession
                 if(fields.Length>0 && Enum.TryParse<RaidLoot>(fields[0],true,out var mode) && Enum.IsDefined(mode)
                     && fields.Length<=2 && (fields.Length==1 || int.TryParse(fields[1],out _)))
                     Parties.SetLoot(Character,mode,fields.Length==1?100:int.Parse(fields[1]));
-                else Say(ChatKind.System,"/raidloot free | leader | roundrobin | random | roll 100");
+                else Say(ChatKind.System,"/raidloot free | leader | roundrobin | random | roll 100 | dkp");
                 return;
         }
         if(Online!=null && arg.Length>0 && !arg.Equals("self",StringComparison.OrdinalIgnoreCase))

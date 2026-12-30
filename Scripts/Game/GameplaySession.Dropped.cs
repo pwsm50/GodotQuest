@@ -325,9 +325,25 @@ public partial class GameplaySession
                 if (HasTwinOf(mine) && spot is { } at && _dropped.Count < DroppedThing.Most && PutDown(mine, 0, at)) ShowMessage(CannotCarry);
                 else Take(mine);
                 break;
+            case DropNews.Won:
+                if (ReadDropped(r).What is not { } won) break;
+                // It is paid for. A second one of a kind that they can only have once lies before their feet.
+                if (HasTwinOf(won) && DropPlace() is { } feet && _dropped.Count < DroppedThing.Most && PutDown(won, 0, feet)) { ShowMessage(CannotCarry); break; }
+                Say(ChatKind.Loot, $"You receive {DroppedThing.NameOf(won)}.");
+                Character.Inventory.Receive(won);
+                Sheet.UpdateBag();
+                Journal.Refresh();
+                Weigh();
+                WorldChanged?.Invoke();
+                break;
         }
     }
 }
 
 /// <summary>What the server says about things that players put down.</summary>
-internal enum DropNews : byte { Lies, Gone, Yours }
+internal enum DropNews : byte
+{
+    Lies, Gone, Yours,
+    /// <summary>The player has won something in their raid. It goes into the bags, not to the pointer.</summary>
+    Won,
+}

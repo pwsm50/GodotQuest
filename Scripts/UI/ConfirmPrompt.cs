@@ -4,7 +4,7 @@ using static CampCheck.UI.Folio;
 namespace CampCheck.UI;
 
 /// <summary>What the game asks about before it does it. The player can turn each one off by itself. The names are in the settings file.</summary>
-internal enum Question { DropItem, DeleteItem, DeleteMacro, LeaveBySpell, LeaveGuild, RemoveMember, HandOverGuild, RemoveRank, CancelEvent, EndGuild }
+internal enum Question { DropItem, DeleteItem, DeleteMacro, LeaveBySpell, LeaveGuild, RemoveMember, HandOverGuild, RemoveRank, CancelEvent, EndGuild, DecayDkp }
 
 /// <summary>
 /// The one window that asks "are you sure". Every question has a box "Never ask again", and Options, Gameplay lists them all to turn
@@ -18,7 +18,7 @@ internal partial class ConfirmPrompt : CanvasLayer
         (Question.DropItem, "Ask before dropping items"), (Question.DeleteItem, "Ask before destroying items"), (Question.DeleteMacro, "Ask before deleting macros"),
         (Question.LeaveBySpell, "Ask before your own spell takes you away"), (Question.LeaveGuild, "Ask before leaving the guild"), (Question.RemoveMember, "Ask before removing a guild member"),
         (Question.HandOverGuild, "Ask before making somebody else guild leader"), (Question.RemoveRank, "Ask before removing a guild rank"), (Question.CancelEvent, "Ask before canceling a guild event"),
-        (Question.EndGuild, "Ask before ending the guild"),
+        (Question.EndGuild, "Ask before ending the guild"), (Question.DecayDkp, "Ask before taking a part of everybody's DKP"),
     ];
 
     private const int Wide = 560, High = 252;

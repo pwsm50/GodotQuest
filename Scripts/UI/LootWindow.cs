@@ -115,7 +115,8 @@ internal partial class LootWindow : CanvasLayer, ILook
             ShowRows();
             return;
         }
-        if(_automatic && _loot.Pending.Count==0) { ShowRows(); Close(); return; }
+        if(_automatic && _loot.Pending.Count==0 && !HasBidding) { ShowRows(); Close(); return; }
+        AddLots();
         foreach(var corpse in _loot.Pending.Where(_loot.Assignable)) AddAssignment(corpse);
         var all=_loot.Pending.Concat(_loot.Free).ToList();
         int coins=(int)Math.Min(int.MaxValue,all.Where(c=>!_loot.NeedsLeader(c)).Sum(c=>(long)c.Copper));
@@ -131,7 +132,7 @@ internal partial class LootWindow : CanvasLayer, ILook
         RefreshSources(piles);
         _all.Disabled=all.All(_loot.NeedsLeader);
         if(_all.Disabled && all.Count>0) { _status.Text="Assign each kill to a raid member above."; return; }
-        _status.Text=_all.Disabled ? "No unclaimed loot in this zone." :
+        _status.Text=_all.Disabled && _lots.Count>0 ? "" : _all.Disabled ? "No unclaimed loot in this zone." :
             $"{piles.Count} {(piles.Count==1?"item":"items")} on {all.Count} {(all.Count==1?"corpse":"corpses")}";
     }
 

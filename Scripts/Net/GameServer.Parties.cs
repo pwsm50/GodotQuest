@@ -119,6 +119,7 @@ internal sealed partial class GameServer
         if (target == null && act is PartyAct.Kick or PartyAct.Promote or PartyAct.RaidKick or PartyAct.Move) { Tell([guest], $"{name} is not online."); return; }
         var parting = act is PartyAct.Kick or PartyAct.RaidKick ? target : act == PartyAct.Leave ? me : null;
         var fellows = parting == null ? [] : With(parting);
+        if (act == PartyAct.Loot && second == nameof(RaidLoot.Dkp) && !(parties.MayDkp = _store.GuildOf(guest.Character) != null)) { Tell([guest], "Only the leader of a raid who is in a guild can set DKP."); return; }
         bool done = act switch
         {
             PartyAct.CreateGroup => parties.CreateGroup(me),
@@ -134,6 +135,7 @@ internal sealed partial class GameServer
             _ => throw new InvalidDataException("That is nothing a group can do."),
         };
         SortRaids();
+        if (done && act == PartyAct.Loot) BeginDkp(guest, parties);
         if (done && parting != null)
         {
             fellows.ExceptWith(With(parting));
@@ -295,7 +297,7 @@ internal sealed partial class GameServer
         // Where only test players fought, their keeper gets it, or else a friend.
         if (most == 0) most = best.Where(damage.ContainsKey).Select(Keeper).FirstOrDefault(id => id != 0);
         if (most == 0) most = best.First(here.Contains);
-        if (most == 0 || !_people.TryGetValue(most, out var person) || !InRaid(person) || RosterOf(person) is not { } parties || parties.Mode == RaidLoot.Free) return most;
+        if (most == 0 || !_people.TryGetValue(most, out var person) || !InRaid(person) || RosterOf(person) is not { } parties || parties.Mode is RaidLoot.Free or RaidLoot.Dkp) return most;
         _partyNews.Clear();
         var winner = parties.Mode == RaidLoot.Leader ? parties.RaidLeader : parties.Winner();
         News(parties.Raiders);

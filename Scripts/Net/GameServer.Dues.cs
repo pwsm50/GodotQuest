@@ -30,7 +30,7 @@ internal sealed partial class GameServer
     private static bool Brings(byte[] data) => (Msg)data[0] switch
     {
         Msg.Granted => true,
-        Msg.Dropped => data[1] == (byte)DropNews.Yours,
+        Msg.Dropped => data[1] is (byte)DropNews.Yours or (byte)DropNews.Won,
         // Number 0: the creature could not take it, so it goes back.
         Msg.PetGift => data[1] == 0 && data[2] == 0,
         Msg.Deed => Brings((Deed)data[1]),

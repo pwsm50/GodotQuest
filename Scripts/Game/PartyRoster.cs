@@ -3,7 +3,7 @@ using CampCheck.Net;
 
 namespace CampCheck;
 
-internal enum RaidLoot { Free, Leader, RoundRobin, Random, Roll }
+internal enum RaidLoot { Free, Leader, RoundRobin, Random, Roll, Dkp }
 
 internal sealed class Party
 {
@@ -260,15 +260,19 @@ internal sealed class PartyRoster(CharacterState local)
         Tell(message);
     }
 
+    /// <summary>Points need a guild and a server that keeps them. Only the server says yes, for a leader who has a guild.</summary>
+    internal bool MayDkp;
+
     internal bool SetLoot(CharacterState sender,RaidLoot mode,int dice=100)
     {
         if(Far!=null) return Far(PartyAct.Loot,sender,null,mode.ToString(),dice);
         if(sender!=RaidLeader) return Fail("Only the raid leader can set loot.");
+        if(mode==RaidLoot.Dkp && !MayDkp) return Fail("DKP needs a guild on a server. You are playing on your own.");
         if(dice is <2 or >1000000) return Fail("Choose a roll maximum from 2 to 1000000.");
         Mode=mode;
         Dice=dice;
         _next=0;
-        return Done($"Raid loot updated to {mode}"+(mode==RaidLoot.Roll?$" (1–{dice}).":"."));
+        return Done($"Raid loot updated to {(mode==RaidLoot.Dkp ? "DKP bidding" : mode)}"+(mode==RaidLoot.Roll?$" (1–{dice}).":"."));
     }
 
     internal void SetDice(CharacterState sender,int value)

@@ -38,14 +38,20 @@ internal sealed partial class GameServer
         if (!_relic.Taken && _relic.Offered.Contains(guest.Character) && _relic.Take(guest.Character, guest.Look.Name))
         {
             Owe(guest, RelicDeed());
-            _relic.NoteGiven();
-            foreach (var zone in _zones.Values) zone.StripRelic();
-            Log($"{guest.Look.Name} has the one {RelicName} of this server.");
-            var all = _guests.Values.Where(g => g.Playing).ToList();
-            foreach (var other in all) TellRelic(other);
-            Tell(all, $"{guest.Look.Name} has taken the {RelicName}. There will never be another in this world.");
+            RelicTaken(guest.Look.Name);
         }
         else TellRelic(guest);
+    }
+
+    /// <summary>It is on its way to somebody. Everybody hears of it, and no other is left anywhere.</summary>
+    private void RelicTaken(string name)
+    {
+        _relic.NoteGiven();
+        foreach (var zone in _zones.Values) zone.StripRelic();
+        Log($"{name} has the one {RelicName} of this server.");
+        var all = _guests.Values.Where(g => g.Playing).ToList();
+        foreach (var other in all) TellRelic(other);
+        Tell(all, $"{name} has taken the {RelicName}. There will never be another in this world.");
     }
 
     /// <summary>Only the breastplate makes anybody prismatic, so whoever says that they are must have it by their last save.</summary>

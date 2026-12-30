@@ -219,6 +219,7 @@ public partial class GameplaySession : Node
         LootPanel = new LootWindow(Loot);
         Alternate = new AlternateWindow(Character, () => Escape.DebugEnabled);
         MakeGuildWindow();
+        MakeAwards();
         MakeSocial();
         Bank = new BankWindow(Sheet, () => Combat.CoinsCopper);
         Keys = new KeyringWindow(Sheet, Character, () => QuestRecord.Memory.Keys);
@@ -306,6 +307,7 @@ public partial class GameplaySession : Node
         SetupCrafting();
         AddWindow(Alternate);
         AddWindow(GuildPanel);
+        AddWindow(Awards);
         AddSocial();
         SetupGathering();
         WireClassSkills();
@@ -1204,6 +1206,7 @@ public partial class GameplaySession : Node
                 (_craft.Visible,_craft.Layer,_craft.Close),
                 (Skills.Visible,Skills.Layer,Skills.Close),
                 (Alternate.Visible,Alternate.Layer,Alternate.Close),
+                (Awards.Visible,Awards.Layer,Awards.Close),
                 (GuildPanel.Visible,GuildPanel.Layer,GuildPanel.Close),
                 (FriendPanel.Visible,FriendPanel.Layer,FriendPanel.Close),
                 (Looks.Visible,Looks.Layer,()=>Looks.Close(false)),
