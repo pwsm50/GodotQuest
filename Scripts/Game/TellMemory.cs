@@ -1,8 +1,9 @@
 namespace CampCheck;
 
 /// <summary>A private tell as this computer remembers it.</summary>
-/// <param name="Text">Null for one that the player could not fully understand. It cannot be shared.</param>
-internal sealed record KeptTell(DateTime At, string With, bool Mine, string? Text);
+/// <param name="Text">What was written.</param>
+/// <param name="Note">Why the player has not seen it like that, or empty.</param>
+internal sealed record KeptTell(DateTime At, string With, bool Mine, string Text, string Note = "");
 
 /// <summary>
 /// The private tells of this evening, only in the memory of this computer, so that the player can pick some for the staff of a server. They

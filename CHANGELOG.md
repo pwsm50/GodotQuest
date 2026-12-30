@@ -1,10 +1,17 @@
 # EverQuest changelog
 
+<<<<<<< HEAD
 ## Unreleased — Light and clear pools in the Hole
 
 - Light falls in through the skylights of the Hole: a bright opening, a beam with dust in it down to the floor, and real light on what it meets. The painted blue funnels are gone. See [skylights](docs/reference/skylights.md).
 - Shallow pools no longer look like holes. Their floor was drawn as water, and is stone now. This also covers Neriak, Paineel and the Temple of Cazic-Thule. See [beds](docs/reference/water.md#beds).
 - No zone has to be prepared again, and servers don't change.
+=======
+## Unreleased — Dark City of Mist and Temple of Cazic-Thule
+
+- The City of Mist is always dark and gloomy, with thick mist that hides the far end of its streets. Torches, lightstones and eyes that see in the dark help. It still rains there, but no great storm comes.
+- The sky over the Temple of Cazic-Thule is always dark, and so is the pool over the orb of the Avatar of Fear, which shone bright teal by day.
+>>>>>>> origin/main
 
 ## Unreleased — Trees are solid everywhere
 
@@ -29,7 +36,7 @@
 
 - The host of a server can make characters Guides, Senior Guides or GMs: `gm <character> [guide, senior, gm or off]` in the server's window, or on the settings page. Others see the rank at the name and in `/who`.
 - Players ask for help with `/petition` and report somebody with `/report`, which takes the last 30 lines of open chat along, and never tells, group, guild, raid or channel chat. The staff answers in a window (`/petitions`), the host on the settings page.
-- The staff can read private tells only if the player picks them with `/sharetells`: whose, how far back, and line by line, after a plain warning. The player hears who opens them and can take them back.
+- The staff can read private tells only if the player picks them with `/sharetells`: whose and how far back, after a plain warning. Both sides of a conversation go along whole. The player hears who opens them and can take them back.
 - The staff can find, go to and summon players, hide, warn, mute, freeze, send away, suspend and ban, call the dead back, bring corpses, and give back lost items. Each rank has its own limits, the server checks every command, and everything is written down. See [game masters](docs/reference/game-masters.md).
 - Servers and games have to be updated together.
 

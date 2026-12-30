@@ -25,6 +25,8 @@ internal sealed record ZoneMood
     public float? Hour { get; init; }
     /// <summary>How bright the zone is next to an open field at the same hour.</summary>
     public float Light { get; init; } = 1f;
+    /// <summary>How much of a darker <see cref="Light"/> also counts at night, from 0 to 1. Most dark zones lose less then, to stay easy to play.</summary>
+    public float DarkNight { get; init; } = .4f;
     /// <summary>How much of the fog's own color still glows at night, from 0 to 1.</summary>
     public float Glow { get; init; }
     public Chance[] Rain { get; init; } = [];
@@ -83,6 +85,8 @@ internal sealed record ZoneMood
         "oot" or "arena" or "dawnshroud" or "twilight" => StormKind.Thunder,
         // Most of the ways through it lie inside a mountain or a building.
         "highkeep" => StormKind.None,
+        // Lightning would light up what has to stay dark.
+        "citymist" => StormKind.None,
         _ when mood.Snow.Any(s => s.Percent > 0) => StormKind.Blizzard,
         _ when mood.Rain.Any(r => r.Percent > 0) => StormKind.Thunder,
         // The other planes, the airless Grey and the like stay as they are.
@@ -115,6 +119,12 @@ internal sealed record ZoneMood
         "nektulos" or "kithicor" => mood with { Light = .6f },
         // Bright yellow and green air under crowns that let no sun in would look wrong.
         "tox" or "feerrott" => mood with { Light = .6f },
+        // Paul, 2026-12-29: very dark and gloomy. No day comes, and a thick, murky green mist hides the far end of every street.
+        // Grayer than EverQuest's own green, which would paint all walls green in the dark. The lamps with their purple gems stand out.
+        "citymist" => mood with { Hour = Midnight, Light = .22f, DarkNight = 1f, Glow = .9f, Fog = (.55f, .64f, .50f), FogMeters = 25f },
+        // Paul, 2026-12-29: the skies here should be dark. The bright teal over the orb of the Avatar of Fear was the pool above it, seen from below,
+        // which shines with the light of the day.
+        "cazicthule" => mood with { Hour = Midnight, Light = .55f, DarkNight = .7f, Glow = .12f },
         _ => mood,
     };
 }
