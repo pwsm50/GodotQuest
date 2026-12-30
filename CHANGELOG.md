@@ -7,6 +7,18 @@
 - One player can no longer slow a server or fill its memory with floods of messages or oversized characters.
 - `block` closes a server to an internet address, and `load` shows what the gate turns away. See [attacks on a server](docs/reference/server-attacks.md).
 
+## Unreleased — A control panel for the server
+
+- `panel.cmd` opens a window that runs the hosted server without Claude: start, restart, close, update, messages, players, accounts, world settings, petitions, cheat reports, backups and every command. See [the control panel](docs/reference/control-panel.md).
+- The world, or one character alone, can go back to any hour of the last two days or any of the last 30 days.
+- The server counts its players every five minutes. The panel shows that as charts from a day to a year.
+- Two new commands of the host: `greeting` for a text that everybody reads who comes online, and `servername`.
+
+## Unreleased — Faster ports to crowded zones
+
+- A teleport spell now loads the creatures and windows of the destination from the start of the cast, not only the zone. Books and stones did so already when you came close.
+- Creatures load beside the zone instead of after it, and several at a time. This helps most where many different people stand, as in the Plane of Knowledge.
+
 ## Unreleased — Portals one can see
 
 - Violet lights rise in the circles of the wizard spires that lead to the Nexus, and in those that lead back, brighter the longer you wait. They show only while the way is open.

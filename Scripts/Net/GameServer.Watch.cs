@@ -314,7 +314,7 @@ internal sealed partial class GameServer
     internal void WarmWatch()
     {
         ShowCases();
-        if (_cases.Length > 0) GD.Print($"{_cases.Length} open reports about cheating. Type reports.");
+        if (_cases.Length > 0) Print($"{_cases.Length} open reports about cheating. Type reports.");
         _reading = Task.Run(SaveAudit.Warm);
     }
 
@@ -435,19 +435,7 @@ internal sealed partial class GameServer
                 break;
             case "undo":
                 if (account == null || !one.CanUndo || Book.Before(one) is not { } text) return $"Report {one.Number} has no character from before.";
-                foreach (var g in here)
-                {
-                    Close(g, "The host has put your character back to how it was before.");
-                    // Its last save would undo that again.
-                    g.Character = "";
-                }
-                _held.Remove(account.Name);
-                // A save that is being looked at right now belongs to the old story.
-                _records.Remove(one.CharacterId);
-                _vaults.Remove(account.Name);
-                var hadRelic = MythicalOf(one.CharacterId);
-                if (_store.Restore(account, one.CharacterId, BeforeRestore(text, hadRelic)) is { } problem) return problem;
-                AfterRestore(one.CharacterId, hadRelic);
+                if (PutBack(account, one.CharacterId, text) is { } problem) return problem;
                 Book.Close(one, "character put back" + who);
                 answer = $"{one.Character} is as before {one.First:yyyy-MM-dd HH:mm} UTC. Everything since then is gone, also what was earned honestly. What they have given to others since is still there.";
                 break;
@@ -468,8 +456,8 @@ internal sealed partial class GameServer
     {
         int chosen = Array.IndexOf(WatchWords, arg.ToLowerInvariant());
         if (chosen >= 0) SetWatch(chosen);
-        else if (arg != "") GD.Print("Use: cheating off, cheating report or cheating prevent");
-        GD.Print($"{WatchNames[WatchMode]}. {WatchAbout[WatchMode]}");
+        else if (arg != "") Print("Use: cheating off, cheating report or cheating prevent");
+        Print($"{WatchNames[WatchMode]}. {WatchAbout[WatchMode]}");
     }
 
     private void SetWatch(int chosen)
@@ -490,14 +478,14 @@ internal sealed partial class GameServer
         if (name != "")
         {
             var account = _guests.Values.FirstOrDefault(g => g.Look?.Name.Equals(name, StringComparison.OrdinalIgnoreCase) == true)?.Account ?? _store.Owner(name);
-            if (account == null) { GD.Print("There is nobody of that name."); return; }
+            if (account == null) { Print("There is nobody of that name."); return; }
             bool had = all.RemoveAll(a => a.Equals(account.Name, StringComparison.OrdinalIgnoreCase)) > 0;
             if (!had) all.Add(account.Name);
             _store.SaveSettings();
-            GD.Print($"{account.Name} {(had ? "no longer hears of reports in the game" : "now hears of reports in the game, and can decide about them with /reports")}.");
+            Print($"{account.Name} {(had ? "no longer hears of reports in the game" : "now hears of reports in the game, and can decide about them with /reports")}.");
         }
-        else GD.Print("Use: alerts <account or character>. They hear of reports in the game and can decide about them with /reports. The same again takes it away.");
-        foreach (string a in all) GD.Print($"  {a}");
+        else Print("Use: alerts <account or character>. They hear of reports in the game and can decide about them with /reports. The same again takes it away.");
+        foreach (string a in all) Print($"  {a}");
     }
 
     // ------------------------------------------------------------------------------------------------ the settings page
@@ -512,7 +500,7 @@ internal sealed partial class GameServer
 
     private object CheatState() => new { mode = new { open = WatchMode, choices = Choices(WatchNames, WatchAbout) }, cases = _cases.Select(c => new { number = c.Number, title = c.Title, who = c.Who, when = c.When, summary = c.Summary, canUndo = c.CanUndo }) };
 
-    private Action<int> Decides(string what) => number => _due.Enqueue(() => { if (Book.Get(number) is { } one) GD.Print(Decide(one, what, "")); });
+    private Action<int> Decides(string what) => number => _due.Enqueue(() => { if (Book.Get(number) is { } one) Print(Decide(one, what, "")); });
 
     private string? ReportText(int number)
     {

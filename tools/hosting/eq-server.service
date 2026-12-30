@@ -1,0 +1,39 @@
+[Unit]
+Description=EverQuest server
+After=network-online.target nftables.service eq-server.socket
+Wants=network-online.target
+Requires=eq-server.socket
+StartLimitIntervalSec=600
+StartLimitBurst=8
+
+[Service]
+User=eq
+Group=eq
+WorkingDirectory=/srv/eq
+Environment=HOME=/srv/eq/home MALLOC_ARENA_MAX=2 DOTNET_gcServer=0
+ExecStart=/srv/eq/current/eq-server --headless -- --server --server-data /srv/eq/data
+# Saves everything first, as "stop" in the server window does.
+ExecStop=+/bin/sh -c 'echo stop > /run/eq-console; while kill -0 $MAINPID 2>/dev/null; do sleep 0.5; done'
+TimeoutStopSec=90
+StandardInput=socket
+StandardOutput=journal
+StandardError=journal
+Restart=on-failure
+RestartSec=10
+OOMScoreAdjust=-500
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/eq/data /srv/eq/home
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+CapabilityBoundingSet=
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

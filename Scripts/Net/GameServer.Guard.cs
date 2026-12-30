@@ -209,15 +209,15 @@ internal sealed partial class GameServer
     private void BlockAddress(string arg, bool block)
     {
         var blocked = _store.Settings.Blocked;
-        if (arg == "") { GD.Print(blocked.Count == 0 ? "No address is blocked." : "Blocked: " + string.Join(", ", blocked)); return; }
-        if (!System.Net.IPAddress.TryParse(arg, out var ip)) { GD.Print("That is no internet address. The log shows the address of every failed login."); return; }
+        if (arg == "") { Print(blocked.Count == 0 ? "No address is blocked." : "Blocked: " + string.Join(", ", blocked)); return; }
+        if (!System.Net.IPAddress.TryParse(arg, out var ip)) { Print("That is no internet address. The log shows the address of every failed login."); return; }
         string home = Gate.NetworkOf(ip.ToString());
         bool had = blocked.RemoveAll(b => Gate.NetworkOf(b) == home) > 0;
         if (block) blocked.Add(ip.ToString());
         _store.SaveSettings();
         _gate?.Block(ip.ToString(), block);
         if (block) foreach (var guest in _guests.Values.Where(g => g.Way?.Network == home).ToList()) Close(guest, "The host has closed this server to your address.");
-        GD.Print(block ? $"Nothing from {ip} gets in any more." : had ? $"{ip} may come in again." : $"{ip} was not blocked.");
+        Print(block ? $"Nothing from {ip} gets in any more." : had ? $"{ip} may come in again." : $"{ip} was not blocked.");
     }
 
     private void SweepGuard()
@@ -239,9 +239,9 @@ internal sealed partial class GameServer
     /// <summary>For the command load.</summary>
     private void ShowGuard()
     {
-        if (_gate != null) GD.Print($"  Gate: {_gate.Tell()}");
-        GD.Print($"  Left of the limits, for whoever came closest: messages {_closest[0]:0%}, questions {_closest[1]:0%}, work {_closest[2]:0%}, answers {_closest[3]:0%}. The longest save had {_longestSave / 1024.0:0.0} of {ServerStore.MostCharacter / 1024} KB");
+        if (_gate != null) Print($"  Gate: {_gate.Tell()}");
+        Print($"  Left of the limits, for whoever came closest: messages {_closest[0]:0%}, questions {_closest[1]:0%}, work {_closest[2]:0%}, answers {_closest[3]:0%}. The longest save had {_longestSave / 1024.0:0.0} of {ServerStore.MostCharacter / 1024} KB");
         Array.Fill(_closest, 1);
-        if (_checks.Sum() + _failures.Count > 0) GD.Print($"  Logins: {_checks.Sum()} being checked, {_failures.Count} counts of wrong tries");
+        if (_checks.Sum() + _failures.Count > 0) Print($"  Logins: {_checks.Sum()} being checked, {_failures.Count} counts of wrong tries");
     }
 }

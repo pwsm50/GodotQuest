@@ -55,7 +55,7 @@ internal sealed partial class GameServer
         foreach (var guest in _guests.Values.ToList()) LookForEvader(guest);
         var alike = _store.Accounts.Where(a => a != banned && !a.Banned).SelectMany(a => BannedLike(a).Where(m => m.Banned == banned).Select(m => (Account: a, m.Match))).OrderByDescending(m => m.Match.Points).ToList();
         if (alike.Count == 0) return;
-        GD.Print("These accounts have much in common with that one. It may be the same person, or somebody in the same home:");
-        foreach (var (account, match) in alike) GD.Print($"  {account.Name}, {CaseBook.Sure(match.Grade)}: {string.Join(", ", match.Alike)}");
+        Print("These accounts have much in common with that one. It may be the same person, or somebody in the same home:");
+        foreach (var (account, match) in alike) Print($"  {account.Name}, {CaseBook.Sure(match.Grade)}: {string.Join(", ", match.Alike)}");
     }
 }

@@ -99,6 +99,8 @@ To also pull updates from GitHub before launching, use:
 
 `play.cmd` checks that the repository is on `main`, runs `git pull --ff-only origin main`, then starts `run.cmd game`. If the update or the game fails, it shows the reason and waits for a key press. Extra options go to `run.ps1`, for example `.\play.cmd -Mobs 200`.
 
+`panel.cmd` opens the [control panel](docs/reference/control-panel.md) of the hosted server.
+
 To run the benchmark gate instead:
 
 ```powershell

@@ -35,12 +35,13 @@ public sealed partial class WorldSession
         Vector3[] faces = null!;
         Dictionary<(int, int), List<int>> grid = null!;
         var cells = Array.Empty<List<MeshSurfaceData>>();
-        NearMobTemplate? body = null;
+        NearMobTemplate? body = null, near = null;
         Parallel.Invoke(
             () => map = ZoneCacheReader.LoadMap(dir, meta),
             () => regions = ZoneRegions.TryLoad(assetsRoot, code, meta.UnitScale),
             () => { faces = Points(ZoneCacheReader.LoadCollision(dir, meta)); grid = IndexFloor(faces); },
             () => { var bytes = ZoneCacheReader.ReadCellFiles(dir, meta); cells = new List<MeshSurfaceData>[bytes.Length]; for (int i = 0; i < bytes.Length; i++) cells[i] = ZoneCacheReader.Surfaces(bytes[i]); },
+            () => near = NearMobTemplate.Load(meta.Mob, assetsRoot, _ => { }),
             () => body = TryLoadRaceTemplate(draft, assetsRoot, _ => { }) ?? NearMobTemplate.Load(meta.Mob, assetsRoot, _ => { }));
         var ground = new Ground(map, faces, grid, regions);
         var start = StartLocationResolver.Get(draft);
@@ -53,6 +54,8 @@ public sealed partial class WorldSession
             ?? (toHome ? atHome ? finder.Home(start) : (finder.GuildHall(draft.Class), YawOf(start)) : (middle, YawOf(start)));
         var session = MakeSet(host, opts, new Source(meta, dir, cells, faces), new Dictionary<string, Texture2D>(StringComparer.Ordinal), at, start, cacheRoot, assetsRoot, ground);
         session.Copy = copy;
+        // The creatures can load from here on, beside the rest of the zone.
+        session.NearTemplate = near!;
         (session.Draft, session._playerTemplate, session._sharedBody) = (draft, body!, false);
         (session.PlayerSpawn, session.HomeSpawn) = (at, atHome ? finder.Home(start).Place : null);
         var player = session.Player = new PlayerController(meta, session.LowestCollisionY, body!, session.CameraRig, at, yaw) { InputEnabled = false, Water = session.Water, Regions = regions };

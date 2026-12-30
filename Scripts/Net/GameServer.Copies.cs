@@ -419,9 +419,9 @@ internal sealed partial class GameServer
             foreach (var copy in _copies.Values) copy.Saved.Locked.Clear();
             SaveCopies();
             foreach (var guest in _guests.Values.Where(g => g.Playing)) TellWaits(guest);
-            GD.Print("Nobody has to wait any more.");
+            Print("Nobody has to wait any more.");
         }
-        GD.Print($"Whoever beats a raid boss in private is locked out for {_store.Settings.RaidWaitHours} hours{(RaidCopies.Real(_store.Settings.RaidWaitHours) is var real && real < _store.Settings.RaidWaitHours ? $", which ends {RaidCopies.EarlyHours} hours early, after {real}, so that raids can keep to the same time of day" : "")}. Use: raidwait <hours>, or raidwait clear");
+        Print($"Whoever beats a raid boss in private is locked out for {_store.Settings.RaidWaitHours} hours{(RaidCopies.Real(_store.Settings.RaidWaitHours) is var real && real < _store.Settings.RaidWaitHours ? $", which ends {RaidCopies.EarlyHours} hours early, after {real}, so that raids can keep to the same time of day" : "")}. Use: raidwait <hours>, or raidwait clear");
     }
 
     private void SetVisitHours(string arg)
@@ -431,7 +431,7 @@ internal sealed partial class GameServer
             _store.Settings.VisitHours = hours;
             _store.SaveSettings();
         }
-        GD.Print($"Whoever enters a private copy is locked to it for {RaidCopies.Real(_store.Settings.VisitHours)} hours. Use: copywait <hours>");
+        Print($"Whoever enters a private copy is locked to it for {RaidCopies.Real(_store.Settings.VisitHours)} hours. Use: copywait <hours>");
     }
 
     private void SetMostCopies(string arg)
@@ -441,6 +441,6 @@ internal sealed partial class GameServer
             _store.Settings.MostCopies = int.TryParse(arg, out int most) ? Math.Clamp(most, 0, 1000) : 0;
             _store.SaveSettings();
         }
-        GD.Print($"{_copies.Values.Count(IsBusy)} private raids are open, and {_copies.Values.Count(c => !IsBusy(c))} sleep. {(_store.Settings.MostCopies == 0 ? "There is no limit." : $"There may be {_store.Settings.MostCopies}.")} Use: copies <number>, or copies off");
+        Print($"{_copies.Values.Count(IsBusy)} private raids are open, and {_copies.Values.Count(c => !IsBusy(c))} sleep. {(_store.Settings.MostCopies == 0 ? "There is no limit." : $"There may be {_store.Settings.MostCopies}.")} Use: copies <number>, or copies off");
     }
 }

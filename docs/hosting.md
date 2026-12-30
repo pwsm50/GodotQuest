@@ -126,6 +126,8 @@ Type these in the server window:
 | `killing teams race`, `killing teams deity`, `killing teams off` | Teams, off by default. The page has it too |
 | `killing items on`, `killing items off` | Whether the killer may take one item, off by default. The page has it too |
 | `setup` | Stops the server, asks the four questions again and starts it |
+| `greeting Welcome`, `greeting off` | What everybody reads who comes online |
+| `servername name` | Another name for the server |
 | `backup` | Makes a backup now |
 | `ban name reason` | Sends a player away for good. The name of the account or of a character; the reason may be left out |
 | `block address`, `unblock address` | Lets nothing from an internet address in, or lets it in again. `block` alone lists them. The log shows the address of every failed login |

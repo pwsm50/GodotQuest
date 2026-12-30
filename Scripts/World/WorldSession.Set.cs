@@ -365,7 +365,7 @@ public sealed partial class WorldSession
                 grid = IndexFloor(faces);
                 solid = SolidBody(faces);
             },
-            () => { near = NearMobTemplate.Load(Meta.Mob, AssetsRoot, _ => { }); Pace.Mark("near read"); },
+            () => { near = NearTemplate ?? NearMobTemplate.Load(Meta.Mob, AssetsRoot, _ => { }); Pace.Mark("near read"); },
             () => regions = _ground != null ? _ground.Regions : ZoneRegions.TryLoad(AssetsRoot, ZoneCode, Meta.UnitScale),
             () =>
             {
