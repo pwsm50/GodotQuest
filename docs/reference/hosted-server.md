@@ -16,6 +16,8 @@ A rented machine at Amazon (AWS) runs the server day and night, so nobody has to
 | `server.sh start`, `server.sh stop` | Turns the machine on or off. It starts the server by itself |
 
 | `server.sh resize m7i-flex.large` | Moves the server to a machine of another size, which takes some minutes, and adjusts the budget. The address and the files stay |
+| `server.sh login "accounts"` | Types a command at the [login server](login-server.md) |
+| `server.sh login-update` | Brings the login to the build of the game. `deploy` leaves it alone |
 | `server.sh servers` | All servers with state, address and cost, and the kept backups of removed ones |
 | `server.sh create beta "Beta"`, `server.sh remove beta beta` | Makes or removes a server |
 
@@ -40,7 +42,7 @@ Measured with the real zones: about 680 MB at the start, and about 75 MB more fo
 
 ## Several servers
 
-Each server has its own machine, address, accounts, world and backups. They only share the private storage and the budget.
+Each server has its own machine, address, characters, world and backups. The accounts are at the [login server](login-server.md) on the first machine. They only share the private storage and the budget.
 
 - The function `eq-servers` at Amazon (`tools/hosting/fleet`) makes and removes them. The control panel may call this function and has no right to rent anything itself. After a change to it, run `fleet/setup.sh`.
 - It allows three servers at most, and only small machines. Those limits are in the function and in its role.

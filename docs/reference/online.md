@@ -41,11 +41,12 @@ Everyone sees the [pets](pets.md) of all players walk and fight.
 
 ## The list of servers
 
-- The login page offers the servers that the game came with: `server.txt` and `servers.txt` beside an installed game, or `eq-files/servers.txt` in the project. It has a line for each, `address = name`. Git leaves that folder out, so no address gets into the repository. `package.cmd` puts the file into the setup.
-- Each server says itself what it is called and how many play there, before anybody logs in. The name in the file only shows until then.
-- A server can pass on where the servers are now (`servers add <address>`), so that a new or moved one needs no new version. The list replaces the one of the game and has to include the server itself. Games take it only from a server that is in their list and has proved with its certificate that it is the one they know.
+- Players log in once at the [login server](login-server.md) and pick a server by its name. The list shows how many play on each. Every server has its own characters.
+- The game knows that login from `login.json`. Without one, the login page offers the servers of `server.txt` and `servers.txt` beside an installed game, or of `eq-files/servers.txt` in the project, with a line for each, `address = name`, and each has its own accounts. Git leaves that folder out, so no address gets into the repository. `package.cmd` puts these files into the setup.
+- **Another Server** takes the address of a server that somebody else runs.
+- Each server says itself what it is called and how many play there, before anybody logs in.
 - A server that has moved keeps its certificate. The game then takes the account name and the zones it has seen along to the new address.
-- Code: `Scripts/Net/ServerList.cs`. Check: `CAMP_CHECK_ONLINE_ONLY=servers`.
+- Code: `Scripts/Net/ServerList.cs`. Checks: `CAMP_CHECK_ONLINE_ONLY=servers` and `login`.
 
 ## Duels
 

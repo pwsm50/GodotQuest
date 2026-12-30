@@ -123,8 +123,9 @@ internal sealed partial class GameServer : Node
     {
         ServerStore.Warm();
         _store.LacksRoom = LacksRoom;
-        var (key, certificate) = Identity();
+        var (key, certificate) = Identity(_store.Folder);
         _certificate = certificate.SaveToString();
+        _fingerprint = Ticket.Fingerprint(_certificate);
         int port = _store.Settings.Port;
         // For tests: only this computer reaches the server, so Windows does not ask about its firewall.
         bool here = OS.GetEnvironment("CAMP_CHECK_LOCAL_SERVER") != "";
@@ -141,20 +142,20 @@ internal sealed partial class GameServer : Node
     }
 
     /// <summary>The key and certificate of this server, made on its first start. Players remember the certificate.</summary>
-    private (CryptoKey, X509Certificate) Identity()
+    internal static (CryptoKey, X509Certificate) Identity(string folder)
     {
-        string keyPath = Path.Combine(_store.Folder, "server.key"), certificatePath = Path.Combine(_store.Folder, "server.crt");
+        string keyPath = Path.Combine(folder, "server.key"), certificatePath = Path.Combine(folder, "server.crt");
         var key = new CryptoKey();
         var certificate = new X509Certificate();
         if (File.Exists(keyPath) || File.Exists(certificatePath))
         {
             if (key.Load(keyPath) == Error.Ok && certificate.Load(certificatePath) == Error.Ok) return (key, certificate);
-            throw new InvalidDataException($"The server's key in {_store.Folder} cannot be read. Restore server.key and server.crt from a backup. If you delete both, every player is asked whether they trust the new one.");
+            throw new InvalidDataException($"The server's key in {folder} cannot be read. Restore server.key and server.crt from a backup. If you delete both, every player is asked whether they trust the new one.");
         }
         var crypto = new Crypto();
         key = crypto.GenerateRsa(2048);
         certificate = crypto.GenerateSelfSignedCertificate(key, $"CN={Wire.CertificateName}", "20200101000000", "20991231235959");
-        if (key.Save(keyPath) != Error.Ok || certificate.Save(certificatePath) != Error.Ok) throw new IOException($"The server's key could not be written to {_store.Folder}.");
+        if (key.Save(keyPath) != Error.Ok || certificate.Save(certificatePath) != Error.Ok) throw new IOException($"The server's key could not be written to {folder}.");
         return (key, certificate);
     }
 
@@ -302,7 +303,7 @@ internal sealed partial class GameServer : Node
         if (data.Length == 0 || data.Length > (guest.Account == null ? Wire.MaxBeforeLogin : Wire.MaxMessage)) throw new InvalidDataException("Its size is wrong.");
         using var r = Wire.Open(data);
         var kind = (Msg)r.ReadByte();
-        if (!guest.Greeted && kind != Msg.Hello || guest.Account == null && kind is not (Msg.Hello or Msg.Login or Msg.Resume)) throw new InvalidDataException("It came too early.");
+        if (!guest.Greeted && kind != Msg.Hello || guest.Account == null && kind is not (Msg.Hello or Msg.Login or Msg.Ticket or Msg.Resume)) throw new InvalidDataException("It came too early.");
         if (guest.Underway && IsOfZone(kind) || Refuses(guest, kind)) return;
         switch (kind)
         {
@@ -310,10 +311,11 @@ internal sealed partial class GameServer : Node
                 if (r.ReadUInt32() != Wire.Magic) throw new InvalidDataException("It is not from this game.");
                 int protocol = r.ReadInt32();
                 guest.Greeted = true;
-                Send(guest, Msg.Welcome, w => { w.Write(Wire.Protocol); w.Write(_store.Settings.Name); w.Write(_certificate); w.Write(_guests.Values.Count(g => g is { Playing: true, Body: null } && !IsHidden(g.Character))); w.Write(_store.Settings.JoinPassword != ""); ServerList.Write(w, _store.Settings.Servers); });
+                Send(guest, Msg.Welcome, w => { w.Write(Wire.Protocol); w.Write(_store.Settings.Name); w.Write(_certificate); w.Write(_guests.Values.Count(g => g is { Playing: true, Body: null } && !IsHidden(g.Character))); w.Write(_store.Settings.JoinPassword != ""); w.Write(Ticket.MarkOf(_store.Settings.LoginKey)); });
                 if (protocol != Wire.Protocol) CloseSoon(guest);
                 break;
             case Msg.Login: Login(guest, r.ReadShort(), r.ReadShort(100), r.ReadShort(), r.ReadBoolean()); break;
+            case Msg.Ticket: TakeTicket(guest, r.ReadShort(Ticket.MostLetters), r.ReadShort()); break;
             case Msg.Resume: Resume(guest, r.ReadShort()); break;
             case Msg.Enter: Enter(guest, r.ReadShort(), r.ReadShort(), PlayerLook.Read(r), PlayerMove.Read(r)); break;
             case Msg.Leave: Depart(guest); break;
@@ -416,6 +418,7 @@ internal sealed partial class GameServer : Node
     private void Login(Guest guest, string name, string password, string joinPassword, bool create)
     {
         if (guest.Checking || guest.Account != null) return;
+        if (IsCommon) { Send(guest, Msg.Refused, w => w.Write("This server belongs to a common login. Your game may be too old for it.")); return; }
         if (WhyWait(guest.Address, name) is { } wait) { Send(guest, Msg.Refused, w => w.Write(wait)); return; }
         if (IsCrowded(guest)) { Send(guest, Msg.Refused, w => w.Write("Too many people are logging in right now. Try again in a moment.")); return; }
         if (create)
@@ -454,6 +457,7 @@ internal sealed partial class GameServer : Node
     {
         if (guest.Checking || guest.Account is not { } account) return;
         void Answer(string problem, string key = "") => Send(guest, Msg.PasswordSet, w => { w.Write(problem); w.Write(key); });
+        if (IsCommon) { Answer("Your password belongs to the login server, not to this one."); return; }
         if (WhyWait(guest.Address, account.Name) is { } wait) { Answer(wait); return; }
         if (ServerStore.WhyNotPassword(wanted, account.Name) is { } wrong) { Answer(wrong); return; }
         if (IsCrowded(guest)) { Answer("Too many people are logging in right now. Try again in a moment."); return; }
@@ -829,7 +833,7 @@ internal sealed partial class GameServer : Node
         switch (parts[0].ToLowerInvariant())
         {
             case "help":
-                Print("who                      Who is playing\nserverpassword <words>   Ask new players for this password. \"off\" asks for none, as at first\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nban <name> [reason]      Send a player away for good. The name of the account or a character\nunban <name>             Let them play again\ndebug <name>             Give a player the debug tools, or take them away. Without a name: who has them\nbans                     List who is banned\nblock <address>          Let nothing from an internet address in any more. Without one: which are blocked. unblock ends it\ngm <character> [rank]    Make a character a game master: guide, senior or gm. \"off\" ends it\ngms                      List the game masters\ngmlog [lines]            What the game masters have done\npetitions [number]       Read what players ask for. After the number: take, reply <text>, up or close [text]\nwarn <name> <text>       A warning that they read at once, or when they come back\nmute <name> <time>       They cannot talk for a while, such as 30m, 2h or 3d. unmute ends it\nfreeze <name>            They have to stand still. unfreeze ends it\nsuspend <name> <time>    They cannot log in for a while. unsuspend ends it\nfind <name>              Where somebody is\nhistory <name>           What the game masters and you have done about somebody\nnote <name> <text>       Write something down in it\ngmgive <name> <item>     Give a character an item that they have lost\ngmfought <name>          Let somebody who lost the connection loot the mythical item of the last kill\nreports [number]         Show the reports about cheating, or read one\nreports <number> <what>  Decide: dismiss, warn [text], kick, undo or ban\nreports copies           Show which copy of the game each player has\ncheating [mode]          What to do about cheating: off, report or prevent\nalerts <name>            Let a player hear of reports in the game and decide there, or not\nsay <text>               Tell everyone something\ngreeting [text]          What everybody reads who comes online. \"off\" for nothing\nservername <name>        Another name for this server\nservers [add|remove]     Which servers games offer after they have been here. \"off\" leaves them as they are\nzones                    Show the zones that are awake\nweather [zone]           The storm there now, or when the next one comes\nraidwait <hours>         How long whoever beats a raid boss in private waits before the next time. \"clear\" ends every wait\ncopywait <hours>         How long whoever enters a private dungeon or raid is locked to that copy\ncopies <number>          At most so many private raids at once. \"off\" for no limit, as at first\nload                     Show how busy the server is\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nbackup                   Make a backup now. One is made every day\nsetup                    Ask the questions of the first start again\nstop                     Save and stop the server");
+                Print("who                      Who is playing\nserverpassword <words>   Ask new players for this password. \"off\" asks for none, as at first\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nban <name> [reason]      Send a player away for good. The name of the account or a character\nunban <name>             Let them play again\ndebug <name>             Give a player the debug tools, or take them away. Without a name: who has them\nbans                     List who is banned\nblock <address>          Let nothing from an internet address in any more. Without one: which are blocked. unblock ends it\ngm <character> [rank]    Make a character a game master: guide, senior or gm. \"off\" ends it\ngms                      List the game masters\ngmlog [lines]            What the game masters have done\npetitions [number]       Read what players ask for. After the number: take, reply <text>, up or close [text]\nwarn <name> <text>       A warning that they read at once, or when they come back\nmute <name> <time>       They cannot talk for a while, such as 30m, 2h or 3d. unmute ends it\nfreeze <name>            They have to stand still. unfreeze ends it\nsuspend <name> <time>    They cannot log in for a while. unsuspend ends it\nfind <name>              Where somebody is\nhistory <name>           What the game masters and you have done about somebody\nnote <name> <text>       Write something down in it\ngmgive <name> <item>     Give a character an item that they have lost\ngmfought <name>          Let somebody who lost the connection loot the mythical item of the last kill\nreports [number]         Show the reports about cheating, or read one\nreports <number> <what>  Decide: dismiss, warn [text], kick, undo or ban\nreports copies           Show which copy of the game each player has\ncheating [mode]          What to do about cheating: off, report or prevent\nalerts <name>            Let a player hear of reports in the game and decide there, or not\nsay <text>               Tell everyone something\ngreeting [text]          What everybody reads who comes online. \"off\" for nothing\nservername <name>        Another name for this server\nloginkey [key]           Believe a common login, whose login server shows this key. \"off\" for accounts of this server\nzones                    Show the zones that are awake\nweather [zone]           The storm there now, or when the next one comes\nraidwait <hours>         How long whoever beats a raid boss in private waits before the next time. \"clear\" ends every wait\ncopywait <hours>         How long whoever enters a private dungeon or raid is locked to that copy\ncopies <number>          At most so many private raids at once. \"off\" for no limit, as at first\nload                     Show how busy the server is\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nbackup                   Make a backup now. One is made every day\nsetup                    Ask the questions of the first start again\nstop                     Save and stop the server");
                 break;
             case "who":
                 Print($"{Playing} playing.");
@@ -840,6 +844,7 @@ internal sealed partial class GameServer : Node
                 foreach (var a in _store.Accounts) Print($"  {a.Name}: {string.Join(", ", _store.Of(a).Select(c => $"{c.Draft.Name} ({c.Level})"))}");
                 if (_store.Accounts.Count == 0) Print("No accounts yet.");
                 break;
+            case "password" when IsCommon: Print("Passwords belong to the login server. Change it there."); break;
             case "password":
                 string[] words = arg.Split(' ', 2);
                 if (words.Length < 2 || _store.Find(words[0]) is not { } account) Print("Use: password <account> <new password>");
@@ -902,7 +907,7 @@ internal sealed partial class GameServer : Node
             case "backup": Backup(); break;
             case "putback": PutBackFromFile(arg); break;
             case "servername": Rename(arg); break;
-            case "servers": SetServers(arg); break;
+            case "loginkey": SetLoginKey(arg); break;
             case "greeting" or "motd": SetGreeting(arg); break;
             case "setup": Stop(ForSetup); break;
             case "say": if (arg != "") Tell(_guests.Values.Where(g => g.Playing), "The host says, “" + arg + "”"); break;

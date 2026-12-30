@@ -10,6 +10,8 @@ internal enum Msg : byte
 {
     // Both ways, or the opening.
     Hello = 1, Welcome, Login, LoggedIn, Refused, Resume,
+    /// <summary>To a server that belongs to a common login, in place of <see cref="Login"/>: what the login server gave the player, see <see cref="CampCheck.Net.Ticket"/>.</summary>
+    Ticket,
     // Characters.
     Enter = 10, Entered, Leave, Save, Saved, Kicked, Delete, Deleted, Password, PasswordSet,
     // Other players.

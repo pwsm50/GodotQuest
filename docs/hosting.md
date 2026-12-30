@@ -128,7 +128,7 @@ Type these in the server window:
 | `setup` | Stops the server, asks the four questions again and starts it |
 | `greeting Welcome`, `greeting off` | What everybody reads who comes online |
 | `servername name` | Another name for the server |
-| `servers`, `servers add address`, `servers remove address`, `servers off` | Which servers games offer after they have been here, see [the list of servers](reference/online.md#the-list-of-servers) |
+| `loginkey key`, `loginkey off` | Lets players in with their account of a [login server](reference/login-server.md) instead of one of this server. Alone it shows how it is |
 | `backup` | Makes a backup now |
 | `ban name reason` | Sends a player away for good. The name of the account or of a character; the reason may be left out |
 | `block address`, `unblock address` | Lets nothing from an internet address in, or lets it in again. `block` alone lists them. The log shows the address of every failed login |

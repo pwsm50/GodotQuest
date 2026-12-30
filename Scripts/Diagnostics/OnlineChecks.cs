@@ -186,6 +186,12 @@ internal static class OnlineChecks
             Check(true, "the list of servers says how many are playing");
             await Picture("2b-servers", .5);
             app.LoginPage!.FindChildren("*", "Button", true, false).OfType<Button>().First(b => b.Text == "Back").EmitSignal(BaseButton.SignalName.Pressed);
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "login")
+            {
+                friend.Close();
+                await LoginChecks.RunAsync(app, folder.FullName, files, Port, Password, "Paula", "friend", Tell, Said, Check, Until, Picture);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "servers")
             {
                 await ServerListChecks.RunAsync(app, Port, Password, "Paula", Tell, Check, Until, Picture);

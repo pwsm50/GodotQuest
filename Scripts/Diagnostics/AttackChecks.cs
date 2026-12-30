@@ -18,7 +18,7 @@ internal static class AttackChecks
     private const string Password = "attack password";
 
     /// <summary>A bare connection that says whatever it likes.</summary>
-    private sealed class Raider
+    internal sealed class Raider
     {
         internal readonly ENetConnection Host = new();
         internal ENetPacketPeer? Peer;

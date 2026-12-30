@@ -1,5 +1,13 @@
 # EverQuest changelog
 
+## Unreleased — One account for all servers
+
+- Log in once, then pick a server from the list. Each server has its own characters.
+- A server can be hidden: only chosen accounts see it and get in.
+- Accounts and characters from before stay.
+- Servers that somebody hosts at home keep their own accounts and are under **Another Server**. The private world needs no login.
+- For hosts: a [login server](docs/reference/login-server.md) with backups of its own, which can move to another machine with all accounts.
+
 ## Unreleased — Servers by name
 
 - The login page offers servers by name, with how many play there. No address is shown or typed. **Another Server** still takes an address.

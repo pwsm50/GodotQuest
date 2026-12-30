@@ -7,6 +7,7 @@
 - `tools/package.ps1` downloads Godot's export templates and NSIS once, with fixed checksums, exports the game with `export_presets.cfg`, publishes the two tools, and runs `tools/setup/setup.nsi`.
 - It stops when it finds an EverQuest file type in the result.
 - `-Address`, `-ServerName` and `-ServerPassword` (only for a server that has one) go into `server.txt` beside the game. They are remembered in `%APPDATA%\CampCheck\server.txt`, never in the repository.
+- With `eq-files/login.json` in the project, the setup brings the [common login](login-server.md) and asks for no address.
 - Files the game reads at run time must be embedded in `CampCheckGodot.csproj` or be Godot resources. The project folder does not exist in the packaged game.
 - `EqTools` starts the extractor and the converter: from `tools` beside the packaged game, otherwise from their build folders.
 - Licences are in `licenses`. The quest scripts are GPLv3, so their text goes along as `quest-scripts.zip`.
