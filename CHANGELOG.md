@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — The Keeper of Souls comes sooner
+
+- The first creature killed on the Keeper of Souls' island in the Plane of Sky now brings him exactly 20 minutes later. Before, a tamer had to die, and he took 48 to 80 minutes. The time also passes while nobody is there.
+- In a private copy he and Bazzt Zzzt no longer leave when nobody fights them.
+- Leaving the plane no longer lets you call the Keeper again before the 4 hours are over.
+
 ## Unreleased — The dead come back while you are away
 
 - In a private world the timers of killed creatures stood still while nobody was in the zone. City guards take almost 11 minutes, so a city could stay without them for days of short visits. The timers now go on while you are elsewhere or the game is closed, as they already did on servers. Raid bosses count in real time too.

@@ -76,7 +76,7 @@ Water regions go on under the land, the invisible box around a zone has a bottom
 
 `events` in the rules file. A death can bring something else, at the body or at fixed places, at once or after a delay. A set can return together, like the Upper Guk crocodiles. A living guard can call its companions back.
 
-- **Plane of Sky:** the last azarack brings the Protector of Sky. Noble Dojorn brings the Overseer of Air, who brings the Hand of Veeshan. Bees split until Bzzzt brings Bazzt Zzzt. Carriers and harvesters split. An essence or soul tamer starts the 48 to 80 minute wait for the Keeper of Souls, with a four hour lock. The spirocs call each other back. Sirran appears after each island's boss for 20 minutes. The one on the sixth island calls the Sister of the Spire when he hears [the right words](raid-bosses.md#conversations).
+- **Plane of Sky:** the last azarack brings the Protector of Sky. Noble Dojorn brings the Overseer of Air, who brings the Hand of Veeshan. Bees split until Bzzzt brings Bazzt Zzzt. Carriers and harvesters split. The first death on the Keeper of Souls' island, of any carrier, harvester or tamer, brings him exactly 20 minutes later. That is Paul's choice after a guide that says 80 minutes. The time also passes while nobody is there. He leaves 48 minutes later unless somebody fights him, and no death calls him again until 4 hours after the one that did. In a private copy he and Bazzt Zzzt never leave, because those who could call them again may all be dead. The spirocs call each other back. Sirran appears after each island's boss for 20 minutes. The one on the sixth island calls the Sister of the Spire when he hears [the right words](raid-bosses.md#conversations).
 - **Plane of Fear:** Cazic Thule's return refills the plane.
 - **Others:** Varsoon, Rathyl, Kizdean Gix, Zixx Nenix, Broon, Zahal the Vile, Shaman Lenrel and Shaman Ren`Rex, Terrorantula, minotaur slavers, Queen Klicnik and more.
 
@@ -85,7 +85,6 @@ Water regions go on under the land, the invisible box around a zone has a bottom
 - 1,652 points of later expansions or patches, 48 boats and 184 invisible helpers are left out on purpose.
 - Gkzzallk and Hollish Tnoops come through [their quests](quests.md).
 - 13 merchants have no stock. See [merchants](merchants.md#known-gaps).
-- The Keeper's four hour lock is not saved.
 
 ## Rebuilding and checking
 

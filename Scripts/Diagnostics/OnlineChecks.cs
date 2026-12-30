@@ -321,6 +321,59 @@ internal static class OnlineChecks
                 await OnTheGround(app, friend, there => friend.EnterAsync(guest.Id, there, look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)), Check, Until, Wait);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "keeper")
+            {
+                // The first death on the island of the Keeper of Souls, then the server stands still for almost 20 minutes.
+                const string sky = "airplane";
+                const int keeper = 71075;
+                game.Character.SetLevel(60);
+                game.Character.DebugUnkillable = true;
+                await app.TravelAsync(app.World!, sky, null);
+                game = app.World!.Gameplay!;
+                game.Character.DebugUnkillable = true;
+                look = look with { Level = 60 };
+                Check(app.World.ZoneCode == sky && await friend.EnterAsync(guest.Id, sky, look, Now(app.World.Player!.GlobalPosition, AvatarAnimState.Idle)) is null, "both come to the Plane of Sky");
+                await Until(() => game.HasCreatures, "the creatures", 30);
+                bool Up() => app.World?.Gameplay?.Content.Npcs.Any(n => n.IsAlive && n.Def.NpcTypeId == keeper) == true;
+                var victim = game.Content.Npcs.First(n => n.IsAlive && n.Def.NpcTypeId == 71017);
+                app.World.Player!.SetDebugMovement(true, true);
+                app.World.Player.TeleportTo(new Vector3(victim.WorldX + 3, victim.WorldY + 1, victim.WorldZ));
+                await Until(() => game.MobOf(victim) != null, victim.Name, 10);
+                game.Combat.DebugKill(game.MobOf(victim)!);
+                await Until(() => !victim.IsAlive, "the death of " + victim.Name, 10);
+                await Wait(5);
+                Check(!Up(), "a soul carrier is dead, and the Keeper of Souls is not there yet");
+                friend.Close();
+                Tell("stop");
+                await Until(() => app.Online == null && app.SelectReady && server!.HasExited, "the server's end", 40);
+                string plane = Path.Combine(files, "zones", sky + ".json");
+                var stored = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(plane))!;
+                Check(stored["Locks"]?[keeper.ToString()]?.GetValue<float>() is > 14300f and < 14400f, "the server remembers that he has been called");
+                stored["SleptMs"] = stored["SleptMs"]!.GetValue<long>() - 1_130_000;
+                File.WriteAllText(plane, stored.ToJsonString());
+                await StartServer();
+                app.OpenLogin();
+                await TryLogin("Paula", Password, "", false);
+                await Until(() => app.SelectReady && app.Menu?.Select != null && app.Stage?.Draft?.Name == "Firsty", "the character");
+                Press("EnterWorld");
+                await Until(() => app.World?.Gameplay != null && !app.Entering && app.World.ZoneCode == sky, "the Plane of Sky again", 60);
+                app.World!.Gameplay!.Character.DebugUnkillable = true;
+                friend = await OnlineClient.LogInAsync(app, form with { Create = false });
+                bool told = false;
+                friend.Shared += (kind, r) =>
+                {
+                    if (kind != Msg.Creatures) return;
+                    r.BaseStream.Position = 1;
+                    r.ReadBoolean();
+                    for (int n = r.ReadUInt16(); n > 0; n--) { var c = CreatureState.Read(r); if (c.Alive && c.Id.StartsWith(sky + "_event_") && app.World?.Gameplay?.Content.FindNpc(c.Id)?.Def.Point?.Event?.Spawn.Contains(keeper) == true) told = true; }
+                };
+                Check(await friend.EnterAsync(guest.Id, sky, look, Now(app.World.Player!.GlobalPosition, AvatarAnimState.Idle)) is null, "the second player is back too");
+                await Until(() => app.World.Gameplay!.HasCreatures, "the creatures", 30);
+                Check(!Up(), "after 19 minutes he is not there");
+                await Until(() => Up() && told, "the Keeper of Souls", 75);
+                Check(true, "after 20 minutes both players see the Keeper of Souls");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "hornets")
             {
                 Tell("expansions kunark");

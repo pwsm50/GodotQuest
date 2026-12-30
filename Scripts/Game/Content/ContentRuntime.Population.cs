@@ -60,6 +60,13 @@ public sealed partial class ContentRuntime
     internal HashSet<int> Barred { get; } = [];
     private float _clockTimer;
     internal readonly Dictionary<int, float> _eventLocks = new();
+    /// <summary>How long arrivals cannot be called again, by creature type, for a save.</summary>
+    internal Dictionary<int, float>? SaveLocks() => _eventLocks.Any(l => l.Value > 0f) ? _eventLocks.Where(l => l.Value > 0f).ToDictionary() : null;
+    internal void RestoreLocks(Dictionary<int, float>? saved, float slept)
+    {
+        _eventLocks.Clear();
+        foreach (var (type, left) in saved ?? []) if (left > slept) _eventLocks[type] = left - slept;
+    }
 
     /// <summary>Where the player is. Movement far from here is coarser.</summary>
     internal Vector3 Viewer { get; set; }
@@ -196,7 +203,8 @@ public sealed partial class ContentRuntime
             if (npc.Cleared) { Vanish(npc, waits: false); continue; }
             if (npc.Errand != null) { RunErrand(npc, dt); continue; }
             if (npc.Halted) continue;
-            if (point.Group.DespawnSeconds > 0f && npc.Age > point.Group.DespawnSeconds) { Vanish(npc); continue; }
+            // A boss waits in a private copy, where those who could call it again may all be dead.
+            if (point.Group.DespawnSeconds > 0f && npc.Age > point.Group.DespawnSeconds && _copy?.Bosses.Contains(npc.Def.OccupantType) != true) { Vanish(npc); continue; }
             Wander(npc, dt);
         }
     }
