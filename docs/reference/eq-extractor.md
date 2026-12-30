@@ -51,6 +51,15 @@ Until 2026-12-28 a zone lost every object whose meshes hang on a whole skeleton 
 
 `EmitterWriter` also writes `<zone>_emitters.json` beside the glTF: for every particle emitter its place in the units of the glTF, its pictures, and how far, fast and wide the particles fly. The game makes [flames](fire.md) of those that are fire.
 
+### Trees taken apart
+
+The first extractor turned and moved the parts of an object on bones without the middle of each part. Trees with more than one part stood too low or too high, and their branches beside the trunk. In the 29 zones of `Shared/RestoredZones.cs` this went for 116 models (counted once per zone) that stand there 72,546 times. In the Swamp of No Hope about 3,000 trees hung in the air because of it. The same zones also missed thousands of plants.
+
+- **How it was proven:** a second reader, written from the file formats alone, put every model together from the bones in EverQuest's archives. Today's extractor agreed with it for all 169 models, the old files for 53. On December 29, 2026.
+- **The repair:** `ZoneRestorer` runs the extractor for such a zone right before it is converted, so on the first visit, or in `server-files.cmd` and on a server that prepares its own zones. It takes 2 to 13 seconds more, once. The zone is written to a folder of its own first and then moved over the old files, and `bones.txt` beside the glTF says that it is done. If the installation that the zone came from is not there any more, the old files stay, with a warning in the log.
+- `RestoredZones.VersionOf` is in `zone.json` as `objectsVersion`. **After a change to it raise `Wire.Protocol`**, because trunks are solid.
+- `--what poses` compares the extracted zones with the bones in the archives and only reads. "WRONG" names a model that stands elsewhere.
+
 ## Movements of the player races
 
 A human, a dwarf woman or a troll has only a few movements of its own. EverQuest plays those of another race for the rest, and its files do not say which. `Scan.Races` has the pairs, such as `hum,elm`. On 2026-12-27 all 28 player models were compared with the older set in `lantern`: every movement is the same.

@@ -24,12 +24,17 @@ The server and every player need the same trunks. Each finds them in its own fil
 
 After a change to what counts as solid raise `ZoneTrunks.Version`, and `Wire.Protocol` with it.
 
-## Known gap
+## Trees in the air
 
-In the Swamp of No Hope about 4,000 trees (`swamptree101` and `swamptree102`) begin above the ground, often high enough to walk under. The extracted file has nothing below them, while all other trees reach into the ground. So the extractor may lose the offset of their bone. This is not confirmed: it needs a look into the zone's archive.
+EverQuest itself placed some trees in the air, a few of them hundreds of meters up. Paul (December 29, 2026): "they can be removed, it's fine." The converter leaves them out of outdoor zones, from the picture and from the walls (`HangingTrees.cs`). A tree counts if there is more than 2 m of air under its lowest root, also 2 m around its foot. Trees on slopes, with a root over an edge, or outside of the zone's ground stay. So do those of the Plane of Air and the Plane of Mischief.
+
+`zone.json` lists what was left out as `leftOut`. **Code that reads the zone's glTF again has to skip these**, as `ZoneTrunks` does.
+
+Most of the trees that once hung in the Swamp of No Hope were a mistake of ours, see [trees taken apart](eq-extractor.md#trees-taken-apart).
 
 ## Checks
 
+- The converter's `--hanging` names the trees that hang in the air in every zone, and changes nothing.
 - `CAMP_CHECK_TRUNKS=<zone>,<zone>` with `--self-test`: rays against trunks, creatures inside them, how far one sees. `CAMP_CHECK_TRUNKS_LIST=1` names the trunks that a ray misses.
 - `CAMP_CHECK_FEEL_ONLY=trunks --zone burningwood` runs a player into eight trunks. `CAMP_CHECK_ONLINE_ONLY=trunks` does it on a server with a second player.
 

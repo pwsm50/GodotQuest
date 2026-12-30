@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Trees stand where they belong
+
+- In 29 zones, most of them in Kunark and Velious, trees stood too high or too low and their branches beside the trunk, because our first reading of EverQuest's files was wrong. In the Swamp of No Hope about 3,000 hung in the air. Each of these zones is read again by itself on your next visit, which takes some seconds more, once. Thousands of missing plants come back with it. See [trees taken apart](docs/reference/eq-extractor.md#trees-taken-apart).
+- Trees that EverQuest itself had placed in the air are gone.
+- A server on a computer without EverQuest needs `server-files.cmd` once more.
+
 ## Unreleased — Trees are solid everywhere
 
 - One could run through the trees of the Burning Woods and 20 other zones of Kunark, Velious and later. Their trunks now stop players and creatures, and hide targets. Leaves and bushes stay open. Totems, posts, crates and barrels that were open are solid as well.
