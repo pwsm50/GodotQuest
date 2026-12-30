@@ -81,26 +81,33 @@ public sealed partial class WorldSession
     /// <summary>Where the character once started, when that is in this zone.</summary>
     public Vector3? HomeSpawn { get; private set; }
 
-    private Vector3[]? _collisionFaces;
-    private Dictionary<(int X, int Z), List<int>> _floorGrid = new();
-    private static int Cell(float p) => Mathf.FloorToInt(p / 12f);
+    private ZoneTriangles? _collisionFaces;
+    private FloorGrid _floorGrid = new();
+    private static int Cell(float p) => FloorGrid.Cell(p);
     public long FloorSamples { get; private set; }
     public long FloorCandidates { get; private set; }
 
     /// <summary>How creatures get around in this zone. Null in a zone without solid ground.</summary>
     internal ZonePaths? Paths { get; private set; }
 
-    private void SetFloor(Vector3[] faces, Dictionary<(int X, int Z), List<int>> grid)
+    /// <param name="kept">The same triangles in the form in which they are kept, on a server.</param>
+    private void SetFloor(Vector3[] faces, FloorGrid grid, ZoneTriangles? kept = null)
     {
-        (_collisionFaces, _floorGrid, CollisionFaceCount) = (faces, grid, faces.Length / 3);
-        Paths = new ZonePaths(faces, grid, () => Water)
+        (_collisionFaces, _floorGrid, CollisionFaceCount) = (kept ??= new(faces), grid, faces.Length / 3);
+        // A server's paths outlive this session, so they must not hold on to it.
+        var water = Water;
+        Paths = new ZonePaths(kept, grid, IsShell ? () => water : () => Water)
         {
-            Ladders = [.. from ladder in Ladder.In(ZoneCode) where ladder.Off != null select new ZonePaths.Climb(ladder.Foot, ladder.Top, ladder.Off.Value, ladder.Toward, ladder.IsRamp)],
+            Ladders = LaddersOf(ZoneCode),
+            Served = IsShell,
         };
         Sky?.Under(faces, Map, Zone);
         RollSea(faces);
         FindLand(faces);
     }
+
+    private static ZonePaths.Climb[] LaddersOf(string zoneCode)
+        => [.. from ladder in Ladder.In(zoneCode) where ladder.Off != null select new ZonePaths.Climb(ladder.Foot, ladder.Top, ladder.Off.Value, ladder.Toward, ladder.IsRamp)];
 
     /// <summary>The waves. Null on a server, which draws nothing.</summary>
     internal Sea? Sea { get; private set; }
@@ -118,32 +125,11 @@ public sealed partial class WorldSession
     /// <summary>For checks: more ground than the zone has.</summary>
     internal void AddFloorForTest(Vector3[] more)
     {
-        Vector3[] all = [.. _collisionFaces, .. more];
+        Vector3[] all = [.. _collisionFaces!.All(), .. more];
         SetFloor(all, IndexFloor(all));
     }
 
-    private static Dictionary<(int X, int Z), List<int>> IndexFloor(Vector3[] faces, Rect2? only = null)
-    {
-        // Large triangles reach far beyond a small set.
-        var (fromX, toX) = only is { } x0 ? (Cell(x0.Position.X), Cell(x0.End.X)) : (int.MinValue, int.MaxValue);
-        var (fromZ, toZ) = only is { } z0 ? (Cell(z0.Position.Y), Cell(z0.End.Y)) : (int.MinValue, int.MaxValue);
-        var grid = new Dictionary<(int X, int Z), List<int>>();
-        // Match the query's edge allowance so points on cell boundaries see both triangles.
-        for (int i = 0; i + 2 < faces.Length; i += 3)
-        {
-            var a = faces[i]; var b = faces[i+1]; var c = faces[i+2];
-            var min = a.Min(b).Min(c);
-            var max = a.Max(b).Max(c);
-            for (int x = Math.Max(fromX, Cell(min.X - .02f)), lastX = Math.Min(toX, Cell(max.X + .02f)); x <= lastX; x++)
-            for (int z = Math.Max(fromZ, Cell(min.Z - .02f)), lastZ = Math.Min(toZ, Cell(max.Z + .02f)); z <= lastZ; z++)
-            {
-                if (!grid.TryGetValue((x,z), out var bucket))
-                    grid[(x,z)] = bucket = new List<int>();
-                bucket.Add(i);
-            }
-        }
-        return grid;
-    }
+    private static FloorGrid IndexFloor(Vector3[] faces, Rect2? only = null) => new(faces, only);
     private double _tickAccum;
     private bool _warnedNoAnimation;
 
@@ -867,21 +853,21 @@ public sealed partial class WorldSession
     /// </summary>
     public float SampleFloorNear(float x, float z, float hintY, float below, float above, float fallback)
     {
-        Vector3[]? faces = _collisionFaces;
+        var faces = _collisionFaces;
         if (faces == null || faces.Length < 3 || float.IsNaN(hintY)) return Map.SampleHeight(x, z, fallback);
         FloorSamples++;
         if (!_floorGrid.TryGetValue((Cell(x), Cell(z)), out var candidates)) return Map.SampleHeight(x, z, fallback);
-        FloorCandidates += candidates.Count;
+        FloorCandidates += candidates.Length;
         return SampleTriangles(faces, candidates, x, z, hintY, below, above, fallback);
     }
 
     internal bool CheckFloorIndex()
     {
         var faces = _collisionFaces!;
-        var all = Enumerable.Range(0, faces.Length / 3).Select(i => 3 * i).ToList();
+        var all = Enumerable.Range(0, faces.Length / 3).Select(i => 3 * i).ToArray();
         for (int k = 0; k < 40; k++)
         {
-            int i = all[k * all.Count / 40];
+            int i = all[k * all.Length / 40];
             var p = (faces[i] + faces[i + 1] + faces[i + 2]) / 3f;
             if (k % 4 == 0) p.X = Cell(p.X) * 12f;
             if (SampleFloorNear(p.X,p.Z,p.Y,10,8,p.Y) != SampleTriangles(faces,all,p.X,p.Z,p.Y,10,8,p.Y))
@@ -951,7 +937,7 @@ public sealed partial class WorldSession
         => _collisionFaces != null && _floorGrid.TryGetValue((Cell(x), Cell(z)), out var candidates)
             ? SampleTriangles(_collisionFaces, candidates, x, z, y + above, below + above, 0f, float.NaN, true) : float.NaN;
 
-    private float SampleTriangles(Vector3[] faces, List<int> candidates, float x, float z,
+    private float SampleTriangles(ZoneTriangles faces, ReadOnlySpan<int> candidates, float x, float z,
         float hintY, float below, float above, float fallback, bool nearest = false, float flatness = .2f)
     {
         float minY = hintY - MathF.Max(0.1f, below);

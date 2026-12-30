@@ -18,6 +18,8 @@ internal sealed record WorldProbe(
     public Func<float, float, float, float, float> Steep { get; init; } = (_, _, _, _) => float.NaN;
     /// <summary>The way from one place to another on a patrol, for a fish or for anything else. Null where nobody knows any.</summary>
     public Func<Vector3, Vector3, bool, World.ZonePaths.Way?> Way { get; init; } = (_, _, _) => null;
+    /// <summary>Ways that a server keeps from one time to the next. Null in a player's own game.</summary>
+    public World.RouteBook? Routes { get; init; }
     /// <summary>The closest ground beside a tree for a place inside its trunk, otherwise the place itself.</summary>
     public Func<Vector3, Vector3> OutOfTrunk { get; init; } = at => at;
     public Func<Vector3, bool> InTrunk { get; init; } = _ => false;
@@ -637,12 +639,18 @@ public sealed partial class ContentRuntime
             if (!_ways.TryGetValue(key, out var way))
             {
                 if (_ways.Count > 30_000) _ways.Clear();
-                _ways[key] = way = _probe.Way(from, to, key.Item3);
+                // A server keeps the ways between the stops of a route. Where else somebody goes is never the same twice.
+                way = _probe.Routes != null && IsAtStop(npc)
+                    ? _probe.Routes.Get((ToGodot(key.Item1), ToGodot(to), key.Item3), () => _probe.Way(from, to, key.Item3)) : _probe.Way(from, to, key.Item3);
+                _ways[key] = way;
             }
             npc.Bypass = b = new Bypass(x, z, way);
         }
         return b.Way is { IsKnown: true } known && b.At < known.Corners.Length ? known.Corners[b.At] : null;
     }
+
+    private static Godot.Vector3 ToGodot(Vector3 v) => new(v.X, v.Y, v.Z);
+    private bool IsAtStop(SpawnedNpc npc) => npc.Route is { } route && route.Points.Any(p => MathF.Abs(p.OffsetX - npc.OffsetX) < .5f && MathF.Abs(p.OffsetZ - npc.OffsetZ) < .5f);
 
     /// <summary>Like StepTowards, but around walls and other obstacles.</summary>
     private bool WalkTo(SpawnedNpc npc, float x, float z, float goalY, float move)

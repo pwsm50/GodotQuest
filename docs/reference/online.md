@@ -126,7 +126,7 @@ A server makes the characters that play on it, and they never leave it. It has a
 
 See [host a server and play together](../hosting.md): the server computer, a player's computer, the setup file, joining at home and from outside, updates, backups, and what to do when somebody cannot connect.
 
-Games save every 15 seconds. A zone wakes when a player enters it and sleeps 5 minutes after the last one has left. Dead creatures come back on time while it sleeps. If the game also runs on the server computer, nothing needs copying: without a `world` folder the server uses the zones of that game. New creatures, spawns, loot and quests need no new zone files.
+Games save every 15 seconds. A zone wakes when a player enters it and sleeps 2 minutes after the last one has left. Dead creatures come back on time while it sleeps. If the game also runs on the server computer, nothing needs copying: without a `world` folder the server uses the zones of that game. New creatures, spawns, loot and quests need no new zone files.
 
 Raids have [private copies](raid-copies.md) beside the zone itself. Each is a shared zone of its own, and closes 30 minutes after the last player has left.
 

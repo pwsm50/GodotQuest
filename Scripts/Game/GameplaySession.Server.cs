@@ -114,6 +114,7 @@ public partial class GameplaySession
         save.Free = FreeCorpses.Count > 0 ? FreeCorpses.Values.ToList() : null;
         save.SleptMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         save.Write(_serverFolder!);
+        if (_world.Routes is { } routes) _ = Task.Run(routes.Save);
     }
 
     internal Fighter AddFighter(ushort id, PlayerLook look, Vector3 at)
