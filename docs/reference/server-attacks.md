@@ -26,7 +26,7 @@ There is no limit on players.
 
 ## Logins
 
-`GameServer.Guard.cs`. Wrong tries are counted for one home and account (3 free, then a wait that doubles from 5 s to 5 minutes), for one home (10 free) and for one account from everywhere (after 10, one try in 30 s). The home where the account was last used is exempt from the last. A login only forgives the tries for that same account. Counts are forgotten after 15 minutes.
+`PasswordGuard.cs`, for game servers and the [login server](login-server.md) alike. Wrong tries are counted for one home and account (3 free, then a wait that doubles from 5 s to 5 minutes), for one home (10 free) and for one account from everywhere (after 10, one try in 30 s). The home where the account was last used is exempt from the last. A login only forgives the tries for that same account. Counts are forgotten after 15 minutes.
 
 Passwords are hashed one at a time, in one queue for strangers and one for known homes, with 40 waiting at most. `ServerStore.WhyNotPassword` refuses the most common passwords and the account's own name.
 
@@ -84,8 +84,11 @@ A game that lost its connection tries again every 3 to 15 s, so a home of four s
 | `flood` | `/who` as fast as possible | 3.7 MB of answers | 3 KB |
 | `saves` | tiny packed saves that unpack to 15 MB | the server grew by 2 GB | refused; 300 of 1 MB cost 106 MB |
 
+The login server has the same gate and guard. `CAMP_CHECK_ONLINE_ONLY=login` guesses passwords there, sends it noise in every kind of message, and tries forged, changed, used and foreign tickets.
+
 ## What remains
 
+- The login server and the game share one machine for now, so what brings down the machine closes both.
 - A flood that fills the internet line itself never reaches the server. Only the provider or hosting company can stop that.
 - 50 new accounts a day is for the whole server, so strangers with nine addresses can use them up. A server password (`serverpassword`) prevents it.
 - Many homes together can make an account wait 30 s for a try from a new place.

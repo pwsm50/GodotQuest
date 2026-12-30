@@ -104,7 +104,8 @@ Done: the headless server, accounts, bans, [game masters](reference/game-masters
 | **A first evening on two computers.** The setup file and the hosting script were tried on one PC. Joining from another computer, the router, the firewall rule and starting with Windows were not. | in progress | S | Paul's laptop |
 | **Player killing** works through the Priest of Discord or for a whole server, with teams and item taking as settings, see [player killing](reference/player-killing.md). Charmed creatures of a rival and test players cannot be attacked. | partial | S | None |
 | **Traps, arrows and mounted gestures** only show, or only hurt, in the player's own game. | partial | S | None |
-| **Cheating** that stays below the limits, a changed game that takes no damage, and forged items that anybody could have bought are not noticed. Closing that needs the character rules on the server. A banned player with another computer, address and name is not recognized. Looking for Cheat Engine inside the game and telling computers apart were not tried on Windows yet. See [cheating](reference/anti-cheat.md#what-still-gets-through). | partial | L | None |
+| **The server owns the characters.** Today each player's game keeps its own health, items, skills and experience, and the server only checks what it is told. The server has to keep these and work out every change itself, so that a modified game cannot cheat. Needed before the game is opened to strangers. Paul wants it to wait until the weekly token usage has reset (2026-12-30). | not started | L | Paul's go-ahead |
+| **Cheating** that stays below the limits, a changed game that takes no damage, and forged items that anybody could have bought are not noticed. Closing that needs the row above. A banned player with another computer, address and name is not recognized. Looking for Cheat Engine inside the game and telling computers apart were not tried on Windows yet. See [cheating](reference/anti-cheat.md#what-still-gets-through). | partial | L | None |
 | **Game masters** cannot rename characters, move a character to another account, reset factions or run events as a creature (`/becomenpc`), which EverQuest's could. See [what is not there](reference/game-masters.md#what-is-not-there). | partial | S | None |
 | **Automatic coin split and group buffs on others' groups** (`/autosplit`, `/tgb`) are missing. | missing | S | None |
 | **Bazaar search** has no race, stat or price fields, and prices cannot change while a stall is open. | partial | S | None |
@@ -117,6 +118,20 @@ Zones, travel, races, levels, spells, recipes, merchants, creatures, loot and qu
 | --- | --- | --- |
 | Kunark | Veksar has no creatures in any source | S |
 | Planes of Power | The Plane of War never opened and has no creatures | S |
+
+## Later ideas
+
+Plans only. Work starts when Paul says so.
+
+**Riftwalker**, a class of our own (Paul, 2026-12-30), after the Riftstalker of Rift and the Bruiser of EverQuest 2.
+
+- **Role:** groups and off-tanking, not a raid's main tank. Deals damage until it has to tank at a moment's notice.
+- **Races:** Wood Elf, Halfling, Vah Shir (with Luclin open), Half Elf. Ratonga perhaps, if that race is ever added.
+- **Draft:** leather, half melee, half planar magic. Very short teleports behind or to a target feed the current form. Stone form has mitigation, threat and a shield; Shade form has damage from behind. Late on, it can swap places with a groupmate to take a hit.
+- **Mana and endurance:** abilities use mana. Endurance plays a part too, perhaps more threat while it is high.
+- **Rules to keep:** changing forms has a price, so that Warriors and Rogues keep their place. Teleports never pass doors, walls or into locked areas, and a server has to allow them.
+- **Open:** what exactly changing forms costs, whether endurance is spent, weapons, an epic.
+- **Needs:** spells to 65, AAs, disciplines, guild masters, starting gear, item lists and a balance check.
 
 ## Paul's decisions
 
@@ -131,7 +146,7 @@ Made on 2026-12-27.
 
 ## Order to v1
 
-Nothing large is left to build.
+Nothing large is left to build for play among people Paul knows. Before strangers are let in, the server has to own the characters ([online play](#8-online-play)).
 
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
 2. **The medium rows.** The missing objects of the later zones.

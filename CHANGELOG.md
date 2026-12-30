@@ -2,9 +2,23 @@
 
 ## Unreleased — Room for more zones on a server
 
-- A zone in use takes about half the memory it did, and a private copy of a zone that is already awake shares its ground with it.
+- A server fits about three to four times as many zones into the same memory, and a private copy of a zone that is already awake shares its ground with it.
 - Zones wake several times faster. The server remembers the routes of patrols instead of working them out each time.
 - An empty zone goes to sleep after two minutes instead of five. The dead still come back on time.
+
+## Unreleased — One account for all servers
+
+- Log in once, then pick a server from the list. Each server has its own characters.
+- A server can be hidden: only chosen accounts see it and get in.
+- Accounts and characters from before stay.
+- Servers that somebody hosts at home keep their own accounts and are under **Another Server**. The private world needs no login.
+- For hosts: a [login server](docs/reference/login-server.md) with backups of its own, which can move to another machine with all accounts.
+
+## Unreleased — Servers by name
+
+- The login page offers servers by name, with how many play there. No address is shown or typed. **Another Server** still takes an address.
+- A server's name in the list is what its host calls it, in the control panel or with `servername`.
+- Servers that are reached by a name such as `my-name.duckdns.org` answer again. Only numbers worked before.
 
 ## Unreleased — A server that holds against attacks
 
@@ -18,6 +32,10 @@
 - `panel.cmd` opens a window that runs the hosted server without Claude: start, restart, close, update, messages, players, accounts, world settings, petitions, cheat reports, backups and every command. See [the control panel](docs/reference/control-panel.md).
 - The world, or one character alone, can go back to any hour of the last two days or any of the last 30 days.
 - The server counts its players every five minutes. The panel shows that as charts from a day to a year.
+- The panel has a page Rights, which gives and takes game master ranks, debug tools and world settings.
+- The panel hides a server from the list and chooses which accounts see it. Its page Accounts knows the shared accounts: new passwords and bans count for all servers.
+- The panel updates itself with one button, apart from updates of the game server.
+- One panel runs several servers: choose one at the top, make a new one, or remove one for good with a last backup. It says what each way to stop a server still costs.
 - The panel says when the server needs a bigger machine, judged by the memory and processor it really used in the last seven days.
 - Two new commands of the host: `greeting` for a text that everybody reads who comes online, and `servername`.
 
@@ -55,6 +73,9 @@
 - Zones with much water, such as The Cabilis Reach, run faster: the light in houses made the game go through every piece of water in every frame.
 - Zones load faster from the second time on: the shapes of creatures, needed for clicks, come from a file instead of back from the graphics card.
 - Creatures far from everybody cost less thought in every frame.
+- Leaves of trees have one layer instead of two. EverQuest gave each a back of its own, which the game doesn't need, since it shows leaves from both sides.
+- What stands behind hills, trees and walls is left out again, in large outdoor zones too: The Wilds of Faydwer draws about half as much and gained 15 frames a second in a test. See [leaving out what is behind walls](docs/reference/wall-culling.md).
+- One sees equally far in all directions. At the sides of a wide picture, things used to be drawn up to twice as far away as in the middle.
 - Drawing can have a thread of its own, which makes large zones much faster. Off for now, as the game froze with it while it loaded a zone. `play.cmd -DrawThread` starts the game with it.
 
 ## Unreleased — The Desert of Ro
@@ -217,7 +238,6 @@
 
 ## Unreleased — What walls hide is not drawn
 
-- Off again for now: in the Burning Woods it left out things that show.
 - Ground, buildings, trees and creatures behind walls, floors or hills are left out, inside buildings of outdoor zones as in dungeons. They are there in the same frame in which they come into view, and their shadows stay. F12 in debug mode shows what is left out. See [leaving out what is behind walls](docs/reference/wall-culling.md).
 
 ## Unreleased — Softer waterfalls

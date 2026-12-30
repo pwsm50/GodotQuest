@@ -28,7 +28,9 @@ internal static partial class ZoneCost
         DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         Engine.MaxFps = 0;
         var rid = root.GetViewportRid();
-        RenderingServer.ViewportSetMeasureRenderTime(rid, true);
+        // Each question waits for the thread that draws, so frame times count only with CAMP_CHECK_QUIET=1.
+        bool quiet = OS.GetEnvironment("CAMP_CHECK_QUIET") == "1";
+        RenderingServer.ViewportSetMeasureRenderTime(rid, !quiet);
         WallCulling.On = false;
         var env = world.Sky.AirForTest;
         bool sun = world.Sun.ShadowEnabled;
@@ -131,7 +133,7 @@ internal static partial class ZoneCost
                             ulong start = Time.GetTicksUsec();
                             await Frame();
                             seen[w].Add([(Time.GetTicksUsec() - start) * .001, Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000,
-                                RenderingServer.ViewportGetMeasuredRenderTimeCpu(rid) + RenderingServer.GetFrameSetupTimeCpu(), RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid),
+                                quiet ? 0 : RenderingServer.ViewportGetMeasuredRenderTimeCpu(rid) + RenderingServer.GetFrameSetupTimeCpu(), quiet ? 0 : RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid),
                                 Seen(RenderingServer.ViewportRenderInfoType.Visible, RenderingServer.ViewportRenderInfo.DrawCallsInFrame), Seen(RenderingServer.ViewportRenderInfoType.Visible, RenderingServer.ViewportRenderInfo.PrimitivesInFrame),
                                 Seen(RenderingServer.ViewportRenderInfoType.Shadow, RenderingServer.ViewportRenderInfo.DrawCallsInFrame), Seen(RenderingServer.ViewportRenderInfoType.Shadow, RenderingServer.ViewportRenderInfo.PrimitivesInFrame)]);
                             if (w == 0) counted++;
@@ -161,6 +163,6 @@ internal static partial class ZoneCost
         GD.Print($"COST memory: {passes[0]} small, {passes[1]} middle and {passes[2]} full clean-ups in {counted} frames as in play held everything up for {held:0.0} ms, {work.Values.Sum(w => w.Bytes) / 1024.0 / counted:0} KB a frame");
         check(all[0].Count > 0, "measured");
 
-        double Seen(RenderingServer.ViewportRenderInfoType type, RenderingServer.ViewportRenderInfo what) => RenderingServer.ViewportGetRenderInfo(rid, type, what);
+        double Seen(RenderingServer.ViewportRenderInfoType type, RenderingServer.ViewportRenderInfo what) => quiet ? 0 : RenderingServer.ViewportGetRenderInfo(rid, type, what);
     }
 }

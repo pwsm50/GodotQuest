@@ -33,6 +33,95 @@ internal static class SwayChecks
         Check(moving > 0, $"{moving} parts of the zone sway on a server");
     }
 
+    /// <summary>Leaves that EverQuest gave a back of their own keep one sheet, and all others stay.</summary>
+    private static void Twins(Action<bool, string> Check)
+    {
+        Vector3[] square = [new(0, 0, 0), new(2, .3f, 0), new(2, .3f, 2), new(0, 0, 2)];
+        CampCheck.Shared.MeshSurfaceData Sheet(Vector3 at, bool turned, int first, float picture = 0f, float size = 1f)
+        {
+            // Another diagonal, too: EverQuest does not cut the two alike.
+            int[] order = first == 0 ? [0, 1, 2, 0, 2, 3] : [1, 2, 3, 1, 3, 0];
+            if (turned) Array.Reverse(order);
+            return new()
+            {
+                MaterialId = 1, Indices = order, Sway = new float[8], Normals = new float[12],
+                Positions = [.. square.SelectMany(p => new[] { p.X * size + at.X, p.Y * size + at.Y, p.Z * size + at.Z })],
+                Uvs = [picture, 0, picture + 1, 0, picture + 1, 1, picture, 1],
+            };
+        }
+        int Left(params CampCheck.Shared.MeshSurfaceData[] sheets)
+        {
+            var cells = sheets.Select(s => new List<CampCheck.Shared.MeshSurfaceData> { s }).ToArray();
+            TwinLeaves.Drop(cells, id => id == 1);
+            return cells.Sum(c => c.Sum(s => s.TriangleCount));
+        }
+        Vector3 gap = new(0, -.1f, 0), far = new(0, -.6f, 0);
+        Check(Left(Sheet(default, false, 0), Sheet(default, true, 0)) == 2 && Left(Sheet(default, false, 0), Sheet(gap, true, 1)) == 2 && Left(Sheet(gap, false, 0), Sheet(default, true, 1)) == 2,
+            "of two leaves back to back one is left, also when they are cut differently and lie apart");
+        // A ridge of two slopes, each with its back underneath. Only halfway between front and back do the two meet.
+        var slopes = new List<CampCheck.Shared.MeshSurfaceData>();
+        foreach (float side in new[] { -1f, 1f })
+            foreach (float layer in new[] { .1f, -.1f })
+            {
+                Vector3 way = new Vector3(side * .6f, .8f, 0) * layer, down = new Vector3(side * .8f, -.6f, 0) * 3;
+                Vector3[] four = [way, way + Vector3.Back * 2, way + down + Vector3.Back * 2, way + down];
+                int[] order = [0, 1, 2, 0, 2, 3];
+                if (layer > 0 != ((four[1] - four[0]).Cross(four[2] - four[0]).Y > 0)) Array.Reverse(order);
+                slopes.Add(new() { MaterialId = 1, Indices = order, Sway = new float[8], Normals = new float[12], Uvs = [0, 0, 1, 0, 1, 1, 0, 1], Positions = [.. four.SelectMany(p => new[] { p.X, p.Y, p.Z })] });
+            }
+        List<CampCheck.Shared.MeshSurfaceData>[] ridge = [slopes];
+        TwinLeaves.Drop(ridge, _ => true);
+        var edge = ridge[0].Select(s => MemoryMarshal.Cast<float, Vector3>(s.Positions.AsSpan()).ToArray().MinBy(p => p.LengthSquared())).ToArray();
+        Check(edge.Length == 2 && edge.All(p => p.Length() < .002f), $"the sheets that stay lie in the middle and still meet ({string.Join(" and ", edge)})");
+        // The four wings of a pine. At the trunk the front of each touches the back of the next.
+        var wings = new List<CampCheck.Shared.MeshSurfaceData>();
+        for (int wing = 0; wing < 4; wing++)
+            foreach (int side in new[] { -1, 1 })
+            {
+                var turn = new Basis(Vector3.Up, wing * MathF.PI / 2);
+                Vector3[] four = [new(.12f, 5, side * .12f), new(3, 5, side * .12f), new(3, 0, side * .12f), new(.12f, 0, side * .12f)];
+                int[] order = side > 0 ? [0, 1, 2, 0, 2, 3] : [2, 1, 0, 3, 2, 0];
+                // As in the files: what stands in one place has the same numbers.
+                wings.Add(new() { MaterialId = 1, Indices = order, Sway = new float[8], Normals = new float[12], Uvs = [0, 0, 1, 0, 1, 1, 0, 1], Positions = [.. four.Select(p => (turn * p).Snapped(.001f)).SelectMany(p => new[] { p.X, p.Y, p.Z })] });
+            }
+        List<CampCheck.Shared.MeshSurfaceData>[] pine = [wings];
+        TwinLeaves.Drop(pine, _ => true);
+        var inner = pine[0].SelectMany(s => MemoryMarshal.Cast<float, Vector3>(s.Positions.AsSpan()).ToArray().Where(p => new Vector2(p.X, p.Z).Length() < 1)).ToArray();
+        Check(pine[0].Count == 4 && inner.Length == 8 && inner.All(p => new Vector2(p.X, p.Z).Length() < .002f), $"the wings of a pine meet at its trunk ({pine[0].Count} left, {inner.Max(p => new Vector2(p.X, p.Z).Length()):0.000} m from it)");
+        Check(Left(Sheet(default, false, 0)) == 2 && Left(Sheet(default, true, 0)) == 2 && Left(Sheet(default, false, 0), Sheet(gap, false, 0)) == 4 && Left(Sheet(default, false, 0), Sheet(far, true, 0)) == 4
+            && Left(Sheet(default, false, 0), Sheet(gap, true, 0, .4f)) == 4 && Left(Sheet(default, false, 0, 0, .5f), Sheet(gap, true, 0)) == 4,
+            "single leaves stay, and so do those that face the same way, lie farther apart, show something else or stick out");
+        // A forest, with front and back mixed in the same surfaces, as many threads look at it at once.
+        var forest = new List<CampCheck.Shared.MeshSurfaceData>[8];
+        for (int c = 0; c < forest.Length; c++)
+        {
+            var sheets = Enumerable.Range(0, 2000).SelectMany(i => new[] { Sheet(new(i % 50 * 3, c, i / 50 * 3), i % 2 == 0, i % 2), Sheet(new(i % 50 * 3, c - .1f, i / 50 * 3), i % 2 == 1, 0) }).ToList();
+            forest[c] = [new() { MaterialId = 1, Positions = [.. sheets.SelectMany(s => s.Positions)], Normals = [.. sheets.SelectMany(s => s.Normals)], Uvs = [.. sheets.SelectMany(s => s.Uvs)], Sway = [.. sheets.SelectMany(s => s.Sway)],
+                Indices = [.. sheets.SelectMany((s, n) => s.Indices.Select(i => i + n * 4))] }];
+        }
+        int all = TwinLeaves.Drop(forest, id => id == 1);
+        Check(all == 32000 && forest.Sum(c => c[0].TriangleCount) == 32000 && forest.All(c => c[0].VertexCount == c[0].Indices.Distinct().Count() && c[0].Uvs.Length == c[0].VertexCount * 2 && c[0].Sway.Length == c[0].VertexCount * 2), $"of 32,000 leaves with a back, {all} backs go");
+        // As many as The Cabilis Reach has, in trees with 80 sheets each, a few of them pines with sheets 60 m long.
+        var dice = new Random(5);
+        var great = Enumerable.Range(0, 200).Select(_ => new List<CampCheck.Shared.MeshSurfaceData>()).ToArray();
+        for (int tree = 0; tree < 6000; tree++)
+        {
+            Vector3 foot = new(dice.NextSingle() * 3000, 0, dice.NextSingle() * 5000);
+            float big = tree % 20 == 0 ? 30f : 1f + dice.NextSingle() * 2f;
+            var sheets = Enumerable.Range(0, 80).SelectMany(_ =>
+            {
+                var at = foot + new Vector3(dice.NextSingle() * 6, 4 + dice.NextSingle() * 10, dice.NextSingle() * 6);
+                return new[] { Sheet(at, false, 0, 0, big), Sheet(at + new Vector3(0, -.05f, 0), true, 1, 0, big) };
+            }).ToList();
+            great[tree % 200].Add(new() { MaterialId = 1 + tree % 12, Positions = [.. sheets.SelectMany(s => s.Positions)], Normals = [.. sheets.SelectMany(s => s.Normals)], Uvs = [.. sheets.SelectMany(s => s.Uvs)],
+                Sway = [.. sheets.SelectMany(s => s.Sway)], Indices = [.. sheets.SelectMany((s, n) => s.Indices.Select(i => i + n * 4))] });
+        }
+        long before = GC.GetTotalAllocatedBytes();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        all = TwinLeaves.Drop(great, _ => true);
+        Check(all >= 959000 && clock.Elapsed.TotalSeconds < 10, $"of 1,920,000 leaves, {all} backs go in {clock.ElapsedMilliseconds} ms, {(GC.GetTotalAllocatedBytes() - before) >> 20} MB asked for");
+    }
+
     internal static async Task<bool> Run(GameplaySession game, WorldSession world, Func<string, double, Task>? capture)
     {
         bool ok = true;
@@ -45,6 +134,7 @@ internal static class SwayChecks
         string[] trees = ["nekpine1", "jntree103", "islandpalm", "date102", "trunk9", "ppine400", "dstree311", "rcedar1", "jngrass101"], others = ["streetlamp", "kstump", "ftrunk", "palfungus302", "jnlog104", "palstlgts301", "gfoutpost01", "erplant3", "fpotplant301"];
         Check(trees.All(ZoneTrees.IsTree) && !others.Any(ZoneTrees.IsTree), "trees are known by their names: " + string.Join(", ", trees.Where(t => !ZoneTrees.IsTree(t)).Concat(others.Where(ZoneTrees.IsTree))));
 
+        Twins(Check);
         string folder = ZoneCacheReader.ZoneDir(world.CacheRoot, world.ZoneCode);
         var forest = ZoneTrees.Read(folder, world.Meta);
         if (forest == null || forest.Trees.Length == 0) { Check(world.ZoneCode == "testzone", "no trees here"); return ok; }
@@ -140,11 +230,14 @@ internal static class SwayChecks
         {
             SwayingTrees.ForTest = (0f, 100);
             await Wait(1);
+            // The plain material turns the light around on the back of a leaf, so it only looks alike where EverQuest's own backs were kept.
+            bool twice = OS.GetEnvironment("CAMP_CHECK_LEAVES") == "twice";
+            bool Compared(Material? m) => twice || (SwayingTrees.PlainForTest(m) as BaseMaterial3D)?.Transparency == BaseMaterial3D.TransparencyEnum.Disabled;
             // Clouds and creatures move on, so each picture is compared with the one just before it, after the same work.
             async Task<Image> With(bool plain)
             {
                 foreach (var block in blocks)
-                    for (int i = 0; i < block.Mesh.GetSurfaceCount(); i++) block.SetSurfaceOverrideMaterial(i, plain ? SwayingTrees.PlainForTest(block.Mesh.SurfaceGetMaterial(i)) : null);
+                    for (int i = 0; i < block.Mesh.GetSurfaceCount(); i++) block.SetSurfaceOverrideMaterial(i, plain && Compared(block.Mesh.SurfaceGetMaterial(i)) ? SwayingTrees.PlainForTest(block.Mesh.SurfaceGetMaterial(i)) : null);
                 return await Picture();
             }
             (await With(true)).Dispose();

@@ -165,6 +165,18 @@ public abstract partial class CampCheckApp : Node3D
         // Godot registers the text field inside a SpinBox when the first one is made, and warns if that is on another thread.
         // The windows of the game are built on one.
         new SpinBox().Free();
+        if (opts.LoginCheck)
+        {
+            string answer = await Net.LoginClient.ProbeAsync(this);
+            GD.Print(answer);
+            Leave(answer.StartsWith("The login answers") ? 0 : 1);
+            return;
+        }
+        if (opts.LoginServer)
+        {
+            Net.LoginServer.Start(this, opts, Leave);
+            return;
+        }
         if (opts.Server)
         {
             Net.GameServer.Start(this, opts, Leave);
@@ -1398,6 +1410,26 @@ public abstract partial class CampCheckApp : Node3D
                 int wrongs=0;
                 try { await WallGain.Measure(wallGame,_session,(ok,what)=>{ GD.Print($"WALLS {(ok ? "ok  " : "FAIL")} {what}"); if(!ok) wrongs++; }); Leave(wrongs==0 ? 0 : 1); }
                 catch (Exception e) { GD.Print("WALLS failed "+e); Leave(1); }
+                return;
+            }
+            if (feel == "thin")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-thin", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "gfaydark",null,"Cost of a frame");
+                if (_session?.Gameplay is null) { Leave(1); return; }
+                int wrongs=0;
+                try { ZoneThin.Measure(_session,(ok,what)=>{ GD.Print($"THIN {(ok ? "ok  " : "FAIL")} {what}"); if(!ok) wrongs++; }); Leave(wrongs==0 ? 0 : 1); }
+                catch (Exception e) { GD.Print("THIN failed "+e); Leave(1); }
+                return;
+            }
+            if (feel == "reach")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-reach", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "gfaydark",null,"Cost of a frame");
+                if (_session?.Gameplay is not {} reachGame) { Leave(1); return; }
+                int wrongs=0;
+                try { await ZoneReach.Measure(reachGame,_session,(ok,what)=>{ GD.Print($"REACH {(ok ? "ok  " : "FAIL")} {what}"); if(!ok) wrongs++; }); Leave(wrongs==0 ? 0 : 1); }
+                catch (Exception e) { GD.Print("REACH failed "+e); Leave(1); }
                 return;
             }
             if (feel == "zonecost")

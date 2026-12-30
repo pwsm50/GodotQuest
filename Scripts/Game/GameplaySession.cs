@@ -1659,7 +1659,7 @@ public partial class GameplaySession : Node
         _world.CameraRig.SetDistance(Settings.CameraDistance);
         WorldEffects.Shade(_world.Sun, Settings.SunShadows);
         Camera3D cam = _world.CameraRig.Camera;
-        cam.Far = Settings.ViewDistanceMeters;
+        cam.Far = ZoneRenderer.Reach = Settings.ViewDistanceMeters;
         _world.Sky.Brightness = Settings.BrightnessPercent;
         if (Chat != null) Chat.TextSize = Settings.ChatTextSize;
         _world.Hud.SetShowFps(Settings.ShowFps);

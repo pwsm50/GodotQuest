@@ -4,3 +4,5 @@ Description=Tell Amazon whether the EverQuest server needs a bigger machine
 [Service]
 Type=oneshot
 ExecStart=/usr/local/sbin/eq-control watch
+# Not worth failing for.
+ExecStartPost=-/srv/eq/hosting/name-tag.sh

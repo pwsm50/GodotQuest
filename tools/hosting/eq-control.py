@@ -70,6 +70,32 @@ def tell(line):
     return ask("/command", line)
 
 
+# Not "moved" and "stop": they would lock everybody out of every server.
+LOGIN = ("servers", "hidden", "allow", "forget", "accounts", "password", "ban", "unban", "block", "unblock", "load", "backup")
+
+
+def login(data):
+    """The common login of all servers, where it is on this machine. docs/reference/login-server.md"""
+    site, line = "http://127.0.0.1:27951", str(data.get("line") or "").strip()
+
+    def of(path, body=None):
+        call = urllib.request.Request(site + path, None if body is None else json.dumps(body).encode(), {} if body is None else {"Origin": site})
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(call, timeout=8) as answer:
+            return answer.read().decode()
+    try:
+        said = None
+        if line:
+            if line.lstrip("/").split(" ")[0].lower() not in LOGIN:
+                raise Problem("The panel does not do that at the login.")
+            said = of("/command", line)
+        state = json.loads(of("/panel"))
+        return dict(said=said, login=state if state.get("login") else None)
+    except (OSError, ValueError):
+        if line:
+            raise Problem("The login does not answer.")
+        return dict(login=None)
+
+
 def now():
     return datetime.now(timezone.utc)
 
@@ -165,9 +191,11 @@ def back_up(label=""):
     draft.replace(BACKUPS / name)
     thin()
     away = bucket()
+    # Several servers share the storage. The first one had it alone for a while.
+    own_ = f"{setting('SERVER')}/" if setting("SERVER") else ""
     if away:
         try:
-            aws("s3", "cp", "--only-show-errors", str(BACKUPS / name), f"s3://{away}/backups/{name}")
+            aws("s3", "cp", "--only-show-errors", str(BACKUPS / name), f"s3://{away}/backups/{own_}{name}")
         except Problem as problem:
             print(f"{name} is only on this machine: {problem}", file=sys.stderr)
     return name
@@ -293,10 +321,14 @@ def lay():
 
 # ---------------------------------------------------------------- builds
 
-def bucket():
-    file = Path("/etc/eq-server.env")
-    found = re.search(r"^BUCKET=[\"']?([a-z0-9.-]+)", file.read_text(), re.M) if file.exists() else None
+def setting(name):
+    file = Path(os.environ.get("EQ_ENV", "/etc/eq-server.env"))
+    found = re.search(rf"^{name}=[\"']?([a-z0-9.-]+)", file.read_text(), re.M) if file.exists() else None
     return found and found[1]
+
+
+def bucket():
+    return setting("BUCKET")
 
 
 def aws(*words, **more):
@@ -566,7 +598,7 @@ def strain(disk):
 def watch():
     """Every five minutes. Amazon mails the host when this turns to 1. The disk is not a matter of the machine's size."""
     tight = machine()["strain"]["tight"]
-    aws("cloudwatch", "put-metric-data", "--region", "us-east-2", "--namespace", "EverQuest", "--metric-name", "NeedsBigger", "--value", "1" if tight.keys() - {"disk"} else "0")
+    aws("cloudwatch", "put-metric-data", "--region", "us-east-2", "--namespace", "EverQuest", "--metric-name", "NeedsBigger", *(["--dimensions", f"Server={setting('SERVER')}"] if setting("SERVER") else []), "--value", "1" if tight.keys() - {"disk"} else "0")
 
 
 def discreet(state):
@@ -725,7 +757,7 @@ def main():
         return run_job(data)
     if verb == "part":
         return part(data)
-    verbs = dict(look=look, history=history, page=page, command=command, character=character, people=lambda d: dict(people=people(d.get("name"))), cancel=lambda d: cancel())
+    verbs = dict(look=look, login=login, history=history, page=page, command=command, character=character, people=lambda d: dict(people=people(d.get("name"))), cancel=lambda d: cancel())
     try:
         if verb in verbs:
             answer = verbs[verb](data)

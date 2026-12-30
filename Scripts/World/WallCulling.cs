@@ -15,9 +15,9 @@ internal sealed partial class WallCulling : Node3D
     /// <summary>What is on this layer alone, the game's camera leaves out, and lights with shadows do not.</summary>
     internal const uint HiddenLayer = 1u << 16;
     /// <summary>
-    /// Only in its checks for now: in the Burning Woods it left out things that show (2026-12-29). They turn it off to compare.
+    /// Checks turn it off to compare, and so does CAMP_CHECK_WALLS=off.
     /// </summary>
-    internal static bool On { get; set; } = OS.GetEnvironment("CAMP_CHECK_FEEL_ONLY") != "" || OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") != "";
+    internal static bool On { get; set; } = OS.GetEnvironment("CAMP_CHECK_WALLS") != "off";
 
     /// <summary>Leave out only what has been hidden for so long, or some things would come and go at every step.</summary>
     private const float Patience = .3f;
@@ -29,6 +29,8 @@ internal sealed partial class WallCulling : Node3D
     internal static double LimitForTest { get; set; } = MostMilliseconds;
     /// <summary>In how many boxes a part tells where it has anything.</summary>
     private const int BoxesPerPart = 8;
+    /// <summary>How many times as many pieces as a block has may take its place.</summary>
+    internal static float MorePieces { get; set; } = float.TryParse(OS.GetEnvironment("CAMP_CHECK_WALLS_PIECES"), System.Globalization.CultureInfo.InvariantCulture, out float more) ? more : 1.25f;
     private const float ReachMeters = 500f;
     private const float WaitSeconds = 1.5f;
     private const int NodesPerFrame = 24;
@@ -150,6 +152,7 @@ internal sealed partial class WallCulling : Node3D
                 // The block that it belongs to goes on throwing the shadow.
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             });
+            ZoneRenderer.Limit(part.Node, next.Block.Node.Mesh.GetAabb());
         }
         Ready = _hanging.Count == 0;
         return true;
@@ -398,7 +401,7 @@ internal sealed partial class WallCulling : Node3D
         int turn = 0;
         foreach (var block in _blocks)
         {
-            if (!CullWatch.Touches(_planes, block.Box)) continue;
+            if (!CullWatch.Touches(_planes, block.Box) || !CullWatch.InRange(block.Node, block.Box, _last.At.Origin)) continue;
             if (block.Parts.Length == 0)
             {
                 // Water, glass and the like.
@@ -416,8 +419,8 @@ internal sealed partial class WallCulling : Node3D
                 if (!part.InView || part.Covered >= Patience) away++;
                 else surfaces += part.Surfaces;
             }
-            // Not many more pieces to draw than the block has, because each costs the processor time.
-            bool split = away > 0 && surfaces <= (block.Split ? block.Surfaces * 1.5f + 8f : block.Surfaces * 1.25f + 4f);
+            // Not many more pieces to draw than the block has, because each costs the thread that draws some time.
+            bool split = away > 0 && surfaces <= (block.Split ? 1.2f : 1f) * (block.Surfaces * MorePieces + 4f);
             if (split != block.Split) Split(block, split);
             if (!split) continue;
             foreach (var part in block.Parts)
@@ -433,7 +436,7 @@ internal sealed partial class WallCulling : Node3D
     private void Ask(Part part, bool covered, float delta)
     {
         part.Asked = _frame;
-        part.InView = CullWatch.Touches(_planes, part.Box);
+        part.InView = CullWatch.Touches(_planes, part.Box) && CullWatch.InRange(part.Node!, part.Box, _last.At.Origin);
         Wait(ref part.Covered, part.InView && (covered || Unseen(part)), delta);
     }
 
@@ -477,10 +480,10 @@ internal sealed partial class WallCulling : Node3D
         long now = 0, without = 0;
         foreach (var block in _blocks)
         {
-            if (!CullWatch.Touches(planes, block.Box)) continue;
+            if (!CullWatch.Touches(planes, block.Box) || !CullWatch.InRange(block.Node, block.Box, GetViewport().GetCamera3D().GlobalPosition)) continue;
             without += block.Made.Triangles;
             if (!block.Split) now += block.Hidden ? 0 : block.Made.Triangles;
-            else foreach (var part in block.Parts) if (!part.Hidden && CullWatch.Touches(planes, part.Box)) now += Enumerable.Range(0, part.Surfaces).Sum(i => part.Mesh!.SurfaceGetArrayIndexLen(i) / 3);
+            else foreach (var part in block.Parts) if (!part.Hidden && CullWatch.Touches(planes, part.Box) && CullWatch.InRange(part.Node!, part.Box, GetViewport().GetCamera3D().GlobalPosition)) now += Enumerable.Range(0, part.Surfaces).Sum(i => part.Mesh!.SurfaceGetArrayIndexLen(i) / 3);
         }
         return (now, without);
     }

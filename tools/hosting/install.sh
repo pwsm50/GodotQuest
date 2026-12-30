@@ -16,7 +16,9 @@ chown -R root:root builds; chmod -R go-w builds; chown eq:eq data
 rm -rf hosting; cp -r "builds/$version/hosting" hosting; chmod 755 hosting/*.sh
 # What the control panel and the hourly backup run. The panel's own updates never bring a new one.
 install -m 755 hosting/eq-control.py /usr/local/sbin/eq-control
-cp hosting/*.service hosting/*.socket hosting/*.timer /etc/systemd/system/
+cp $(ls hosting/*.service hosting/*.socket hosting/*.timer | grep -v eq-login) /etc/systemd/system/
+# The firewall names this user, so it has to exist everywhere, also where no login runs.
+id -u eq-login >/dev/null 2>&1 || useradd --system --home-dir /srv/eq-login --shell /usr/sbin/nologin eq-login
 # Rules that do not parse stop everything here, and the running server stays as it is.
 nft -c -f hosting/nftables.conf; cp hosting/nftables.conf /etc/nftables.conf; nft -f /etc/nftables.conf
 systemctl daemon-reload
@@ -33,8 +35,10 @@ run() {
 before=$(readlink current || true)
 if run "builds/$version"; then
   echo "Running $version"
+  # The login for all servers lives on the first machine. Once there, only "server.sh login-update" changes or restarts it.
+  if [ "${SERVER:-main}" = main ]; then mkdir -p /srv/eq-login; bash "builds/$version/hosting/install-login.sh" "$version" || echo "The login needs a look."; fi
   # The last three builds stay, for going back.
-  ls -1dt builds/*/ | tail -n +4 | grep -v "/$version/" | xargs -r rm -rf
+  ls -1dt builds/*/ | tail -n +4 | grep -v "/$version/" | xargs -r rm -rf || true
   exit 0
 fi
 echo "$version did not start:"; journalctl -u eq-server -n 40 -o cat

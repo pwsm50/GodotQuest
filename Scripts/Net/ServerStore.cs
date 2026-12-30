@@ -35,6 +35,8 @@ internal sealed class ServerSettings
     public int Cheating { get; set; } = 2;
     /// <summary>Accounts that hear of reports about cheating in the game and can decide about them.</summary>
     public List<string> Watchers { get; set; } = [];
+    /// <summary>The public key of a common login, see <see cref="Ticket"/>. With it this server has no passwords of its own. The host's command "loginkey".</summary>
+    public string LoginKey { get; set; } = "";
     /// <summary>Internet addresses that get no answer at all. The host's command "block".</summary>
     public List<string> Blocked { get; set; } = [];
     /// <summary>A name of duckdns.org that follows the address of this home, and the password for it.</summary>
@@ -83,6 +85,8 @@ internal sealed class SavedCopy
 internal sealed class Account
 {
     public string Name { get; set; } = "";
+    /// <summary>What the common login calls this account, which outlives a name. Empty for an account that belongs to this server alone.</summary>
+    public string Central { get; set; } = "";
     public string Salt { get; set; } = "";
     public string Hash { get; set; } = "";
     public int Rounds { get; set; }
@@ -181,9 +185,11 @@ internal sealed partial class ServerStore
         => Settings.JoinPassword == "" || CryptographicOperations.FixedTimeEquals(System.Text.Encoding.UTF8.GetBytes(password.Trim()), System.Text.Encoding.UTF8.GetBytes(Settings.JoinPassword));
 
     // A damaged accounts file must stop the server. Starting without it would write an empty one over it.
-    private T? Load<T>(string name) where T : class
+    private T? Load<T>(string name) where T : class => LoadFrom<T>(Folder, name);
+
+    internal static T? LoadFrom<T>(string folder, string name) where T : class
     {
-        string path = Path.Combine(Folder, name + ".json");
+        string path = Path.Combine(folder, name + ".json");
         // The computer went off between two steps of replacing the file.
         if (!File.Exists(path) && File.Exists(path + ".bak"))
         {
@@ -237,6 +243,13 @@ internal sealed partial class ServerStore
         if (plain.Distinct().Count() < 4 || name.Length > 0 && plain.Trim('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '!', '.', ' ') == name.ToLowerInvariant()
             || Worst.Any(w => plain.StartsWith(w) && plain.Length - w.Length < 5)) return "That password is too easy to guess.";
         return null;
+    }
+
+    /// <summary>An account from before the server believed a common login. The first of that name there takes it on.</summary>
+    internal void Tie(Account account, string central)
+    {
+        account.Central = central;
+        PutAccounts();
     }
 
     internal bool Add(Account account)

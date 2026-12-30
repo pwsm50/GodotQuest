@@ -50,7 +50,7 @@ public abstract partial class CampCheckApp
         try { client = await OnlineClient.LogInAsync(this, form); }
         catch (OnlineException ex)
         {
-            if (page == _loginPage) page.Fail(ex.Message, ex.Another, ex.AsksPassword);
+            if (page == _loginPage) page.Fail(ex.Message, ex.Another, ex.AsksPassword, ex.LogInAgain);
             return;
         }
         catch (Exception ex)

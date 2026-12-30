@@ -173,7 +173,7 @@ public abstract partial class CampCheckApp
         _reselect = () => { elsewhere = true; choice.TrySetResult(null); };
         if (notice != null) OpenLogin(notice);
         // Whoever got the game together with a server wants to play there.
-        else if (!_welcomed && playing == null && _online == null && Net.HandedServer.Read() != null) OpenLogin();
+        else if (!_welcomed && playing == null && _online == null && (Net.HandedServer.Read() != null || EqTools.Packaged && Net.LoginPlace.Read() != null)) OpenLogin();
         _welcomed = true;
         if (saves.Count == 0) _ = _curtain.Fade(0f, 0);
         if (saves.Count > 0)
@@ -350,11 +350,11 @@ public abstract partial class CampCheckApp
     private void OpenPassword()
     {
         if (_menu == null || _online is not { } net || _menu.FindChild("PasswordPage", true, false) != null) return;
-        var page = new PasswordPage(net.Server.Name, net.Server.Account);
+        var page = new PasswordPage(net.Server.Common ? "all servers" : net.Server.Name, net.Server.Account);
         page.Closed += page.QueueFree;
         page.Confirmed += async (old, wanted) =>
         {
-            string? problem = await net.ChangePasswordAsync(old, wanted);
+            string? problem = net.Server.Common ? await Net.LoginClient.ChangePasswordAsync(this, old, wanted) : await net.ChangePasswordAsync(old, wanted);
             if (IsInstanceValid(page)) page.Report(problem);
         };
         _menu.AddChild(page);
@@ -533,7 +533,7 @@ public abstract partial class CampCheckApp
         // What they wear here is only shown to them, so their race alone counts.
         world.SeeAs(new CharacterState(cast.Draft), _settings);
         WorldEffects.Shade(world.Sun, _settings.SunShadows);
-        world.CameraRig.Camera.Far = _settings.ViewDistanceMeters;
+        world.CameraRig.Camera.Far = ZoneRenderer.Reach = _settings.ViewDistanceMeters;
         world.Parked = false;
         before?.QueueFree();
         world.WorldRoot.AddChild(_shot = new CharacterShot(world, before, cast.Front));
@@ -583,7 +583,7 @@ public abstract partial class CampCheckApp
         var settings = GameSettings.Mine;
         settings.ApplyLook();
         WorldEffects.Shade(world.Sun, settings.SunShadows);
-        world.CameraRig.Camera.Far = settings.ViewDistanceMeters;
+        world.CameraRig.Camera.Far = ZoneRenderer.Reach = settings.ViewDistanceMeters;
         player.InputEnabled = false;
         var wearer = PreviewGear.Model(world.Draft!, role.Outfit);
         if (save != null) wearer.RestoreSave(save.Copy());

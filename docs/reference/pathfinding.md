@@ -32,6 +32,7 @@ The ways of patrols are the same every time, and working them out takes up to se
 - `CAMP_CHECK_ROUTES=all` with `--self-test` makes `routes.bin` for all converted zones, by running each for three hours of its own time. `=all/4/0` does every fourth, to share the work between four programs. It takes about an hour on 4 cores.
 - A private world does without: there is one zone, and the player's computer has time.
 - A server keeps less of the ground in mind the more zones are awake, 25,000 to 120,000 squares each, and forgets all of it when nobody in the zone has asked for a way for 15 seconds (`ZonePaths.Served`).
+- One thread looks for ways in all zones, behind everything else the server does (`ZonePaths.Line`).
 - It has no physics shapes. `WorldSession.Solid` finds out what stands in a line, from the same triangles. New code that asks the physics engine about walls finds nothing there, so ask `HasLineOfSight`, `IsOpenLine` or `RayHits` of `GameplaySession`.
 
 ## Checks

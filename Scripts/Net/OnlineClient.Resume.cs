@@ -45,15 +45,18 @@ internal sealed partial class OnlineClient
     }
 
     /// <summary>Who plays on a server that this computer knows: the count. Throws when it does not answer.</summary>
-    internal static async Task<int> AskAsync(Node parent, KnownServer server)
+    internal static async Task<int> AskAsync(Node parent, KnownServer server) => (await LookAsync(parent, server)).Players;
+
+    /// <summary>The same with the server's certificate. One that this computer has never logged in to has none yet and is believed, because nothing is sent to it.</summary>
+    internal static async Task<(int Players, string Certificate)> LookAsync(Node parent, KnownServer server)
     {
         var copy = new KnownServer { Address = server.Address, Port = server.Port, Certificate = server.Certificate };
         var client = new OnlineClient(copy);
         parent.AddChild(client);
         try
         {
-            await client.GreetAsync(trusted: true);
-            return client.Players;
+            string sent = await client.GreetAsync(trusted: copy.Certificate != "");
+            return (client.Players, copy.Certificate != "" ? copy.Certificate : sent);
         }
         finally { if (IsInstanceValid(client)) client.Close(); }
     }

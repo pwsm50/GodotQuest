@@ -16,6 +16,8 @@ internal sealed class KnownServer
     public string Account { get; set; } = "";
     /// <summary>From the first visit. After that no other server can pretend to be this one.</summary>
     public string Certificate { get; set; } = "";
+    /// <summary>The account belongs to a common login, which alone decides whether the player sees this server.</summary>
+    public bool Common { get; set; }
 
     internal string Where => Port == Wire.DefaultPort ? Address : $"{Address}:{Port}";
 
@@ -38,6 +40,13 @@ internal sealed class KnownServer
         var all = Read();
         all.RemoveAll(s => s.Address.Equals(Address, StringComparison.OrdinalIgnoreCase) && s.Port == Port);
         all.Insert(0, this);
+        WorldSave.Store(Folder, "online", JsonSerializer.Serialize(all));
+    }
+
+    internal void Forget()
+    {
+        var all = Read();
+        all.RemoveAll(s => s.Where.Equals(Where, StringComparison.OrdinalIgnoreCase));
         WorldSave.Store(Folder, "online", JsonSerializer.Serialize(all));
     }
 
@@ -77,7 +86,8 @@ internal sealed record HandedServer(string Where, string JoinPassword, string Na
 /// <summary>What the player typed to log in.</summary>
 /// <param name="JoinPassword">For a new account on a server whose host has set one.</param>
 /// <param name="Trust">The player believes that another server than before is the right one.</param>
-internal sealed record LoginForm(string Address, int Port, string Account, string Password, string JoinPassword, bool Create, bool Trust = false);
+/// <param name="Fingerprint">What the common login says about the server's certificate, or empty. See <see cref="Ticket.Fingerprint"/>.</param>
+internal sealed record LoginForm(string Address, int Port, string Account, string Password, string JoinPassword, bool Create, bool Trust = false, string Fingerprint = "");
 
 /// <summary>The game's side of the connection. Lives as long as the player is logged in to a server. Main thread only, except where it says otherwise.</summary>
 internal sealed partial class OnlineClient : Node
@@ -179,7 +189,9 @@ internal sealed partial class OnlineClient : Node
     }
 
     /// <summary>Where the zones of this server are remembered, apart from single player.</summary>
-    internal string ZoneFolder => Path.Combine(KnownServer.Folder, "online", string.Concat(Server.Where.Select(c => char.IsLetterOrDigit(c) || c is '.' or '-' ? c : '_')), "zones");
+    internal string ZoneFolder => ZonesOf(Server);
+
+    private static string ZonesOf(KnownServer server) => Path.Combine(KnownServer.Folder, "online", string.Concat(server.Where.Select(c => char.IsLetterOrDigit(c) || c is '.' or '-' ? c : '_')), "zones");
 
     // ------------------------------------------------------------------------------------------------ connecting
 
@@ -188,8 +200,10 @@ internal sealed partial class OnlineClient : Node
     {
         var known = KnownServer.Read().Find(s => s.Address.Equals(form.Address, StringComparison.OrdinalIgnoreCase) && s.Port == form.Port);
         var server = new KnownServer { Address = form.Address, Port = form.Port, Account = form.Account, Certificate = form.Trust ? "" : known?.Certificate ?? "" };
+        if (form.Fingerprint != "" && Ticket.Fingerprint(server.Certificate) != form.Fingerprint) server.Certificate = "";
         // The first visit believes that this is the server. After that nobody else can pose as it.
         if (server.Certificate == "") server.Certificate = await CertificateAsync(parent, server);
+        if (form.Fingerprint != "" && Ticket.Fingerprint(server.Certificate) != form.Fingerprint) throw new OnlineException("Another server answers there than the one in the list. Tell the host.", final: true);
         var client = new OnlineClient(server);
         parent.AddChild(client);
         try
@@ -201,17 +215,58 @@ internal sealed partial class OnlineClient : Node
                     throw new OnlineException("Another server answers at this address than before. Go on only if the host says that the server was set up anew.", final: true) { Another = true };
                 throw;
             }
+            if (client._login != "") { await client.ShowTicketAsync(parent, form.JoinPassword); return client; }
+            if (form.Account == "" || form.Password == "") throw new OnlineException("Enter your account name and password.", final: true);
             if (form.Create && client.Locked && form.JoinPassword == "") throw new OnlineException("New players need this server's password. Ask the host for it.", final: true) { AsksPassword = true };
             var answer = client.Await(Msg.LoggedIn);
             client.Send(Msg.Login, w => { w.Write(form.Account); w.Write(form.Password); w.Write(form.Create ? form.JoinPassword : ""); w.Write(form.Create); });
             client.ReadLogin(await answer);
             server.Remember();
+            MoveFrom(server);
             return client;
         }
         catch
         {
             client.Close();
             throw;
+        }
+    }
+
+    /// <summary>What the server says which common login it belongs to, or nothing.</summary>
+    private string _login = "";
+
+    /// <summary>In place of a password.</summary>
+    private async Task ShowTicketAsync(Node parent, string joinPassword)
+    {
+        if (LoginSession.Current is not { } session) throw new OnlineException("Log in first. This server belongs to a common login.", final: true) { LogInAgain = true };
+        if (session.Mark != _login) throw new OnlineException("This server belongs to another login than yours.", final: true);
+        string ticket = await LoginClient.TicketAsync(parent, Server.Certificate);
+        var answer = Await(Msg.LoggedIn);
+        Send(Msg.Ticket, w => { w.Write(ticket); w.Write(joinPassword); });
+        try { ReadLogin(await answer); }
+        catch (OnlineException ex) when (Locked && ex.Message.Contains("server password")) { throw new OnlineException(ex.Message, final: true) { AsksPassword = true }; }
+        (Server.Account, Server.Common) = (session.Account, true);
+        Server.Remember();
+        MoveFrom(Server);
+    }
+
+    /// <summary>Forgets where this server was before, when the list of servers has it somewhere else now.</summary>
+    private static void MoveFrom(KnownServer server)
+    {
+        if (!ServerList.Has(server.Where)) return;
+        foreach (var old in KnownServer.Read().Where(s => s.Certificate == server.Certificate && s.Where != server.Where && !ServerList.Has(s.Where)))
+        {
+            try
+            {
+                string from = ZonesOf(old), to = ZonesOf(server);
+                if (Directory.Exists(from) && !Directory.Exists(to))
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+                    Directory.Move(from, to);
+                }
+                old.Forget();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.PushWarning("What was seen on the server at its old address stays there: " + ex.Message); }
         }
     }
 
@@ -245,7 +300,7 @@ internal sealed partial class OnlineClient : Node
         }
         else options = TlsOptions.ClientUnsafe();
         if (_host.DtlsClientSetup(Wire.CertificateName, options) != Error.Ok) throw new OnlineException("The connection could not be encrypted.");
-        _trouble = "The server does not answer. Check the address, and that the server is running.";
+        _trouble = "The server does not answer. It may be turned off.";
         var welcome = Await(Msg.Welcome);
         _peer = _host.ConnectToHost(address, Server.Port, Wire.Channels);
         if (_peer == null) throw new OnlineException(_trouble);
@@ -254,7 +309,13 @@ internal sealed partial class OnlineClient : Node
         int protocol = r.ReadInt32();
         Server.Name = r.ReadShort(200);
         string sent = r.ReadString();
-        if (protocol == Wire.Protocol) (Players, Locked) = (r.ReadInt32(), r.ReadBoolean());
+        ServerList.Remember(Server.Where, Server.Name);
+        if (protocol == Wire.Protocol)
+        {
+            (Players, Locked) = (r.ReadInt32(), r.ReadBoolean());
+            // Older servers do not send it.
+            _login = r.BaseStream.Position < r.BaseStream.Length ? r.ReadShort() : "";
+        }
         else
             throw new OnlineException(protocol > Wire.Protocol ? "This game is older than the server. " + (EqTools.Packaged ? "Ask the host for the newest zip." : "Close it and start it with play.cmd to update.")
                 : "The server is older than this game. " + (EqTools.Packaged ? "The host has to update it with the newest zip." : "It has to be restarted with server.cmd to update."), final: true);
@@ -262,7 +323,7 @@ internal sealed partial class OnlineClient : Node
         return sent;
     }
 
-    private static string? Resolve(string name, bool ask = false)
+    internal static string? Resolve(string name, bool ask = false)
     {
         if (System.Net.IPAddress.TryParse(name, out var number)) return number.ToString();
         if (!ask) return null;
@@ -316,7 +377,8 @@ internal sealed partial class OnlineClient : Node
 
     private void Pump()
     {
-        if (_closed) return;
+        // While a name is being looked up there is no connection yet that could be served.
+        if (_closed || _peer == null) return;
         SendSaves();
         for (int i = 0; i < 1000 && !_closed; i++)
         {
@@ -636,4 +698,6 @@ internal sealed class OnlineException(string message, bool final = false) : Exce
     internal bool Another { get; init; }
     /// <summary>The server lets nobody make an account without its password.</summary>
     internal bool AsksPassword { get; init; }
+    /// <summary>Nobody is logged in at the login server any more.</summary>
+    internal bool LogInAgain { get; init; }
 }

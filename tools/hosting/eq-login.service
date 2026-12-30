@@ -1,0 +1,41 @@
+[Unit]
+Description=EverQuest login, one for all servers
+After=network-online.target nftables.service eq-login.socket
+Wants=network-online.target
+Requires=eq-login.socket
+StartLimitIntervalSec=600
+StartLimitBurst=8
+
+[Service]
+User=eq-login
+Group=eq-login
+UMask=0077
+WorkingDirectory=/srv/eq-login
+Environment=HOME=/srv/eq-login/home MALLOC_ARENA_MAX=2 DOTNET_gcServer=0
+ExecStart=/srv/eq-login/current/eq-server --headless -- --login-server --server-data /srv/eq-login/data
+ExecStop=+/bin/sh -c 'echo stop > /run/eq-login-console; while kill -0 $MAINPID 2>/dev/null; do sleep 0.5; done'
+TimeoutStopSec=30
+StandardInput=socket
+StandardOutput=journal
+StandardError=journal
+Restart=on-failure
+RestartSec=5
+# Small, and without it nobody gets into any server. So the game goes first when memory runs out.
+OOMScoreAdjust=-800
+MemoryMax=700M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/eq-login/data /srv/eq-login/home
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+CapabilityBoundingSet=
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target
