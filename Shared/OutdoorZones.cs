@@ -31,10 +31,15 @@ public static class OutdoorZones
     private static readonly HashSet<string> Cities = new(StringComparer.OrdinalIgnoreCase) { "qeynos2", "freporte", "freportw" };
 
     /// <summary>Wide land where creatures roam.</summary>
-    public static bool IsOpenCountry(string zone) => Country.Contains(zone);
+    public static bool IsOpenCountry(string zone) => Country.Contains(JoinedZones.Like(zone));
 
-    public static bool HasRoundedGround(string zone) => Country.Contains(zone) && !Cities.Contains(zone) || Others.Contains(zone);
+    public static bool HasRoundedGround(string zone)
+    {
+        zone = JoinedZones.Like(zone);
+        return Country.Contains(zone) && !Cities.Contains(zone) || Others.Contains(zone);
+    }
 
     /// <summary>What zone.json has to say for the ground of a zone to be up to date.</summary>
-    public static int GroundVersionOf(string zone) => HasRoundedGround(zone) ? GroundVersion : 0;
+    public static int GroundVersionOf(string zone)
+        => (HasRoundedGround(zone) ? GroundVersion : 0) + (JoinedZones.Find(zone) != null ? JoinedZones.Version * 1000 : 0);
 }

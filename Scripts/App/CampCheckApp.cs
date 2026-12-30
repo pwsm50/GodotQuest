@@ -464,6 +464,24 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("BATTLES failed "+e); Leave(1); }
                 return;
             }
+            string joined = OS.GetEnvironment("CAMP_CHECK_JOINED_ONLY");
+            if (joined != "")
+            {
+                try
+                {
+                    if (joined.StartsWith("pictures:") || joined.StartsWith("frames:"))
+                    {
+                        await StartWorldAsync(opts,false,CreateDefaultDraft(),joined[(joined.IndexOf(':')+1)..],null,"Joined zones");
+                        if (_session?.Gameplay is not {} joinedGame) { Leave(1); return; }
+                        await JoinedZoneChecks.Look(joinedGame, _session, joined.StartsWith("pictures:") ? CaptureAsync : null);
+                        Leave(0);
+                        return;
+                    }
+                    Leave(JoinedZoneChecks.Run(joined, CacheForTest, AssetsForTest) ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("JOINED failed "+e); Leave(1); }
+                return;
+            }
             string shapes = OS.GetEnvironment("CAMP_CHECK_SHAPES_ONLY");
             if (shapes != "")
             {

@@ -1,3 +1,4 @@
+using CampCheck.Shared;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using MoonSharp.Interpreter;
@@ -64,7 +65,8 @@ internal sealed partial class QuestEngine
             case "update_spawn_timer": if (!Rehearses) World.SetPointTimer(a.Int(0), a.Float(1) / 1000f); return Nothing;
             case "spawn_condition":
                 if (Rehearses) return Nothing;
-                if (a.Text(0).Equals(World.Zone, StringComparison.OrdinalIgnoreCase)) World.SetCondition(a.Int(1), a.Int(2));
+                if (JoinedZones.Holds(World.Zone, a.Text(0)))
+                    World.SetCondition(JoinedZones.Find(World.Zone) is { } joined && joined.Part(a.Text(0)) is { } part ? joined.Number(part, a.Int(1)) : a.Int(1), a.Int(2));
                 else World.SetConditionIn(a.Text(0).ToLowerInvariant(), a.Int(1), a.Int(2));
                 return Nothing;
             case "repop_zone": if (!Rehearses) Later(World.Repop); return Nothing;
@@ -107,9 +109,9 @@ internal sealed partial class QuestEngine
 
             // ---- walking
             case "move_to":
-                if (npc != null && !Rehearses) World.MoveTo(npc, new EqPlace(a.Float(0), a.Float(1), a.Float(2), a.Float(3)), !a.Missing(3), a.Flag(4));
+                if (npc != null && !Rehearses) World.MoveTo(npc, In(new EqPlace(a.Float(0), a.Float(1), a.Float(2), a.Float(3))), !a.Missing(3), a.Flag(4));
                 return Nothing;
-            case "start": if (npc != null && !Rehearses) World.Walk(npc, a.Int(0)); return Nothing;
+            case "start": if (npc != null && !Rehearses) World.Walk(npc, Number(a.Int(0))); return Nothing;
             case "stop": if (npc != null && !Rehearses) World.Walk(npc, 0); return Nothing;
             case "pause": if (npc != null && !Rehearses) { npc.Halted = a.Number(0) < 1; npc.WaitTimer = a.Float(0); } return Nothing;
             case "resume": if (npc != null && !Rehearses) { npc.Halted = false; npc.WaitTimer = 0; } return Nothing;
@@ -145,7 +147,7 @@ internal sealed partial class QuestEngine
             // ---- what a character's quests remember
             case "set_global": Remember(a.Text(0), a.Text(1), a.Int(2), a.Text(3)); return Nothing;
             case "target_global": Remember(a.Text(0), a.Text(1), 5, a.Text(2)); return Nothing;
-            case "delete_global": if (!World.IsCopy || !ForEverybody.Contains(a.Text(0))) World.Memory.Forget(Named(a.Text(0)), _current?.Type ?? 0, World.ZoneId); return Nothing;
+            case "delete_global": if (!World.IsCopy || !ForEverybody.Contains(a.Text(0))) World.Memory.Forget(Named(a.Text(0)), _current?.Type ?? 0, ZoneId); return Nothing;
             case "get_qglobals":
             {
                 int type = (a.Creature(0) ?? _current)?.Type ?? 0;
@@ -195,11 +197,11 @@ internal sealed partial class QuestEngine
             case "get_initiator": return _player;
             case "get_owner": return Wrap(_current);
             case "get_npc_name_by_id": return DynValue.NewString((World.Scripted?.Types.GetValueOrDefault(a.Int(0))?.Name ?? "").Replace(' ', '_'));
-            case "get_zone_id": return DynValue.NewNumber(World.ZoneId);
-            case "get_zone_short_name": return DynValue.NewString(World.Zone);
+            case "get_zone_id": return DynValue.NewNumber(ZoneId);
+            case "get_zone_short_name": return DynValue.NewString(Part?.Code ?? World.Zone);
             case "get_rule": return DynValue.NewString("");
             case "create_ground_object":
-                if (!Rehearses) World.Drop(a.Int(0), new EqPlace(a.Float(1), a.Float(2), a.Float(3), a.Float(4)), a.Float(5, 300000) / 1000f);
+                if (!Rehearses) World.Drop(a.Int(0), In(new EqPlace(a.Float(1), a.Float(2), a.Float(3), a.Float(4))), a.Float(5, 300000) / 1000f);
                 return Nothing;
 
             // ---- what is open
@@ -224,6 +226,17 @@ internal sealed partial class QuestEngine
         _ => Expansions.Classic,
     };
 
+    // ---- joined zones: every script still thinks in the coordinates and numbers of the zone it was written for
+
+    private ZonePart? Part => _current != null ? _current.Part : JoinedZones.Find(World.Zone) is { } joined ? joined.At(World.PlayerPlace.X, World.PlayerPlace.Y) : null;
+    internal int ZoneId => Part is { } part ? World.NumberOf(part.Code) : World.ZoneId;
+    /// <summary>From the coordinates of the script that runs to those of the zone.</summary>
+    internal EqPlace In(EqPlace at) => Part is { } part ? at with { X = at.X + part.ShiftX, Y = at.Y + part.ShiftY } : at;
+    /// <summary>And back.</summary>
+    internal EqPlace Out(EqPlace at) => Out(at, Part);
+    private static EqPlace Out(EqPlace at, ZonePart? part) => part != null ? at with { X = at.X - part.ShiftX, Y = at.Y - part.ShiftY } : at;
+    internal int Number(int route) => Part is { } part ? JoinedZones.Find(World.Zone)!.Number(part, route) : route;
+
     private DynValue? _everyone;
 
     internal IEnumerable<SpawnedNpc> OfType(int type) => type == DialKeeper && _keeper != null ? [_keeper] : World.Living.Where(n => World.TypeOf(n) == type);
@@ -238,7 +251,7 @@ internal sealed partial class QuestEngine
     internal void Signal(SpawnedNpc npc, DynValue what, DynValue? data = null) => Fire(npc, "signal", e => { e["signal"] = what; e["data"] = data ?? DynValue.Nil; });
 
     private DynValue Spawn(LuaArgs a)
-        => Rehearses ? _nobody : Wrap(World.Spawn(a.Int(0), a.Int(1), new EqPlace(a.Float(3), a.Float(4), a.Float(5), a.Float(6))));
+        => Rehearses ? _nobody : Wrap(World.Spawn(a.Int(0), Number(a.Int(1)), In(new EqPlace(a.Float(3), a.Float(4), a.Float(5), a.Float(6)))));
 
     private void Depop(LuaArgs a, bool timer)
     {
@@ -262,6 +275,6 @@ internal sealed partial class QuestEngine
         if (World.IsCopy && ForEverybody.Contains(name)) return;
         long now = World.Date, unit = lasts.Length == 0 ? 0 : char.ToUpperInvariant(lasts[0]) switch { 'S' => 1, 'M' => 60, 'H' => 3600, 'D' => 86400, 'Y' => 31536000, _ => 0 };
         long ends = unit > 0 && long.TryParse(lasts[1..], out long count) ? now + count * unit : 0;
-        World.Memory.Set(Named(name), value, (scope & 1) != 0 ? 0 : _current?.Type ?? 0, (scope & 4) != 0 ? 0 : World.ZoneId, ends);
+        World.Memory.Set(Named(name), value, (scope & 1) != 0 ? 0 : _current?.Type ?? 0, (scope & 4) != 0 ? 0 : ZoneId, ends);
     }
 }
