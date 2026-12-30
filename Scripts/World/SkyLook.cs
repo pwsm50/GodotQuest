@@ -94,7 +94,7 @@ internal readonly record struct SkyLook
         Color Dull(Color c, float much) => c.Lerp(new Color(Gray(c), Gray(c), Gray(c) * 1.06f), much) is var g ? Times(g, 1f - .38f * gloom) : c;
         (top, horizon, haze) = (Dull(top.Lerp(horizon, .5f * gloom), .8f * gloom), Dull(horizon, .8f * gloom), Dull(haze, .7f * gloom));
         // A dark zone loses less of its light at night, when there is little left to lose.
-        float light = Mathf.Lerp(Mathf.Lerp(mood.Light, 1f, .6f), mood.Light, day);
+        float light = Mathf.Lerp(Mathf.Lerp(1f, mood.Light, mood.DarkNight), mood.Light, day);
         (top, horizon, haze) = (Times(top, light), Times(horizon, light), Times(haze, light));
 
         // A great storm hides most of the land, but not what is near: something at 60 meters keeps two thirds of its colors.
@@ -133,7 +133,7 @@ internal readonly record struct SkyLook
             Top = top, Horizon = horizon,
             Ground = Times(new Color(.18f, .20f, .19f), level), GroundHorizon = horizon,
             Fog = haze, FogDensity = thick, ClearDensity = clear, FogSky = over,
-            Ambient = ambientNight.Lerp(Colors.White, day), AmbientEnergy = Mathf.Lerp(.94f, .95f, day) * Mathf.Lerp(1f, light, .8f) * (1f - .25f * weather.Rage * (1f - day)), AmbientSky = Mathf.Lerp(.35f, .85f, day),
+            Ambient = ambientNight.Lerp(Colors.White, day), AmbientEnergy = Mathf.Lerp(.94f, .95f, day) * Mathf.Lerp(1f, light, Mathf.Lerp(.8f, 1f, Mathf.InverseLerp(.4f, 1f, mood.DarkNight))) * (1f - .25f * weather.Rage * (1f - day)), AmbientSky = Mathf.Lerp(.35f, .85f, day),
             Shine = sunUp ? -toSun : -toMoon, ShineColor = sunUp ? sunColor : new Color(.62f, .72f, 1f).Lerp(ambientNight, mood.Glow),
             ShineEnergy = (sunUp ? sun : moon) * light * direct * (1f - .7f * weather.Rage),
             ToSun = toSun, ToMoon = toMoon, SunColor = sunColor,

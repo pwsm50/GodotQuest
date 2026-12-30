@@ -69,6 +69,10 @@ public static class ZoneCacheReader
         int side = Math.Max(1, (int)(ZoneRenderer.BlockMeters / meta.CellSize));
         bool Clear(int id) => id >= 0 && id < materials.Length && materials[id] is not StandardMaterial3D { Transparency: not BaseMaterial3D.TransparencyEnum.Alpha };
         bool Unseen(int id) => id >= 0 && id < materials.Length && materials[id] is StandardMaterial3D { AlbedoTexture: null, AlbedoColor.A: 0f, Transparency: BaseMaterial3D.TransparencyEnum.Alpha };
+        var beds = materials.ToList();
+        int laid = PoolBeds.Lay(cells, beds);
+        if (laid > 0) GD.Print($"EverQuest: {laid:N0} pieces of pool beds were painted as water");
+        materials = [.. beds];
         var oneSided = materials.Select(m => m is StandardMaterial3D { CullMode: BaseMaterial3D.CullModeEnum.Back, Transparency: BaseMaterial3D.TransparencyEnum.Disabled }).ToArray();
         var cutout = materials.Select(m => m is StandardMaterial3D { Transparency: BaseMaterial3D.TransparencyEnum.AlphaScissor }).ToArray();
         foreach (var surfaces in cells)

@@ -28,6 +28,6 @@ It is only a picture in each player's own game. Collision is unchanged, nothing 
 
 ## Checks
 
-`CAMP_CHECK_FEEL_ONLY=crystals` with `--self-test --zone crystal` (or another zone of the table) tests the numbers, takes pictures with the old paint and the ice, and prints the time of the graphics card. `CAMP_CHECK_CRYSTAL_VIEWS=n` sets how many, `CAMP_CHECK_CRYSTAL_WALLS=1` looks at the caves of `dreadlands`. It needs the real zones.
+`CAMP_CHECK_FEEL_ONLY=crystals` with `--self-test --zone crystal` (or another zone of the table) tests the numbers, takes pictures with the old paint and the ice, and prints the time of the graphics card. `CAMP_CHECK_CRYSTAL_VIEWS=n` sets how many, `CAMP_CHECK_CRYSTAL_WALLS=1` looks at the caves of `dreadlands`. `CAMP_CHECK_ONLINE_ONLY=crystals` does the same on a server with a second player. Both need the real zones.
 
 Tried in the cloud with Crystal Caverns, Dreadlands, Thurgadin, Western Wastes and Iceclad. Not looked at: Great Divide, Siren's Grotto, Velketor's Labyrinth and the Eastern Wastes, which have the same shapes. The cost on a real graphics card was not measured.

@@ -383,14 +383,18 @@ public partial class GameplaySession
 
     private void Hear(ChatKind kind, string from, string text, Tongue tongue)
     {
-        if (kind != ChatKind.System && Social.Ignores(from)) return;
+        string heard = kind == ChatKind.System ? text : Languages.Heard(text, tongue.Skill, Character.Speaks(tongue.Language));
+        bool ignored = kind != ChatKind.System && Social.Ignores(from);
+        // Also what the player does not get to read, because a shared conversation has to be whole.
+        if (kind == ChatKind.Tell) TellMemory.Keep(TellOwner, new(DateTime.UtcNow, from, false, text, ignored ? "from somebody you ignore" : heard != text ? "in a language you do not fully know" : ""));
+        if (ignored) return;
         if (kind == ChatKind.Yell) { HearYell(from); return; }
         if (kind == ChatKind.Tell)
         {
             _toldBy = from;
             if (Settings.TellSound) _chime.Ring();
         }
-        Say(kind, kind == ChatKind.System ? text : Spoken(kind, from, Languages.Heard(text, tongue.Skill, Character.Speaks(tongue.Language)), InTongue(tongue.Language)));
+        Say(kind, kind == ChatKind.System ? text : Spoken(kind, from, heard, InTongue(tongue.Language)));
         if (kind == ChatKind.Group) LearnByHearing(tongue);
         if (kind == ChatKind.Tell) AnswerWhileAway(from, text);
     }

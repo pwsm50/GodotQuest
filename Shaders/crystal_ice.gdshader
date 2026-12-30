@@ -118,12 +118,13 @@ void fragment() {
 	float worn = noise(world * 0.8, blur) * 0.6 + noise(world * 2.3, blur) * 0.4;
 	float width = min((0.02 + 0.07 * worn) * (1.0 + thick), thick * 0.16) * (wall ? 0.35 : 1.0);
 	float rime = (1.0 - smoothstep(0.0, width, edge)) * mix(0.3, 0.85, worn) * (wall ? 0.75 * smoothstep(0.42, 0.62, calm(world * 0.45 + 0.2)) : 1.0);
-	light *= facet;
+	if (wall) light *= facet * vec3(0.80, 0.95, 1.22);
 	rime = clamp(max(rime, smoothstep(0.56, 0.75, worn) * (wall ? 0.0 : mix(0.12, 0.5, smoothstep(0.6, 0.95, own.y)))), 0.0, 0.9);
 
 	float slant = 1.0 - clamp(dot(-ray, bumpy), 0.0, 1.0);
 	float mirror = 0.02 + 0.98 * pow(slant, 5.0);
-	vec3 lamp = max(zone_light, vec3(0.12)) * mix(0.55, 1.0, daylight(world * size + normalize(face) * 0.8));
+	float open = daylight(world * size + normalize(face) * 0.8);
+	vec3 lamp = max(zone_light, vec3(0.12)) * mix(0.75, 1.0, open);
 
 	// A wall far from any lamp still catches a gleam here and there from the mouth of the cave.
 	float gleam = wall ? pow(max(dot(reflect(ray, bumpy), vec3(0.36, 0.80, 0.48)), 0.0), 24.0) * 0.45 : 0.0;
@@ -133,6 +134,6 @@ void fragment() {
 	EMISSION = lamp * (milk * (0.10 * slim + 0.10 * (1.0 - smoothstep(0.0, width * 3.0, edge))) + milk * (mirror * 0.35 + gleam) + (wall ? light * 0.55 : vec3(0.0))) * (1.0 - rime);
 	BACKLIGHT = milk * 0.35 * slim;
 	ROUGHNESS = mix(0.10, 0.75, rime);
-	SPECULAR = 0.5;
+	SPECULAR = wall ? 0.08 : mix(0.15, 0.5, open); // deep inside there is no sky to mirror
 	METALLIC = 0.0;
 }

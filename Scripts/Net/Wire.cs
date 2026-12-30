@@ -19,7 +19,8 @@ internal enum Msg : byte
     Chat = 30, Who,
     // Support and moderation: a command to the server, and from it the player's own rank and what is done to them; the petitions for their window;
     // a journey that the staff sends somebody on; and health and mana from the staff. docs/reference/game-masters.md.
-    Staff = 32, Petitions, StaffMove, StaffHeal,
+    // Then the private tells that a player lets the staff read, and word to a game that a tell has arrived.
+    Staff = 32, Petitions, StaffMove, StaffHeal, ShareTells, TellSent,
     // Creatures, from the server.
     Zone = 40, Creatures, Motions, Vitals, Effects, Acted, Struck, Died, Told, Cast, Removed, Doors, Bodies, Bereft, Granted, Deed, Things, ThingGone, Stolen, Dropped,
     // Creatures, from a game.
@@ -93,7 +94,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 88;
+    internal const int Protocol = 89;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>

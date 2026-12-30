@@ -32,6 +32,8 @@ internal sealed partial class ZoneSky : Node3D
     private float _flare;
     private bool _sheetOnly;
     private WetGround? _ground;
+    private Daylight? _day;
+    internal Daylight? DayForTest => _day;
     private Vector3[]? _faces;
     private MapFileData? _seen;
     private Task<RoofMap?>? _roof;
@@ -146,6 +148,9 @@ internal sealed partial class ZoneSky : Node3D
     {
         (_faces, _seen, _roof, _cover) = (faces, seen, null, null);
         Crown(zone);
+        _day?.QueueFree();
+        _day = zone == null || Mood.Indoors ? null : new Daylight(zone.Walls, () => _aside);
+        if (_day != null) AddChild(_day);
         _ground?.QueueFree();
         _ground = zone == null || Mood.Indoors ? null : new WetGround(zone, Mood.RainColor);
         if (_ground != null) AddChild(_ground);
@@ -167,6 +172,9 @@ internal sealed partial class ZoneSky : Node3D
         set { if (_eyes != value) (_eyes, _wait) = (value, 0); }
     }
     private NightSight _eyes;
+    /// <summary>Other eyes than the character's, which the game sets anew in every frame.</summary>
+    internal NightSight? EyesForTest { get => _borrowed; set => (_borrowed, _wait) = (value, 0); }
+    private NightSight? _borrowed;
     /// <summary>What the zone is drawn for right now, for the checks.</summary>
     internal float ShownLightForTest => _env.AmbientLightEnergy;
 
@@ -186,7 +194,7 @@ internal sealed partial class ZoneSky : Node3D
         var look = SkyLook.Of(Mood, _pinned ? Mood.Hour ?? 13f : Mood.HourNow, _shown);
         // Fires go by the hour, not by who looks at them.
         if (!_aside) FireLights.Follow(look.Light);
-        Show(_pinned ? look : look.For(Eyes));
+        Show(_pinned ? look : look.For(_borrowed ?? Eyes));
         Wet = Mood.Indoors ? 0f : _pinned ? Measured.Strength : Weather.Wet(_zone);
         if (Falls.Strength > 0f || Wet > 0f) FindCover();
         Drops();

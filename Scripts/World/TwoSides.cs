@@ -156,7 +156,7 @@ internal static class TwoSides
 
     private static (int, int, int) Key(Vector3 at) => (Mathf.FloorToInt(at.X / Bucket), Mathf.FloorToInt(at.Y / Bucket), Mathf.FloorToInt(at.Z / Bucket));
 
-    private static MeshSurfaceData Take(MeshSurfaceData s, List<int> triangles, int material)
+    internal static MeshSurfaceData Take(MeshSurfaceData s, List<int> triangles, int material)
     {
         int count = triangles.Count * 3;
         var (positions, normals, uvs) = (new float[count * 3], new float[count * 3], new float[count * 2]);

@@ -247,7 +247,7 @@ internal sealed partial class FireVolumes
     }
 
     /// <summary>Triangles of one material that touch, as one group each.</summary>
-    private static IEnumerable<IGrouping<int, int>> Touching(List<Tri> cards)
+    internal static IEnumerable<IGrouping<int, int>> Touching(List<Tri> cards)
     {
         const float Touch = .02f;
         var order = Enumerable.Range(0, cards.Count).OrderBy(i => cards[i].Low.X).ToArray();
