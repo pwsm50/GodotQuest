@@ -172,7 +172,7 @@ internal static class Program
             !requested.Equals("ask", StringComparison.OrdinalIgnoreCase))
         {
             string code = EqAssetsIndex.CleanKey(requested);
-            if (index.Zones.TryGetValue(code, out EqZoneRef? found)) return found;
+            if (index.Zones.TryGetValue(code, out EqZoneRef? found) || index.Ingredients.TryGetValue(code, out found)) return found;
             throw new InvalidOperationException($"Zone '{requested}' is not in manifest.json. Available: {string.Join(", ", index.Zones.Keys)}");
         }
 

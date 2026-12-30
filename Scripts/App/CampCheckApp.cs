@@ -1326,7 +1326,7 @@ public abstract partial class CampCheckApp : Node3D
             if (feel == "looks")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-looks", Guid.NewGuid().ToString("N"));
-                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "commons",null,"Looks");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "commonlands",null,"Looks");
                 if (_session?.Gameplay is not {} looksGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 try { Leave(await LooksChecks.Run(looksGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
@@ -1396,7 +1396,7 @@ public abstract partial class CampCheckApp : Node3D
             if (feel == "graphics")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-graphics", Guid.NewGuid().ToString("N"));
-                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "commons",null,"Graphics");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "commonlands",null,"Graphics");
                 if (_session?.Gameplay is not {} graphicsGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 try { Leave(await GraphicsChecks.Run(graphicsGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
@@ -1426,7 +1426,7 @@ public abstract partial class CampCheckApp : Node3D
             if (feel == "textures")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-textures", Guid.NewGuid().ToString("N"));
-                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "commons",null,"Textures");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "commonlands",null,"Textures");
                 if (_session?.Gameplay is not {} textureGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 try { Leave(await TextureChecks.Run(textureGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
@@ -1436,7 +1436,7 @@ public abstract partial class CampCheckApp : Node3D
             if (feel == "epics")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-epics", Guid.NewGuid().ToString("N"));
-                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "commons",null,"Epic weapons");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "commonlands",null,"Epic weapons");
                 if (_session?.Gameplay is not {} epicGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 try { Leave(await EpicChecks.World(epicGame,_session,null,null,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
@@ -1456,7 +1456,7 @@ public abstract partial class CampCheckApp : Node3D
             if (feel == "shadow")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-shadow", Guid.NewGuid().ToString("N"));
-                await StartWorldAsync(opts,false,CreateDefaultDraft(),opts.Zone ?? "commons",null,"Shadowed men");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),opts.Zone ?? "commonlands",null,"Shadowed men");
                 if (_session?.Gameplay is not {} shadowGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 try { Leave(await ShadowmanChecks.Run(shadowGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
@@ -1466,7 +1466,7 @@ public abstract partial class CampCheckApp : Node3D
             if (feel != "")
             {
                 if (feel is "glass" or "fearportal" or "glassfire" or "moving" or "sludge" or "ice" or "crystals" or "skybehind") CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-glass", Guid.NewGuid().ToString("N"));
-                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "crystals" ? opts.Zone ?? "crystal" : feel is "floors" ? opts.Zone ?? "freportn" : feel is "banners" or "falls" ? opts.Zone ?? "chardok" : feel is "fire" or "shadows" or "ambience" or "smoke" or "rainbow" or "click" or "kill" or "lava" or "slime" or "sludge" or "liquid" or "waves" or "climbout" or "swimmers" or "jump" ? opts.Zone ?? "gfaydark" : feel is "glass" or "moving" ? opts.Zone ?? "potorment" : feel is "skybehind" ? opts.Zone ?? "fearplane" : feel is "ice" ? opts.Zone ?? "permafrost" : feel is "glassfire" ? opts.Zone ?? "poearthb" : feel is "fearportal" ? opts.Zone ?? "feerrott" : feel is "temple" ? opts.Zone ?? "cazicthule" : feel is "meteorite" ? opts.Zone ?? "burningwood" : feel is "skylights" ? opts.Zone ?? "hole" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "crystals" ? opts.Zone ?? "crystal" : feel is "floors" ? opts.Zone ?? "freportn" : feel is "banners" or "falls" ? opts.Zone ?? "chardok" : feel is "fire" or "shadows" or "ambience" or "smoke" or "rainbow" or "click" or "kill" or "lava" or "slime" or "sludge" or "liquid" or "waves" or "climbout" or "swimmers" or "jump" ? opts.Zone ?? "gfaydark" : feel is "glass" or "moving" ? opts.Zone ?? "potorment" : feel is "skybehind" ? opts.Zone ?? "fearplane" : feel is "ice" ? opts.Zone ?? "permafrost" : feel is "glassfire" ? opts.Zone ?? "poearthb" : feel is "fearportal" ? opts.Zone ?? "feerrott" : feel is "temple" ? opts.Zone ?? "cazicthule" : feel is "meteorite" ? opts.Zone ?? "burningwood" : feel is "streams" ? opts.Zone ?? "firiona" : feel is "skylights" ? opts.Zone ?? "hole" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
                 if (_session?.Gameplay is not {} feelGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 if (feel=="dive") { Leave(await CheckDivingAsync() ? 0 : 1); return; }
@@ -1500,6 +1500,12 @@ public abstract partial class CampCheckApp : Node3D
                 {
                     try { Leave(await TwoSidesChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
                     catch (Exception e) { GD.Print("BANNERS failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel=="streams")
+                {
+                    try { Leave(await StreamChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("STREAMS failed "+e); Leave(1); }
                     return;
                 }
                 if (feel=="falls")
@@ -1797,7 +1803,7 @@ public abstract partial class CampCheckApp : Node3D
                         restored.RestoreWorld(folder.FullName,record.Id);
                         var dead = restored.Content.FindNpc(victim.Id);
                         var loadedMob = restored.Combat.Mobs.SingleOrDefault(m=>m.DefId==spawned.Id);
-                        if (dead == null || dead.IsAlive || dead.RespawnTimer!=originalTimer ||
+                        if (dead == null || dead.IsAlive || dead.RespawnTimer>originalTimer || dead.RespawnTimer<originalTimer-120 || // It goes on while the zone is not loaded.
                             loadedMob?.Hp!=7 || loadedMob.Effects.SingleOrDefault()?.Id!="probe" ||
                             restored.Actors.ActorCount!=before+1 || Math.Abs(loadedMob.X-spawned.WorldX)>.01f || loadedMob.Aggroed || loadedMob.AggroPet)
                             errors.Add("World round trip lost a death, timer, position, effect or debug spawn.");

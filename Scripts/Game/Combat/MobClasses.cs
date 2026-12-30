@@ -139,7 +139,11 @@ public sealed record MobSpell
 /// <summary>A place in EverQuest's own coordinates, with the heading in its 512 steps.</summary>
 /// <param name="AnyHeight">Land on the floor nearest to Z, however far away it is.</param>
 /// <param name="Deck">On this ship instead, wherever it is by then.</param>
-public sealed record SpellDestination(string Zone, float X, float Y, float Z, float Heading, bool AnyHeight = false, Content.Aboard? Deck = null);
+public sealed record SpellDestination(string Zone, float X, float Y, float Z, float Heading, bool AnyHeight = false, Content.Aboard? Deck = null)
+{
+    /// <summary>The same place in the zone that is there now, if the zone has become a part of a joined one.</summary>
+    internal SpellDestination Now() => Shared.JoinedZones.Around(Zone) is { } now ? this with { Zone = now.Zone.Code, X = X + now.Part.ShiftX, Y = Y + now.Part.ShiftY } : this;
+}
 
 /// <summary>One line of a spell list. A priority of 0 is cast whenever it is ready.</summary>
 public sealed record MobSpellEntry(MobSpell Spell, MobSpellUse Use, int MinLevel, int MaxLevel, int Priority, int Mana, int Recast, int ResistAdjust);
@@ -335,7 +339,7 @@ public static class MobClassDatabase
             Resist = resist, ResistAdjust = Int("resistDiff"), IsBeneficial = good, DurationFormula = Int("durationFormula"), DurationLimit = Int("duration"),
             OnYou = Text("onYou"), OnOther = Text("onOther"), PetType = Text("pet"), RecourseId = Int("recourse"), Push = Int("push"), Effects = effects,
             Destination = row.TryGetProperty("to", out JsonElement to)
-                ? new(to[0].GetString()!, to[1].GetSingle(), to[2].GetSingle(), to[3].GetSingle(), to[4].GetSingle()) : null,
+                ? new SpellDestination(to[0].GetString()!, to[1].GetSingle(), to[2].GetSingle(), to[3].GetSingle(), to[4].GetSingle()).Now() : null,
         };
         return spell with { Look = LookOf(spell) };
     }

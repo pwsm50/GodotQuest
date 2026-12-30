@@ -186,9 +186,9 @@ internal static class OnlineChecks
             await Picture("2b-servers", .5);
             app.LoginPage!.FindChildren("*", "Button", true, false).OfType<Button>().First(b => b.Text == "Back").EmitSignal(BaseButton.SignalName.Pressed);
 
-            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "meteorite" or "falls" or "trunks" or "sight" or "skylights" or "crystals")
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "meteorite" or "falls" or "streams" or "trunks" or "sight" or "skylights" or "crystals")
             {
-                Tell("expansions kunark"); // the Burning Woods, Chardok and the City of Mist are closed on a new server
+                Tell("expansions kunark"); // the Burning Woods, Chardok, Firiona Vie and the City of Mist are closed on a new server
                 await Until(() => friend.Expansion == Expansions.Kunark, "word of the opened expansion", 10);
             }
 
@@ -413,6 +413,12 @@ internal static class OnlineChecks
             {
                 Check(await TwoSidesChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "banners show each side from its own side on a server");
                 Check(await WaterfallChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "waterfalls fall on a server");
+                Check(game.OtherPlayers.Any(), "with another player in the zone");
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "streams")
+            {
+                Check(await StreamChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "streams run downhill on a server");
                 Check(game.OtherPlayers.Any(), "with another player in the zone");
                 return failures == 0;
             }
@@ -2107,7 +2113,7 @@ internal static class OnlineChecks
         Check(true, "a heal on them goes to their game");
 
         // A spell that takes the whole group elsewhere, first the friend's, then the player's.
-        var way = AbilityDatabase.All.First(a => a.HasFlag("travel") && a.TargetType == AbilityTarget.Group && a.Destination is { Zone: "commons" or "ecommons" or "northkarana" or "nro" });
+        var way = AbilityDatabase.All.First(a => a.HasFlag("travel") && a.TargetType == AbilityTarget.Group && a.Destination is { Zone: "commonlands" or "northkarana" or "nro" });
         var ports = new List<string>();
         game.PortOpened += port => ports.Add($"open {port.Zone} {port.Seconds:0}");
         game.PortClosed += () => ports.Add("closed");
@@ -2772,7 +2778,7 @@ internal static class OnlineChecks
         foreach (var one in own.Take(2)) Ask(one.Name);
         await Until(() => game.Parties.Own?.Members.Count == 4, "two of the test players in it", 10);
         own[0].AddEffect(new ActiveEffect { Id = "travel_ward", Name = "Ward", Source = "Spell", AcModifier = 5, DurationSeconds = 3000 });
-        string from = app.World.ZoneCode, to = from == "butcher" ? "commons" : "butcher";
+        string from = app.World.ZoneCode, to = from == "butcher" ? "commonlands" : "butcher";
         var circle = AbilityDatabase.ForClass("DRUID").First(a => a is { TargetType: AbilityTarget.Group, Destination: { } place } && a.HasFlag("travel") && place.Zone == to);
         ushort me = app.Online!.Id;
         var gone = ids.ToDictionary();

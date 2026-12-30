@@ -260,6 +260,7 @@ public static class SelfTestRunner
             TwoSidesChecks.Rules(Check);
             SkylightChecks.Rules(Check);
             WaterfallChecks.Rules(Check);
+            StreamChecks.Rules(Check);
             TempleChecks.Rules(Check);
             Check(meta.Stats.Tier2Triangles < meta.Stats.Tier0Triangles, $"LOD reduces triangles: tier0={meta.Stats.Tier0Triangles:N0} → tier2={meta.Stats.Tier2Triangles:N0}");
             var seams = ZoneSeamChecks.Run(session, meta);

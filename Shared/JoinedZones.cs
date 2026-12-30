@@ -25,7 +25,7 @@ public sealed record JoinedZone(string Code, string Name, bool AlongX, ZonePart[
 }
 
 /// <summary>
-/// Zones that the game makes out of several of EverQuest's own. The converter joins their files on the player's computer, and
+/// Zones that the game makes out of several of EverQuest's own, which are no places of their own any more. The converter joins their files on the player's computer, and
 /// the game joins what lives in them when it reads it, so both always follow the originals. docs/reference/joined-zones.md
 /// </summary>
 public static class JoinedZones
@@ -49,6 +49,17 @@ public static class JoinedZones
             new("ecommons", CommonsApart, 0f, float.NegativeInfinity, CommonsSeam),
         ]),
     ];
+
+    /// <summary>The joined zone that an old zone has become a part of, or null for any other.</summary>
+    public static (JoinedZone Zone, ZonePart Part)? Around(string? zone)
+    {
+        foreach (var joined in All)
+            if (zone != null && joined.Part(zone) is { } part) return (joined, part);
+        return null;
+    }
+
+    /// <summary>The zone that a player finds under this code. The old zones are only files that a joined one is made of.</summary>
+    public static string Now(string zone) => Around(zone)?.Zone.Code ?? zone;
 
     public static JoinedZone? Find(string? zone) => Array.Find(All, z => z.Code.Equals(zone, StringComparison.OrdinalIgnoreCase));
 

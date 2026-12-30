@@ -176,8 +176,10 @@ internal sealed class ZonePopulation
         return stream == null ? null : JsonDocument.Parse(stream);
     }
 
-    /// <summary>Every zone with researched spawns or with quest creatures. Joined zones have none of their own.</summary>
-    internal static IEnumerable<string> Codes => typeof(ZonePopulation).Assembly.GetManifestResourceNames()
+    /// <summary>Every zone with researched spawns or with quest creatures.</summary>
+    internal static IEnumerable<string> Codes => Files.Select(JoinedZones.Now).Distinct();
+    /// <summary>The same by their files. A joined zone has none, and those of its parts are here instead.</summary>
+    internal static IEnumerable<string> Files => typeof(ZonePopulation).Assembly.GetManifestResourceNames()
         .Where(n => n.StartsWith("Populations.") || n.StartsWith("Quests.") && n.EndsWith(".json"))
         .Select(n => n.Split('.')[1]).Where(n => n[0] != '_').Distinct();
 

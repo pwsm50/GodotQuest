@@ -21,7 +21,7 @@ internal static class TalkChecks
             await wait(.6);
         }
         string home = app.World!.ZoneCode, cache = app.World.CacheRoot;
-        string away = new[] { "butcher", "gfaydark", "commons" }.First(z => z != home && CacheLayout.IsCacheCurrent(cache, z));
+        string away = new[] { "butcher", "gfaydark", "commonlands" }.First(z => z != home && CacheLayout.IsCacheCurrent(cache, z));
         var item = ItemDatabase.All.GroupBy(i => i.Name).First(g => g.Count() == 1).Single();
 
         // A window that the player has scrolled up, one that follows, and a line they are typing.

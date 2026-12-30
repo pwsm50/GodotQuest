@@ -141,7 +141,7 @@ The script remembers the Godot path it found in `%LOCALAPPDATA%\CampCheck\godot-
 
 All characters in the local roster share one world. Each visited zone has a save in `user://world/zones`, separate from the rebuildable terrain cache. To back up a game, keep that folder and `user://characters` together. Existing characters work without migration. Previously discarded world changes cannot be recovered.
 
-- Returning to a zone restores NPC health, facing, patrol progress, beneficial effects and remaining respawn time. Respawn timers pause while the zone is unloaded.
+- Returning to a zone restores NPC health, facing, patrol progress, beneficial effects and remaining respawn time. Respawn timers go on while the zone is unloaded and while the game is closed, as on a server. Private copies are the exception: nothing comes back there.
 - Zoning or logging out clears player and pet aggro. Pursuers run back to their posts or the point where they left their patrol. Time away counts toward the return. Old saves without a patrol break point use the saved waypoint. Returning mobs ignore proximity until they get home, but a fresh attack can engage them.
 - Living debug spawns persist, including their practice protection. Killing one removes it permanently. Turn debug mode on and then off to clear protection in the current zone.
 - Quests, character stats, inventory, personal effects, ability cooldowns and summoned pets belong to the character. Aggro does not transfer to another character. Selecting targets, casting and auto-attacking are manual actions on login.
