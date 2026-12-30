@@ -169,6 +169,17 @@ internal static class LoginChecks
             check(await Problem(LoginClient.SignInAsync(app, "Newcomer", password, true)) == "" && LoginSession.Current?.Account == "Newcomer", "somebody new makes an account");
             check((await Problem(LoginClient.SignInAsync(app, "newcomer", password, true))).Contains("taken"), "a name is there once");
 
+            // One ban for all servers.
+            check(await Problem(LoginClient.SignInAsync(app, stranger, password, false)) == "", "the second account logs in");
+            login.Tell($"ban {stranger} Too loud.");
+            await until(() => login.After($"{stranger} cannot log in to any server") != null, "the ban", 5);
+            check((await Problem(LoginClient.RefreshAsync(app))).Contains("log in again") && LoginSession.Current == null, "a ban ends the login");
+            check((await Problem(LoginClient.SignInAsync(app, stranger, password, false))).Contains("Too loud."), "and says why");
+            GD.Print($"ONLINE      the login server takes {login.Memory} MB");
+
+            // The login moves to another computer, with everything.
+            check(await Problem(LoginClient.SignInAsync(app, account, "another good one", false)) == "", "the player logs in with the new password");
+
             // Guesses, and noise in every kind of message.
             string last = "";
             for (int i = 0; i < 6; i++) last = await Problem(LoginClient.SignInAsync(app, "Nobody9", $"guess number {i}", false));
@@ -200,16 +211,6 @@ internal static class LoginChecks
             check(await Problem(LoginClient.RefreshAsync(app)) == "" && login.After("went wrong in the login server") == null, "noise breaks nothing, and somebody honest gets through");
             login.Tell("load");
 
-            // One ban for all servers.
-            check(await Problem(LoginClient.SignInAsync(app, stranger, password, false)) == "", "the second account logs in");
-            login.Tell($"ban {stranger} Too loud.");
-            await until(() => login.After($"{stranger} cannot log in to any server") != null, "the ban", 5);
-            check((await Problem(LoginClient.RefreshAsync(app))).Contains("log in again") && LoginSession.Current == null, "a ban ends the login");
-            check((await Problem(LoginClient.SignInAsync(app, stranger, password, false))).Contains("Too loud."), "and says why");
-            GD.Print($"ONLINE      the login server takes {login.Memory} MB");
-
-            // The login moves to another computer, with everything.
-            check(await Problem(LoginClient.SignInAsync(app, account, "another good one", false)) == "", "the player logs in with the new password");
             login.Tell("backup");
             await until(() => login.After("Backup: ") != null, "the backup", 10);
             System.IO.Compression.ZipFile.ExtractToDirectory(login.After("Backup: ")!, newFiles);
