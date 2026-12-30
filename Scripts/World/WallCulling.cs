@@ -24,7 +24,7 @@ internal sealed partial class WallCulling : Node3D
     /// <summary>How many triangles a leaf holds, and how many a view looks at in any case.</summary>
     private const int LeafTriangles = 64, Least = 300;
     /// <summary>After this long the walls left over wait for the next frame, if the camera then still stands. Fewer walls leave out less, never too much.</summary>
-    private const double MostMilliseconds = .2;
+    private const double MostMilliseconds = .3;
     /// <summary>The checks try another limit.</summary>
     internal static double LimitForTest { get; set; } = MostMilliseconds;
     /// <summary>In how many boxes a part tells where it has anything.</summary>
@@ -48,6 +48,7 @@ internal sealed partial class WallCulling : Node3D
         /// <summary>Closer around what is in it, and the one that was last in view.</summary>
         internal Aabb[] Boxes = [];
         internal int Last;
+        internal float Beyond;
         internal int Surfaces;
         internal float Covered;
         internal int Asked;
@@ -60,6 +61,7 @@ internal sealed partial class WallCulling : Node3D
         internal required ZoneBlock Made;
         internal Aabb Box;
         internal Part[] Parts = [];
+        internal float Beyond;
         internal int Surfaces;
         internal float Covered;
         /// <summary>Its parts are drawn instead of it.</summary>
@@ -79,6 +81,9 @@ internal sealed partial class WallCulling : Node3D
     private Task<(Wall[], Leaf[])>? _making;
     private Queue<(Block Block, Part Part)>? _hanging;
     private float _age;
+    /// <summary>For how long the camera has stood still and all walls have been drawn.</summary>
+    private float _still;
+    private const float SettledSeconds = 2f;
     private (Transform3D At, float Fov, float Near, Vector2I Size) _last;
 
     /// <summary>The parts of the zone are ready, not only its walls.</summary>
@@ -99,7 +104,7 @@ internal sealed partial class WallCulling : Node3D
     internal void Take(MeshInstance3D node, ZoneBlock block) => _blocks.Add(new Block
     {
         // Leaves at the border sway out of it, and water has waves.
-        Node = node, Made = block, Surfaces = block.Mesh.GetSurfaceCount(), Box = block.Mesh.GetAabb().Grow(3f),
+        Node = node, Made = block, Surfaces = block.Mesh.GetSurfaceCount(), Box = block.Mesh.GetAabb().Grow(3f), Beyond = ZoneRenderer.BeyondOf(node),
     });
 
     /// <summary>Whether walls are in front of all of this box, in the picture that is about to be drawn.</summary>
@@ -116,7 +121,8 @@ internal sealed partial class WallCulling : Node3D
         Look(camera);
         Works = true;
         DrawingForTest = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-        if (Ready) Sort((float)delta);
+        // Once nothing has moved for long enough, every answer stays as it is.
+        if (Ready && (_still += (float)delta) < SettledSeconds + (float)delta) Sort((float)delta);
         Cost = (Stopwatch.GetElapsedTime(start).TotalMilliseconds, Cost.Triangles, Cost.Leaves);
     }
 
@@ -156,6 +162,8 @@ internal sealed partial class WallCulling : Node3D
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             });
             ZoneRenderer.Limit(part.Node, next.Block.Node.Mesh.GetAabb());
+            _still = 0f;
+            part.Beyond = ZoneRenderer.BeyondOf(part.Node);
         }
         Ready = _hanging.Count == 0;
         return true;
@@ -321,12 +329,14 @@ internal sealed partial class WallCulling : Node3D
         {
             // It stands still, so there is time for the walls that were left over.
             if (_view.Bands.All(b => b.Done)) return;
+            _still = 0f;
             // There is more of it than while the camera moves, but not so much that a frame would be late.
             _limit = LimitForTest * 3;
             Parallel.For(0, _view.Bands.Length, _work!);
             return;
         }
         _last = now;
+        _still = 0f;
         _limit = LimitForTest;
         _view.Begin(at, camera.Fov, camera.Near, size.X, size.Y);
         if (_arranging is { IsCompleted: true } done) (_order, _arranging) = (done.IsCompletedSuccessfully ? done.Result : _order, null);
@@ -404,7 +414,7 @@ internal sealed partial class WallCulling : Node3D
         int turn = 0;
         foreach (var block in _blocks)
         {
-            if (!CullWatch.Touches(_planes, block.Box) || !CullWatch.InRange(block.Node, block.Box, _last.At.Origin)) continue;
+            if (!Reaches(block.Box, block.Beyond) || !CullWatch.Touches(_planes, block.Box)) continue;
             if (block.Parts.Length == 0)
             {
                 // Water, glass and the like.
@@ -438,10 +448,16 @@ internal sealed partial class WallCulling : Node3D
         }
     }
 
+    /// <summary>Asks about everything again, though the camera stands still.</summary>
+    internal void Wake() => _still = 0f;
+
+    /// <summary>Whether Godot draws something at that distance.</summary>
+    private bool Reaches(Aabb box, float beyond) => _last.At.Origin.DistanceTo(box.GetCenter()) <= ZoneRenderer.Reach + beyond;
+
     private void Ask(Part part, bool covered, float delta)
     {
         part.Asked = _frame;
-        part.InView = CullWatch.Touches(_planes, part.Box) && CullWatch.InRange(part.Node!, part.Box, _last.At.Origin);
+        part.InView = Reaches(part.Box, part.Beyond) && CullWatch.Touches(_planes, part.Box);
         Wait(ref part.Covered, part.InView && (covered || Unseen(part)), delta);
     }
 
@@ -474,6 +490,7 @@ internal sealed partial class WallCulling : Node3D
 
     private void ShowAll()
     {
+        _still = 0f;
         foreach (var block in _blocks)
         {
             if (block.Split) Split(block, false);

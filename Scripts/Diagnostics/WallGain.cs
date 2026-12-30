@@ -63,7 +63,7 @@ internal static class WallGain
                     for (int w = 0; w < ways; w++)
                     {
                         WallCulling.On = w is > 0 and < 4;
-                        WallCulling.LimitForTest = w == 3 ? .4 : .2;
+                        WallCulling.LimitForTest = w == 3 ? .4 : .3;
                         begun = Time.GetTicksMsec();
                         while (Time.GetTicksMsec() - begun < 450) await Frames(1);
                         int changed = world.Zone.Culling.ChangesForTest;
@@ -86,7 +86,7 @@ internal static class WallGain
             }
         }
         WallCulling.On = true;
-        WallCulling.LimitForTest = .2;
+        WallCulling.LimitForTest = .3;
         GD.Print($"WALLS {world.ZoneCode}: {total[0].Count} views, {root.Size}, blocks of {ZoneRenderer.BlockMeters} m, {world.Zone.BlockCount} blocks, {world.Zone.DrawCount} surfaces, {world.Zone.Triangles} triangles");
         for (int w = 0; w < ways; w++)
             GD.Print($"WALLS {Ways[w],-32} frame {total[w].Average(t => t[0]):0.000}  game {total[w].Average(t => t[1]):0.000}  drawing, processor {total[w].Average(t => t[2]):0.000}  graphics card {total[w].Average(t => t[3]):0.000} ms  {total[w].Average(t => t[4]):0} draw calls  finding out {total[w].Average(t => t[5]):0.000}, at worst {total[w].Max(t => t[5]):0.000}, of it the walls {total[w].Average(t => t[6]):0.000}  {total[w].Average(t => t[7]):0} triangles of the zone, {world.Zone.Culling.CoverForTest:0.00} covered  worst view {total[w].Max(t => t[0]):0.00}");
