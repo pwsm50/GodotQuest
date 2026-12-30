@@ -86,6 +86,7 @@ public partial class GameplaySession
         {
             if (!_questsRun) return;
             _questWorld.Fell(npc);
+            if (Awakening.IsAwake(npc)) EndAwakening(npc);
             _questWorld.Died(npc);
         };
     }
@@ -105,6 +106,7 @@ public partial class GameplaySession
         _questWorld.BringUnseen();
         _questWorld.LayGround();
         WakeHelpers();
+        BeginAwakening();
         if (!IsServer) Quests!.Later(() => Quests.FirePlayer("enter_zone"));
     }
 
@@ -156,6 +158,7 @@ public partial class GameplaySession
             Quests.Tick(dt);
             _questWorld.ShowReshaped();
             _questWorld.Clear(dt);
+            TickAwakening(dt);
             if (_startsOverMs > 0 && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() >= _startsOverMs) StartOver();
         }
         if (IsServer) return;
@@ -698,7 +701,7 @@ public partial class GameplaySession
 
         public override SpawnedNpc? Spawn(int type, int grid, EqPlace at)
         {
-            if (Scripted!.Types.GetValueOrDefault(type) is not { } kind) { Log($"{Zone}: no creature {type}"); return null; }
+            if ((Scripted!.Types.GetValueOrDefault(type) ?? Awakening.Visitor(Zone, type)) is not { } kind) { Log($"{Zone}: no creature {type}"); return null; }
             var npc = Content.AddScripted(Scripted, kind, Plain(Floor(at)), Yaw(at.Heading), grid > 0 ? RouteOf(grid) : null);
             if (kind.Unseen) _unseen.Add(npc);
             else _game.PlaceCreated(npc);

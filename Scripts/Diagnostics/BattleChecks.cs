@@ -37,6 +37,11 @@ internal static class BattleChecks
         internal bool Scripted(SpawnedNpc npc) => npc.Id.StartsWith(ContentRuntime.QuestPrefix, StringComparison.Ordinal);
         internal bool Hurt(SpawnedNpc npc) => game.MobOf(npc) is { } mob && mob.Hp < mob.MaxHp;
         internal void Forget() => _fallen.Clear();
+        internal Awakening.Book Book => game.AwakeningForTest;
+        internal SpawnedNpc? Kerafyrm => game.AwakeSleeper;
+        internal int Alive => game.Content.Npcs.Count(n => n.IsAlive);
+        /// <summary>Fills every empty place at once, as if its time had come.</summary>
+        internal void Due() { foreach (var npc in game.Content.Npcs) if (!npc.IsAlive && npc.RespawnTimer > 0) npc.RespawnTimer = 0; }
 
         /// <summary>What a player gives to somebody or says to them. On a server it comes from their own game.</summary>
         internal Action<SpawnedNpc, List<int>, int> Trade { get; init; } = (npc, items, copper) => game.Quests!.Trade(npc, items, copper);
@@ -58,6 +63,7 @@ internal static class BattleChecks
                 if (done()) return true;
                 tick(Step);
                 Clock += Step;
+                Awakening.AheadForTest += (long)(Step * 1000);
                 if (Clock < look) continue;
                 look = Clock + 1;
                 Help?.Invoke();
@@ -137,9 +143,89 @@ internal static class BattleChecks
             case "wakening": Reinforcement(f); break;
             case "hollowshade": MoorWar(f, slay); break;
             case "grimling": GrimlingWar(f, slay, helped); break;
+            case "sleeper": Waking(f, slay); break;
+            case "skyshrine": Rampage(f, slay, helped); break;
             case "jaggedpine": GnollRaid(f, slay, helped); break;
             default: f.Check(false, "no battle to check here"); break;
         }
+    }
+
+    // ------------------------------------------------------------------------------------------------ the Sleeper
+
+    private static void Waking(Field f, Action<SpawnedNpc> slay)
+    {
+        int before = f.Alive;
+        foreach (int warder in Awakening.Warders) if (f.One(warder) is { } one) slay(one); else f.Check(false, $"warder {warder} is not there");
+        f.Pass(15);
+        f.Check(f.Kerafyrm == null && f.One(Awakening.Sleeper) != null, "he wakes too early");
+        if (!f.Until(() => f.Kerafyrm != null, 25)) { f.Check(false, "he does not wake"); return; }
+        f.Pass(2);
+        f.Check(f.All(Awakening.Sleeper).Count == 1, $"{f.All(Awakening.Sleeper).Count} of him");
+        f.Check(!World.SleeperLook.IsAsleep(f.Kerafyrm!.Def), "the sphere would hold");
+        f.Check(f.Book.WokeMs > 0, "it is not written down");
+        double woke = f.Clock, told = f.Clock;
+        f.Help = () =>
+        {
+            if (f.Clock - told < 120 || f.Kerafyrm is not { } he) return;
+            told = f.Clock;
+            GD.Print($"BATTLE   {(f.Clock - woke) / 60:0} min: stop {he.PathIndex}, {before - f.Alive} dead, {f.Engine.World.PlaceOf(he)}");
+        };
+        bool left = f.Until(() => f.Kerafyrm == null, 3600);
+        f.Help = null;
+        GD.Print($"BATTLE waking: {(f.Clock - woke) / 60:0.0} min, {before} before, {f.Alive} left");
+        f.Check(left, "he never got out");
+        f.Pass(2);
+        f.Check(f.Book.LeftMs > 0 && f.Book.OverMs == 0, "his leaving is not written down");
+        f.Check(before - f.Alive > 20, "he killed hardly anybody");
+        f.Due();
+        f.Pass(5);
+        f.Check(f.All(Awakening.Warders).Count == 0 && f.One(Awakening.Sleeper) == null, "a warder or the Sleeper came back");
+        f.Check(f.Alive > before / 2, "the others did not come back");
+        // Read anew, as after a restart.
+        f.Check(f.Book.Folder == "" || Awakening.Of(f.Book.Folder, fresh: true) is { WokeMs: > 0, LeftMs: > 0 }, "the file does not have it");
+    }
+
+    private static void Rampage(Field f, Action<SpawnedNpc> slay, bool helped)
+    {
+        int before = f.Alive;
+        f.Check(f.Kerafyrm == null && before > 100, $"{before} live here");
+        long now = Awakening.Now;
+        (f.Book.WokeMs, f.Book.SeenMs, f.Book.LeftMs) = (now - 20 * 60_000, now - 60_000, now);
+        f.Pass(Awakening.WayMs / 1000 - 20);
+        f.Check(f.Kerafyrm == null && f.Alive > before - 10, "he comes too early");
+        if (!f.Until(() => f.Kerafyrm != null, 40)) { f.Check(false, "he does not come"); return; }
+        double came = f.Clock, told = f.Clock;
+        f.Help = () =>
+        {
+            if (helped && f.Clock - came > 120 && f.Kerafyrm is { } foe) slay(foe);
+            if (f.Clock - told < 300 || f.Kerafyrm is not { } he) return;
+            told = f.Clock;
+            GD.Print($"BATTLE   {(f.Clock - came) / 60:0} min: stop {he.PathIndex}, {before - f.Alive} dead, {f.Engine.World.PlaceOf(he)}");
+        };
+        bool gone = f.Until(() => f.Kerafyrm == null, 7200);
+        f.Help = null;
+        GD.Print($"BATTLE rampage: {(f.Clock - came) / 60:0.0} min, {before} before, {f.Alive} left when he went");
+        f.Check(gone, "he never goes");
+        f.Pass(5);
+        if (helped)
+        {
+            f.Check(f.Book is { Slain: true, OverMs: > 0 }, "his death is not written down");
+            f.Check(f.Alive > before / 3, $"{f.Alive} are left after his death");
+            f.Due();
+            f.Pass(5);
+            f.Check(f.Alive > before * 3 / 4, $"only {f.Alive} of {before} came back after his death");
+            return;
+        }
+        f.Check(f.Fallen(114618) == 1, "Yelinak lives");
+        f.Check(f.Alive == 0, $"{f.Alive} still live here");
+        f.Due();
+        f.Pass(5);
+        f.Check(f.Alive == 0, $"{f.Alive} came back too early");
+        Awakening.AheadForTest += Awakening.DayMs;
+        f.Pass(5);
+        f.Check(f.Alive > before * 3 / 4, $"only {f.Alive} of {before} came back a day later");
+        f.Pass(20);
+        f.Check(f.Kerafyrm == null, "he came twice");
     }
 
     // ------------------------------------------------------------------------------------------------ Eastern Wastes

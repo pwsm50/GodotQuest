@@ -21,6 +21,7 @@ public sealed partial class ContentRuntime
 
     internal SpawnedNpc AddScripted(ZonePopulation zone, CreatureType type, Vector3 at, float yaw, RoamPathDef? route, string? id = null, int level = 0)
     {
+        type = Awakening.Rouse(type);
         int number = ++_created;
         // No entries and no event, so its point never fills again.
         var group = new SpawnGroup { Id = -100000 - number };
@@ -132,6 +133,7 @@ public sealed partial class ContentRuntime
 
     private static float PaceOf(SpawnedNpc npc)
     {
+        if (Awakening.IsAwake(npc)) return npc.Def.Creature!.Pace;
         if (npc.Runs) return CharacterPace;
         float pace = npc.Def.Creature?.Pace ?? PlainPace;
         return npc.Id.StartsWith(QuestPrefix, StringComparison.Ordinal) ? MathF.Min(CharacterPace, pace * ScriptedHurry) : pace;

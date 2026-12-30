@@ -1,5 +1,4 @@
--- note: A_Guardian_of_the_Shrine spawns Kerafyrm using the NPC type #The_Sleeper from Sleeper's Tomb and renames it.
---       That is why this file is named #The_Sleeper instead of Kerafyrm.
+-- GameplaySession.Awakening.cs brings him: the creature #The_Sleeper of the tomb under his own name.
 local GRID = {
 	-328.00, 447.00, 46.20,
 	-264.00, 469.00, 46.20,
