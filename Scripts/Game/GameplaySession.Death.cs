@@ -20,7 +20,11 @@ public partial class GameplaySession
 
     internal Graveyard Graves { get; } = new();
 
+    /// <summary>A corpse this close takes the place of the dead player's body. One washed ashore or off a ship does not.</summary>
+    private const float SamePlaceMeters = 3f;
+
     private Vector3? _lastGround;
+    private ContentWorldRenderer.LastPose? _lastPose;
     private PlayerCorpse? _fresh;
     private TestPlayer? _raiser;
     private float _waited, _raising;
@@ -29,7 +33,7 @@ public partial class GameplaySession
     private void WireDeath()
     {
         Combat.ZoneModifier = Experience.ZoneModifier(EqAssetsIndex.CleanKey(_world.ZoneCode));
-        Graves.Appeared += (corpse, old) => { if (IsHere(corpse)) Actors.ShowCorpse(corpse, old); };
+        Graves.Appeared += (corpse, old) => { if (IsHere(corpse)) Actors.ShowCorpse(corpse, old, old ? null : _lastPose); };
         Graves.Vanished += corpse => Actors.RemoveCorpse(corpse.Id);
         Combat.PlayerBound += BindHere;
         Combat.CorpseRaised += RaiseOwn;
@@ -60,6 +64,8 @@ public partial class GameplaySession
         return float.IsNaN(floor) ? _lastGround ?? at : new Vector3(at.X, floor + .05f, at.Z);
     }
 
+    private static bool IsSamePlace(Vector3 a, Vector3 b) => new Vector2(a.X - b.X, a.Z - b.Z).Length() < SamePlaceMeters;
+
     private void LeaveCorpse()
     {
         // The coin goes to a player who struck the last blow, and only creatures and accidents cost experience.
@@ -75,7 +81,12 @@ public partial class GameplaySession
         };
         Combat.TrySpendCoins(corpse.Copper);
         Character.LeaveBelongings(corpse);
+        bool takesPlace = _world.Player is { } body && IsSamePlace(body.GlobalPosition, at);
+        _lastPose = takesPlace ? _world.Player!.PoseNow : null;
         Graves.Add(corpse);
+        _lastPose = null;
+        // Only one of the two is seen.
+        if (takesPlace) _world.Player!.LeaveBody();
         if (slayer is { } winner) TellFall(winner, prize, corpse);
         _fresh = corpse;
         (_waited, _raising, _released) = (0f, 0f, false);

@@ -1461,6 +1461,12 @@ public partial class PlayerController : CharacterBody3D
 
     public bool PlayOneShot(AvatarAnimState state, float speedScale = 1f)
     {
+        if (state == AvatarAnimState.Death && _lying && _baseState == AvatarAnimState.Death)
+        {
+            // The unconscious already lie there and do not fall again.
+            _dead = true;
+            return true;
+        }
         Legs?.Act(state);
         Gestured?.Invoke(state);
         if (state == AvatarAnimState.Death) _dead = true;
@@ -1501,8 +1507,21 @@ public partial class PlayerController : CharacterBody3D
 
     public bool PlayEmote(AvatarAnimState state) => PlayOneShot(state);
 
+    /// <summary>How the body is posed now, for the corpse that takes its place.</summary>
+    internal World.ContentWorldRenderer.LastPose? PoseNow
+        => _animPlayers.Count > 0 ? World.ContentWorldRenderer.LastPose.Of(_animPlayers[0], _clips.GetValueOrDefault(AvatarAnimState.Death), GlobalPosition.Y) : null;
+
+    /// <summary>The corpse is shown instead of the body until <see cref="Revive"/>.</summary>
+    internal bool HasLeftBody { get; private set; }
+    internal void LeaveBody()
+    {
+        HasLeftBody = true;
+        _modelRoot.Visible = false;
+    }
+
     public void Revive()
     {
+        if (HasLeftBody) (HasLeftBody, _modelRoot.Visible) = (false, true);
         _dead = false;
         _forcedState = null;
         _oneShotState = null;

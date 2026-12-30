@@ -54,7 +54,7 @@ public sealed partial class WorldSession
     }
 
     /// <summary>The bottom of the box around the zone, or the lowest floor of a zone without one.</summary>
-    internal float Bottom => _collisionFaces is { Length: > 0 } faces ? faces.Min(f => f.Y) : float.NaN;
+    internal float Bottom => _collisionFaces?.Lowest ?? float.NaN;
 
     /// <summary>The first surface above or below a place that is not a wall: its height, whether its upper side is the one to be seen, whether it is flat and broad like the box around a zone, and its triangle.</summary>
     internal (float Y, bool FacesUp, bool Broad, int Face)? NextSurface(Vector3 at, bool above)

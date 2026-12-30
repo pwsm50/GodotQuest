@@ -32,7 +32,7 @@ internal sealed partial class GameServer
         _store.SaveSettings();
         RecoveryRates.Set(rates);
         foreach (var guest in _guests.Values.Where(g => g.Account != null)) Send(guest, Msg.Recovery, rates.Write);
-        Tell(_guests.Values.Where(g => g.Playing), "The host has changed how fast you recover. " + rates.Describe());
-        Log("Recovery: " + rates.Describe());
+        Tell(_guests.Values.Where(g => g.Playing), "The host changed regeneration rates. " + rates.Describe());
+        Log("Regeneration: " + rates.Describe());
     }
 }

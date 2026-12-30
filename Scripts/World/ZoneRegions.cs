@@ -56,6 +56,10 @@ internal sealed class ZoneRegions
     /// <summary>Whether there is any liquid to swim in: water, slime or lava.</summary>
     internal bool HasWater { get; private init; }
 
+    // As they are called in the file.
+    private sealed record RegionFile(float[]? toScene, Node[]? nodes);
+    private readonly record struct Node(float[]? n, float? d, int? front, int? back, string[]? types, JsonElement? zoneline);
+
     /// <summary>Null when the zone has no region file, or neither water, lava nor zone lines.</summary>
     internal static ZoneRegions? TryLoad(string assetsRoot, string zoneCode, float unitScale)
     {
@@ -63,21 +67,21 @@ internal sealed class ZoneRegions
         if (EqAssetsIndex.RegionsFile(assetsRoot, code) is not { } path) return null;
         try
         {
-            using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
-            float[] m = doc.RootElement.GetProperty("toScene").EnumerateArray().Select(v => v.GetSingle()).ToArray();
+            // Not as one JsonDocument: its working memory, up to 16 MB for a zone, would stay with the program.
+            var file = JsonSerializer.Deserialize<RegionFile>(File.ReadAllBytes(path));
+            if (file is not { toScene: { Length: >= 15 } m, nodes: { } listed }) throw new FormatException("no regions in it");
             var exits = ZoneExits.Of(code);
-            var nodes = doc.RootElement.GetProperty("nodes").EnumerateArray().Select(n =>
+            var nodes = Array.ConvertAll(listed, n =>
             {
-                if (n.TryGetProperty("types", out var types))
+                if (n.types is { } types)
                 {
-                    bool lava = types.EnumerateArray().Any(t => t.GetString() == "lava"), slime = types.EnumerateArray().Any(t => t.GetString() == "waterblocklos");
-                    return new Region(default, 0, -1, -1, true, lava && !OnlyFire.Contains(code) || slime || types.EnumerateArray().Any(t => t.GetString() is "water" or "freezingwater"), lava, slime,
-                        n.TryGetProperty("zoneline", out var line) && line.ValueKind == JsonValueKind.Object ? Read(line, exits) : null);
+                    bool lava = types.Contains("lava"), slime = types.Contains("waterblocklos");
+                    return new Region(default, 0, -1, -1, true, lava && !OnlyFire.Contains(code) || slime || types.Any(t => t is "water" or "freezingwater"), lava, slime,
+                        n.zoneline is { ValueKind: JsonValueKind.Object } line ? Read(line, exits) : null);
                 }
-                var p = n.GetProperty("n");
-                return new Region(new Vector3(p[0].GetSingle(), p[1].GetSingle(), p[2].GetSingle()), n.GetProperty("d").GetSingle(),
-                    n.GetProperty("front").GetInt32(), n.GetProperty("back").GetInt32(), false, false, false, false, null);
-            }).ToArray();
+                if (n is not { n: { Length: >= 3 } p, d: { } d, front: { } front, back: { } back }) throw new FormatException("a region without its plane");
+                return new Region(new Vector3(p[0], p[1], p[2]), d, front, back, false, false, false, false, null);
+            });
             var gaps = GapsOf(code);
             bool water = gaps.Length > 0 || nodes.Any(n => n.Wet);
             if (!water && !nodes.Any(n => n.Line != null || n.Burns)) return null;

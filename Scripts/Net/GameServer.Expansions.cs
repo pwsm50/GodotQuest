@@ -113,7 +113,7 @@ internal sealed partial class GameServer
         if (name == "")
         {
             foreach (var a in _store.Accounts.Where(a => a.WorldSettings)) Print($"  {a.Name}");
-            Print("Use: worldsettings <account or character> on|off. On lets them change the expansions and the recovery rates from their game.");
+            Print("Use: worldsettings <account or character> on|off. On lets them change the expansions and the regeneration rates from their game.");
             return;
         }
         string[] words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);

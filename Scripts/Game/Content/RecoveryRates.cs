@@ -30,10 +30,10 @@ internal sealed record RecoveryRates(int Health = RecoveryRates.Least, int Mana 
 
     internal RecoveryRates Clean() => new(Math.Clamp(Health, Least, Most), Math.Clamp(Mana, Least, Most), Math.Clamp(HealthFighting, Least, Most), Math.Clamp(ManaFighting, Least, Most));
 
-    internal string Describe() => $"Out of combat: health {Health}%, mana {Mana}%. In combat: health {HealthFighting}%, mana {ManaFighting}%.";
+    internal string Describe() => $"Out of combat: health regen {Health}%, mana regen {Mana}%. In combat: health regen {HealthFighting}%, mana regen {ManaFighting}%.";
 
     /// <summary>The names of the four, in the order of <see cref="At"/>.</summary>
-    internal static readonly string[] Names = ["Health out of combat", "Mana out of combat", "Health in combat", "Mana in combat"];
+    internal static readonly string[] Names = ["Health regen out of combat", "Mana regen out of combat", "Health regen in combat", "Mana regen in combat"];
 
     internal int At(int index) => index switch { 0 => Health, 1 => Mana, 2 => HealthFighting, _ => ManaFighting };
 
