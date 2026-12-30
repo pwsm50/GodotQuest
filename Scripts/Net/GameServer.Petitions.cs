@@ -5,7 +5,7 @@ namespace CampCheck.Net;
 // Petitions: players ask for help or report somebody, and the game masters and the host look after it. docs/reference/game-masters.md.
 internal sealed partial class GameServer
 {
-    private const int MostReports = 3, MostLines = 20, MostLetters = 400;
+    private const int MostReports = 3, MostOpen = 8, MostLines = 20, MostLetters = 400;
     private const double PetitionSeconds = 2;
     /// <summary>Something that a window of petitions shows has changed.</summary>
     private bool _staffNews;
@@ -26,6 +26,7 @@ internal sealed partial class GameServer
 
     private bool MayPetition(Guest guest, Action<string> say)
     {
+        if (_store.Petitions.Count(p => p.IsOpen && p.Account == guest.Account!.Name) >= MostOpen) { say("You have many open petitions and reports already. Somebody will read them."); return false; }
         if (guest.Petitioned > Now) { say("Wait a moment before you write again."); return false; }
         guest.Petitioned = Now + PetitionSeconds;
         return true;

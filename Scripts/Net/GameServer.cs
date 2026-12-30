@@ -15,9 +15,7 @@ internal sealed partial class GameServer : Node
     private const double MoveSeconds = .1;
     /// <summary>So that they fit in one packet.</summary>
     private const int MovesInOne = 40;
-    private const double LoginSeconds = 30;
-    // Strangers must not fill the places of the players.
-    private const int StrangersEach = 4;
+    private const double LoginSeconds = 20;
     private const float SayMeters = 30f;
 
     /// <summary>One connection, and once they are in the world the player behind it.</summary>
@@ -25,6 +23,9 @@ internal sealed partial class GameServer : Node
     {
         internal readonly ENetPacketPeer Peer = peer;
         internal readonly string Address = address;
+        /// <summary>Their way through the gate. Null for test players and in a private world.</summary>
+        internal Gate.Flow? Way;
+        internal readonly Diligence Work = new();
         internal readonly double Since = since;
         internal ushort Id;
         internal bool Greeted, Checking, Closing;
@@ -83,9 +84,7 @@ internal sealed partial class GameServer : Node
     private readonly ENetConnection _host = new();
     private readonly Dictionary<ulong, Guest> _guests = new();
     private readonly ConcurrentQueue<Action> _due = new();
-    private readonly Dictionary<string, (int Times, double Until)> _failures = new();
     private readonly Newcomers _newcomers = new();
-    private readonly SemaphoreSlim _hashing = new(2);
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private string _certificate = "";
     private ushort _lastId;
@@ -113,21 +112,31 @@ internal sealed partial class GameServer : Node
         OpenDkp();
     }
 
-    private static void Log(string text) => GD.Print($"{DateTime.Now:HH:mm:ss}  {text}");
+    private static void Log(string text)
+    {
+        if (_speaker is { } by && !by.Work.Lines.Take(1, Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency)) { _unsaid++; return; }
+        GD.Print($"{DateTime.Now:HH:mm:ss}  {text}");
+    }
 
     /// <summary>Opens the port. Returns what went wrong, or null.</summary>
     internal string? Open()
     {
         ServerStore.Warm();
+        _store.LacksRoom = LacksRoom;
         var (key, certificate) = Identity();
         _certificate = certificate.SaveToString();
         int port = _store.Settings.Port;
         // For tests: only this computer reaches the server, so Windows does not ask about its firewall.
-        string reach = OS.GetEnvironment("CAMP_CHECK_LOCAL_SERVER") != "" ? "127.0.0.1" : "*";
-        var error = _host.CreateHostBound(reach, port, Wire.MostConnections, Wire.Channels);
-        if (error != Error.Ok) return $"UDP port {port} could not be opened ({error}). Is the server running already?";
+        bool here = OS.GetEnvironment("CAMP_CHECK_LOCAL_SERVER") != "";
+        // Only the gate talks to the network library.
+        var error = _host.CreateHostBound("127.0.0.1", 0, Wire.MostConnections, Wire.Channels);
+        if (error != Error.Ok) return $"No port could be opened on this computer ({error}).";
         error = _host.DtlsServerSetup(TlsOptions.Server(key, certificate));
         if (error != Error.Ok) return $"Encryption could not be set up ({error}).";
+        try { _gate = Gate.Open(port, here, _host.GetLocalPort()); }
+        catch (System.Net.Sockets.SocketException ex) { return $"UDP port {port} could not be opened ({ex.SocketErrorCode}). Is the server running already?"; }
+        foreach (var account in _store.Accounts.Where(a => !a.Banned)) _gate.Familiar(account.Address);
+        foreach (string address in _store.Settings.Blocked) _gate.Block(address, true);
         return null;
     }
 
@@ -181,6 +190,7 @@ internal sealed partial class GameServer : Node
             SweepWatch();
             SweepStaff();
             SweepOmens();
+            SweepGuard();
             Sweep(now);
             if (now >= _nextName) UpdateName();
             if (now >= _nextBackup) Backup();
@@ -195,9 +205,13 @@ internal sealed partial class GameServer : Node
         // A file that cannot be written must not keep the server from ending.
         try
         {
+            ShowGuard();
             CloseZones();
             _page?.Dispose();
             _host.Destroy();
+            // What it has said last is still on the way through the gate.
+            System.Threading.Thread.Sleep(100);
+            _gate?.Dispose();
         }
         catch (Exception ex) { GD.PushError("Stopping went wrong: " + ex); }
         Log("The server has stopped.");
@@ -220,23 +234,32 @@ internal sealed partial class GameServer : Node
                     // ENet takes a game that stands still for a moment, while it loads a zone, for a bad line. It then throws away all movement
                     // for seconds and slows down everything else. This little traffic needs no brake. It holds for both directions.
                     peer.ThrottleConfigure(5000, 2, 0);
-                    string from = peer.GetRemoteAddress();
                     // Whoever came in now would hold up the end and be sent away again.
-                    if (_stopAt != null || _guests.Values.Count(g => g.Account == null && g.Address == from) >= StrangersEach) { peer.PeerDisconnectNow(); break; }
-                    _guests[id] = new Guest(peer, from, Now);
+                    var way = _gate?.Of(peer.GetRemotePort());
+                    if (way is not { Ended: false } || _stopAt != null)
+                    {
+                        peer.PeerDisconnectNow();
+                        if (way != null) _gate!.End(way);
+                        break;
+                    }
+                    _gate!.Meet(way);
+                    _guests[id] = new Guest(peer, way.Address, Now) { Way = way };
                     break;
                 case ENetConnection.EventType.Disconnect:
+                    if (_guests.TryGetValue(id, out var going) && going.Way is { } done) _gate?.End(done);
                     if (_guests.TryGetValue(id, out var fighter) && StaysBehind(fighter, (int)got[2])) break;
                     if (_guests.Remove(id, out var left) && !HoldPlace(left, (int)got[2])) Depart(left);
                     break;
                 case ENetConnection.EventType.Receive:
                     byte[] data = peer.GetPacket();
                     if (!_guests.TryGetValue(id, out var guest) || guest.Closing && (data.Length == 0 || data[0] != (byte)Msg.Save)) break;
+                    if (guest.Closing ? guest.Work.Tired : Overdoes(guest, data)) break;
                     double began = _step.Elapsed.TotalMilliseconds;
+                    (_sent, _speaker) = (0, guest);
                     try { Handle(guest, data); }
                     catch (Exception ex) when (ex is EndOfStreamException or InvalidDataException or FormatException or ArgumentException or OverflowException)
                     {
-                        Log($"A message from {Describe(guest)} made no sense and ended their connection: {ex.Message}");
+                        LogOften($"A message from {Describe(guest)} made no sense and ended their connection: {ex.Message}");
                         Close(guest, "The server did not understand your game.");
                     }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -244,7 +267,12 @@ internal sealed partial class GameServer : Node
                         // A full disk or a file that another program holds. What the others sent still counts.
                         Log($"Something from {Describe(guest)} could not be written to the disk: {ex.Message}");
                     }
-                    finally { Weigh(data, began); }
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
+                    {
+                        // A mistake of the server's own, which the message only brought to light. Everybody else goes on.
+                        Stumbled(guest, data[0], ex);
+                    }
+                    finally { Weigh(data, began); Tire(guest, began); }
                     break;
             }
         }
@@ -258,6 +286,7 @@ internal sealed partial class GameServer : Node
     {
         if (to.Post is { } post) { post.Enqueue(data); return; }
         if (to.Peer == null || to.Peer.GetState() != ENetPacketPeer.PeerState.Connected) return;
+        _sent += data.Length;
         to.Peer.Send(steady ? Wire.Steady : Wire.Quick, data, steady ? (int)ENetPacketPeer.FlagReliable : 0);
     }
 
@@ -289,7 +318,9 @@ internal sealed partial class GameServer : Node
             case Msg.Save:
                 string character = r.ReadShort();
                 uint number = r.ReadUInt32();
-                string text = r.ReadText();
+                string text = r.ReadText(ServerStore.MostCharacter);
+                _longestSave = Math.Max(_longestSave, text.Length);
+                if (!guest.Work.Saves.Spend(text.Length, Now)) { Dismiss(guest, "saves"); break; }
                 string? stranger = null;
                 string? problem = character != guest.Character ? "That character is not in the world."
                     : _store.Keep(guest.Account!, character, text, at => WhyClosed(guest, guest.Zone, at), draft => stranger = WhyOther(guest, draft));
@@ -382,45 +413,30 @@ internal sealed partial class GameServer : Node
     private void Login(Guest guest, string name, string password, string joinPassword, bool create)
     {
         if (guest.Checking || guest.Account != null) return;
-        if (_failures.TryGetValue(guest.Address, out var failed) && failed.Until > Now)
-        {
-            Send(guest, Msg.Refused, w => w.Write($"Too many wrong tries. Wait {Math.Ceiling(failed.Until - Now)} seconds."));
-            return;
-        }
+        if (WhyWait(guest.Address, name) is { } wait) { Send(guest, Msg.Refused, w => w.Write(wait)); return; }
+        if (IsCrowded(guest)) { Send(guest, Msg.Refused, w => w.Write("Too many people are logging in right now. Try again in a moment.")); return; }
         if (create)
         {
             if (!_store.Admits(joinPassword)) { Fail(guest, "The server password is not right."); return; }
             string? problem = _store.IsBanned(guest.Address) ? "The host does not let new accounts in from your address." : ServerStore.WhyNotAccount(name, password)
-                ?? (_store.Find(name) != null ? "That account name is taken." : _newcomers.Admit(guest.Address, Now));
+                ?? (_store.Find(name) != null ? "That account name is taken." : LacksRoom() ? "This server has no room for new accounts right now. Tell the host." : _newcomers.Admit(guest.Address, Now));
             if (problem != null) { Send(guest, Msg.Refused, w => w.Write(problem)); return; }
         }
-        guest.Checking = true;
         var account = _store.Find(name);
-        // Checking a password is slow on purpose, so other threads do it, a few at a time.
-        Task.Run(async () =>
+        CheckPassword(guest, () => create ? (true, ServerStore.Make(name, password)) : (ServerStore.Matches(account, password), null), (right, made) =>
         {
-            await _hashing.WaitAsync();
-            try
+            if (made != null)
             {
-                var made = create ? ServerStore.Make(name, password) : null;
-                bool right = create || ServerStore.Matches(account, password);
-                _due.Enqueue(() =>
-                {
-                    guest.Checking = false;
-                    if (guest.Closing || !_guests.ContainsValue(guest)) return;
-                    if (made != null)
-                    {
-                        if (!_store.Add(made)) { Send(guest, Msg.Refused, w => w.Write("That account name is taken.")); return; }
-                        account = made;
-                        Log($"New account {name}.");
-                    }
-                    if (!right) Fail(guest, "The account name or password is not right.");
-                    else if (account!.Banned) Send(guest, Msg.Refused, w => w.Write(BanText(account)));
-                    else if (SuspendText(account) is { } suspended) Send(guest, Msg.Refused, w => w.Write(suspended));
-                    else Accept(guest, account!);
-                });
+                if (!_store.Add(made)) { Send(guest, Msg.Refused, w => w.Write("That account name is taken.")); return; }
+                account = made;
+                Log($"New account {name}.");
             }
-            finally { _hashing.Release(); }
+            // Several tries can be under way at once. The last of them do not count if the earlier ones were already too many.
+            if (WhyWait(guest.Address, name) is { } later) Send(guest, Msg.Refused, w => w.Write(later));
+            else if (!right) Fail(guest, "The account name or password is not right.", name);
+            else if (account!.Banned) Send(guest, Msg.Refused, w => w.Write(BanText(account)));
+            else if (SuspendText(account) is { } suspended) Send(guest, Msg.Refused, w => w.Write(suspended));
+            else Accept(guest, account!);
         });
     }
 
@@ -435,49 +451,24 @@ internal sealed partial class GameServer : Node
     {
         if (guest.Checking || guest.Account is not { } account) return;
         void Answer(string problem, string key = "") => Send(guest, Msg.PasswordSet, w => { w.Write(problem); w.Write(key); });
-        if (_failures.TryGetValue(guest.Address, out var failed) && failed.Until > Now) { Answer($"Too many wrong tries. Wait {Math.Ceiling(failed.Until - Now)} seconds."); return; }
-        if (ServerStore.WhyNotPassword(wanted) is { } wrong) { Answer(wrong); return; }
-        guest.Checking = true;
-        Task.Run(async () =>
+        if (WhyWait(guest.Address, account.Name) is { } wait) { Answer(wait); return; }
+        if (ServerStore.WhyNotPassword(wanted, account.Name) is { } wrong) { Answer(wrong); return; }
+        if (IsCrowded(guest)) { Answer("Too many people are logging in right now. Try again in a moment."); return; }
+        CheckPassword(guest, () => ServerStore.Matches(account, old) ? (true, ServerStore.Make(account.Name, wanted)) : (false, null), (_, fresh) =>
         {
-            await _hashing.WaitAsync();
-            try
-            {
-                bool right = ServerStore.Matches(account, old);
-                var fresh = right ? ServerStore.Make(account.Name, wanted) : null;
-                _due.Enqueue(() =>
-                {
-                    guest.Checking = false;
-                    if (guest.Closing || guest.Account != account || !_guests.ContainsValue(guest)) return;
-                    if (fresh == null) { NoteFailure(guest, "The old password is not right."); Answer("The old password is not right."); return; }
-                    _failures.Remove(guest.Address);
-                    _store.ChangePassword(account, fresh);
-                    Log($"{account.Name} has changed their password.");
-                    Answer("", _store.Begin(account, guest.Address));
-                });
-            }
-            finally { _hashing.Release(); }
+            if (guest.Account != account) return;
+            if (fresh == null) { NoteFailure(guest, "The old password is not right.", account.Name); Answer("The old password is not right."); return; }
+            ForgetFailures(guest.Address, account.Name);
+            _store.ChangePassword(account, fresh);
+            Log($"{account.Name} has changed their password.");
+            Answer("", _store.Begin(account, guest.Address));
         });
-    }
-
-    private void Fail(Guest guest, string why)
-    {
-        NoteFailure(guest, why);
-        Send(guest, Msg.Refused, w => w.Write(why));
-    }
-
-    private void NoteFailure(Guest guest, string why)
-    {
-        int times = _failures.GetValueOrDefault(guest.Address).Times + 1;
-        // Three tries are free. After that the wait doubles, up to five minutes.
-        double wait = times < 3 ? 0 : Math.Min(300, 5 * Math.Pow(2, times - 3));
-        _failures[guest.Address] = (times, Now + wait);
-        Log($"A login from {guest.Address} failed: {why}");
     }
 
     private void Accept(Guest guest, Account account, bool resumes = false)
     {
-        _failures.Remove(guest.Address);
+        ForgetFailures(guest.Address, account.Name);
+        if (guest.Way != null) _gate?.LoggedIn(guest.Way);
         TakeAwayBodies(account);
         if (resumes) TakeOver(guest, account);
         foreach (var old in _guests.Values.Where(g => g.Account == account).ToList())
@@ -523,6 +514,7 @@ internal sealed partial class GameServer : Node
         problem ??= _guests.Values.Any(g => g != guest && g.Playing && g.Look!.Name.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) || _bots.Values.Any(b => b.Called.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) ? "That name is already in use on this server." : null;
         problem ??= WhyClosed(guest, guest.Zone != "" && guest.Character == character ? guest.Zone : _store.Of(guest.Account!).FirstOrDefault(c => c.Id == character)?.Zone ?? "", zone, character);
         problem ??= WhyNotCopy(guest, character, zone) ?? (_copies.TryGetValue(zone, out var copy) && !Visits(character, zone) && IsFullFor(copy, character) ? RaidCopies.NoRoom(copy.Gate) : null);
+        problem ??= WhyNotTravel(guest, zone);
         Send(guest, Msg.Entered, w => w.Write(problem ?? ""));
         if (problem != null) { Log($"{Describe(guest)} may not enter: {problem}"); return; }
         bool arrives = guest.Look == null, back = _held.Remove(guest.Account!.Name, out var place) && place.Name == look.Name;
@@ -801,8 +793,6 @@ internal sealed partial class GameServer : Node
         SweepRooms();
         foreach (var guest in _guests.Values.ToList())
             if (guest.Account == null && !guest.Closing && !guest.Checking && now - guest.Since > LoginSeconds) CloseSoon(guest);
-        foreach (var (address, failed) in _failures.ToList())
-            if (now - failed.Until > 900) _failures.Remove(address);
         var later = _later.ToList();
         _later.Clear();
         foreach (var action in later) action();
@@ -835,7 +825,7 @@ internal sealed partial class GameServer : Node
         switch (parts[0].ToLowerInvariant())
         {
             case "help":
-                GD.Print("who                      Who is playing\nserverpassword <words>   Ask new players for this password. \"off\" asks for none, as at first\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nban <name> [reason]      Send a player away for good. The name of the account or a character\nunban <name>             Let them play again\ndebug <name>             Give a player the debug tools, or take them away. Without a name: who has them\nbans                     List who is banned\ngm <character> [rank]    Make a character a game master: guide, senior or gm. \"off\" ends it\ngms                      List the game masters\ngmlog [lines]            What the game masters have done\npetitions [number]       Read what players ask for. After the number: take, reply <text>, up or close [text]\nwarn <name> <text>       A warning that they read at once, or when they come back\nmute <name> <time>       They cannot talk for a while, such as 30m, 2h or 3d. unmute ends it\nfreeze <name>            They have to stand still. unfreeze ends it\nsuspend <name> <time>    They cannot log in for a while. unsuspend ends it\nfind <name>              Where somebody is\nhistory <name>           What the game masters and you have done about somebody\nnote <name> <text>       Write something down in it\ngmgive <name> <item>     Give a character an item that they have lost\ngmfought <name>          Let somebody who lost the connection loot the mythical item of the last kill\nreports [number]         Show the reports about cheating, or read one\nreports <number> <what>  Decide: dismiss, warn [text], kick, undo or ban\nreports copies           Show which copy of the game each player has\ncheating [mode]          What to do about cheating: off, report or prevent\nalerts <name>            Let a player hear of reports in the game and decide there, or not\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nweather [zone]           The storm there now, or when the next one comes\nraidwait <hours>         How long whoever beats a raid boss in private waits before the next time. \"clear\" ends every wait\ncopywait <hours>         How long whoever enters a private dungeon or raid is locked to that copy\ncopies <number>          At most so many private raids at once. \"off\" for no limit, as at first\nload                     Show how busy the server is\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nbackup                   Make a backup now. One is made every day\nsetup                    Ask the questions of the first start again\nstop                     Save and stop the server");
+                GD.Print("who                      Who is playing\nserverpassword <words>   Ask new players for this password. \"off\" asks for none, as at first\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nban <name> [reason]      Send a player away for good. The name of the account or a character\nunban <name>             Let them play again\ndebug <name>             Give a player the debug tools, or take them away. Without a name: who has them\nbans                     List who is banned\nblock <address>          Let nothing from an internet address in any more. Without one: which are blocked. unblock ends it\ngm <character> [rank]    Make a character a game master: guide, senior or gm. \"off\" ends it\ngms                      List the game masters\ngmlog [lines]            What the game masters have done\npetitions [number]       Read what players ask for. After the number: take, reply <text>, up or close [text]\nwarn <name> <text>       A warning that they read at once, or when they come back\nmute <name> <time>       They cannot talk for a while, such as 30m, 2h or 3d. unmute ends it\nfreeze <name>            They have to stand still. unfreeze ends it\nsuspend <name> <time>    They cannot log in for a while. unsuspend ends it\nfind <name>              Where somebody is\nhistory <name>           What the game masters and you have done about somebody\nnote <name> <text>       Write something down in it\ngmgive <name> <item>     Give a character an item that they have lost\ngmfought <name>          Let somebody who lost the connection loot the mythical item of the last kill\nreports [number]         Show the reports about cheating, or read one\nreports <number> <what>  Decide: dismiss, warn [text], kick, undo or ban\nreports copies           Show which copy of the game each player has\ncheating [mode]          What to do about cheating: off, report or prevent\nalerts <name>            Let a player hear of reports in the game and decide there, or not\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nweather [zone]           The storm there now, or when the next one comes\nraidwait <hours>         How long whoever beats a raid boss in private waits before the next time. \"clear\" ends every wait\ncopywait <hours>         How long whoever enters a private dungeon or raid is locked to that copy\ncopies <number>          At most so many private raids at once. \"off\" for no limit, as at first\nload                     Show how busy the server is\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nbackup                   Make a backup now. One is made every day\nsetup                    Ask the questions of the first start again\nstop                     Save and stop the server");
                 break;
             case "who":
                 GD.Print($"{Playing} playing.");
@@ -876,6 +866,8 @@ internal sealed partial class GameServer : Node
             case "reports" or "report": Reports(arg, GD.Print); break;
             case "cheating": SetWatch(arg); break;
             case "alerts": SetAlerts(arg); break;
+            case "block": BlockAddress(arg, true); break;
+            case "unblock": BlockAddress(arg, false); break;
             case "bans":
                 foreach (var a in _store.Accounts.Where(a => a.Banned)) GD.Print($"  {a.Name}{(a.BanReason == "" ? "" : ": " + a.BanReason)}");
                 if (!_store.Accounts.Any(a => a.Banned)) GD.Print("Nobody is banned.");

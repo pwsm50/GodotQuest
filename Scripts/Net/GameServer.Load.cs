@@ -77,6 +77,7 @@ internal sealed partial class GameServer
         GD.Print($"Load: up {TimeSpan.FromSeconds(Now):d\\.hh\\:mm\\:ss}, {_frames / seconds:0.0} rounds a second, {_frameSum / Math.Max(1, _frames):0.0} ms each, {_gapMost:0} ms the longest, "
             + $"memory {self.WorkingSet64 >> 20} MB ({GC.GetTotalMemory(false) >> 20} MB of it objects), {Performance.GetMonitor(Performance.Monitor.ObjectNodeCount):0} nodes, "
             + $"{_guests.Count} connections, {_held.Count} places held, {_graves.Values.Sum(g => g.Count)} corpses, {_calls.Count + _leave.Count + _later.Count + _failures.Count} small things");
+        ShowGuard();
         foreach (var (what, (sum, most)) in _work.OrderByDescending(w => w.Value.Sum)) GD.Print($"  {what}: {sum / seconds / 10:0.0}% of the time, {most:0} ms the longest");
         foreach (var zone in _zones.Values) GD.Print($"  {ZoneName(zone.Zone)}: {zone.Tally}");
         _work.Clear();

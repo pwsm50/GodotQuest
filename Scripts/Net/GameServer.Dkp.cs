@@ -424,7 +424,7 @@ internal sealed partial class GameServer
         switch (act)
         {
             case DkpAct.Rules:
-                if (r.ReadAs<DkpRules>() is not { } wanted) return null;
+                if (r.ReadAs<DkpRules>(Wire.MaxThings) is not { } wanted) return null;
                 var was = book.Rules;
                 book.Rules = wanted.Sound;
                 if (book.Rules == was) return null;

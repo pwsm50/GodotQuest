@@ -40,7 +40,7 @@ The rest happens by itself. The server needs no password: whoever has its addres
 | Press **More info → Run anyway** | When Windows warns about the setup file, which has no paid signature |
 | Sign in to Windows | After it has restarted for its own updates. Then the server starts by itself |
 
-What an open port exposes: anybody on the internet can send something to that one port. The connection is encrypted, and the server cuts off whoever does not log in. Anybody who finds the address can make an account, unless you [ask for a password](#ask-for-a-password). Nothing else on the computer is reachable through it.
+What an open port exposes: anybody on the internet can send something to that one port. The connection is encrypted, and the server cuts off whoever does not log in. It ignores garbage, slows down guessing of passwords, and drops floods. It cannot stop somebody from filling your internet line itself; only your provider or hosting company can ([details](reference/server-attacks.md)). Anybody who finds the address can make an account, unless you [ask for a password](#ask-for-a-password). Nothing else on the computer is reachable through it.
 
 ### Ask for a password
 
@@ -128,6 +128,7 @@ Type these in the server window:
 | `setup` | Stops the server, asks the four questions again and starts it |
 | `backup` | Makes a backup now |
 | `ban name reason` | Sends a player away for good. The name of the account or of a character; the reason may be left out |
+| `block address`, `unblock address` | Lets nothing from an internet address in, or lets it in again. `block` alone lists them. The log shows the address of every failed login |
 | `unban name`, `bans` | Lets them play again, or lists who is banned |
 | `internet on`, `internet off` | Opens or closes the port on the router |
 | `duckdns name token` | Keeps a DuckDNS name pointing at this server |

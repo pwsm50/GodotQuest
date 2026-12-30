@@ -43,6 +43,9 @@ internal sealed partial class GameServer
         internal readonly Dictionary<SpawnedNpc, (double From, double Sum)> Fights = new();
         internal double Burned = double.MinValue;
         internal readonly List<double> TooFar = [];
+        /// <summary>A save is being read, and the newest that came meanwhile. Those between them are not looked at, or they would pile up.</summary>
+        internal bool Reading;
+        internal string? Next;
     }
 
     private readonly Dictionary<string, Record> _records = new();
@@ -145,7 +148,7 @@ internal sealed partial class GameServer
     }
 
     /// <summary>One save after the other, on another thread, because it takes a moment.</summary>
-    private void Study(string text, string id, Action<SaveAudit.Reading> then)
+    private void Study(string text, string id, Action<SaveAudit.Reading> then, Action? failed = null)
         => _reading = _reading.ContinueWith(_ =>
         {
             try
@@ -153,7 +156,7 @@ internal sealed partial class GameServer
                 var reading = SaveAudit.Read(text, id);
                 _due.Enqueue(() => then(reading));
             }
-            catch (Exception ex) { _due.Enqueue(() => GD.PushError($"A character could not be checked: {ex}")); }
+            catch (Exception ex) { _due.Enqueue(() => { LogOften($"A character could not be checked: {ex}"); failed?.Invoke(); }); }
         }, TaskScheduler.Default);
 
     private static void TakeSpeed(Record record, SaveAudit.Reading reading)
@@ -167,8 +170,21 @@ internal sealed partial class GameServer
     {
         NoteGifts(guest);
         if (WatchMode == 0) { _records.Remove(guest.Character); return; }
-        string id = guest.Character;
+        Audit(guest, guest.Character, text);
+    }
+
+    private void Audit(Guest guest, string id, string text)
+    {
         var record = RecordOf(id);
+        if (record.Reading) { record.Next = text; return; }
+        record.Reading = true;
+        void Done()
+        {
+            record.Reading = false;
+            if (record.Next is not { } next) return;
+            record.Next = null;
+            if (WatchMode > 0) Audit(guest, id, next);
+        }
         record.Seen = Now;
         if (guest.Account!.Debug) record.Blind = Math.Max(record.Blind, 1);
         if (IsStaff(guest.Account, id)) record.StaffAt = Now;
@@ -178,6 +194,7 @@ internal sealed partial class GameServer
         var account = guest.Account;
         Study(text, id, reading =>
         {
+            Done();
             var before = record.Last;
             record.Last = reading;
             TakeSpeed(record, reading);
@@ -200,7 +217,7 @@ internal sealed partial class GameServer
             (record.Hardest, record.Strongest) = (null, null);
             _vaults[account.Name] = Newest(account, reading);
             if (guest.Look != null) JudgeSpeed(guest);
-        });
+        }, Done);
     }
 
     /// <summary>The bank places that the characters of an account share, as they were at the last save of one of them.</summary>

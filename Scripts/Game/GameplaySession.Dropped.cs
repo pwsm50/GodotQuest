@@ -281,7 +281,7 @@ public partial class GameplaySession
     internal static (InventoryItem? What, int Copper) ReadDropped(BinaryReader r)
     {
         int copper = Math.Max(0, r.ReadInt32());
-        string text = r.ReadText();
+        string text = r.ReadText(Wire.MaxThings);
         return copper > 0 ? (null, copper) : (ReadDropped(text), 0);
     }
 

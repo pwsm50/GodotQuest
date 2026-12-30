@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — A server that holds against attacks
+
+- A gate now stands in front of every server. It ignores whatever does not begin like the game, keeps strangers apart from players, and drops what is too much.
+- Wrong passwords are counted for each account too, so logging in to an account of one's own no longer clears guesses at another. Very common passwords are refused.
+- One player can no longer slow a server or fill its memory with floods of messages or oversized characters.
+- `block` closes a server to an internet address, and `load` shows what the gate turns away. See [attacks on a server](docs/reference/server-attacks.md).
+
 ## Unreleased — Portals one can see
 
 - Violet lights rise in the circles of the wizard spires that lead to the Nexus, and in those that lead back, brighter the longer you wait. They show only while the way is open.

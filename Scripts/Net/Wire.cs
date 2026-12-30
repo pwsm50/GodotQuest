@@ -114,6 +114,8 @@ internal static class Wire
     internal const int MaxMessage = 2 * 1024 * 1024;
     /// <summary>The largest character, unpacked.</summary>
     internal const int MaxText = 16 * 1024 * 1024;
+    /// <summary>Things in a trade, on the ground and in other messages from a game, unpacked.</summary>
+    internal const int MaxThings = 512 * 1024;
     internal const int MaxChat = 400;
     /// <summary>No spell around its caster goes farther.</summary>
     internal const float MaxReach = 200f;
@@ -174,17 +176,18 @@ internal static class Wire
         return parts;
     }
 
-    internal static string ReadText(this BinaryReader reader) => Unpack(reader.ReadBlock());
+    /// <param name="most">Letters and bytes. What comes from a game should name a limit, or a few KB become 16 MB on the server.</param>
+    internal static string ReadText(this BinaryReader reader, int most = MaxText) => Unpack(reader.ReadBlock(), most);
 
-    /// <summary>Stops at <see cref="MaxText"/>, so that a small message cannot fill the memory.</summary>
-    internal static string Unpack(byte[] block)
+    /// <summary>Stops at the limit, so that a small message cannot fill the memory.</summary>
+    internal static string Unpack(byte[] block, int most = MaxText)
     {
         using var zip = new DeflateStream(new MemoryStream(block), CompressionMode.Decompress);
         using var text = new MemoryStream();
         var part = new byte[16384];
         for (int n; (n = zip.Read(part)) > 0;)
         {
-            if (text.Length + n > MaxText) throw new InvalidDataException("A message is too long.");
+            if (text.Length + n > most) throw new InvalidDataException("A message is too long.");
             text.Write(part, 0, n);
         }
         return Encoding.UTF8.GetString(text.GetBuffer(), 0, (int)text.Length);

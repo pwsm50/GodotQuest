@@ -11,10 +11,12 @@ internal sealed class Newcomers
     /// <summary>Counts a new account, or says why there can be none.</summary>
     internal string? Admit(string address, double now)
     {
+        bool shared = FrontDoor.IsShared(address);
+        address = Gate.NetworkOf(address);
         _made.RemoveAll(m => now - m.At >= Day);
         if (_made.Count >= All) return "This server takes no more new accounts today. Try again tomorrow.";
         // The home of the host, where many may sit behind one address.
-        if (!FrontDoor.IsShared(address) && _made.Count(m => m.Address == address) >= Each) return "Too many accounts were made from your address today. Try again tomorrow.";
+        if (!shared && _made.Count(m => m.Address == address) >= Each) return "Too many accounts were made from your address today. Try again tomorrow.";
         _made.Add((address, now));
         return null;
     }

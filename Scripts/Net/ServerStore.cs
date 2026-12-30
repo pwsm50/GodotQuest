@@ -33,6 +33,8 @@ internal sealed class ServerSettings
     public int Cheating { get; set; } = 2;
     /// <summary>Accounts that hear of reports about cheating in the game and can decide about them.</summary>
     public List<string> Watchers { get; set; } = [];
+    /// <summary>Internet addresses that get no answer at all. The host's command "block".</summary>
+    public List<string> Blocked { get; set; } = [];
     /// <summary>A name of duckdns.org that follows the address of this home, and the password for it.</summary>
     public string DuckName { get; set; } = "";
     public string DuckToken { get; set; } = "";
@@ -107,6 +109,10 @@ internal sealed partial class ServerStore
 {
     private const int Rounds = 210_000;
     private const int CharactersEach = 12;
+    /// <summary>Letters of a save. docs/reference/server-attacks.md says how long real ones are.</summary>
+    internal const int MostCharacter = 1024 * 1024;
+    /// <summary>The disk is nearly full.</summary>
+    internal Func<bool>? LacksRoom;
     private static readonly JsonSerializerOptions Readable = new() { WriteIndented = true };
     private readonly Dictionary<string, Account> _accounts = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, CharacterSave> _characters = new();
@@ -216,10 +222,20 @@ internal sealed partial class ServerStore
     internal static string? WhyNotAccount(string name, string password)
     {
         if (name.Length is < 3 or > 20 || !name.All(char.IsAsciiLetterOrDigit)) return "An account name has 3 to 20 letters and digits.";
-        return WhyNotPassword(password);
+        return WhyNotPassword(password, name);
     }
 
-    internal static string? WhyNotPassword(string password) => password.Length is < 8 or > 100 ? "A password has at least 8 characters." : null;
+    /// <summary>The first that anybody tries.</summary>
+    private static readonly string[] Worst = ["password", "passwort", "12345678", "87654321", "qwertyui", "qwertzui", "asdfghjk", "iloveyou", "sunshine", "princess", "football", "baseball", "superman", "trustno1", "letmein", "abc12345", "abcd1234", "1q2w3e4r", "1qaz2wsx", "everquest", "norrath", "welcome"];
+
+    internal static string? WhyNotPassword(string password, string name = "")
+    {
+        if (password.Length is < 8 or > 100) return "A password has at least 8 characters.";
+        string plain = password.ToLowerInvariant();
+        if (plain.Distinct().Count() < 4 || name.Length > 0 && plain.Trim('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '!', '.', ' ') == name.ToLowerInvariant()
+            || Worst.Any(w => plain.StartsWith(w) && plain.Length - w.Length < 5)) return "That password is too easy to guess.";
+        return null;
+    }
 
     internal bool Add(Account account)
     {
@@ -271,7 +287,7 @@ internal sealed partial class ServerStore
     }
 
     /// <summary>A home network looks like one address, and so does everybody behind a provider that shares them.</summary>
-    internal bool IsBanned(string address) => !FrontDoor.IsShared(address) && _accounts.Values.Any(a => a.Banned && a.Address == address);
+    internal bool IsBanned(string address) => !FrontDoor.IsShared(address) && _accounts.Values.Any(a => a.Banned && Gate.NetworkOf(a.Address) == Gate.NetworkOf(address));
 
     /// <summary>The account of that name, or of the character of that name.</summary>
     internal Account? Owner(string name) => Find(name) ?? _accounts.Values.FirstOrDefault(a => Of(a).Any(c => c.Draft.Name.Equals(name, StringComparison.OrdinalIgnoreCase)));
@@ -364,6 +380,7 @@ internal sealed partial class ServerStore
             if (whyOther?.Invoke(save.Draft) != null && Settings.Cheating == 2 && _characters.TryGetValue(id, out var was) && (was.Draft.Race != save.Draft.Race || was.Draft.Class != save.Draft.Class)) return "It is another character than before.";
             if (!account.Characters.Contains(id))
             {
+                if (LacksRoom?.Invoke() == true) return "This server has no room for new characters right now. Tell the host.";
                 CharacterCreationRules.ValidateOrThrow(save.Draft);
                 if (CharacterCreationRules.WhyClosed(save.Draft.Race, save.Draft.Class) is { } closed) return closed;
                 if (!IsNew(save, text)) return "A character has to begin on this server.";

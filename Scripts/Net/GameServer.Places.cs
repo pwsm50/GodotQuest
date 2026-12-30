@@ -36,7 +36,7 @@ internal sealed partial class GameServer
     private void Resume(Guest guest, string key)
     {
         if (guest.Checking || guest.Account != null) return;
-        if (_failures.TryGetValue(guest.Address, out var failed) && failed.Until > Now || key.Length == 0 || _store.ByKey(key) is not { } account)
+        if (WhyWait(guest.Address, "") != null || key.Length == 0 || _store.ByKey(key) is not { } account)
         {
             Fail(guest, "You have to log in again.");
             return;
@@ -54,6 +54,7 @@ internal sealed partial class GameServer
             _guests.Remove(peer);
             if (!HoldPlace(old, 0)) Depart(old);
             if (old.Peer.IsActive()) old.Peer.Reset();
+            if (old.Way != null) _gate?.End(old.Way);
         }
     }
 
