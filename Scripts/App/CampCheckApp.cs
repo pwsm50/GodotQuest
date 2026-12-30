@@ -1465,8 +1465,8 @@ public abstract partial class CampCheckApp : Node3D
             }
             if (feel != "")
             {
-                if (feel is "glass" or "tomb" or "fearportal" or "glassfire" or "moving" or "sludge" or "ice" or "crystals" or "skybehind") CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-glass", Guid.NewGuid().ToString("N"));
-                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "crystals" ? opts.Zone ?? "crystal" : feel is "floors" ? opts.Zone ?? "freportn" : feel is "banners" or "falls" ? opts.Zone ?? "chardok" : feel is "fire" or "shadows" or "ambience" or "smoke" or "rainbow" or "click" or "kill" or "lava" or "slime" or "sludge" or "liquid" or "waves" or "climbout" or "swimmers" or "jump" ? opts.Zone ?? "gfaydark" : feel is "glass" or "moving" ? opts.Zone ?? "potorment" : feel is "skybehind" ? opts.Zone ?? "fearplane" : feel is "ice" ? opts.Zone ?? "permafrost" : feel is "glassfire" ? opts.Zone ?? "poearthb" : feel is "fearportal" ? opts.Zone ?? "feerrott" : feel is "temple" ? opts.Zone ?? "cazicthule" : feel is "meteorite" ? opts.Zone ?? "burningwood" : feel is "tomb" ? opts.Zone ?? "sleeper" : feel is "streams" ? opts.Zone ?? "firiona" : feel is "skylights" ? opts.Zone ?? "hole" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
+                if (feel is "glass" or "tomb" or "relic" or "fearportal" or "glassfire" or "moving" or "sludge" or "ice" or "crystals" or "skybehind") CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-glass", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "crystals" ? opts.Zone ?? "crystal" : feel is "floors" ? opts.Zone ?? "freportn" : feel is "banners" or "falls" ? opts.Zone ?? "chardok" : feel is "fire" or "shadows" or "ambience" or "smoke" or "rainbow" or "click" or "kill" or "lava" or "slime" or "sludge" or "liquid" or "waves" or "climbout" or "swimmers" or "jump" ? opts.Zone ?? "gfaydark" : feel is "glass" or "moving" ? opts.Zone ?? "potorment" : feel is "skybehind" ? opts.Zone ?? "fearplane" : feel is "ice" ? opts.Zone ?? "permafrost" : feel is "glassfire" ? opts.Zone ?? "poearthb" : feel is "fearportal" ? opts.Zone ?? "feerrott" : feel is "temple" ? opts.Zone ?? "cazicthule" : feel is "meteorite" ? opts.Zone ?? "burningwood" : feel is "tomb" or "relic" ? opts.Zone ?? "sleeper" : feel is "streams" ? opts.Zone ?? "firiona" : feel is "skylights" ? opts.Zone ?? "hole" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
                 if (_session?.Gameplay is not {} feelGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 if (feel=="dive") { Leave(await CheckDivingAsync() ? 0 : 1); return; }
@@ -1530,6 +1530,13 @@ public abstract partial class CampCheckApp : Node3D
                 {
                     try { Leave(await TempleChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
                     catch (Exception e) { GD.Print("TEMPLE failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel=="relic")
+                {
+                    Begin(null);
+                    try { Leave(await RelicChecks.Alone(this,feelGame) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("RELIC failed "+e); Leave(1); }
                     return;
                 }
                 if (feel=="tomb")
@@ -2699,6 +2706,8 @@ public abstract partial class CampCheckApp : Node3D
         var world = _session;
         world.Gameplay.WorldChanged += () => _worldChanged = true;
         world.Gameplay.SaveFirst = () => SaveFirst(world);
+        world.Gameplay.CharacterId = () => _save?.Id ?? "";
+        world.Gameplay.KeepNow = () => !_changingZone && world == _session && SaveNow();
         world.Gameplay.DebugTravelRequested += zone => _ = DebugTravelAsync(world, zone);
         world.Gameplay.TravelRequested += (zone, place) => _ = TravelAsync(world, zone, place);
         world.Gameplay.ZoneAhead += zone => _ = PrepareAheadAsync(world, zone);

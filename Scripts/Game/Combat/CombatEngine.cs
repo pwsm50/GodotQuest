@@ -1346,7 +1346,7 @@ public sealed partial class CombatEngine
         if (TryShed(mob, damage)) return;
         int before = _player.Hp;
         Show(null, "Damage", -Math.Min(_player.TrueHp - CharacterState.LeastHp + 1, damage), Of(mob.Name, with));
-        bool died = _player.TakeDamage(damage); if (mob.Raid?.TypeId == RaidMobs.Sleeper && (died || with != null)) Godot.GD.Print($"T {(died ? "DIED" : "hurt")} {mob.FightSeconds:0.0} {mob.Hp * 100L / mob.MaxHp}% {_player.ClassName} by {with ?? "blow"} {damage} of {before}/{_player.MaxHp} at {DistanceToPlayer(mob):0} holds {Holds(mob)}");
+        bool died = _player.TakeDamage(damage);
         DamageReceived?.Invoke(mob, damage);
         if (died) { OnCharacterDied(); return; }
         TryDeathSave();

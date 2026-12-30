@@ -72,6 +72,7 @@ public partial class GameplaySession
                 if (DroppedItems.FindId(item) is { } id) loot.Drops.Add(new InventoryItem { Id = id });
             return loot;
         };
+        BeginRelic();
     }
 
     /// <summary>The scripts run here. On a server's zone they run on the server, and a game only asks them.</summary>
