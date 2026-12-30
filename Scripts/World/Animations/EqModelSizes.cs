@@ -50,6 +50,9 @@ public static class EqModelSizes
 
     private static readonly HashSet<string> Swimmers = new() { "fis", "sha", "pir", "swo", "ked", "sea", "mer", "bac", "krk" };
 
+    // The small wolf stands higher above its origin than any other model on legs, as high as things that fly.
+    private static readonly HashSet<string> Walkers = new() { "woe" };
+
     /// <summary>Meters per model unit for a creature of the given EverQuest size.</summary>
     public static float Scale(string code, float size)
     {
@@ -62,13 +65,22 @@ public static class EqModelSizes
 
     /// <summary>How far above the ground EverQuest keeps the origin of a flying model, or null for one that stands or swims.</summary>
     public static float? HoverOrigin(string code, float lowest)
-        => IsFixedSize(CodeOf(code)) || Swimmers.Contains(CodeOf(code)) || lowest < HoverLimit ? null : OriginAboveGround;
+        => IsFixedSize(CodeOf(code)) || Swimmers.Contains(CodeOf(code)) || Walkers.Contains(CodeOf(code)) || lowest < HoverLimit ? null : OriginAboveGround;
+
+    /// <summary>
+    /// How high above the ground, in meters, the origin has to be once the body lies dead, or null where it stays as it was.
+    /// The small wolf falls as deep as if it had stood where everything else does.
+    /// </summary>
+    internal static float? CorpseOrigin(string code, float size) => Walkers.Contains(CodeOf(code)) ? OriginAboveGround * Scale(code, size) : null;
 
     /// <summary>The body's height in meters, wings and tail included.</summary>
     public static float Height(string code, float size) => ShapeOf(code)[0] * Scale(code, size);
 
     /// <summary>The body's longest side in meters.</summary>
     public static float Length(string code, float size) => ShapeOf(code)[2] * Scale(code, size);
+
+    /// <summary>The body's lowest point in model units, seen from its origin.</summary>
+    internal static float Lowest(string code) => ShapeOf(code)[1];
 
     public static bool IsMeasured(string code) => Shapes.Value.ContainsKey(CodeOf(code));
 

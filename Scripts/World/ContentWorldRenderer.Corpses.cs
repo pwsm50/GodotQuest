@@ -106,6 +106,13 @@ public partial class ContentWorldRenderer
             if(restored) Freeze();
             else player.AnimationFinished+=_=>Freeze();
         }
+        if(duration>0 && EqModelSizes.CorpseOrigin(Path.GetFileNameWithoutExtension(actor.Template.SourcePath),record.Height) is {} origin)
+        {
+            // It is down after half of the clip.
+            var lying=Vector3.Up*origin;
+            if(restored) actor.Model.Position=lying;
+            else holder.CreateTween().TweenProperty(actor.Model,"position",lying,duration*.5f);
+        }
         if(duration==0)
         {
             // A missing clip still gets a visible collapse, including on static meshes.

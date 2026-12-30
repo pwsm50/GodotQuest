@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Wolves on the ground
+
+- Black wolves, young coyotes and other small wolves stand on the ground. They hung a hand's breadth above it in every zone.
+
 ## Unreleased — One account for all servers
 
 - The game begins with the login. Then comes one list of servers, **Play**, and the characters of that server. **This Computer** leads to the private world without a login.
