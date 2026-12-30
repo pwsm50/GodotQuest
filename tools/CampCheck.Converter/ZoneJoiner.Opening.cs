@@ -62,13 +62,14 @@ internal sealed partial class ZoneJoiner
             if (!IsAtOpening(s)) continue;
             var seam = _zone.Seams[s];
             var tops = _ridges[s] = [];
+            // Outside of the loop: what it takes of the stack only comes back at the end of the method.
+            Span<Vector3> on = stackalloc Vector3[3];
             foreach (var (a, b, c) in Triangles(models[seam.Second], seam.Second))
             {
                 // A little inside, because the ground of a zone may end right here.
                 float line = SeamAt(s) + (_zone.Parts[seam.Second].Lands.Any(l => (seam.AlongX ? l.MaxX : l.MaxY) == seam.At) ? -.05f : .05f);
                 float Off(Vector3 v) => (seam.AlongX ? v.Z : -v.X) - line;
                 float T(Vector3 v) => (seam.AlongX ? -v.X : v.Z) * .5f;
-                Span<Vector3> on = stackalloc Vector3[3];
                 int n = 0;
                 foreach (var (p, q) in ((Vector3, Vector3)[])[(a, b), (b, c), (c, a)])
                     if (Off(p) is var u && Off(q) is var v && u > 0 != v > 0) on[n++] = Vector3.Lerp(p, q, u / (u - v));
