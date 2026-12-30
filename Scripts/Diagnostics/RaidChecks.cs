@@ -114,7 +114,8 @@ internal static class RaidChecks
             knight.TryUseAbility("warrior_taunt");
             Check(said.Any(s => s.Contains("ignores your taunts")), "Silverwing cannot be taunted");
             Check(Of(gorenaire).Setting(MobSpecial.FleesAt, 0, 0) == 10 && Of(silverwing).Setting(MobSpecial.FleesAt, 0, 0) == 0, "Gorenaire runs at a tenth of her health, Silverwing never");
-            var (shaman, magma) = Meet(magmaton, ClassId.Shaman, 2f);
+            // From afar, since up close his blows stop the spell.
+            var (shaman, magma) = Meet(magmaton, ClassId.Shaman, 20f);
             var slow = AbilityDatabase.All.Last(a => a.ClassName == "SHAMAN" && a.SlowPct > 0f && !a.HasFlag("snare") && a.TargetType == AbilityTarget.SingleEnemy);
             shaman.Player.LearnAbility(slow.Id, "check");
             for (int n = 0; n < 40 && magma.HastePercent <= 0f; n++)
@@ -314,7 +315,7 @@ internal static class RaidChecks
         SpawnedNpc phinigel = game.SpawnForTest(Def(64001, "Phinigel Autropos", 53, 16250));
         CombatMob wizard = game.Combat.Mobs.Single(m => m.DefId == phinigel.Id);
         Check(phinigel.Def.IsRaidBoss && wizard.Raid != null && wizard.Level == 50 && wizard.MaxHp == RaidTuning.Find(64001)!.Now.Hp && wizard.Hp == wizard.MaxHp && phinigel.CurrentHp == wizard.MaxHp, $"Phinigel is a raid boss with level 50 and {wizard.MaxHp} health");
-        Check(wizard.IsTuned && wizard.Profile.Has(MobSpecial.StunImmune) && wizard.SpellPower == RaidTuning.Find(64001)!.Spells, "nobody can stun him, and his spells are as strong as his blows");
+        Check(wizard.IsTuned && !wizard.Profile.Has(MobSpecial.StunImmune) && wizard.Profile.Has(MobSpecial.CharmImmune) && wizard.SpellPower == RaidTuning.Find(64001)!.Spells, "he can be stunned but not charmed, as in EverQuest, and his spells are as strong as his blows");
         game.Combat.DismissMob(wizard);
         SpawnedNpc imitation = game.SpawnForTest(Def(0, "Lord Nagafen", 55, 32000));
         Check(!imitation.Def.IsRaidBoss, "a name alone makes no raid boss");
