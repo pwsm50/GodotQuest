@@ -6,6 +6,22 @@
 - It is a zone of its own beside the old two, which are unchanged. To see it, enable debug mode and port to The Commonlands. The first visit prepares it from the EverQuest files on the computer.
 - `/loc` there also gives the numbers of the old zone, as guides have them. See [joined zones](docs/reference/joined-zones.md).
 - Servers and games have to be updated together. A server on a computer without EverQuest needs `server-files.cmd` once more for the new zone.
+## Unreleased — Light and clear pools in the Hole
+
+- Light falls in through the skylights of the Hole: a bright opening, a beam with dust in it down to the floor, and real light on what it meets. The painted blue funnels are gone. See [skylights](docs/reference/skylights.md).
+- Shallow pools no longer look like holes. Their floor was drawn as water, and is stone now. This also covers Neriak, Paineel and the Temple of Cazic-Thule. See [beds](docs/reference/water.md#beds).
+- No zone has to be prepared again, and servers don't change.
+
+
+## Unreleased — Nobody walks under the ground
+
+- About 60 creatures of the Twilight Sea, 45 of the Swamp of No Hope and some 30 in other zones walked or swam under the land, where nobody could see or reach them. They keep to the ground now, alone and on servers, and saved worlds are repaired when the zone loads.
+- Six creatures of Velious, Luclin and Planes of Power that were listed under the ground, and two routes that led there, are corrected. See [under the ground](docs/reference/zone-populations.md#under-the-ground).
+
+## Unreleased — Dark City of Mist and Temple of Cazic-Thule
+
+- The City of Mist is always dark and gloomy, with thick mist that hides the far end of its streets. Torches, lightstones and eyes that see in the dark help. It still rains there, but no great storm comes.
+- The sky over the Temple of Cazic-Thule is always dark, and so is the pool over the orb of the Avatar of Fear, which shone bright teal by day.
 
 ## Unreleased — Trees are solid everywhere
 

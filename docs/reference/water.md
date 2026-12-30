@@ -37,6 +37,13 @@ Large waters have [waves](waves.md).
 - It is only a picture, made by each player's own game. Nothing is sent.
 - `CAMP_CHECK_FEEL_ONLY=falls` with `--self-test --zone` checks a zone and, with a display, takes pictures (`CAMP_CHECK_VIEWS=near,upper` picks views in `chardok`). `CAMP_CHECK_FALLS_CLIP=60` with `--fixed-fps 15` also saves that many frames. `CAMP_CHECK_ONLINE_ONLY=falls` checks falls and [banners](texture-looks.md#sheets-back-to-back) on a server, and needs the real `chardok`.
 
+## Beds
+
+- EverQuest painted the floor and sides of many pools with the picture of the water itself: solid water (`d_w1`) under see-through water (`t50_w1`). Drawn as water, such a floor showed the emptiness behind it, and ankle-deep pools looked like holes.
+- `PoolBeds.cs` gives all solid water under a see-through sheet, down to 7 m, a bed of stone while the zone loads: the zone's own rock under water (`watrock1`), or else the painting it has. Floors that go on from there below the surface belong to it. Solid water without a sheet over it stays water, and so does a pool under the floor of another.
+- That stone was painted green, and the water tints it again by its depth. `Plain` takes most of the painted color out, so shallow water is clear and deep water still green.
+- Seen in the Hole. The files of Neriak's third gate, Paineel and the Temple of Cazic-Thule have such beds too. Not every zone was searched.
+
 ## Zones and gaps
 
 - The volumes come from `<zone>_regions.json`, in whichever folder the zone was extracted to (`EqAssetsIndex.RegionsFile`). Until 2026-12-27 only `world` was searched, so the 74 zones from the second installation had no water, lava or zone lines.

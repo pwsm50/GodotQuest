@@ -171,6 +171,7 @@ public partial class GameplaySession : Node
             {
                 Ground = (x, z) => _world.OpenGround(x, z),
                 Steep = _world.ClosestSlope,
+                GroundOver = _world.GroundOver,
                 Way = (from, to, fish) => ZonePaths.IsOff ? null : _world.Paths?.Patrol(from, to, fish),
                 OutOfTrunk = at => _world.OutOfTrunk(new Vector3(at.X, at.Y, at.Z)) is var beside ? new(beside.X, beside.Y, beside.Z) : at,
             },
