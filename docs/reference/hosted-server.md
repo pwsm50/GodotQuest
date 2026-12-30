@@ -21,6 +21,8 @@ A rented machine at Amazon (AWS) runs the server day and night, so nobody has to
 | `server.sh servers` | All servers with state, address and cost, and the kept backups of removed ones |
 | `server.sh create beta "Beta"`, `server.sh remove beta beta` | Makes or removes a server |
 
+Players download the setup file from [an address of its own](setup-download.md).
+
 `EQ_SERVER=beta` before a command picks another server than `main`, the first one.
 
 **The first server is updated only when its host asks for it**, with the panel's button that also makes the players' setup file, because a game cannot join a server with another `Wire.Protocol`. `deploy`, `login-update`, `stop` and `resize` refuse on `main` without `EQ_RELEASE="the host asked for it"`. Changes go to `main` on GitHub as always and reach the players with the next release. To try one on a real server, make a trial one with `create` and remove it afterward.
