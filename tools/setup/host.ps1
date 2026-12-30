@@ -17,7 +17,7 @@ param(
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $PSScriptRoot
 $installed = -not $Program
-if ($installed) { $Program = Join-Path $here "EverQuest.console.exe" }
+if ($installed) { $Program = Join-Path $here "CampCheck.console.exe" }
 if (-not $Version -and (Test-Path -LiteralPath (Join-Path $here "version.txt"))) { $Version = (Get-Content -LiteralPath (Join-Path $here "version.txt") -Raw).Trim() }
 $before = @("--headless")
 if ($Project) { $before += @("--path", $Project) }
@@ -25,6 +25,8 @@ $standard = Join-Path $env:APPDATA "Godot\app_userdata\Camp Check\server"
 if (-not $Data) { $Data = $standard }
 $settings = Join-Path $Data "server.json"
 $notes = Join-Path $Data "host.json"
+# What the firewall rule and the autostart were called until the game was named CampCheck.
+$oldName = "EverQuest server"
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 New-Item -ItemType Directory -Force -Path $Data | Out-Null
 
@@ -92,12 +94,12 @@ function Get-Zones {
 
 # The two things that need an administrator, in one question from Windows.
 function Set-Windows([bool]$lid) {
-    $rule = "EverQuest server"
+    $rule = "CampCheck server"
     $target = $Program
     # The console program starts the other one, which is the one that listens.
     if ($target -match '[._]console\.exe$') { $target = $target -replace '[._]console\.exe$', '.exe' }
     $path = $target.Replace("'", "''")
-    $command = "Get-NetFirewallRule -DisplayName '$rule' -ErrorAction SilentlyContinue | Remove-NetFirewallRule; "
+    $command = "Get-NetFirewallRule -DisplayName '$rule', '$oldName' -ErrorAction SilentlyContinue | Remove-NetFirewallRule; "
     # Whoever once pressed Cancel when Windows asked has a rule that blocks, and that one would win.
     $command += "Get-NetFirewallApplicationFilter -Program '$path' -ErrorAction SilentlyContinue | Get-NetFirewallRule | Remove-NetFirewallRule; "
     $command += "New-NetFirewallRule -DisplayName '$rule' -Direction Inbound -Action Allow -Protocol UDP -Profile Any -Program '$path' | Out-Null; "
@@ -110,7 +112,8 @@ function Set-Windows([bool]$lid) {
 }
 
 function Set-Autostart([bool]$on) {
-    $link = Join-Path ([Environment]::GetFolderPath("Startup")) "EverQuest server.lnk"
+    $link = Join-Path ([Environment]::GetFolderPath("Startup")) "CampCheck server.lnk"
+    Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath("Startup")) "$oldName.lnk") -Force -ErrorAction SilentlyContinue
     if (-not $on) { Remove-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue; return }
     $shell = New-Object -ComObject WScript.Shell
     $shortcut = $shell.CreateShortcut($link)
@@ -124,7 +127,7 @@ function Set-Autostart([bool]$on) {
 function Invoke-Setup {
     Step "Setting up your server. Four questions, then it works by itself."
     $server = Load $settings
-    $old = if ($server.Name) { $server.Name } else { "EverQuest" }
+    $old = if ($server.Name) { $server.Name } else { "CampCheck" }
     $name = Read-Host "1. Name of the server [$old]"
     Put $server "Name" $(if ($name.Trim()) { $name.Trim() } else { $old })
     $outside = Yes "2. Will anybody play from outside your home?"
@@ -153,6 +156,11 @@ function Invoke-Setup {
 $state = Load $notes
 if ($Setup -or (-not $state.Done -and -not $Auto)) { Invoke-Setup }
 elseif ($Version -and $state.ZonesFor -and $state.ZonesFor -ne $Version -and (Get-Prepared)) { Prepare-Zones }
+# A server set up under the old name: the program's file has another name now, so the firewall has to let it in again.
+if ($state.Done -and -not $Setup -and -not $NoStart) {
+    if (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath("Startup")) "$oldName.lnk")) { Set-Autostart $true }
+    if (-not $Auto -and (Get-NetFirewallRule -DisplayName $oldName -ErrorAction SilentlyContinue)) { Set-Windows $false }
+}
 if ($NoStart) { exit 0 }
 
 while ($true) {

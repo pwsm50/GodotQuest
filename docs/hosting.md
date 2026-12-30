@@ -13,7 +13,7 @@ This guide is for somebody who has never done this. It has four parts: [set up t
 One file to install and one to double-click. 🔸
 
 1. Run the setup file on the server computer, the same one that players get.
-2. In the Start menu, choose **EverQuest Fan Game → Host a server**.
+2. In the Start menu, choose **CampCheck → Host a server**.
 3. Answer four questions: the server's name, whether anybody plays from outside your home, whether the server starts when you sign in, and whether it keeps running with the lid closed.
 4. Allow it when Windows asks for permission. That is for the firewall and the lid.
 5. If the computer has none of the game's files yet, a window asks for a folder. Choose an EverQuest installation, prepared files, or a `world` folder (below).
@@ -70,7 +70,7 @@ Do this on the computer that has the project.
 
 1. Double-click `package.cmd`. The first time it downloads two free tools, about 1.2 GB. 🔸
 2. It takes the place of the [login server](reference/login-server.md) from `eq-files/login.json` and stops without that file. Players only get to servers that this login lists.
-3. A folder opens with `EverQuest-Setup-<date>.exe`. Hand it out yourself. Anybody who has it can make an account.
+3. A folder opens with `CampCheck-Setup-<date>.exe`. Hand it out yourself. Anybody who has it can make an account.
 
 [Packaging](reference/packaging.md) explains what is in it.
 
@@ -179,7 +179,7 @@ Look at what the game says:
 1. Is the server window open on the server computer, without an error at its end?
 2. Is the laptop awake and on the network? Its address at home can change after a restart. Check with `ipconfig`.
 3. Can a game on the server computer itself, or on another one at home, connect? If yes, the server is fine and the network between is not.
-4. **At home:** Windows may be blocking it. Open **Windows Security → Firewall & network protection → Allow an app through firewall**, and look for EverQuest (or Godot, when it runs from the project). **Private** must be ticked. The home network must also be set to **Private network** in **Settings → Network & internet**. The game uses UDP port 27960.
+4. **At home:** Windows may be blocking it. Open **Windows Security → Firewall & network protection → Allow an app through firewall**, and look for CampCheck (or Godot, when it runs from the project). **Private** must be ticked. The home network must also be set to **Private network** in **Settings → Network & internet**. The game uses UDP port 27960.
 5. **Away from home:** type `internet on` again and read what the server says. Compare the address it names with what the DuckDNS name points to. Try from a phone's hotspot, not from the home network.
 
 If the connection works but **creatures are not shared**, the server has no files for that zone. Its window names the zone. Type `setup` and choose a folder that has it.

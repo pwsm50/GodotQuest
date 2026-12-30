@@ -13,7 +13,7 @@ internal sealed partial class OnlinePage : Control
 {
     private enum View { LogIn, List, Other }
 
-    private const int W = 980, Tallest = 970, FieldsAt = 482;
+    private const int W = 980, Tallest = 1010, FieldsAt = 482;
     /// <summary>How large the window is on a screen of 1440 lines.</summary>
     private const float Small = .74f;
     private int H = Tallest;
@@ -44,6 +44,7 @@ internal sealed partial class OnlinePage : Control
     /// <summary>The common login.</summary>
     private const string Common = "*";
     private readonly Button _login, _create, _back, _out;
+    private readonly LinkButton _measures;
     private readonly Label _title;
     private readonly bool _common = LoginPlace.Read() != null || !ProjectCopy.Is;
     private static LoginSession? Session => LoginSession.Current;
@@ -71,7 +72,15 @@ internal sealed partial class OnlinePage : Control
         _notice = TitleArt.Warn(this);
         var box = _box = Box(this, 0, 0, W, H, "101219", "433a2c", 16);
         _title = Txt(box, "Choose a Server", 60, 36, 500, 72, 48, Gold, true);
-        Btn(box, "Anti-Cheat Measures", W - 400, 40, 340, 60, ShowMeasures, size: 25).Name = "AntiCheat";
+        // There to be found, but quieter than the buttons.
+        _measures = At(box, new LinkButton { Name = "AntiCheat", Text = "Anti-Cheat Measures", FocusMode = FocusModeEnum.None, Underline = LinkButton.UnderlineMode.Always }, 0, 0, 0, 0);
+        _measures.AddThemeFontSizeOverride("font_size", 23);
+        _measures.AddThemeColorOverride("font_color", new Color(TitleLook.Skin.Tones.Section));
+        _measures.AddThemeColorOverride("font_hover_color", new Color(TitleLook.Skin.Tones.Title));
+        _measures.AddThemeColorOverride("font_pressed_color", new Color(TitleLook.Skin.Tones.Title));
+        _measures.Pressed += ShowMeasures;
+        _measures.MinimumSizeChanged += PlaceMeasures;
+        Ready += PlaceMeasures;
         Rule(box, 60, 116, W - 120);
 
         _current = current;
@@ -102,7 +111,7 @@ internal sealed partial class OnlinePage : Control
         _create = Btn(box, "Create Account", 410, H - 116, 300, 72, () => Submit(true), size: 25);
         _out = Btn(box, "Log Out", 60, H - 116, 300, 72, LogOutOfAll, size: 25);
         _out.Name = "LogOutOfAll";
-        _back = Btn(box, "Back", W - 250, H - 116, 190, 72, GoBack, size: 25);
+        _back = Btn(box, "Back", W - 250, 40, 190, 60, GoBack, size: 25);
         _play = Btn(box, "Play", 60, H - 116, 330, 72, () => Enter(_chosen), true, 28);
         _play.Name = "Play";
         _line = At(box, new ColorRect { Color = new Color("2a251f"), MouseFilter = MouseFilterEnum.Ignore }, 60, 0, W - 120, 2);
@@ -111,7 +120,7 @@ internal sealed partial class OnlinePage : Control
         _elsewhere = Btn(box, "Another Server", 345, 0, 270, 56, () => { if (!ProjectCopy.Is) return; Report(""); Turn(View.Other); Choose(""); AskServers(); }, size: 22);
         _elsewhere.Name = "AnotherServer";
         _front = front;
-        StoneLook.Wear(_box);
+        TitleLook.Wear(_box);
         Resized += Arrange;
         if (_common)
         {
@@ -183,32 +192,37 @@ internal sealed partial class OnlinePage : Control
         _remember.Position = new Vector2(320, fields);
         if (_view == View.LogIn) fields += 48;
         // Without a common login the page keeps its size, whatever is asked.
-        int height = !_common ? Tallest : small ? fields + 290 : fields + 212, buttons = small ? height - 212 : height - 116;
+        int height = !_common ? Tallest : fields + 276, buttons = height - 198;
         _status.Position = new Vector2(60, buttons - 86);
-        foreach (var button in new[] { _login, _create, _out, _play }) button.Position = new Vector2(button.Position.X, buttons);
         _play.Visible = list;
         _out.Visible = list;
-        _out.Position = new Vector2(410, buttons);
         _login.Visible = _view == View.LogIn || _view == View.Other;
         _create.Visible = _login.Visible;
-        _line.Visible = small;
         _here.Visible = _elsewhere.Visible = small && SideDoors && ProjectCopy.Is;
         _line.Position = new Vector2(60, height - 110);
         foreach (var button in new[] { _here, _elsewhere }) button.Position = new Vector2(button.Position.X, height - 82);
         _back.Text = _front && small ? "Quit" : "Back";
-        (_back.Position, _back.Size) = small ? (new Vector2(W - 250, height - 82), new Vector2(190, 56)) : (new Vector2(W - 250, buttons), new Vector2(190, 72));
-        if (H != height || _corners == null)
+        // The two buttons that are there stand in the middle.
+        foreach (var (first, second) in new[] { (_login, _create), (_play, _out) })
+        {
+            first.Position = new Vector2((W - first.Size.X - 20 - second.Size.X) / 2, buttons);
+            second.Position = new Vector2(first.Position.X + first.Size.X + 20, buttons);
+        }
+        if (H != height || _box.Size.Y != height)
         {
             H = height;
             _box.Size = new Vector2(W, H);
-            _corners?.QueueFree();
-            _corners = At(_box, new Control { MouseFilter = MouseFilterEnum.Ignore }, 0, 0, W, H);
-            if (Skin.Current != null) Corners(_corners, W, H);
         }
+        PlaceMeasures();
         Arrange();
     }
 
-    private Control? _corners;
+    /// <summary>In the corner at the bottom right. How wide the text is, is only known once the page is shown.</summary>
+    private void PlaceMeasures()
+    {
+        _measures.Size = _measures.GetCombinedMinimumSize();
+        _measures.Position = new Vector2(W - 60 - _measures.Size.X, H - 54 - _measures.Size.Y / 2);
+    }
 
     private void GoBack()
     {
@@ -250,7 +264,7 @@ internal sealed partial class OnlinePage : Control
             Entry(name, about, where.Equals(_chosen, StringComparison.OrdinalIgnoreCase), () => Choose(where), list ? () => Enter(where) : null);
         }
         if (!list) Entry(_common ? "New Address" : "Another Server", "", _chosen == "", () => Choose(""));
-        StoneLook.Wear(_rows);
+        TitleLook.Wear(_rows);
         _play.Disabled = _login.Disabled || Listed(_chosen) == null;
     }
 

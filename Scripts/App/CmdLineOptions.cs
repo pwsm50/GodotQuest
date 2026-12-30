@@ -108,7 +108,7 @@ public sealed class CmdLineOptions
     }
 
     public static string Usage => """
-EverQuest - Godot runtime options (put these after '--' on the Godot command line)
+CampCheck - Godot runtime options (put these after '--' on the Godot command line)
 
 Main.tscn starts at the classic main menu / character creation screen, then loads the chosen race/class
 guild hall. In game: W/S move, A/D turn, Ctrl+A/D strafe, Space jump, Shift walk, hold left+right mouse

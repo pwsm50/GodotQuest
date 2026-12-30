@@ -1,5 +1,5 @@
 [Unit]
-Description=EverQuest login, one for all servers
+Description=CampCheck login, one for all servers
 After=network-online.target nftables.service eq-login.socket
 Wants=network-online.target
 Requires=eq-login.socket

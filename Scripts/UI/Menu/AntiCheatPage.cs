@@ -57,7 +57,6 @@ internal sealed partial class AntiCheatPage : Control
         AddChild(dim);
         dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var box = Box(this, 0, 0, W, H, "101219", "433a2c", 16);
-        if (Skin.Current != null) Corners(box, W, H);
         Txt(box, "Anti-Cheat Measures", 60, 36, 900, 72, 48, Gold, true);
         Rule(box, 60, 116, W - 120);
         Txt(box, ProjectCopy.Is ? "This applies when you play on a server. Your private world sends nothing to anybody." : "This applies when you play on a server.", 60, 128, W - 120, 40, 21, "d8d0c0");
@@ -80,7 +79,7 @@ internal sealed partial class AntiCheatPage : Control
             list.AddChild(new Control { CustomMinimumSize = new Vector2(0, 10) });
         }
         Btn(box, "Done", W - 250, H - 106, 190, 68, () => Closed?.Invoke(), true, 26).Name = "Done";
-        StoneLook.Wear(box);
+        TitleLook.Wear(box);
         void Arrange()
         {
             box.Scale = Vector2.One * Math.Min(.85f * TitleArt.Scale(Size), Math.Min((Size.X - 40) / W, (Size.Y - 40) / H));

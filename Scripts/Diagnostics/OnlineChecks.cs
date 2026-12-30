@@ -152,7 +152,7 @@ internal static class OnlineChecks
             await Wait(pictures ? 4 : 0);
             app.OpenLogin();
             await Picture("1-login", .5);
-            (app.LoginPage!.FindChild("AntiCheat", true, false) as Button)!.EmitSignal(BaseButton.SignalName.Pressed);
+            (app.LoginPage!.FindChild("AntiCheat", true, false) as BaseButton)!.EmitSignal(BaseButton.SignalName.Pressed);
             await Wait(.2);
             await Picture("1a-measures", .5);
             var measures = app.LoginPage.GetNode<AntiCheatPage>("AntiCheatPage");

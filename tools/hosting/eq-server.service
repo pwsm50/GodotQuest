@@ -1,5 +1,5 @@
 [Unit]
-Description=EverQuest server
+Description=CampCheck server
 After=network-online.target nftables.service eq-server.socket
 Wants=network-online.target
 Requires=eq-server.socket

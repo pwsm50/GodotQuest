@@ -1,8 +1,12 @@
-# EverQuest changelog
+# CampCheck changelog
+
+## Unreleased — The game is called CampCheck
+
+- The name in the game, the window, the setup file, its shortcuts and the control panel is **CampCheck**. EverQuest is only named where the real game is meant. Characters, settings and an installed copy stay where they are.
 
 ## Unreleased — A title screen like EverQuest's
 
-- The login and the list of servers stand on EverQuest's own login painting, in windows of grey stone. Without the painting there are mountains and firs at night. The sword on the violet disc is gone.
+- The login and the list of servers stand on EverQuest's own login painting, in windows that always look like the theme Clean Slate. **Back** is at the top, the anti-cheat measures are a link at the bottom. Without the painting there are mountains and firs at night. The sword on the violet disc is gone, from the Escape menu too.
 - Below the name it says that this is a fan-made remake. Red lines at the bottom say that Daybreak Games neither made nor endorses it, and that no money or offers are accepted.
 - The windows before the world are smaller, character select too.
 - **This Computer** and **Another Server** are only there for development, with `play.cmd -Private`. The game that players install has neither.

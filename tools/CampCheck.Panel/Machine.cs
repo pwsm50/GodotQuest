@@ -196,7 +196,7 @@ internal sealed class Hosted(HostedFleet fleet, string server, AmazonEC2Client _
 /// <summary>For checks: servers on this computer, and an Amazon that is made up. EQ_PANEL_LOCAL names a script that takes the verb, the data and the server, and a folder for uploads after a "|".</summary>
 internal sealed class NearbyFleet(string script, string uploads) : Fleet
 {
-    private readonly List<JsonObject> _servers = [Entry(First, "EverQuest", "on"), Entry("beta", "Beta", "off")];
+    private readonly List<JsonObject> _servers = [Entry(First, "CampCheck", "on"), Entry("beta", "Beta", "off")];
     private readonly List<JsonObject> _removed = [];
 
     private static JsonObject Entry(string id, string name, string state) => new() { ["id"] = id, ["name"] = name, ["state"] = state, ["type"] = "t3.small", ["address"] = "10.0.0." + (id == First ? 1 : 1 + id.Length), ["monthlyOn"] = 20.8, ["monthlyOff"] = 5.6 };

@@ -127,8 +127,8 @@ internal static class TitleArt
     {
         var box = Skin.Alone(new Control { MouseFilter = Control.MouseFilterEnum.Ignore });
         At(parent, box, 0, 0, NameWide, NameHigh);
-        var name = Txt(box, "EverQuest", 0, 0, NameWide, 180, 150, White, true, Center);
-        // The tail of the Q hangs below the line.
+        var name = Txt(box, "CampCheck", 0, 0, NameWide, 180, 150, White, true, Center);
+        // The tails of letters hang below the line.
         name.ClipText = false;
         name.AddThemeFontOverride("font", Skin.Of(UiTheme.Felwithe).Typeface(true, true, 5));
         name.AddThemeColorOverride("font_color", Colors.White);

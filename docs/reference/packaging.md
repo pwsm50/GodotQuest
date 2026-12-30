@@ -1,6 +1,6 @@
 # The setup file and the first launch
 
-`package.cmd` makes `dist/EverQuest-Setup-<date>.exe`: the game, the server and the tools that read EverQuest's files. It needs no .NET, Godot or Git on the other computer, installs for one Windows user, and has none of EverQuest's files. [Host a server](../hosting.md) has the steps for hosts and players.
+`package.cmd` makes `dist/CampCheck-Setup-<date>.exe`: the game, the server and the tools that read EverQuest's files. It needs no .NET, Godot or Git on the other computer, installs for one Windows user, and has none of EverQuest's files. [Host a server](../hosting.md) has the steps for hosts and players.
 
 ## Making it
 

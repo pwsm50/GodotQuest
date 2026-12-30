@@ -32,7 +32,7 @@ public sealed partial class LoadingScreen : CanvasLayer
         HasArt = TitleArt.Paint(_root);
 
         _card = Card(CardHeight);
-        _title = Txt(_card, "EverQuest", 60, 16, CardWidth - 120, 102, 78, Gold, true, Center, space: 6);
+        _title = Txt(_card, "CampCheck", 60, 16, CardWidth - 120, 102, 78, Gold, true, Center, space: 6);
         _subtitle = Txt(_card, subtitle.ToUpperInvariant(), 60, 116, CardWidth - 120, 42, 25, "d3ac5c", align: Center, bold: true, space: 5);
         Box(_card, 86, 206, CardWidth - 172, 32, "080b10", "4a3d28", 8);
         _progress = At(_card, UiKit.Progress(GaugeKind.Progress, 24), 90, 210, CardWidth - 180, 24);

@@ -51,7 +51,7 @@ internal sealed partial class ThemeSample : TextureButton
         }
         if (_skin == null) DrawStyleBox(Folio.Style("101219", "77603a", 14), frame);
         else DrawFrame(rid, frame);
-        string name = _skin?.Name ?? "EverQuest";
+        string name = _skin?.Name ?? "CampCheck";
         var (title, text) = (_skin?.Typeface(true, true, 0) ?? Folio.Typeface(true, true, 0), _skin?.Typeface(false, false, 0) ?? Folio.Typeface(false, false, 0));
         var ink = _skin?.Tones;
         Vector2 at = frame.Position + new Vector2(28, 38);

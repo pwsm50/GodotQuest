@@ -1675,7 +1675,7 @@ public partial class GameplaySession : Node
     private string BuildDiagnosticsReport()
     {
         var sb = new StringBuilder();
-        sb.AppendLine("EVERQUEST DIAGNOSTICS + TELEMETRY REPORT");
+        sb.AppendLine("CAMPCHECK DIAGNOSTICS + TELEMETRY REPORT");
         sb.AppendLine($"Generated (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}");
         sb.AppendLine();
         sb.AppendLine("=== ANIMATION ===");

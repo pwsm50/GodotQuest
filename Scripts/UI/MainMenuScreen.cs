@@ -102,7 +102,7 @@ public partial class MainMenuScreen : CanvasLayer
         _settings = Btn(page, "World Settings", 570, 172, 210, 60, () => ExpansionsRequested?.Invoke(), size: 24);
         _settings.Name = "Expansions";
         Btn(page, "Game Files", 345, 172, 210, 60, () => FilesRequested?.Invoke(), size: 24).Name = "GameFiles";
-        StoneLook.Wear(page);
+        TitleLook.Wear(page);
         CenterWelcome();
         return screen;
     }

@@ -141,20 +141,6 @@ internal static class CourtTheme
         }
     }
 
-    public static TextureRect Seal() => Art(500,160, """
-        <circle cx="250" cy="80" r="80" fill="url(#glow)"/>
-        <g stroke="url(#gold)" fill="none" stroke-width="2">
-        <circle cx="250" cy="80" r="59"/><circle cx="250" cy="80" r="53" stroke-width="1"/>
-        <path d="M4 113H140Q180 113 184 72L203 97L188 92Q170 118 130 120L174 120L203 108
-                 M496 113H360Q320 113 316 72L297 97L312 92Q330 118 370 120L326 120L297 108"/>
-        <path d="M183 81L205 51L217 39L211 23L250 5L289 23L283 39L295 51L317 81L292 111L250 151L208 111Z"/>
-        </g>
-        <path fill="url(#gold)" d="M246 12L250 2L254 12L253 42L276 38L288 51L255 47L250 57L245 47L212 51L224 38L247 42Z"/>
-        <path fill="#a465ff" stroke="#e8deff" stroke-width="2" d="M242 51L250 56L258 51L255 119L250 145L245 119Z"/>
-        <path fill="#f4eaff" d="M250 57L256 53L250 137Z"/>
-        <path stroke="#ffdf9f" fill="#6923ae" stroke-width="2" d="M250 32L259 43L250 55L241 43Z"/>
-        """);
-
     public static TextureRect Rule() => Art(540,24, """
         <path d="M0 12L247 11L258 6L270 12L282 6L293 11L540 12L293 13L282 18L270 12L258 18L247 13Z" fill="url(#gold)"/>
         <path d="M270 2L280 12L270 22L260 12Z" fill="#15101c" stroke="#c09a61"/><path d="M270 7L275 12L270 17L265 12Z" fill="#f2d297"/>

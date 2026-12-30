@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EverQuest server</title>
+<title>CampCheck server</title>
 <style>
   :root { color-scheme: dark; --back: #0b0d12; --card: #12141b; --line: #2b2620; --gold: #e6c47c; --edge: #c9a662; --text: #d8d0c0; --bright: #f2ece0; --dim: #a79e8f; --good: #b9d59a; --bad: #e8a27a; }
   * { box-sizing: border-box; }
@@ -77,7 +77,7 @@
 </head>
 <body>
 <nav>
-  <h1 id="name">EverQuest</h1>
+  <h1 id="name">CampCheck</h1>
   <select id="which" aria-label="Server" hidden></select>
   <div id="state">Connecting</div>
   <div id="tabs" style="display:contents"></div>
@@ -262,7 +262,7 @@ function serverPage() {
   };
   box.append(...line('Message to everybody', 'Tonight at 8 we go to Lower Guk', '', 'Send', t => t ? run('broadcast ' + t).then(s => { if (s !== null) say('Everybody who is online has read it.'); return s; }) : null, 400),
     ...line('Greeting', 'Nobody is greeted', p.greeting, 'Save', t => run('greeting ' + (t || 'off')), 400),
-    ...line('Name of the server', 'EverQuest', p.name, 'Save', t => t ? run('servername ' + t) : null, 40));
+    ...line('Name of the server', 'CampCheck', p.name, 'Save', t => t ? run('servername ' + t) : null, 40));
   return box;
 }
 
@@ -637,7 +637,7 @@ function serversPage() {
   const make = async from => {
     const a = await ask({ title: from ? `Bring back ${from.name || from.id}` : 'New server', go: from ? 'Bring it back' : 'Make the server',
       text: `${from ? 'It comes back with its last backup.' : 'A new, empty world with characters of its own.' + (now.login ? ' Players do not see it until you show it to them.' : '')} It takes some minutes${cost ? ` and costs about ${dollars(cost.on)} a month while it is on` : ''}.${left}`,
-      fields: [{ name: 'name', label: 'Name that players see', hint: 'EverQuest Beta', value: from ? from.name : '', most: 40, need: true }] });
+      fields: [{ name: 'name', label: 'Name that players see', hint: 'CampCheck Beta', value: from ? from.name : '', most: 40, need: true }] });
     if (!a) return;
     let id = short(a.name);
     if (id.length < 2) return say('The name needs at least two letters.', 'bad');

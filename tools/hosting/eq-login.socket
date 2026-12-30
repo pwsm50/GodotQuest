@@ -1,5 +1,5 @@
 [Unit]
-Description=Commands for the EverQuest login
+Description=Commands for the CampCheck login
 
 [Socket]
 ListenFIFO=/run/eq-login-console

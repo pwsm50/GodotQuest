@@ -208,7 +208,7 @@ public partial class Hud : CanvasLayer, ILook
         // Escape > Options > Controls and the zone/diagnostic details were removed on request.
         if (_benchmarkMode)
         {
-            box.AddChild(UiKit.Label("EVERQUEST  —  PHASE 0 BENCHMARK SCENE", 22, UiKit.Gold));
+            box.AddChild(UiKit.Label("CAMPCHECK  —  PHASE 0 BENCHMARK SCENE", 22, UiKit.Gold));
             box.AddChild(UiKit.Label("Fixed orbit camera  •  no input read during the run  •  report is written to benchmark.json", 18, UiKit.Text));
         }
         _infoDetails = UiKit.Label("", 16, UiKit.Muted, false);

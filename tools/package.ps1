@@ -67,9 +67,9 @@ if (-not $MakeNsis) {
 }
 
 Step "Building the game"
-& $Godot --headless --path $root --export-release Windows (Join-Path $stage "EverQuest.exe") | Where-Object { $_ -match "ERROR|error CS|warning CS" } | ForEach-Object { Write-Host $_ }
+& $Godot --headless --path $root --export-release Windows (Join-Path $stage "CampCheck.exe") | Where-Object { $_ -match "ERROR|error CS|warning CS" } | ForEach-Object { Write-Host $_ }
 Check "The export"
-foreach ($file in "EverQuest.exe", "EverQuest.console.exe", "EverQuest.pck", "data_CampCheckGodot_windows_x86_64/CampCheckGodot.dll") {
+foreach ($file in "CampCheck.exe", "CampCheck.console.exe", "CampCheck.pck", "data_CampCheckGodot_windows_x86_64/CampCheckGodot.dll") {
     if (-not (Test-Path -LiteralPath (Join-Path $stage $file))) { throw "The export made no $file. Run it again, or look at the messages above." }
 }
 
@@ -99,11 +99,11 @@ $foreign = Get-ChildItem -LiteralPath $stage -Recurse -File | Where-Object { $_.
 if ($foreign) { throw "These files do not belong in the setup: $($foreign.FullName -join ', ')" }
 
 Step "Making the setup file"
-$setup = Join-Path $Output "EverQuest-Setup-$day.exe"
+$setup = Join-Path $Output "CampCheck-Setup-$day.exe"
 & $MakeNsis -V2 "-DSOURCE=$stage" "-DOUTPUT=$setup" "-DVERSION=$day" (Join-Path $root "tools/setup/setup.nsi")
 Check "The setup file"
 if (-not $KeepFolder) { Remove-Item -LiteralPath $stage -Recurse -Force }
 # Older ones only fill the disk.
-Get-ChildItem -LiteralPath $Output -Filter "EverQuest-Setup-*.exe" | Where-Object { $_.FullName -ne $setup } | Remove-Item -Force
+Get-ChildItem -Path (Join-Path $Output "*") -Include "CampCheck-Setup-*.exe", "EverQuest-Setup-*.exe" | Where-Object { $_.FullName -ne $setup } | Remove-Item -Force
 Write-Host ""
 Write-Host ("Done: {0} ({1:0} MB)" -f $setup, ((Get-Item -LiteralPath $setup).Length / 1MB)) -ForegroundColor Green

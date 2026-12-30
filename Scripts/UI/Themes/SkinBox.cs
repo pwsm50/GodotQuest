@@ -13,7 +13,7 @@ internal sealed partial class SkinBox : StyleBox
     private readonly string _state;
     private readonly bool _button, _nested, _dim;
     private readonly Action? _changed;
-    /// <summary>This one whatever the player has chosen, see <see cref="StoneLook"/>.</summary>
+    /// <summary>This one whatever the player has chosen, see <see cref="TitleLook"/>.</summary>
     private readonly Skin? _always;
 
     public SkinBox() : this(new StyleBoxFlat(), "", false, false, false) { }

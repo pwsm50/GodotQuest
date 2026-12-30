@@ -1,4 +1,4 @@
-# EverQuest — Godot Port (Classic Gameplay Slice)
+# CampCheck — EverQuest Godot Port (Classic Gameplay Slice)
 
 **Looking for work to pick up?** See the [to-do list](TODO.md) for known gaps and the working rules for AI assistants. The [roadmap](docs/roadmap.md) compares the whole game with EverQuest and proposes an order of work.
 
