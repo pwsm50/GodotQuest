@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — The Desert of Ro
+
+- North Ro, the Oasis of Marr and South Ro are one zone, The Desert of Ro. Ships, travel spells, quests and zone lines lead there. See [joined zones](docs/reference/joined-zones.md).
+- No unseen walls are left at the old zone lines of any joined zone, and their waters are the game's own.
+- Slopes far away in large zones no longer have dark triangles. The test for "under a roof" was too coarse there.
+- Trees in Kunark and Velious stand on the ground again: the program that repairs them could not be built since the joined zones came. Affected zones are prepared once more on the next visit.
+
 ## Unreleased — The Sleeper awakens
 
 - When the last of the four warders dies, the Sleeper always wakes. The sphere breaks, Kerafyrm kills his way out of the tomb and goes on to Skyshrine, which stays empty for a day. In the open world this happens once, and the warders never come back.
@@ -12,9 +19,9 @@
 - A black breastplate with cracks of light in every color, one for each server. Used while worn, it turns the wearer prismatic for 20 minutes: a film of color over the whole body, sunshine through ice crystals in the air, footprints of frost, and Kerafyrm's shadow in place of their own. Everybody nearby sees it.
 - It can be traded and sold to other players. No merchant takes it. See [its page](docs/reference/sleepers-breastplate.md).
 
-## Unreleased — Five more joined zones to try out
+## Unreleased — Four more joined zones to try out
 
-- The Desert of Ro (North Ro, Oasis, South Ro), The Cabilis Reach (Field of Bone, Warsliks Woods, Emerald Jungle, Swamp of No Hope), The Burning Dreadlands (Burning Woods, Dreadlands), The Overthere Frontier (Frontier Mountains, The Overthere) and The Wilds of Faydwer (Greater Faydark, Butcherblock, Lesser Faydark, Steamfont) can be walked through without zone lines.
+- The Cabilis Reach (Field of Bone, Warsliks Woods, Emerald Jungle, Swamp of No Hope), The Burning Dreadlands (Burning Woods, Dreadlands), The Overthere Frontier (Frontier Mountains, The Overthere) and The Wilds of Faydwer (Greater Faydark, Butcherblock, Lesser Faydark, Steamfont) can be walked through without zone lines.
 - They are on trial: only debug mode's list of zones leads to them, and the old zones stay as they are. No ships sail to them yet.
 - Each old zone in a joined one keeps its own light, fog, sky and weather, which change softly at the border. Only Greater and Lesser Faydark are dark in The Wilds of Faydwer. See [joined zones](docs/reference/joined-zones.md).
 
