@@ -31,6 +31,8 @@ internal sealed class WorldSave
     public long SleptMs { get; set; }
     /// <summary>When this was noted. While nobody is there, creatures get over their wounds and the dead come back on time.</summary>
     public long SavedMs { get; set; }
+    /// <summary>How many seconds the arrivals that a death calls, such as the Keeper of Souls, cannot be called again, by creature type.</summary>
+    public Dictionary<int, float>? Locks { get; set; }
     /// <summary>On a server: corpses that anybody may loot.</summary>
     public List<Game.Items.Remains>? Free { get; set; }
     /// <summary>What players put on the ground.</summary>
@@ -198,7 +200,7 @@ public partial class GameplaySession
     internal WorldSave CaptureWorld(string characterId)
     {
         var save = new WorldSave { Zone = _world.Place, CharacterId = characterId, SavedMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-            PopulationRevision = _world.ZoneCode == "gfaydark" ? 1 : Content.Population != null ? ZonePopulation.Revision : 0, Shops = Shops.Save(), Dropped = CaptureDropped(), EggReadyMs = _fight?.ReadyMs ?? 0, Dragons = DragonsLeft(),
+            PopulationRevision = _world.ZoneCode == "gfaydark" ? 1 : Content.Population != null ? ZonePopulation.Revision : 0, Shops = Shops.Save(), Dropped = CaptureDropped(), EggReadyMs = _fight?.ReadyMs ?? 0, Dragons = DragonsLeft(), Locks = Content.SaveLocks(),
             Fallen = _world.Copy != null && Fallen.Count > 0 ? [.. Fallen] : null, Passed = _world.Copy != null && _passed.Count > 0 ? [.. _passed] : null, Helpers = CaptureHelpers(), KeptUntilMs = _world.Copy != null ? _keptUntil : 0 };
         foreach (var npc in Content.Npcs)
         {
@@ -248,6 +250,7 @@ public partial class GameplaySession
         // The dead come back on time although nobody is there, in single player as on a server.
         long left = save.SleptMs > 0 ? save.SleptMs : save.SavedMs;
         float slept = left > 0 ? MathF.Max(0f, (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - left) / 1000f) : 0f;
+        Content.RestoreLocks(save.Locks, slept);
         float rested = save.SavedMs > 0 ? Math.Clamp((DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - save.SavedMs) / 1000f / CombatEngine.EffectTickSeconds * CombatEngine.RestPercent / 100f, 0f, 1f) : 0f;
         foreach (var (id,state) in save.Actors)
         {

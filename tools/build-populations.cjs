@@ -135,8 +135,10 @@ for (const zone of [...research.classic, ...research.later].filter(wanted)) {
     for (let grew = true; grew;) {
         grew = false;
         for (const e of [...pending]) {
-            const on = e.cycle || e.say ? [] : Object.keys(types).filter(id => e.on === Number(id) || types[id].n === e.on).map(Number);
-            if (e.say ? !types[e.say] : !e.cycle && !on.length) continue;
+            // Several causes are written as a list. The rule then waits until all of them are known.
+            const causes = [e.on].flat(), isCause = (id, on) => on === Number(id) || types[id].n === on;
+            const on = e.cycle || e.say ? [] : Object.keys(types).filter(id => causes.some(c => isCause(id, c))).map(Number);
+            if (e.say ? !types[e.say] : !e.cycle && !causes.every(c => on.some(id => isCause(id, c)))) continue;
             pending.splice(pending.indexOf(e), 1);
             const spawn = [e.spawn ?? [], e.a ?? [], e.b ?? []].flat();
             for (const id of spawn) if (!addType(String(id))) throw Error(`${zone}: event creature ${id} is unknown`);

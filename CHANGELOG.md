@@ -8,6 +8,12 @@
 - The buttons of the character sheet stand in a footer as wide as the window.
 - Servers and games have to be updated together.
 
+## Unreleased — The Keeper of Souls comes sooner
+
+- The first creature killed on the Keeper of Souls' island in the Plane of Sky now brings him exactly 20 minutes later. Before, a tamer had to die, and he took 48 to 80 minutes. The time also passes while nobody is there.
+- In a private copy he and Bazzt Zzzt no longer leave when nobody fights them.
+- Leaving the plane no longer lets you call the Keeper again before the 4 hours are over.
+
 ## Unreleased — Later guards are guards
 
 - Thirteen guards who come to older zones with Kunark, Velious or Luclin were treated as ordinary creatures. They now behave like all others: they protect their post, bards' area songs pass over them while they are at peace, and the bestiary lists them as guards. They are six guards in the Commonlands, three in the Qeynos Hills, Shilster in North Karana, Gregor in West Karana, Trooper Vaurk in the Lake of Ill Omen and Clockwork VIIX in Ak'Anon. See [guards](docs/reference/guards.md#guards-who-came-later).
