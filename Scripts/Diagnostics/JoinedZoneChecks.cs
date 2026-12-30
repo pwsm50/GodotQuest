@@ -86,7 +86,7 @@ internal static class JoinedZoneChecks
         {
             var before = list.Npcs.Where(n => list.Scripted?.Points.Contains(n) != true).ToList();
             var now = whole.Npcs.Where(n => n.OldZone == faydark.Code && whole.Scripted?.Points.Contains(n) != true).ToList();
-            Check(now.Count > 100 && before.Count == now.Count && before.Zip(now).All(n => n.First.Name == n.Second.Name && n.First.EqX == n.Second.EqX && n.First.EqY == n.Second.EqY && n.First.EqZ == n.Second.EqZ && n.First.RoamPathId == n.Second.RoamPathId),
+            Check(now.Count > 100 && before.Count == now.Count && before.Zip(now).All(n => n.First.Name == n.Second.Name && n.First.EqX == n.Second.EqX && n.First.EqY == n.Second.EqY && n.First.EqZ == n.Second.EqZ && (n.First.RoamPathId == n.Second.RoamPathId || n.First.Id.EndsWith(ZonePopulation.OrcRunner))),
                 $"{before.Count} creatures of the own list of {ZoneExits.OldNameOf(faydark.Code)}, {now.Count} here");
             Check(now.All(n => n.RoamPathId == null || whole.RoamPaths.Any(r => r.Id == n.RoamPathId)), "and their routes");
             int bare = before.Zip(now).Count(n => LootTables.Find(faydark.Code, n.First) != LootTables.Find(code, n.Second) || MerchantStock.For(faydark.Code, n.First).Count != MerchantStock.For(code, n.Second).Count);
@@ -106,7 +106,7 @@ internal static class JoinedZoneChecks
         List<PathPointDef> Stops(ZonePopulation own, string route, ZonePart part)
         {
             var stops = own.Routes.Find(r => r.Id == route)!.Points;
-            var left = stops.Where(w => !zone.Cliffs || zone.At(w.EqWaypoint![0] + part.ShiftX, w.EqWaypoint[1] + part.ShiftY) == part).ToList();
+            var left = stops.Where(w => !zone.Cliffs || zone.At(w.EqWaypoint![0] + part.ShiftX, w.EqWaypoint[1] + part.ShiftY) == part || zone.Opening?.Has(w.EqWaypoint[0] + part.ShiftX, w.EqWaypoint[1] + part.ShiftY) == true).ToList();
             return left.Count > 0 ? left : stops;
         }
         bool Same(ZonePopulation own, string? route, string? twin, ZonePart part)
@@ -195,6 +195,188 @@ internal static class JoinedZoneChecks
         return (did, differs);
     }
 
+    // ------------------------------------------------------------------------------------------------ light and weather
+
+    /// <summary>
+    /// Each old zone keeps its own light and weather, and they change softly at the borders. CAMP_CHECK_JOINED_ONLY=light:faydwer,
+    /// with a display also pictures of each old zone.
+    /// </summary>
+    internal static async Task<bool> Light(GameplaySession game, WorldSession world, Func<string, double, Task>? capture)
+    {
+        var zone = JoinedZones.Find(world.ZoneCode)!;
+        int wrong = 0;
+        void Check(bool ok, string what) { if (!ok) wrong++; GD.Print($"JOINED {(ok ? "ok  " : "FAIL")} {what}"); }
+        var tree = world.WorldRoot.GetTree();
+        async Task Wait(double seconds) => await tree.ToSignal(tree.CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+        game.ActionBar.Hide(); game.Chat.Hide(); world.Hud.Hide();
+        var player = world.Player!;
+        player.InputEnabled = false;
+        player.SetDebugMovement(true, true);
+        var camera = new Camera3D { Fov = 65, Far = 2500 };
+        world.WorldRoot.AddChild(camera);
+        camera.MakeCurrent();
+        world.Sky.EyesForTest = Game.Characters.NightSight.None;
+        Weather.Force(zone.Code, Falling.Dry, 1);
+        foreach (double hour in (double[])[13, 0])
+        {
+            GameClock.SkipTo(hour);
+            foreach (var part in zone.Parts)
+            {
+                // By a creature near the middle of those that stand in the open.
+                var own = game.Content.Npcs.Where(n => n.IsAlive && world.OldZoneAt(new(n.WorldX, 0, n.WorldZ)) == part.Code && !game.IsWet(new(n.WorldX, n.WorldY, n.WorldZ))
+                    && ZoneSky.SharesForTest(zone.Code, new(n.WorldX, 0, n.WorldZ))[part.Code] == 1f && ZoneSky.Reach(new(n.WorldX, n.WorldY + 2, n.WorldZ)) > .9f).ToList();
+                if (own.Count == 0) { Check(false, "a place in " + part.Code); continue; }
+                var middle = new Vector2(own.Average(n => n.WorldX), own.Average(n => n.WorldZ));
+                var by = own.MinBy(n => new Vector2(n.WorldX - middle.X, n.WorldZ - middle.Y).Length())!;
+                var at = new Godot.Vector3(by.WorldX, by.WorldY + 2.5f, by.WorldZ);
+                player.TeleportTo(at + Godot.Vector3.Up * 40);
+                camera.LookAtFromPosition(at, at + new Godot.Vector3(20, 3, 12));
+                await Wait(.7);
+                var mood = ZoneMood.Of(part.Code);
+                var (look, alone) = (world.Sky.Look, SkyLook.Of(mood, GameClock.TimeOfDay, default));
+                Check(MathF.Abs(look.Light.G - alone.Light.G) < .01f && MathF.Abs(look.Fog.R - alone.Fog.R) < .01f && MathF.Abs(look.FogDensity - alone.FogDensity) < .0001f && MathF.Abs(look.Cover - alone.Cover) < .01f,
+                    $"{ZoneExits.OldNameOf(part.Code)} at {hour}: light {look.Light.G:0.00}, sun {look.ShineEnergy:0.00}, fog {look.FogDensity:0.0000}, as in the old zone ({alone.Light.G:0.00}, {alone.ShineEnergy:0.00}, {alone.FogDensity:0.0000})");
+                Check(world.Sky.CanopyForTest == (mood.Canopy != null), $"dark air at the treetops: {world.Sky.CanopyForTest}");
+                if (capture != null) await capture($"light-{zone.Code}-{part.Code}-{hour}", .5);
+            }
+        }
+        // Over each border, a step of 7 meters is a second of running.
+        foreach (var seam in zone.Seams.Where(s => s.To - s.From > 200))
+        {
+            float middle = Math.Clamp((Math.Max(seam.From, -12000) + Math.Min(seam.To, 14000)) / 2, Math.Max(seam.From, -12000), 14000), most = 0;
+            SkyLook? last = null;
+            Dictionary<string, float>? first = null, end = null;
+            for (float along = -260; along <= 260; along += 23)
+            {
+                var at = seam.AlongX ? new Godot.Vector3(-middle * .3048f, 0, (seam.At + along) * .3048f) : new Godot.Vector3(-(seam.At + along) * .3048f, 0, middle * .3048f);
+                var shares = ZoneSky.SharesForTest(zone.Code, at);
+                if (MathF.Abs(shares.Values.Sum() - 1) > .001f) Check(false, $"the shares at {at} make {shares.Values.Sum()}");
+                SkyLook? look = null;
+                float sum = 0;
+                foreach (var (code, share) in shares.Where(s => s.Value > 0)) { sum += share; var own = SkyLook.Of(ZoneMood.Of(code), 13, default); look = look?.Toward(own, share / sum) ?? own; }
+                if (last is { } l) most = MathF.Max(most, MathF.Abs(l.Light.G - look!.Value.Light.G));
+                last = look;
+                first ??= shares;
+                end = shares;
+            }
+            Check(most < .08f, $"over the border at {(seam.AlongX ? "X" : "Y")} {seam.At} the light changes by at most {most:0.000} in a second of running, from {string.Join("+", first!.Where(s => s.Value > 0).Select(s => s.Key))} to {string.Join("+", end!.Where(s => s.Value > 0).Select(s => s.Key))}");
+        }
+        if (zone.SeaFog is { } fog)
+        {
+            // On the island in the middle of it, by day and by night, and on the way there from the land.
+            Godot.Vector3 In(float x, float y) => new(-y * .3048f, 0, x * .3048f);
+            foreach (double hour in (double[])[13, 0])
+            {
+                GameClock.SkipTo(hour);
+                var over = In(2728, 3518) with { Y = 5 };
+                player.TeleportTo(over + Godot.Vector3.Up * 40);
+                camera.LookAtFromPosition(over, over + Godot.Vector3.Back * 20);
+                await Wait(.7);
+                Check(MathF.Abs(world.Sky.Look.FogDensity - fog.Density) < .0001f && world.Sky.Look.FogSky > .99f, $"fog over the sea at {hour}: {world.Sky.Look.FogDensity:0.0000}, it lets {MathF.Exp(-world.Sky.Look.FogDensity * 500):P2} through from 500 meters");
+            }
+            float step = 0, before = 0, inland = zone.Parts.Max(p => ZoneSky.AtSea(fog, In(p.ShiftX, p.ShiftY)));
+            for (float y = 2000; y < 3600; y += 23) { float now = ZoneSky.AtSea(fog, In(2728, y)); step = MathF.Max(step, now - before); before = now; }
+            Check(before == 1 && step < .1f && inland == 0, $"it closes in by at most {step:P0} in a second of running, and there is none on land");
+        }
+        // Weather: what is set by hand counts everywhere, and by itself it comes and goes together.
+        Weather.Force(zone.Code, Falling.Rain, 3);
+        Check(zone.Parts.All(p => Weather.IsForced(JoinedZones.AreaOf(zone.Code, p.Code)) && Weather.At(JoinedZones.AreaOf(zone.Code, p.Code), GameClock.Exact + 30) is { Kind: Falling.Rain, Strength: 1 }), "rain by hand falls in all of it");
+        Weather.Release(zone.Code);
+        Weather.Forget();
+        foreach (var part in zone.Parts)
+        {
+            string area = JoinedZones.AreaOf(zone.Code, part.Code);
+            int storms = 0, with = 0, falls = 0;
+            string kinds = "";
+            for (long s = 0; s < 400; s++)
+                if (Weather.StormOf(area, s) is { } storm) { storms++; if (Weather.StormOf(JoinedZones.AreaOf(zone.Code, zone.Parts[0].Code), s) is { } same && same.From == storm.From) with++; }
+            for (double t = 0; t < 4000; t++) if (Weather.At(area, t * 37) is { Strength: > 0 } now) { falls++; if (!kinds.Contains(now.Kind.ToString())) kinds += now.Kind + " "; }
+            var mood = ZoneMood.Of(part.Code);
+            Check(storms == with && kinds.Contains("Snow") == (mood.Snow.Any(c => c.Percent > 0)), $"{ZoneExits.OldNameOf(part.Code)}: {falls / 40}% of the time {kinds}, {storms} great storms of the kind {mood.Storm}, {with} together with the first part");
+        }
+        world.Sky.EyesForTest = null;
+        GD.Print($"JOINED light of {zone.Code}: {wrong} issues");
+        return wrong == 0;
+    }
+
+    /// <summary>
+    /// Whether one gets on foot from one old zone deep into the next: from spawn point to spawn point, over every border.
+    /// CAMP_CHECK_JOINED_ONLY=walk:desertofro. Without a world, from the prepared files.
+    /// </summary>
+    internal static bool Walk(string code, string cache, string assets)
+    {
+        var zone = JoinedZones.Find(code) ?? throw new ArgumentException("no joined zone " + code);
+        var meta = ZoneCacheReader.LoadMeta(cache, code);
+        var map = EqZoneMapper.TryLoad(assets, code, meta.UnitScale)!;
+        var faces = System.Runtime.InteropServices.MemoryMarshal.Cast<float, Godot.Vector3>(ZoneCacheReader.LoadCollision(ZoneCacheReader.ZoneDir(cache, code), meta).AsSpan()).ToArray();
+        var blocks = new Dictionary<(int, int), List<int>>();
+        for (int i = 0; i + 2 < faces.Length; i += 3)
+        {
+            Godot.Vector3 low = faces[i].Min(faces[i + 1]).Min(faces[i + 2]), high = faces[i].Max(faces[i + 1]).Max(faces[i + 2]);
+            if (high.X - low.X > 9000) continue;
+            for (int x = Mathf.FloorToInt((low.X - .02f) / 12f); x <= Mathf.FloorToInt((high.X + .02f) / 12f); x++)
+                for (int z = Mathf.FloorToInt((low.Z - .02f) / 12f); z <= Mathf.FloorToInt((high.Z + .02f) / 12f); z++)
+                {
+                    if (!blocks.TryGetValue((x, z), out var list)) blocks[(x, z)] = list = [];
+                    list.Add(i);
+                }
+        }
+        var paths = new ZonePaths(faces, blocks, () => null) { Immediate = true, PatienceForTest = 40 };
+        var people = ZonePopulation.Merge(code, "", null)!.Npcs.Where(n => n.HasEqCoords && !n.IsAquatic).Select(n => new Vector3(n.EqX, n.EqY, n.EqZ)).Distinct().ToList();
+        int wrong = 0;
+        foreach (var pair in zone.Seams.Where(s => s.To - s.From > 60).GroupBy(s => (s.First, s.Second)))
+        {
+            Vector3 Nearest(ZoneSeam s, Vector3 p) => s.AlongX ? new(s.At, Math.Clamp(p.Y, s.From, s.To), 0) : new(Math.Clamp(p.X, s.From, s.To), s.At, 0);
+            float Off(Vector3 p) => pair.Min(s => Vector2.Distance(new(p.X, p.Y), new(Nearest(s, p).X, Nearest(s, p).Y)));
+            // Past the strip that both old zones had.
+            List<Vector3> Side(int part) => people.Where(p => zone.At(p.X, p.Y) == zone.Parts[part] && Off(p) is > 700 and < 3500).ToList();
+            var (here, there) = (Side(pair.Key.First), Side(pair.Key.Second));
+            var tries = here.SelectMany(a => there.Select(b => (A: a, B: b))).OrderBy(t => Vector3.DistanceSquared(t.A, t.B)).ToList();
+            var used = new HashSet<Vector3>();
+            int went = 0, tried = 0;
+            string why = "";
+            foreach (var (a, b) in tries)
+            {
+                if (used.Contains(a) || used.Contains(b)) continue;
+                (_, _) = (used.Add(a), used.Add(b));
+                var (from, to) = (map.ToWorld(a.X, a.Y, a.Z), map.ToWorld(b.X, b.Y, b.Z));
+                var way = paths.Chase(from, to, false);
+                tried++;
+                if (way.Arrives) went++;
+                else if (why.Length < 300) why += $"; {a.X:0} {a.Y:0} to {b.X:0} {b.Y:0}: {way.Why}{(way.Steps.Length > 0 ? $" at {map.ToEq(way.Steps[^1])}" : "")}";
+                if (tried == 6 || went == 3) break;
+            }
+            bool ok = went == 3;
+            if (!ok) wrong++;
+            GD.Print($"JOINED {(ok ? "ok  " : "FAIL")} on foot from {ZoneExits.OldNameOf(zone.Parts[pair.Key.First].Code)} to {ZoneExits.OldNameOf(zone.Parts[pair.Key.Second].Code)}: {went} of {tried} ways{why}");
+        }
+        if (zone.Opening is { } open)
+        {
+            // Straight across, every 100 units.
+            var seam = zone.Seams.First(s => !s.AlongX && s.At > open.MinY && s.At < open.MaxY && s.From < open.MaxX && s.To > open.MinX);
+            var (went, tried, why) = (0, 0, "");
+            for (float x = open.MinX + 60; x < Math.Min(open.MaxX, seam.To) - 20; x += 100)
+            {
+                // Where a tree stands on one of the two spots, a few steps beside it.
+                var way = ((float[])[0, 20, -20]).Select(aside => paths.Chase(map.ToWorld(x + aside, seam.At + 40, zone.OpeningHeight + 3), map.ToWorld(x + aside, seam.At - 110, zone.OpeningHeight + 3), false)).OrderByDescending(w => w.Arrives).First();
+                tried++;
+                if (way.Arrives) went++; else why += $"; X {x:0}: {way.Why}";
+            }
+            if (went < tried) wrong++;
+            GD.Print($"JOINED {(went == tried ? "ok  " : "FAIL")} straight through the opening: {went} of {tried}{why}");
+        }
+        // Greater Faydark's runner goes on into Butcherblock.
+        if (ZonePopulation.Merge(code, "", null)!.RoamPaths.Find(r => r.Id == code + "_" + ZonePopulation.OrcRunner) is { } run)
+        {
+            var stops = run.Points.Select(p => map.ToWorld(p.EqWaypoint![0], p.EqWaypoint[1], p.EqWaypoint[2])).ToList();
+            var bad = stops.Zip(stops.Skip(1)).Select((leg, i) => (I: i, Way: paths.Chase(leg.First, leg.Second, false))).Where(l => !l.Way.Arrives).ToList();
+            if (bad.Count > 0) wrong++;
+            GD.Print($"JOINED {(bad.Count == 0 ? "ok  " : "FAIL")} the orc runner's way with {stops.Count} stops{string.Concat(bad.Select(b => $"; from {b.I}: {b.Way.Why}"))}");
+        }
+        GD.Print($"JOINED walk through {code}: {wrong} issues");
+        return wrong == 0;
+    }
+
     // ------------------------------------------------------------------------------------------------ to look at
 
     /// <summary>
@@ -230,7 +412,7 @@ internal static class JoinedZoneChecks
                 ("road-east" + end, s, [150, at, 2.5f], [-200, at, 2]), ("road-west" + end, s, [-150, at, 2.5f], [200, at, 2]),
                 ("above" + end, s, [500, at + 740, 70], [-200, at - 160, 0]), ("above-east" + end, s, [-500, at + 740, 70], [200, at - 160, 0]),
             ];
-        }).Concat(zone.Code == "faydwer" && world.ZoneCode == zone.Code ? [("rock-north", seams[0], [0, 0, 0], [0, 0, 0]), ("rock-south", seams[0], [0, 0, 0], [0, 0, 0])] : [])
+        }).Concat(world.ZoneCode == zone.Code ? [.. Places.Where(p => p.Zone == zone.Code).Select(p => (p.Name, seams[0], new float[3], new float[] { 1, 0, 0 }))] : [])
             .Append(("whole", seams[0], [0, 0, 900], [0, 0, 0])).ToArray();
         // CAMP_CHECK_JOINED_VIEWS=rock takes only those whose names begin so.
         if (OS.GetEnvironment("CAMP_CHECK_JOINED_VIEWS") is { Length: > 0 } wanted) views = [.. views.Where(v => v.Name.StartsWith(wanted))];
@@ -261,16 +443,16 @@ internal static class JoinedZoneChecks
                 camera.LookAtFromPosition(new((box.MinX + box.MaxX) / 2, 900, (box.MinZ + box.MaxZ) / 2), new((box.MinX + box.MaxX) / 2, 0, (box.MinZ + box.MaxZ) / 2), wide ? Godot.Vector3.Back : Godot.Vector3.Left);
             }
             camera.Environment = capture != null && (name.StartsWith("above") || name == "whole") ? clear : null;
-            if (name.StartsWith("rock"))
+            if (Array.Find(Places, p => p.Zone == zone.Code && p.Name == name) is { Name: not null } place)
             {
-                // Along the wall that ends Butcherblock in the southeast, from both sides.
-                float side = name == "rock-north" ? 1 : -1;
+                var (_, _, x, y, up, toX, toY) = place;
                 Godot.Vector3 Stand(float x, float y, float up) { var at = map.ToWorld(x, y, 0); float floor = Top(world, at, 0); return at with { Y = (float.IsNaN(floor) ? 0 : floor) + up }; }
-                from = Stand(3500, -2800 + 330 * side, 6);
+                from = Stand(x, y, up);
                 player.TeleportTo(from + Godot.Vector3.Up * 60);
-                camera.LookAtFromPosition(from, Stand(3300, -2800, 4));
+                camera.LookAtFromPosition(from, Stand(toX, toY, 4));
             }
             camera.MakeCurrent();
+            GameClock.SkipTo(name.EndsWith("night") ? 0 : 13);
             // Without a graphics card a frame takes a second, and nobody looks at these.
             RenderingServer.RenderLoopEnabled = false;
             await tree.ToSignal(tree.CreateTimer(2.5), SceneTreeTimer.SignalName.Timeout);
@@ -291,6 +473,24 @@ internal static class JoinedZoneChecks
         world.Hud.ToggleWorldMap();
         await capture($"joined-{world.ZoneCode}-map", 3);
     }
+
+    private static readonly (string Zone, string Name, float X, float Y, float Up, float ToX, float ToY)[] Places =
+    [
+        // Where the mountains between Butcherblock and Lesser Faydark were cut down.
+        ("faydwer", "opening-valley", 3280, -2560, 5, 3300, -2900),
+        ("faydwer", "opening-back", 3320, -3000, 5, 3290, -2700),
+        ("faydwer", "opening-tower", 3660, -2900, 14, 3889, -2765),
+        ("faydwer", "opening-along", 4040, -2840, 12, 3200, -2820),
+        ("faydwer", "opening-high", 3480, -3060, 30, 3550, -2750),
+        ("faydwer", "opening-west", 2960, -2920, 9, 3000, -2800),
+        // The sea of Field of Bone, from the island of the tangrin and from the shore.
+        ("cabilisreach", "sea-west", 2728, 3518, 2, 4900, 3518),
+        ("cabilisreach", "sea-night", 2728, 3518, 2, 4900, 3518),
+        ("cabilisreach", "sea-shore", 900, 2300, 2, 900, 4000),
+        ("cabilisreach", "sea-north", 2728, 3518, 2, 2700, 4600),
+        ("cabilisreach", "sea-east", 2728, 3518, 2, -1500, 3518),
+        ("cabilisreach", "sea-south", 2728, 3518, 2, 2728, 2400),
+    ];
 
     /// <summary>About how high the land at the borders lies, in meters. Two passes in Kunark are up in the mountains.</summary>
     private static float High(JoinedZone zone) => zone.Code switch { "overthefrontier" => 210, "burningdread" => 90, _ => 0 };

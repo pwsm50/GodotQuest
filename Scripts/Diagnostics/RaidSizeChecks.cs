@@ -34,6 +34,7 @@ internal static class RaidSizeChecks
         var which=(words.ElementAtOrDefault(what is "tune" or "fit" or "refit" ? 3 : 4)??"").Split(',',StringSplitOptions.RemoveEmptyEntries);
         var folder=Directory.CreateTempSubdirectory("CampCheck-raidsizes-");
         if(float.TryParse(OS.GetEnvironment("RAID_SIZE_SLOW"),System.Globalization.CultureInfo.InvariantCulture,out float slow)) GameplaySession.SlownessForTest=slow;
+        if(float.TryParse(OS.GetEnvironment("RAID_SIZE_MISTAKES"),System.Globalization.CultureInfo.InvariantCulture,out float mistakes)) GameplaySession.MistakesForTest=mistakes;
         if(Enum.TryParse(OS.GetEnvironment("RAID_SIZE_LORE"),true,out GameplaySession.Lore lore)) GameplaySession.LoreForTest=lore;
         bool fine=true;
         try
@@ -61,7 +62,7 @@ internal static class RaidSizeChecks
                 catch(Exception e) { fine=false; GD.Print($"SIZES failed {type} {boss.Name}: {e}"); }
             }
         }
-        finally { GameplaySession.FallenStayForTest=GameplaySession.NoLeashForTest=false; GameplaySession.SlownessForTest=1; GameplaySession.ExpectedForTest=0; SummonGear.ResistsForTest=[]; GameplaySession.LoreForTest=GameplaySession.Lore.Usual; SummonGear.SpoilsForTest=null; Expansions.Set(Expansions.Classic); folder.Delete(true); }
+        finally { GameplaySession.FallenStayForTest=GameplaySession.NoLeashForTest=false; GameplaySession.SlownessForTest=1; GameplaySession.ExpectedForTest=0; GameplaySession.MistakesForTest=0; SummonGear.ResistsForTest=[]; GameplaySession.LoreForTest=GameplaySession.Lore.Usual; SummonGear.SpoilsForTest=null; Expansions.Set(Expansions.Classic); folder.Delete(true); }
         GD.Print("SIZES finished");
         return fine;
     }
@@ -107,14 +108,14 @@ internal static class RaidSizeChecks
 
     internal static Outcome Fight(GameplaySession game,int type,RaidTuning.Boss boss,int players,RaidTuning.Strength strength,float spells,Func<int,RaidTuning.Growth>? grow=null)
     {
-        int era=ZoneExits.Era(boss.Zone);
+        int era=boss.Era>0 ? boss.Era : ZoneExits.Era(boss.Zone);
         game.ChatInput("/bot clear");
         Expansions.Set(era);
         SummonGear.SpoilsForTest=Spoils(boss);
         GameplaySession.ExpectedForTest=type;
         SummonGear.ResistsForTest=GameplaySession.SlownessForTest>1f ? [] : [..GameplaySession.DangersOf(MobClassDatabase.Find(type,boss.Zone,boss.Name,60),RaidMobs.Find(type)).Take(2).Select(CombatEngine.ResistCode)];
         game.ChatInput("/bot hold");
-        game.SummonWholeRaidForTest(players<=12,$"{(OS.GetEnvironment("RAID_SIZE_GEAR") is {Length:>0} gear ? gear : "medium")} {LevelOf(era)}",players<=12 ? ClassId.Ranger : ClassId.Monk);
+        game.SummonWholeRaidForTest(players<=12,$"{(OS.GetEnvironment("RAID_SIZE_GEAR") is {Length:>0} gear ? gear : boss.Best ? "best" : "medium")} {LevelOf(era)}",players<=12 ? ClassId.Ranger : ClassId.Monk);
         if(game.TestPlayers.Count()!=players) throw new InvalidOperationException($"{game.TestPlayers.Count()} came instead of {players}");
         var clock=System.Diagnostics.Stopwatch.StartNew();
         // They take the time to drink their mana back.

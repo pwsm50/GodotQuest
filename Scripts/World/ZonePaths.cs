@@ -128,6 +128,8 @@ internal sealed class ZonePaths
     internal bool Immediate { get; set; }
     /// <summary>For comparing with how it was before: nobody finds a way.</summary>
     internal static readonly bool IsOff = OS.GetEnvironment("CAMP_CHECK_NO_PATHS") == "1";
+    /// <summary>How many times farther than usual it looks for a way.</summary>
+    internal int PatienceForTest { get; init; } = 1;
     internal int Searches { get; private set; }
     internal double SlowestMs { get; private set; }
     internal double TotalMs { get; private set; }
@@ -701,7 +703,7 @@ internal sealed class ZonePaths
         int nearest = first;
         float left = float.MaxValue, eager = jumps ? 1f : 1.3f;
         // Some routes cross half a zone in one leg.
-        int limit = jumps ? ChaseAreas : (int)MathF.Min(MostAreas, 300f + _areas[first].Middle.DistanceTo(goal) * 8f);
+        int limit = jumps ? ChaseAreas * PatienceForTest : (int)MathF.Min(MostAreas, 300f + _areas[first].Middle.DistanceTo(goal) * 8f);
         arrives = false;
         while (open.TryDequeue(out int id, out _))
         {
@@ -872,7 +874,7 @@ internal sealed class ZonePaths
         _why = "sealed off";
         HashSet<int>? areas = null;
         if (!fish) areas = Plan(AreaOf(first.X, first.Z, first.Floor), AreaOf(last.X, last.Z, last.Floor), Spot(last.X, last.Z, ColumnAt(last.X, last.Z).Heights[last.Floor]), jumps, most, out _);
-        int limit = fish ? FishLimit : SearchLimit;
+        int limit = (fish ? FishLimit : SearchLimit) * PatienceForTest;
         _index.Clear();
         _nodes.Clear();
         _open.Clear();

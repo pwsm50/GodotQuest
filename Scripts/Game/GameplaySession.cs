@@ -1433,6 +1433,7 @@ public partial class GameplaySession : Node
         if (_world.Player is { } bearer) CarriedLight.On(bearer, bearer.IsDead ? 0 : ItemLight.Of(Character), bearer.VisualHeightMeters);
         _ghost.Step(player, Combat.IsGhostly, GhostWetForTest ?? player?.Water?.Contains(player.GlobalPosition + Vector3.Up * .1f) == true, step);
         TickOnline(step);
+        TickRelic(step);
         Pace.Lap("light, ghost, online");
         TickFollowing(step);
         TickCorpseView(step);
@@ -1483,7 +1484,8 @@ public partial class GameplaySession : Node
         ulong actorStart = Time.GetTicksUsec();
         ShowClimbers();
         if (Actors != null) Actors.Sync(step, _world.CameraRig.Camera.GlobalPosition);
-Pace.Lap("actors");
+        TickPrismatic(step);
+        Pace.Lap("actors");
         ActorSyncMs = (Time.GetTicksUsec() - actorStart) / 1000.0;
         TickTracking(step, pp);
         Pace.Lap("tracking");

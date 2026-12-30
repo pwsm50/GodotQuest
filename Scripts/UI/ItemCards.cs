@@ -21,6 +21,7 @@ internal static class ItemCards
     internal static Card[] For(CharacterState who, ItemDef item, InventoryItem? stack = null, bool compare = true, string key = "", params string?[] notes)
     {
         var main = Describe(who, item, stack, key);
+        if (item.IsMythical) main.AddChild(new MythicalBorder());
         main.Sight = new(who, item, stack, notes);
         foreach (string? note in notes) main.Text(note, Folio.Gold);
         return compare ? [main, .. Rivals(who, item).Select(r => Compare(who, item, r))] : [main];
@@ -44,6 +45,11 @@ internal static class ItemCards
 
     // ------------------------------------------------------------------------------------------------ the item
 
+    /// <summary>Who first looted it, in this computer's time. Empty where nobody has.</summary>
+    internal static string Looted(CharacterState who, ItemDef item)
+        => item.IsMythical && who.FirstLooted?.Invoke(item.Id) is var (name, ms)
+            ? $"First looted by {name} on {DateTimeOffset.FromUnixTimeMilliseconds(ms).LocalDateTime.ToString("MMMM d, yyyy 'at' h:mm tt", CultureInfo.InvariantCulture)}" : "";
+
     private static Card Describe(CharacterState who, ItemDef item, InventoryItem? stack, string key, int room = 0)
     {
         var (icon, tone) = CharacterSheetUI.ItemSymbol(item);
@@ -51,7 +57,7 @@ internal static class ItemCards
         if (item.BagSlots > 0) about += $"  ·  {item.BagSlots} slots";
         string flags = string.Join("  ·  ", new[] { item.IsMagic ? "Magic" : "", item.IsLore ? "Lore" : "", item.IsNoDrop ? "No Drop" : "", item.IsNoRent ? "No Rent" : "" }.Where(f => f != ""));
         if (flags != "") about = $"{about}  ·  {flags}" is var line && Card.FitsHeading(line) ? line : $"{about}\n{flags}";
-        var card = new Card(icon, tone, item.Name, about, corner: key, room: room) { Link = ItemLinks.To(item) };
+        var card = new Card(icon, tone, item.Name, about, corner: key, room: room, mythical: item.IsMythical) { Link = ItemLinks.To(item) };
 
         bool gear = item.Kind != ItemKind.Other;
         var numbers = Numbers(item, v => v).Where(n => n.Value != 0 || n.Name == "AC" && item.Kind is ItemKind.Armor or ItemKind.Shield).ToList();
@@ -62,6 +68,7 @@ internal static class ItemCards
 
         foreach (var (what, detail) in Effects(item)) card.Text(detail == "" ? what : $"{what}. {detail}", Folio.Green);
         if (item.IsScroll) Teaches(card, who, item);
+        card.Text(Looted(who, item), MythicalBorder.Purple);
         // Everything that EverQuest's data says is on the card already.
         if (item.EqNumber == 0) card.Text(item.Description);
 

@@ -13,6 +13,7 @@ global uniform vec4 crown_field; // where the map of the ground begins, and how 
 global uniform vec4 crown_layer; // lowest ground, where the layer begins and closes, haze. All 0 without one
 global uniform vec3 crown_haze;
 global uniform vec3 crown_dark;
+global uniform float crown_share;
 #define ground_tex crown_ground
 #define crown_noise crown_swell
 #define ground_from crown_field.xy
@@ -23,6 +24,7 @@ global uniform vec3 crown_dark;
 #define haze crown_layer.w
 #define haze_color crown_haze
 #define dark_color crown_dark
+#define share crown_share
 #include "res://Shaders/canopy.gdshaderinc"
 
 #include "res://Shaders/inside.gdshaderinc"

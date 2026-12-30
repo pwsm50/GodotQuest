@@ -4,11 +4,16 @@ namespace CampCheck.Shared;
 /// Zones whose trees and some other objects were taken apart by an early version of the extractor: their parts stood where they
 /// lie in EverQuest's files, not where the bones have them. Each is read from EverQuest once more before it is converted again.
 /// docs/reference/eq-extractor.md
+/// The extractor compiles this file too, but none of its neighbors: what needs those belongs in RestoredZones.Game.cs.
 /// </summary>
-public static class RestoredZones
+public static partial class RestoredZones
 {
     /// <summary>Raise this when the zones below have to be read again. Raise Wire.Protocol as well.</summary>
     private const int Version = 1;
+
+    /// <summary>Raise this when the zones only have to be converted again. Raise Wire.Protocol as well.
+    /// 2: on 2026-12-29 the extractor did not build for some hours, and zones were converted without having been read again.</summary>
+    private const int Converted = 2;
 
     private static readonly HashSet<string> Zones = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -23,19 +28,12 @@ public static class RestoredZones
         "eastkarana", "gfaydark", "hohonora", "innothule", "jaggedpine", "kithicor", "lfaydark", "nektulos", "northkarana", "oot", "qey2hh1", "rathemtn", "southkarana", "sro",
     };
 
-    /// <summary>What zone.json has to say for the objects of a zone to be up to date.</summary>
-    public static int VersionOf(string zone)
-        => JoinedZones.Find(zone) is { } joined ? joined.Parts.Max(p => VersionOf(p.Code)) : Zones.Contains(zone) || Cleared.Contains(zone) ? Version : 0;
-
     /// <summary>The extractor leaves this beside every zone that it writes.</summary>
     public const string Mark = "bones.txt";
 
     /// <summary>Whether an extracted zone still has its objects taken apart.</summary>
     public static bool IsOld(string zone, string gltf)
         => Zones.Contains(zone) && !(File.Exists(MarkOf(gltf)) && int.TryParse(File.ReadAllText(MarkOf(gltf)), out int made) && made >= Version);
-
-    /// <summary>The same for a zone of the game. A joined one is old as long as one of its parts is.</summary>
-    public static bool IsOld(EqZoneRef zone) => zone.Parts.Length > 0 ? Array.Exists(zone.Parts, IsOld) : IsOld(zone.Code, zone.FileFull);
 
     /// <summary>For the extractor, once a zone is complete.</summary>
     public static void SetMark(string gltf) => File.WriteAllText(MarkOf(gltf), Version.ToString());

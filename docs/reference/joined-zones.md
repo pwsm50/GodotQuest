@@ -1,8 +1,8 @@
 # Joined zones
 
-Two or more of EverQuest's zones as one, without a zone line between them. The first is **The Commonlands** (`commonlands`), made of West and East Commonlands.
+Two or more of EverQuest's zones as one, without a zone line between them. Two have replaced their old zones: **The Commonlands** (`commonlands`), made of West and East Commonlands, and **The Desert of Ro** (`desertofro`), made of North Ro, the Oasis of Marr and South Ro.
 
-The old two are no places any more. `commons` and `ecommons` are only the names of the files that the joined zone is made of: every zone line, spell and quest leads to `commonlands`, and no list names the old ones.
+The old zones are no places any more. Their codes, such as `commons` or `oasis`, are only the names of the files that the joined zone is made of: every zone line, ship, spell and quest leads to the joined zone, and no list names the old ones.
 
 ## How it works
 
@@ -25,27 +25,33 @@ A row with `Trial: true` stands beside its old zones. Nothing leads to it but de
 | `cabilisreach` The Cabilis Reach | Field of Bone, Warsliks Woods, Emerald Jungle, Swamp of No Hope | X 4916, X -1594, Y -4140 |
 | `burningdread` The Burning Dreadlands | Burning Woods, Dreadlands | Y -4484 |
 | `overthefrontier` The Overthere Frontier | Frontier Mountains, The Overthere | Y 6026 |
-| `faydwer` The Wilds of Faydwer | Greater Faydark, Butcherblock, Lesser Faydark, Steamfont | passes at X 2620, Y -2650 and X -2161; rock elsewhere |
+| `faydwer` The Wilds of Faydwer | Greater Faydark, Butcherblock, Lesser Faydark, Steamfont | passes at X 2620, Y -2650 and X -2161; open ground from X 3140 to 4062 at Y -2800; rock elsewhere |
 
 - **Lands.** Each part owns one or more rectangles (`Land`). Where two overlap, the first part in the list wins. The borders (`Seams`) follow from the rectangles.
 - **Blending.** Where both grounds differ, `Blend` says over how many units from the border they are raised or lowered to meet halfway. Objects, solid walls, creatures and routes go along. Water stays level.
 - **Height.** `ShiftZ` raises a part. Steamfont lies 108.47 units (33 m) higher in `faydwer` than alone.
-- **Rock walls.** With `Cliffs`, a wall of rock closes a border wherever the two grounds differ, and something solid and unseen stands above it. Butcherblock's southeast corner would lie on Lesser Faydark, so it ends at such a wall. Stops of creatures' routes behind a wall are left out (two goblin and orc routes).
+- **Rock walls.** With `Cliffs`, a wall of rock closes a border wherever the two grounds differ, and something solid and unseen stands above it. Butcherblock's southeast corner would lie on Lesser Faydark, so it ends at Y -2800. Stops of creatures' routes behind a border are left out (two goblin and orc routes), except in an opening.
+- **Openings.** `Opening` names a rectangle where the mountains along a border are cut down to `OpeningHeight` and players walk straight across. The converter (`ZoneJoiner.Opening.cs`) cuts both grounds: level at the border, gentle for the first units, then a slope of 1.15 until it meets the old mountain. Beside the opening the cut follows the neighbor's ridge, so no wall is left standing. Trees sink with the ground, buildings stay whole, and `ZoneFence` takes nothing there for the end of the world. `faydwer` has one, about 900 units wide, between Butcherblock and Lesser Faydark (Y -3040 to -2440, X 3140 to 4200), with a tower in it.
 - **Greater Faydark's creatures** come from a list of its own with names instead of numbers. In a joined zone they carry `NpcDef.OldZone`, and Greater Faydark has to be the first part.
-- **Not there yet:** ships and small boats. They go by the old zones' codes, so none calls at a joined zone.
+- **Unseen walls.** EverQuest closes each zone with tall unseen walls, which would stand in the middle of the joined land. `ZoneFence.cs` finds the land inside each part's walls and leaves out the pieces that have such land of any part on both sides. The outer walls stay. `FENCE_MAP=<file>.pgm` draws what it found.
+- **Ships, small boats and ladders** come to a joined zone once it is final (`Sailings.cs`, `Ladder.cs`), at the old places. While a zone is on trial they stay in the old ones.
+- **Light and weather.** Each part keeps its own light, fog, sky, dark treetops, and kind and amount of weather (`ZoneSky.Areas.cs`). What is on screen is that of the place the camera is at, mixed over 60 m on both sides of a border. So Greater and Lesser Faydark are dark, Butcherblock and Steamfont are not. All parts throw the same dice for rain and storms, so a storm comes over all of the zone together, as a blizzard in the Dreadlands and a thunderstorm in the Burning Woods. Weather set by hand counts everywhere. Nothing is sent, as in any zone.
+- **Fog over a sea.** `SeaFog` hides the backs of cliffs that no player was meant to see. In `cabilisreach` the seas of three zones are one, and from the islands at Y 3500 one would see across them. The fog is by the place of the camera, thickens over 450 units on the way from the coast, lets a quarter through at 130 m and less than a hundredth at 500 m, and covers the sky too. Each player's own game draws it.
 - **Creatures** of the Oasis whose routes cross the border walk on South Ro's ground there, up to 3.4 m higher or lower than before.
 - **Trees of Kunark.** The parts are read from EverQuest again first where that is due (`ZoneRestorer`), as for a single zone.
 
 ## Rules for code
 
 - Never compare or look up `ZoneCode` with a zone's data directly if the zone can be a joined one:
-  - `JoinedZones.Like(zone)`: for what a whole zone has one of (sky, weather, experience).
+  - `JoinedZones.Like(zone)`: for what a whole zone has one of (experience, mounts).
+  - `ZoneSky.Mood` and `ZoneSky.WeatherArea`: the light and weather where the camera is. `JoinedZones.AreaOf(zone, part)` names the weather of one part.
   - `JoinedZones.Holds(zone, other)`: whether a creature or place of `other` belongs here.
   - `JoinedContent.HomeOf(zone, type)`: the old zone of a creature, for loot, class, script, bestiary.
   - `JoinedZones.Now(zone)`: the zone that is there now, for a code that comes from data, a save or a player.
   - `SpellDestination.Now()` and `ZoneExits.Now(exit)`: the same for a place, moved with its zone.
   - `WorldSession.OldZoneAt(place)`: the old zone at a spot, for what depends on where one stands (music, foraging).
   - `NpcDef.IsOfFaydark(zone)`: whether a creature is from Greater Faydark's own list. Do not compare the zone's code with `gfaydark`.
+- Materials of a part carry its name in front. Compare names through `JoinedZones.Bare(name, zone)`, or water, fire and map colors go unrecognized.
 - Whoever moves something by a part's `ShiftX` and `ShiftY` must also add `ShiftZ`.
 - New data with one file or row per zone needs a reading rule for joined zones.
 - After a change to a joined zone's ground raise `JoinedZones.Version` and `Wire.Protocol`. The zone converts again by itself.
@@ -87,6 +93,7 @@ All neighbors in the game were compared on 2026-12-29: once by the corners of th
 - **Not looked at closely:** dungeons in two parts with the same coordinates (Guk, Solusek's Eye, Neriak, the Hole and Paineel).
 - Zones that each fit a neighbor can lie on each other: Swamp of No Hope and Trakanon's Teeth do when both hang on Emerald Jungle and Field of Bone. Draw the whole chain before joining it.
 - **Faydwer**, looked at closely on 2026-12-29. All three passes are in both neighbors' files. In Greater Faydark's coordinates: lfaydark (86.25, -4806.94, 0), butcher (5767.63, -330.1, 0), steamfont (-4311.12, -4472.63, 108.47). Butcherblock's southeast corner lies on Lesser Faydark, about X 2750 to 4050 and Y -3150 to -2800: there Butcherblock has mountains without spawn points, Lesser Faydark 11 spawn points.
+- **The orc runner** of Greater Faydark stands in the pass to Butcherblock, where the old zone ends. In `faydwer` he runs through the pass and along Butcherblock's own route 4, and back the same way (`ZonePopulation.RunnersRoute`).
 
 ## How the old zones went
 
@@ -103,6 +110,9 @@ As soon as a row stands in `JoinedZones.All`, its parts are gone. Nothing else h
 They need the real files of all parts and converted zones. The converter still takes the code of an old zone (`--zone ecommons`), only for the comparison.
 
 - `CAMP_CHECK_JOINED_ONLY=commonlands` compares it with the old zones: every spawn point, route, event, door and ground item, loot, class, wares and scripts of every creature, the ground under all of them and on a 9 m grid, waters, zone lines, and the seam.
+- `CAMP_CHECK_JOINED_ONLY=walk:<zone>` finds ways on foot between spawn points on both sides of each border. Teleporting across does not notice an unseen wall. Warsliks Woods and Emerald Jungle have no direct pass to the Swamp of No Hope, so it finds none there.
 - `CAMP_CHECK_ONLINE_ONLY=joined:<zone>` with `--zone <zone>` (`--zone gfaydark` for `faydwer`): two players on a server, one on each side of each old border.
 - `CAMP_CHECK_JOINED_ONLY=pictures:<zone>` takes pictures of the border, `frames:<zone>` measures frames at the same places, in the joined zone or an old one.
+- `CAMP_CHECK_JOINED_ONLY=pictures:<zone>` with `CAMP_CHECK_JOINED_VIEWS=opening` (`faydwer`) or `sea` (`cabilisreach`): pictures of these places only.
+- `CAMP_CHECK_JOINED_ONLY=light:<zone>`: light, fog, treetops and weather of each part against the old zone, and how fast they change at the borders. With a display also pictures.
 - The usual ones with `commonlands`: `CAMP_CHECK_PATHS`, `CAMP_CHECK_HEIGHTS`, `CAMP_CHECK_ZONEWALK_ONLY`, `CAMP_CHECK_BESTIARY_ONLY`.

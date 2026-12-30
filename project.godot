@@ -106,6 +106,10 @@ crown_dark={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+crown_share={
+"type": "float",
+"value": 1.0
+}
 
 ; Set by Scripts/World/ZoneSky.Storm.cs: how strong a great storm is on the zone on screen, from 0 to 1.
 storm_rage={

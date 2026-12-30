@@ -15,7 +15,7 @@ internal static class DroppedItems
         string? Color = null, int Stack = 1, int Bag = 0, int Size = 0, int Fits = 0, int Book = 0, string? Text = null, string? Story = null, int Deity = 0, string? Classes = null, string? Races = null,
         int Haste = 0, int[]? Worn = null, int[]? Click = null, int[]? Proc = null, string? Flags = null,
         int Level = 0, int Best = 0, int[]? Element = null, int[]? Bane = null, int Focus = 0, int[]? Tune = null,
-        int Weight = 0, int Lighter = 0, int Meal = 0, string[]? Special = null);
+        int Weight = 0, int Lighter = 0, int Meal = 0, string[]? Special = null, bool Prism = false);
 
     /// <param name="More">What Loot.items.json leaves out about its own items, by EverQuest number.</param>
     private sealed record Catalog(List<Row> Items, Dictionary<int, Row> More);
@@ -126,7 +126,7 @@ internal static class DroppedItems
         known.HasSourcedLook = true;
         known.Stats = new(source.Stats, StringComparer.OrdinalIgnoreCase);
         known.WeaponDamage = source.WeaponDamage;
-        known.IsMagic = source.IsMagic;
+        (known.IsMagic, known.IsMythical) = (source.IsMagic, source.IsMythical);
         (known.IsNoDrop, known.IsLore, known.IsNoRent) = (source.IsNoDrop, source.IsLore, source.IsNoRent);
         (known.Races, known.Deities, known.Text) = (source.Races, source.Deities, source.Text);
         known.WeaponDelay = source.WeaponDelay;
@@ -190,6 +190,7 @@ internal static class DroppedItems
             HastePct = row.Haste,
             IsMagic = flags.Contains("Magic"),
             IsNoDrop = flags.Contains("No Drop"),
+            IsMythical = flags.Contains("Mythical"),
             IsStaffOnly = flags.Contains("No Drop") && StaffShops.Has(row.Eq),
             IsLore = flags.Contains("Lore"),
             IsNoRent = flags.Contains("No Rent"),
@@ -237,7 +238,7 @@ internal static class DroppedItems
         else if (slot != null)
         {
             string material = ArmorVisualDef.Older(row.Material) switch { 1 or 4 => "leather", 2 => "chain", 3 => "plate", _ => jewelry ? "metal" : "cloth" };
-            item.ArmorVisual = new ArmorVisualDef { Material = material, TextureKey = material switch { "metal" => "jewelry01", "plate" => "plate01", _ => material + "01" }, TintHex = tint, Look = row.Material };
+            item.ArmorVisual = new ArmorVisualDef { Material = material, TextureKey = material switch { "metal" => "jewelry01", "plate" => "plate01", _ => material + "01" }, TintHex = tint, Look = row.Material, Prism = row.Prism };
         }
         item.Description = Describe(row);
         return item;

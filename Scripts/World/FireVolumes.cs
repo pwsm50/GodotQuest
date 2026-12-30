@@ -54,7 +54,7 @@ internal sealed partial class FireVolumes
     internal static string Clean(string material, string zone)
     {
         string name = Prefix().Replace(material.Trim().ToLowerInvariant(), "");
-        if (name.StartsWith(zone + "_", StringComparison.Ordinal)) name = name[(zone.Length + 1)..];
+        name = CampCheck.Shared.JoinedZones.Bare(name, zone);
         return name.StartsWith("obj_", StringComparison.Ordinal) ? name[4..] : name;
     }
 

@@ -256,6 +256,8 @@ public sealed partial class Inventory
 
     /// <summary>A Lore item that the owner has already, so that no other one can come in.</summary>
     internal bool Refuses(string id)=>ItemDatabase.Get(id) is {IsLore:true} item && Owns(item);
+    /// <summary>Whether the owner has it anywhere: worn, carried, in the bank or in the window of a trade.</summary>
+    internal bool Has(string? id)=>ItemDatabase.Get(id??"") is {} item && Owns(item);
     private bool Owns(ItemDef item)=>AllIds().Concat(Offer?.Contents().Select(x=>x.Id)??[]).Concat(Handing?.Contents().Select(x=>x.Id)??[]).Concat(Elsewhere?.Invoke()??[])
         .Any(id=>ItemDatabase.Get(id) is {} held && held.IsSameAs(item));
     /// <summary>Of a Lore item only one can come in, and none when the owner has it already.</summary>

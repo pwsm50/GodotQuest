@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using CampCheck.Shared;
 
 namespace CampCheck.Game.Content;
 
@@ -15,6 +16,8 @@ internal readonly record struct WeatherNow(Falling Kind, float Force, float Stre
 /// The weather of every zone, computed from the clock alone. Two computers with the same clock see the same rain, so only a
 /// weather that somebody set by hand ever has to be sent or kept. Follows the emulator's rules: a throw every 200 of Norrath's
 /// minutes while it is dry, then rain or snow for some hours, then a pause as long again.
+/// The old zones of a joined zone (JoinedZones.AreaOf) each have their own kind and share of it, but throw the same dice, so that it
+/// comes and goes together. What is set or ended by hand counts for the whole zone.
 /// </summary>
 internal static class Weather
 {
@@ -41,23 +44,23 @@ internal static class Weather
     /// <summary>Sets the weather of a zone by hand, until <see cref="Release"/>. The only way to change it.</summary>
     internal static void Force(string zone, Falling kind, int force)
     {
-        Left[zone] = (GameClock.Exact, Wet(zone));
-        Forced[zone] = new Spell(GameClock.Exact, double.MaxValue, kind, Math.Clamp(force, 1, 3));
+        Left[JoinedZones.WholeOf(zone)] = (GameClock.Exact, Wet(zone));
+        Forced[JoinedZones.WholeOf(zone)] = new Spell(GameClock.Exact, double.MaxValue, kind, Math.Clamp(force, 1, 3));
     }
 
     /// <summary>The same with the great storm of one kind.</summary>
     internal static void Force(string zone, StormKind storm)
     {
-        Left[zone] = (GameClock.Exact, Wet(zone));
-        Forced[zone] = new Spell(GameClock.Exact, double.MaxValue, Brings(storm), 3, true);
+        Left[JoinedZones.WholeOf(zone)] = (GameClock.Exact, Wet(zone));
+        Forced[JoinedZones.WholeOf(zone)] = new Spell(GameClock.Exact, double.MaxValue, Brings(storm), 3, true);
     }
 
     internal static Falling Brings(StormKind storm) => storm switch { StormKind.Thunder => Falling.Rain, StormKind.Blizzard => Falling.Snow, StormKind.Dust => Falling.Dust, _ => Falling.Dry };
 
     internal static void Release(string zone)
     {
-        Left[zone] = (GameClock.Exact, Wet(zone));
-        Forced.TryRemove(zone, out _);
+        Left[JoinedZones.WholeOf(zone)] = (GameClock.Exact, Wet(zone));
+        Forced.TryRemove(JoinedZones.WholeOf(zone), out _);
     }
 
     /// <summary>When a spell last ended the rain of a zone.</summary>
@@ -74,20 +77,20 @@ internal static class Weather
     /// <summary>Ends what falls there now. Whatever comes later is not changed.</summary>
     internal static void End(string zone, double minutes)
     {
-        if (Forced.ContainsKey(zone)) Release(zone);
-        Ended[zone] = minutes;
+        if (Forced.ContainsKey(JoinedZones.WholeOf(zone))) Release(zone);
+        Ended[JoinedZones.WholeOf(zone)] = minutes;
     }
 
     private static Spell Cut(string zone, Spell spell)
-        => Ended.TryGetValue(zone, out double end) && end >= spell.From && end < spell.To ? spell with { To = Math.Min(spell.To, end + FadeMinutes) } : spell;
+        => Ended.TryGetValue(JoinedZones.WholeOf(zone), out double end) && end >= spell.From && end < spell.To ? spell with { To = Math.Min(spell.To, end + FadeMinutes) } : spell;
 
-    internal static bool IsForced(string zone) => Forced.ContainsKey(zone);
+    internal static bool IsForced(string zone) => Forced.ContainsKey(JoinedZones.WholeOf(zone));
 
     internal static WeatherNow At(string zone) => At(zone, GameClock.Exact);
 
     internal static WeatherNow At(string zone, double minutes)
     {
-        if (Forced.TryGetValue(zone, out var set)) return set.Storm ? Rising(default, set.Kind, Math.Clamp((minutes - set.From) / RiseByHand, 0, 1)) : Now(set, minutes);
+        if (Forced.TryGetValue(JoinedZones.WholeOf(zone), out var set)) return set.Storm ? Rising(default, set.Kind, Math.Clamp((minutes - set.From) / RiseByHand, 0, 1)) : Now(set, minutes);
         long cycle = (long)Math.Floor(minutes / Cycle);
         WeatherNow calm = default;
         foreach (var spell in Of(zone, cycle).Select(s => Cut(zone, s))) if (minutes >= spell.From && minutes < spell.To) { calm = Now(spell, minutes); break; }
@@ -120,7 +123,7 @@ internal static class Weather
     {
         double Then(double at) => Math.Clamp(Math.Min(at - storm.From, storm.To - at) / StormRise, 0, 1);
         // A spell that clears the sky lets it die down from wherever it was.
-        if (Ended.TryGetValue(zone, out double end) && end >= storm.From && end < storm.To && minutes >= end) return Then(end) * Math.Clamp(1 - (minutes - end) / FadeMinutes, 0, 1);
+        if (Ended.TryGetValue(JoinedZones.WholeOf(zone), out double end) && end >= storm.From && end < storm.To && minutes >= end) return Then(end) * Math.Clamp(1 - (minutes - end) / FadeMinutes, 0, 1);
         return Then(minutes);
     }
 
@@ -149,8 +152,8 @@ internal static class Weather
 
     internal static float Wet(string zone, double minutes)
     {
-        var left = Left.TryGetValue(zone, out var l) && l.At <= minutes ? l : (At: double.MinValue, Wet: 0f);
-        if (Forced.TryGetValue(zone, out var set)) return (float)Soak(left.Wet, set, left.At, minutes);
+        var left = Left.TryGetValue(JoinedZones.WholeOf(zone), out var l) && l.At <= minutes ? l : (At: double.MinValue, Wet: 0f);
+        if (Forced.TryGetValue(JoinedZones.WholeOf(zone), out var set)) return (float)Soak(left.Wet, set, left.At, minutes);
         double wet = 0, at = minutes - DryMinutes * 10;
         long cycle = (long)Math.Floor(minutes / Cycle);
         // What fell the week before may still lie there.
@@ -224,7 +227,7 @@ internal static class Weather
     private static int Seed(string zone, long cycle)
     {
         uint hash = 2166136261;
-        foreach (char c in zone) hash = (hash ^ c) * 16777619;
+        foreach (char c in JoinedZones.WholeOf(zone)) hash = (hash ^ c) * 16777619;
         return (int)((hash ^ (uint)cycle * 2654435761) & 0x7fffffff);
     }
 }

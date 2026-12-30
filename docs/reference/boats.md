@@ -14,7 +14,7 @@ The 18 ships of EverQuest through Planes of Power sail their own routes on a tim
 
 ## Small boats to steer yourself
 
-30 small boats lie in seven classic zones: Ocean of Tears 13, Lake Rathetear 7, Oasis of Marr 3, Qeynos Hills, Toxxulia Forest and Dagnor's Cauldron 2 each, Erud's Crossing 1.
+30 small boats lie in seven classic zones: Ocean of Tears 13, Lake Rathetear 7, The Desert of Ro (the old Oasis) 3, Qeynos Hills, Toxxulia Forest and Dagnor's Cauldron 2 each, Erud's Crossing 1.
 
 - **Get in** with a click or U, from up to 10 m away.
 - **Take control** with a right-click on the boat or U, once you are in it. The movement keys then steer it, also autorun and both mouse buttons. The same again lets go. **Get out** by jumping over the side.

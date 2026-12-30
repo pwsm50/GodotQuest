@@ -58,6 +58,8 @@ public sealed partial class ContentRuntime
     private readonly RaidGate? _copy;
     /// <summary>Bosses that whoever opened this copy has to wait for. No death brings them.</summary>
     internal HashSet<int> Barred { get; } = [];
+    /// <summary>Nobody comes back while this is set.</summary>
+    internal bool Deserted { get; set; }
     private float _clockTimer;
     internal readonly Dictionary<int, float> _eventLocks = new();
     /// <summary>How long arrivals cannot be called again, by creature type, for a save.</summary>
@@ -163,7 +165,7 @@ public sealed partial class ContentRuntime
             foreach (var npc in _populated)
                 if (npc.IsAlive && !npc.Busy && !npc.Off && npc.Def.Point!.Event == null && IsClosed(npc)) Vanish(npc, waits: false);
         }
-        foreach (var group in _copy == null ? _limited.Values.ToArray() : [])
+        foreach (var group in _copy == null && !Deserted ? _limited.Values.ToArray() : [])
         {
             foreach (var npc in group.Points)
             {
@@ -180,7 +182,7 @@ public sealed partial class ContentRuntime
             var point = npc.Def.Point!;
             if (!npc.IsAlive)
             {
-                if (npc.Off || npc.Cleared || point.Group.Limit > 0) continue;
+                if (npc.Off || npc.Cleared || Deserted || point.Group.Limit > 0) continue;
                 if (point.Event != null)
                 {
                     if (npc.RespawnTimer < 0f) continue;
@@ -345,7 +347,7 @@ public sealed partial class ContentRuntime
         var open = new List<SpawnEntry>();
         foreach (var e in point.Group.Entries)
         {
-            if (!e.IsOpen(hour)) continue;
+            if (!e.IsOpen(hour) || Barred.Contains(e.Type)) continue;
             if (e.Type != 0 && point.Zone.Types[e.Type].Limit is > 0 and var limit && _populated.Count(n => n.IsAlive && n.Def.OccupantType == e.Type) >= limit) continue;
             open.Add(e);
             total += e.Weight;
@@ -656,6 +658,8 @@ public sealed partial class ContentRuntime
     {
         float dx = x - npc.OffsetX, dz = z - npc.OffsetZ;
         float left = MathF.Sqrt(dx * dx + dz * dz);
+        // He climbs from one hall to the next without a stair.
+        if (Awakening.IsAwake(npc)) left = MathF.Sqrt(left * left + (goalY - npc.WorldY) * (goalY - npc.WorldY));
         bool there = left <= move;
         float part = there ? 1f : move / left;
         float toX = there ? x : npc.OffsetX + dx * part, toZ = there ? z : npc.OffsetZ + dz * part;

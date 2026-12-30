@@ -219,7 +219,7 @@ public partial class GameplaySession
 
     private void EndRain()
     {
-        if (_world.Sky.Mood.Indoors || Weather.At(_world.ZoneCode).Kind == Falling.Dry) { ShowMessage("The sky is clear already."); return; }
+        if (_world.Sky.Mood.Indoors || Weather.At(_world.Sky.WeatherArea).Kind == Falling.Dry) { ShowMessage("The sky is clear already."); return; }
         if (Online != null) Online.Tell(Msg.RainEnds, _ => { });
         else Weather.End(_world.ZoneCode, GameClock.Exact);
         ShowMessage("The sky clears.");

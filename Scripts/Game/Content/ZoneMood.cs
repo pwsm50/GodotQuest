@@ -60,7 +60,7 @@ internal sealed record ZoneMood
 
     internal static ZoneMood Of(string zone)
     {
-        zone = JoinedZones.Like(zone.ToLowerInvariant());
+        zone = JoinedZones.Like(JoinedZones.PartOf(zone.ToLowerInvariant()));
         if (!Data.Value.TryGetValue(zone, out var row)) return new();
         static Chance[] Chances(int[]? percent, int[]? hours) => percent == null ? [] : percent.Zip(hours!, (p, h) => new Chance(p, h)).ToArray();
         var mood = new ZoneMood

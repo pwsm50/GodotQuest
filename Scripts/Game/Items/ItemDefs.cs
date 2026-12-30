@@ -85,6 +85,8 @@ public sealed class ArmorVisualDef
     /// <summary>The older material that a Velious one follows, for its helmet and for bodies without its textures. Its wearers are the leather, chain, plate and monk classes.</summary>
     public int OlderLook => Older(Look);
     public static int Older(int look) => look switch { 17 or 20 => 1, 18 or 21 => 2, 19 or 22 => 3, 23 => 4, _ => look };
+    /// <summary>Cracks open over prismatic light, see prism_armor.gdshader.</summary>
+    public bool Prism { get; set; }
     private int? _look;
 }
 
@@ -112,6 +114,8 @@ public sealed class ItemDef
     public bool IsMagic { get; set; }
     /// <summary>Merchants do not take it.</summary>
     public bool IsNoDrop { get; set; }
+    /// <summary>The rarest class of items. Its description says so and has a border that sparkles.</summary>
+    public bool IsMythical { get; set; }
     /// <summary>A character owns at most one, whether worn, carried or in the bank.</summary>
     public bool IsLore { get; set; }
     /// <summary>Gear of the game masters. Nobody else can wear or use it, and what is worn already gives them nothing.</summary>

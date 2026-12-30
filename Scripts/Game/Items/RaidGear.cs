@@ -9,7 +9,7 @@ namespace CampCheck.Game.Items;
 internal static class RaidGear
 {
     internal const int Idol = 90001, Spinneret = 90002, Boots = 90003, Fang = 90004, Leg = 90005, Carapace = 90006, Distaff = 90007, Rod = 90008,
-        Tunic = 90009, Gauntlets = 90010, Visor = 90011, EggSac = 90012, Cocoon = 90013, SharedSilk = 90014;
+        Tunic = 90009, Gauntlets = 90010, Visor = 90011, EggSac = 90012, Cocoon = 90013, SharedSilk = 90014, Breastplate = 90020;
 
     internal static bool IsOwn(int number) => number > 90000;
     internal static bool IsOwn(ItemDef item) => DroppedItems.NumberOf(item.Id) is { } number && IsOwn(number);

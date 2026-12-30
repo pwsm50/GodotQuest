@@ -147,7 +147,7 @@ public sealed partial class CombatEngine
         0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, GoodwillEffect, Mounts.Summons, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 40, Destroys, 42, 46, 47, 48, 49, 50, 55, 57, 58, 59,
         63, 64, 65, 66, 68, 69, 71, 74, 77, 79, 78, 83, 85, 86, 87, 96, 97, 99, 100, 101, 110, 111, 112, 114, 115, 116, 117, 118, 121, 124, 125, 126, 127, 128, 129, 130, 131, 132, 150, 154,
         SenseUndead, SenseSummoned, SenseAnimals, TrueNorth, FlyingEye, BindSight, Sentinel, Evacuate, ChangeSize, SummonCorpse, EndRain, CallCompanion, LendVoice, ShowFamiliar, Fearless,
-        Bind, Identify, RaiseSpells.Effect, Hate, Translocate, SpellEffects.Screech, SpiderKin, SilkTrail, CocoonFriend, ShareSilk, DragHere,
+        Bind, Identify, RaiseSpells.Effect, Hate, Translocate, SpellEffects.Screech, SpiderKin, SilkTrail, CocoonFriend, ShareSilk, DragHere, Prismatic,
     };
 
     internal const int SenseUndead = 52, SenseSummoned = 53, SenseAnimals = 54, TrueNorth = 56, FlyingEye = 67, BindSight = 73, Sentinel = 76, CallHero = 82, Evacuate = 88,

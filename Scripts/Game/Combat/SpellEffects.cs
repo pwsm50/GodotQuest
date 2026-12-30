@@ -104,6 +104,7 @@ internal static class SpellEffects
                 case 57 when onPlayer: effect.IsLevitating = true; break;
                 case 58 when onPlayer: effect.IllusionRace = value; break;
                 case CombatEngine.SpiderKin when onPlayer: effect.IsSpider = true; break;
+                case CombatEngine.Prismatic when onPlayer: effect.IsPrismatic = true; break;
                 case Mounts.Summons when onPlayer: effect.MountSpell = Mounts.Get(spell.Id)?.Spell ?? 0; used = effect.MountSpell != 0; break;
                 case 59: effect.DamageShield += Math.Abs(value); break;
                 case 69: effect.MaxHpModifier += value; break;

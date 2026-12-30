@@ -49,7 +49,6 @@ internal sealed partial class ZoneSky : Node3D
     internal bool Aside { get => _aside; set => (_aside, _first, _wait) = (value, true, 0); }
     private bool _aside;
 
-    internal ZoneMood Mood { get; }
     internal SkyLook Look { get; private set; }
     internal WeatherNow Falls { get; private set; }
     /// <summary>How much rain lies on the ground.</summary>
@@ -75,7 +74,7 @@ internal sealed partial class ZoneSky : Node3D
         if (!IsOpen || before._env.Sky is not { } sky || before._gradient is not { } gradient) return;
         gradient.SetShaderParameter("noise_tex", Noise);
         gradient.SetShaderParameter("moon_tex", _moon ??= Picture("moon.png"));
-        gradient.SetShaderParameter("stretch", Mood.Sky == 4 ? new Vector2(.35f, 1.5f) : Vector2.One);
+        gradient.SetShaderParameter("stretch", Clouds == 4 ? new Vector2(.35f, 1.5f) : Vector2.One);
         gradient.SetShaderParameter("alive", 0f);
         (_gradient, _env.Sky, _alive, _first) = (gradient, sky, false, true);
     }
@@ -83,7 +82,10 @@ internal sealed partial class ZoneSky : Node3D
     /// <param name="pinned">Always early afternoon and dry, so that measurements compare.</param>
     internal ZoneSky(string zone, Godot.Environment env, DirectionalLight3D sun, bool pinned)
     {
-        (Name, _zone, _env, _sun, _pinned, Mood) = ("ZoneSky", zone, env, sun, pinned, ZoneMood.Of(zone));
+        (Name, _zone, _env, _sun, _pinned, _areas) = ("ZoneSky", zone, env, sun, pinned, AreasOf(zone));
+        _shares = new float[_areas.Length];
+        _seaFog = JoinedZones.Find(zone)?.SeaFog;
+        _shares[0] = 1f;
         if (Mood.Indoors)
         {
             env.BackgroundMode = Godot.Environment.BGMode.Color;
@@ -100,7 +102,7 @@ internal sealed partial class ZoneSky : Node3D
             env.Sky = new Godot.Sky { SkyMaterial = _gradient, ProcessMode = Godot.Sky.ProcessModeEnum.Incremental };
             env.AmbientLightSource = Godot.Environment.AmbientSource.Sky;
             env.ReflectedLightSource = Godot.Environment.ReflectionSource.Sky;
-            if (Mood.Sky != 0) AddChild(_sheet = Dome(_dome = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/sky_dome.gdshader"), RenderPriority = (int)Material.RenderPriorityMin }));
+            if (Clouds != 0) AddChild(_sheet = Dome(_dome = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/sky_dome.gdshader"), RenderPriority = (int)Material.RenderPriorityMin }));
         }
     }
 
@@ -116,7 +118,7 @@ internal sealed partial class ZoneSky : Node3D
         {
             one.SetShaderParameter("noise_tex", Noise);
             one.SetShaderParameter("moon_tex", _moon ??= Picture("moon.png"));
-            if (Mood.Sky == 4) one.SetShaderParameter("stretch", new Vector2(.35f, 1.5f));
+            if (Clouds == 4) one.SetShaderParameter("stretch", new Vector2(.35f, 1.5f));
         }
         return Everywhere(new MeshInstance3D { Name = "Dome", Mesh = new QuadMesh { Size = Vector2.One, Material = look } });
     }
@@ -189,15 +191,17 @@ internal sealed partial class ZoneSky : Node3D
         Dress();
         Shade();
         Inside();
-        if ((_wait -= delta) > 0) return;
+        _wait -= delta;
+        Locate();
+        if (_wait > 0) return;
         _wait = Often;
-        Falls = _pinned ? Measured : Weather.At(_zone);
+        Falls = _pinned ? Measured : WhatFalls();
         _shown = Tamed(Falls);
-        var look = SkyLook.Of(Mood, _pinned ? Mood.Hour ?? 13f : Mood.HourNow, _shown);
+        var look = Looks();
         // Fires go by the hour, not by who looks at them.
         if (!_aside) FireLights.Follow(look.Light);
         Show(_pinned ? look : look.For(_borrowed ?? Eyes));
-        Wet = Mood.Indoors ? 0f : _pinned ? Measured.Strength : Weather.Wet(_zone);
+        Wet = Mood.Indoors ? 0f : _pinned ? Measured.Strength : Sum(a => Weather.Wet(a.Code));
         if (Falls.Strength > 0f || Wet > 0f) FindCover();
         Drops();
         _ground?.Show(_cover, Noise, Look, Wet, Falls.Kind == Falling.Rain ? Falls.Strength * Falls.Force / 3f : 0f);

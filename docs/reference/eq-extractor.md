@@ -57,6 +57,7 @@ The first extractor turned and moved the parts of an object on bones without the
 
 - **How it was proven:** a second reader, written from the file formats alone, put every model together from the bones in EverQuest's archives. Today's extractor agreed with it for all 169 models, the old files for 53. On December 29, 2026.
 - **The repair:** `ZoneRestorer` runs the extractor for such a zone right before it is converted, so on the first visit, or in `server-files.cmd` and on a server that prepares its own zones. It takes 2 to 13 seconds more, once. The zone is written to a folder of its own first and then moved over the old files, and `bones.txt` beside the glTF says that it is done. If the installation that the zone came from is not there any more, the old files stay, with a warning in the log.
+- **The extractor compiles `RestoredZones.cs` without the rest of `Shared`.** What needs other types belongs in `RestoredZones.Game.cs`. Nothing but `ZoneRestorer` builds the extractor, and a failed build only leaves a warning in the log, so build it after any change there: `dotnet build tools/EqExtractor -c Release`. On December 29, 2026 it was broken for some hours, which is why `objectsVersion` went to 2 while `bones.txt` says 1.
 - `RestoredZones.VersionOf` is in `zone.json` as `objectsVersion`. **After a change to it raise `Wire.Protocol`**, because trunks are solid.
 - `--what poses` compares the extracted zones with the bones in the archives and only reads. "WRONG" names a model that stands elsewhere.
 

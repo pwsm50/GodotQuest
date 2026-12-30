@@ -36,9 +36,10 @@ internal static class ZoneLineChecks
         ZoneExit Line(string zone, int number) => ZoneExits.Of(zone)[number];
         Check(Line("gfaydark", 4).To == "crushbone" && Line("crushbone", 1).To == "gfaydark" && Line("gfaydark", 3).To == "butcher", "Greater Faydark leads to Crushbone and Butcherblock");
         Check(Line("airplane", 0).To == "freporte", "falling out of the Plane of Sky leads to East Freeport");
-        var kept = Line("oasis", 2).From(120, -1900, 5, 77);
-        Check(kept.X == 120 && kept.Y == 1530 && kept.Heading == 77, "a line without a coordinate or heading keeps the traveller's own");
-        Check(Line("freporte", 11).From(-800, 0, 0, 0).X == 247 && Line("nro", 1).From(247, 0, 0, 0).X == -800, "the road between East Freeport and North Ro lines up both ways");
+        var open = exits.First(e => e.Exit is { X: null, Y: not null, H: null, ShiftX: 0 }).Exit;
+        var kept = open.From(120, -1900, 5, 77);
+        Check(kept.X == 120 && kept.Y == open.Y && kept.Heading == 77, "a line without a coordinate or heading keeps the traveller's own");
+        Check(Line("freporte", 11).From(-800, 0, 0, 0).X == 247 && Line("desertofro", 1).From(247, 0, 0, 0).X == -800, "the road between East Freeport and North Ro lines up both ways");
 
         Vector3 Way(float heading) => new(MathF.Sin(GameplaySession.YawOf(heading)), 0, MathF.Cos(GameplaySession.YawOf(heading)));
         // The world's x is minus the server's y, and its z is the server's x.
@@ -46,7 +47,7 @@ internal static class ZoneLineChecks
         Check(new[] { 0f, 77f, 300f, 511f }.All(h => Mathf.IsEqualApprox(GameplaySession.HeadingOf(GameplaySession.YawOf(h)), h, .01f)), "and survive a round trip");
 
         Check(ZoneExits.IsOpen("gfaydark", "crushbone") && ZoneExits.IsOpen("paineel", "hole"), "classic zones are open");
-        Check(!ZoneExits.IsOpen("oasis", "timorous") && !ZoneExits.IsOpen("nro", "iceclad") && !ZoneExits.IsOpen("gfaydark", "poknowledge"), "later expansions are closed");
+        Check(!ZoneExits.IsOpen("desertofro", "timorous") && !ZoneExits.IsOpen("desertofro", "iceclad") && !ZoneExits.IsOpen("gfaydark", "poknowledge"), "later expansions are closed");
         Check(ZoneExits.IsOpen("fieldofbone", "kurn") && ZoneExits.IsOpen("fieldofbone", "cabeast") && !ZoneExits.IsOpen("fieldofbone", "nexus"), "but not to someone already in one");
 
         var spells = AbilityDatabase.All.Where(a => a.HasFlag("travel")).ToList();

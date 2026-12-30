@@ -110,6 +110,8 @@ EverQuest's data sends no giants into Thurgadin when the last ring war is lost. 
 - The two hours are real time, also while the game is closed.
 - On a server the server decides, and everybody sees the same.
 
+The [awakening of the Sleeper](sleepers-tomb.md#the-awakening) reaches Skyshrine in the same way, once in a world.
+
 ## Creatures that change
 
 - Scripts change a creature's race, gender, color, head and size. The islanders of the Plane of Sky come up in the right shape, Maareq the Prophet grows into a monster, the Triumvirates of Soil turn to dust, and Quarm loses his heads. It lasts until the creature comes up again.

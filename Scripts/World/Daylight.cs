@@ -159,28 +159,67 @@ internal sealed partial class Daylight : Node3D
         if (ground.Size.X <= 0f || ground.Size.Y <= 0f) return null;
         float cell = Mathf.Max(1f, Mathf.Max(ground.Size.X, ground.Size.Y) / 1024f);
         int wide = Math.Max(1, Mathf.CeilToInt(ground.Size.X / cell)), deep = Math.Max(1, Mathf.CeilToInt(ground.Size.Y / cell));
-        var tops = new float[wide * deep];
-        Array.Fill(tops, -1e9f);
+        // A cell of a large zone is 8 m wide. One height from its middle would lie far above the lower half of a slope, and that half
+        // would be dark. So the surfaces are measured in finer steps, and a cell has the lowest of them.
+        int fine = Math.Max(2, Mathf.CeilToInt(cell / 1.25f)), across = wide * fine, along = deep * fine;
+        var steps = new float[across * along];
+        Array.Fill(steps, -1e9f);
         walls.Over(ground, (a, b, c) =>
         {
-            Vector2 Spot(Vector3 p) => new((p.X - ground.Position.X) / ground.Size.X * wide, (p.Z - ground.Position.Y) / ground.Size.Y * deep);
+            Vector2 Spot(Vector3 p) => new((p.X - ground.Position.X) / ground.Size.X * across, (p.Z - ground.Position.Y) / ground.Size.Y * along);
             Vector2 p = Spot(a), q = Spot(b), r = Spot(c);
             float area = (q - p).Cross(r - p);
             if (MathF.Abs(area) < 1e-6f) return;
-            for (int z = Math.Max(0, (int)Math.Min(p.Y, Math.Min(q.Y, r.Y))); z <= Math.Min(deep - 1, (int)Math.Max(p.Y, Math.Max(q.Y, r.Y))); z++)
-                for (int x = Math.Max(0, (int)Math.Min(p.X, Math.Min(q.X, r.X))); x <= Math.Min(wide - 1, (int)Math.Max(p.X, Math.Max(q.X, r.X))); x++)
+            float dx = ((b.Y - a.Y) * (r.Y - p.Y) - (c.Y - a.Y) * (q.Y - p.Y)) / area, dz = ((c.Y - a.Y) * (q.X - p.X) - (b.Y - a.Y) * (r.X - p.X)) / area;
+            float falls = .5f * (MathF.Abs(dx) + MathF.Abs(dz)), lowest = Math.Min(a.Y, Math.Min(b.Y, c.Y));
+            for (int z = Math.Max(0, (int)Math.Min(p.Y, Math.Min(q.Y, r.Y))); z <= Math.Min(along - 1, (int)Math.Max(p.Y, Math.Max(q.Y, r.Y))); z++)
+                for (int x = Math.Max(0, (int)Math.Min(p.X, Math.Min(q.X, r.X))); x <= Math.Min(across - 1, (int)Math.Max(p.X, Math.Max(q.X, r.X))); x++)
                 {
                     var at = new Vector2(x + .5f, z + .5f);
                     float u = (q - at).Cross(r - at) / area, v = (r - at).Cross(p - at) / area, w = 1f - u - v;
                     if (u < 0f || v < 0f || w < 0f) continue;
-                    ref float top = ref tops[z * wide + x];
-                    top = Math.Max(top, u * a.Y + v * b.Y + w * c.Y);
+                    ref float top = ref steps[z * across + x];
+                    top = Math.Max(top, Math.Max(lowest, u * a.Y + v * b.Y + w * c.Y - falls));
                 }
         });
+        var tops = new float[wide * deep];
+        Array.Fill(tops, -1e9f);
+        for (int z = 0; z < along; z++)
+            for (int x = 0; x < across; x++)
+                if (steps[z * across + x] is var step && step > -1e8f)
+                {
+                    ref float top = ref tops[z / fine * wide + x / fine];
+                    top = top < -1e8f ? step : Math.Min(top, step);
+                }
         var bytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes(tops.AsSpan()).ToArray();
         var roofs = new Roofs(tops, wide, deep, ground, EngineWork.Texture(Image.CreateFromData(wide, deep, false, Image.Format.Rf, bytes)));
         Ceil(walls, roofs);
         return roofs;
+    }
+
+    /// <summary>Of the ground with nothing above it, how many spots the map of roofs takes for covered, and how many there are. A check asks.</summary>
+    internal (int Dark, int All) StainsForTest()
+    {
+        if (_roofs == null) return default;
+        int dark = 0, all = 0, turn = 0;
+        _walls.Over(_roofs.Ground, (a, b, c) =>
+        {
+            var way = (b - a).Cross(c - a);
+            if (way.Y <= .3f * way.Length() || way.Length() < .5f || turn++ % 11 != 0) return;
+            var at = a * .2f + b * .3f + c * .5f;
+            bool covered = false;
+            _walls.Over(new Rect2(at.X, at.Z, 0f, 0f), (p, q, r) =>
+            {
+                if (covered || Math.Max(p.Y, Math.Max(q.Y, r.Y)) < at.Y + .1f) return;
+                Vector2 o = new(at.X, at.Z), u = new Vector2(p.X, p.Z) - o, v = new Vector2(q.X, q.Z) - o, w = new Vector2(r.X, r.Z) - o;
+                float area = (v - u).Cross(w - u), x = v.Cross(w) / area, y = w.Cross(u) / area;
+                covered = MathF.Abs(area) > 1e-6f && x >= 0f && y >= 0f && x + y <= 1f && x * p.Y + y * q.Y + (1f - x - y) * r.Y > at.Y + .1f;
+            });
+            if (covered) return;
+            all++;
+            if (Far(_roofs, at + way.Normalized() * .8f) < .9f) dark++;
+        });
+        return (dark, all);
     }
 
     /// <summary>Whether a surface that faces up lies right at a spot of a ceiling, up to 1.5 m above or below.</summary>

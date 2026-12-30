@@ -145,6 +145,8 @@ public sealed class ActiveEffect
     public bool IsBusy { get; set; }
     /// <summary>The character is a spider to other spiders, and webs do not hold them.</summary>
     public bool IsSpider { get; set; }
+    /// <summary>The Sleeper's breastplate has turned the character prismatic.</summary>
+    public bool IsPrismatic { get; set; }
     /// <summary>Slot, kind and strength of everything another spell could compete with, see SpellStacking.</summary>
     public int[][] Lines { get; set; } = [];
     /// <summary>Whose spell it is, when it works on a mob.</summary>
@@ -245,6 +247,7 @@ public sealed class ActiveEffect
         MissPct = MissPct,
         IsBusy = IsBusy,
         IsSpider = IsSpider,
+        IsPrismatic = IsPrismatic,
         Lines = Lines,
     };
 }
@@ -462,6 +465,8 @@ public sealed partial class CharacterState
     internal static bool StaysBehind(ActiveEffect e) => e.IllusionRace != 0 && !e.IsWorn && !e.OutlastsZoning;
     /// <summary>The idol of Terrorantula makes more of a character than the look of a spider.</summary>
     internal bool IsSpider => _effects.Any(e => e.IsSpider);
+    /// <summary>Only while the breastplate is on. A server counts on that, too.</summary>
+    internal bool IsPrismatic => _effects.Any(e => e.IsPrismatic);
     private static bool IsWeb(string spell) => spell.Contains("web", StringComparison.OrdinalIgnoreCase) || spell.Contains("silk", StringComparison.OrdinalIgnoreCase);
     public bool SharesSight => _effects.Any(e => e.SharesSight);
     public int IllusionRace => _effects.LastOrDefault(e => e.IllusionRace != 0)?.IllusionRace ?? 0;
@@ -871,6 +876,18 @@ public sealed partial class CharacterState
         GearChanged();
     }
 
+    /// <summary>Who first looted a mythical item in this world, and when, or null. The world has it on record, not the item, so it stays through every trade.</summary>
+    internal Func<string, (string Name, long Ms)?>? FirstLooted;
+
+    /// <summary>The light of the Sleeper's breastplate stays only with whoever has it, worn, carried or in the bank.</summary>
+    internal void KeepLight()
+    {
+        if (!IsPrismatic || Inventory.Has(Relic.Id)) return;
+        _effects.RemoveAll(e => e.IsPrismatic);
+        Recalculate();
+        NotifyChanged();
+    }
+
     private void GearChanged()
     {
         SyncWornEffects();
@@ -909,10 +926,7 @@ public sealed partial class CharacterState
             // The sets name both rings and both earrings, but nobody has two of a Lore item.
             if (NoPlaceFor(item, item.Slot) == null) _equipped[item.Slot] = item.Id;
         }
-        SyncWornEffects();
-        Recalculate();
-        EquipmentChanged?.Invoke();
-        NotifyChanged();
+        GearChanged();
         return _equipped.Count > 0;
     }
 

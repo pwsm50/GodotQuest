@@ -25,6 +25,14 @@ One more card for each worn piece that the item would replace: both rings, both 
 - Numbers are what the player gets at their level, after a recommended level took its share.
 - Combat, click, worn and focus effects count as gained or lost.
 
+## Mythical items
+
+The rarest class of items (Paul, 2026-12-29). The word `Mythical` in an item's `flags` in `RaidGear.json` makes one (`ItemDef.IsMythical`). So far there is one, the [Breastplate of the Sleeper](sleepers-breastplate.md).
+
+- The description and the window say **Mythical** in bold purple right under the name. The color stays in every theme.
+- Their border sparkles: `MythicalBorder.cs`, `mythical_border.gdshader`. In a window it goes around the whole window.
+- They tell who first looted the item, and the day and time on this computer's clock. The [record of the world](sleepers-tomb.md#the-one-breastplate) knows that, not the item, so it stays through every trade and nobody can fake it. `CharacterState.FirstLooted` answers by item id. An item from the debug tools has no such line until somebody has looted one in that world.
+
 ## Item windows
 
 A right-click on an item opens a window with everything its description says (Paul, 2026-12-28). Any number can be open, and each moves and resizes on its own.

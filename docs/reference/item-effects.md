@@ -44,7 +44,7 @@ Code: `Scripts/UI/ActionBarUI.Items.cs`.
 | Screech Immunity | The screech of an owlbear does nothing. |
 | Staffs and wands that summon | The pet of that spell, with its level and hit points. |
 
-Items made for this game, from Terrorantula, have [their own page](raid-gear.md).
+Items made for this game, from Terrorantula, have [their own page](raid-gear.md), and so has [the Breastplate of the Sleeper](sleepers-breastplate.md).
 
 ## Levitation
 

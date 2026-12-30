@@ -155,6 +155,42 @@ internal readonly record struct SkyLook
         }
     }
 
+    /// <summary>On the way to another look, for the border between two old zones.</summary>
+    internal SkyLook Toward(SkyLook other, float part)
+    {
+        Color C(Color a, Color b) => a.Lerp(b, part);
+        float F(float a, float b) => Mathf.Lerp(a, b, part);
+        Vector3 V(Vector3 a, Vector3 b) => a.IsEqualApprox(b) ? a : a.Lerp(b, part) is var way && way.LengthSquared() > .001f ? way.Normalized() : part < .5f ? a : b;
+        return new SkyLook
+        {
+            Top = C(Top, other.Top), Horizon = C(Horizon, other.Horizon), Ground = C(Ground, other.Ground), GroundHorizon = C(GroundHorizon, other.GroundHorizon),
+            Fog = C(Fog, other.Fog), FogDensity = F(FogDensity, other.FogDensity), ClearDensity = F(ClearDensity, other.ClearDensity), FogSky = F(FogSky, other.FogSky),
+            Ambient = C(Ambient, other.Ambient), AmbientEnergy = F(AmbientEnergy, other.AmbientEnergy), AmbientSky = F(AmbientSky, other.AmbientSky),
+            Shine = V(Shine, other.Shine), ShineColor = C(ShineColor, other.ShineColor), ShineEnergy = F(ShineEnergy, other.ShineEnergy),
+            ToSun = V(ToSun, other.ToSun), ToMoon = V(ToMoon, other.ToMoon), SunColor = C(SunColor, other.SunColor),
+            SunDisc = F(SunDisc, other.SunDisc), MoonDisc = F(MoonDisc, other.MoonDisc), Stars = F(Stars, other.Stars),
+            CloudLit = C(CloudLit, other.CloudLit), CloudShade = C(CloudShade, other.CloudShade), Cover = F(Cover, other.Cover), Light = C(Light, other.Light),
+        };
+    }
+
+    /// <summary>
+    /// The same in thick fog. It lies over the sky as well, or whatever it hides would stand before the sky as a shadow.
+    /// </summary>
+    /// <param name="much">From 0 to 1, for the way into it.</param>
+    internal SkyLook In(float density, float much)
+    {
+        float veil = 1f - .75f * much;
+        // Grayer than the haze of a clear day, which would dazzle from all sides. The clouds are behind it.
+        var fog = Fog.Lerp(new Color(Fog.R * .74f, Fog.G * .78f, Fog.B * .82f), much);
+        return this with
+        {
+            Fog = fog, CloudLit = CloudLit.Lerp(fog, much), CloudShade = CloudShade.Lerp(fog, much),
+            FogDensity = Mathf.Lerp(FogDensity, Mathf.Max(FogDensity, density), much), ClearDensity = Mathf.Lerp(ClearDensity, Mathf.Max(ClearDensity, density), much), FogSky = Mathf.Lerp(FogSky, 1f, much),
+            // The sun is only a brighter spot behind it, and no stars.
+            ShineEnergy = ShineEnergy * (1f - .5f * much), SunDisc = SunDisc * veil, MoonDisc = MoonDisc * veil, Stars = Stars * (1f - much),
+        };
+    }
+
     /// <summary>
     /// The same for eyes that see in the dark. EverQuest gives infravision a slightly red tint and ultravision, which is far
     /// better, a slightly purple one. The darker it is, the more they help. In full daylight nothing changes.

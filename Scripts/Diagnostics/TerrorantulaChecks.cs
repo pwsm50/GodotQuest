@@ -546,7 +546,7 @@ internal static class TerrorantulaChecks
         var clouds = cast.Where(c => c.Name == RaidSpells.Cloud.Name).ToList();
         check(stuns.Count == 3 && clouds.Count == 4, $"his venom came at {string.Join(", ", stuns.Select(c => $"{c.At:0}"))} s, his cloud at {string.Join(", ", clouds.Select(c => $"{c.At:0}"))} s");
         check(RaidMobs.Find(RaidMobs.Terrorantula)!.Timed.All(t => begun.Where(b => b.Spell == t.Spell).Select((b, i) => MathF.Abs(b.At - t.First - i * t.Every)).DefaultIfEmpty(99f).Max() < .3f), $"each of them comes at its fixed time ({string.Join(", ", begun.Select(b => $"{b.Spell.Name} {b.At:0.0}"))})");
-        check(RaidSpells.All.Select(s => s.Noise).Append(mob.Raid!.ForgetsNoise).Where(n => n != "").Distinct().Count() == 3, "each has a noise of its own");
+        check(RaidMobs.Find(RaidMobs.Terrorantula)!.Timed.Select(t => t.Spell.Noise).Append(mob.Raid!.ForgetsNoise).Where(n => n != "").Distinct().Count() == 3, "each has a noise of its own");
         check(game.WarningsForTest > warned && RaidSpells.Cloud.CastSeconds >= 4f, $"a warning stands on the screen four seconds before a cloud");
         check(bite is > 44f and < 46f && counters == 1, $"each bite of the cloud takes {bite:0}% of all health, and one cure ends it");
         check(RaidSpells.Cloud.AreaMeters < 30f && MobClassDatabase.Spell(RaidSpells.Cloud.Id) == RaidSpells.Cloud, "a server knows his spells by number");

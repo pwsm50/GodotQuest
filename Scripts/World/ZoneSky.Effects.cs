@@ -57,11 +57,11 @@ internal sealed partial class ZoneSky
         _env.AdjustmentContrast = 1.04f;
         _env.AdjustmentSaturation = 1.12f;
 
-        if (chosen.SunRays > 0 && Mood.Sky != 0 && _raySheet == null)
+        if (chosen.SunRays > 0 && Clouds != 0 && _raySheet == null)
         {
             _rays = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/sun_rays.gdshader"), RenderPriority = (int)Material.RenderPriorityMax };
             _rays.SetShaderParameter("noise_tex", Noise);
-            if (Mood.Sky == 4) _rays.SetShaderParameter("stretch", new Vector2(.35f, 1.5f));
+            if (Clouds == 4) _rays.SetShaderParameter("stretch", new Vector2(.35f, 1.5f));
             AddChild(_raySheet = Everywhere(new MeshInstance3D { Name = "SunRays", Mesh = new QuadMesh { Size = Vector2.One, Material = _rays } }));
         }
         Shine();

@@ -1,6 +1,6 @@
 # Terrorantula's loot
 
-Twelve pieces of gear and two consumables that EverQuest never had, made for [Terrorantula](terrorantula.md). Paul chose them on 2026-12-29, at about the power of what Nagafen and Vox drop.
+Twelve pieces of gear and two consumables that EverQuest never had, made for [Terrorantula](terrorantula.md). Paul chose them on 2026-12-29, at about the power of what Nagafen and Vox drop. [The Breastplate of the Sleeper](sleepers-breastplate.md) stands in the same file.
 
 ## What he drops
 
