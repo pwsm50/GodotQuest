@@ -10,12 +10,29 @@ How much of the open sky reaches a spot, from 1 under the sky to 0 deep in a tun
 - It uses the opaque surfaces that are drawn (`ZoneWalls`). Invisible ceilings, leaves, bars, water, and trees that sway do not count, and neither do doors.
 - Zones that lie indoors as a whole have none and count as 1, because their light has no sky in it.
 
+## The light
+
+The engine's light of the sky knows no walls and is as bright in a tunnel as outside. So it is taken away again:
+
+- `ZoneSky.Inside.cs` draws `daylight_sheet.gdshader` over the picture, after all that is solid and before all that is see-through. It works out what sky, sun and the 16 nearest lamps add to a spot, and leaves only what a roof does not keep out. So torches keep their full light, and flames, names and spells are not touched.
+- Deep inside, 15% of a bright day's light is left by day (up to 70% of the night's little light at night), and more for infravision and ultravision. These numbers are at the top of the file.
+- Light passes through the back of a surface, and many ceilings have only an underside. `Daylight.Ceil` makes unseen copies of ceilings and covered walls that throw the sun's shadow to both sides.
+- `FireLights.StrengthAt(place)`: torches and lamps, dim by day outside, are strong inside. `LightShadows` and weapons that shine go by it too.
+
 ## For new code
 
 - In C#: `Daylight.At(place)`, cheap enough for every frame.
 - In shaders: `#include "res://Shaders/daylight.gdshaderinc"` and `daylight(place)`, with a place in the world. On a surface, ask half a meter to a meter in front of it, or a thin wall gets some of the light of its other side.
+- A shader that copies the screen gets the picture without the sheet. It includes `inside.gdshaderinc` and multiplies the copy by `inside_light(...)`, as water, ice, heat and the crystal orb do.
+- A solid surface that glows by itself sets `stencil_mode write, compare_always, 2;`, as lava does, or it is darkened. The value 1 belongs to small boats.
+- A lamp that is carried goes through `LightShadows.Carry`, a fixed one through `FireLights`. Any other lamp is not counted, and its light is dimmed by day inside.
 - Rain, storms, light and sounds go by this one test. Don't add another one for "inside".
 
 ## Checks
 
-`CAMP_CHECK_FEEL_ONLY=daylight` with `--self-test --zone`. `CAMP_CHECK_DAYLIGHT=scout` lists the darkest places of a zone.
+`CAMP_CHECK_FEEL_ONLY=daylight` with `--self-test --zone`. `CAMP_CHECK_DAYLIGHT=scout` lists the darkest places of a zone, `CAMP_CHECK_DAYLIGHT=off` shows the light as it was before. `CAMP_CHECK_ONLINE_ONLY=daylight` runs the same on a server. With a display the check also prints what a picture costs with and without the light.
+
+## Gaps
+
+- The cost on a real graphics card is not measured.
+- The light of the wisp guide and of the dragon egg is not counted among the lamps.

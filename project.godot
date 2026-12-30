@@ -135,6 +135,36 @@ day_ready={
 "value": 0.0
 }
 
+; Set by Scripts/World/ZoneSky.Inside.cs, for inside.gdshaderinc: the light of the sky, what is left of it inside, the sun, the fog and the nearest lamps.
+day_sky={
+"type": "vec3",
+"value": Vector3(0.5, 0.5, 0.5)
+}
+day_inside={
+"type": "vec3",
+"value": Vector3(0.5, 0.5, 0.5)
+}
+day_sun={
+"type": "vec4",
+"value": Vector4(0, 1, 0, 0)
+}
+day_sun_color={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+day_fog={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+day_lamps={
+"type": "sampler2D",
+"value": ""
+}
+day_lamp_count={
+"type": "float",
+"value": 0.0
+}
+
 ; Set by Scripts/World/WorldEffects.cs from the settings: whether water mirrors what stands around it.
 water_mirror={
 "type": "float",

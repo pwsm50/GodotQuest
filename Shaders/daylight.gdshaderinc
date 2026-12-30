@@ -9,10 +9,12 @@ global uniform vec4 day_field; // where the map of roofs begins, and its size
 global uniform float day_ready;
 const vec3 DAY_CELLS = vec3(192.0, 64.0, 192.0);
 
-float day_open(vec3 at) {
+// How open a place is, and whether the zone has anything there at all.
+vec2 day_open(vec3 at) {
 	vec2 spot = (at.xz - day_field.xy) / day_field.zw;
-	if (any(lessThan(spot, vec2(0.0))) || any(greaterThan(spot, vec2(1.0)))) return 0.2;
-	return textureLod(day_roofs, spot, 0.0).r < at.y + 1.0 ? 0.2 : 0.0;
+	if (any(lessThan(spot, vec2(0.0))) || any(greaterThan(spot, vec2(1.0)))) return vec2(0.0);
+	float top = textureLod(day_roofs, spot, 0.0).r;
+	return top < -1e8 ? vec2(0.0) : vec2(top < at.y + 0.2 ? 1.0 : 0.0, 1.0); // a bare ceiling, seen from 0.8 m below, is a roof too
 }
 
 float daylight(vec3 at) {
@@ -24,11 +26,12 @@ float daylight(vec3 at) {
 	if (near > 0.0) {
 		// Rock counts for nothing, instead of darkening the ground above it.
 		vec2 cell = textureLod(day_tex, (p / DAY_CELLS).xzy, 0.0).rg;
-		light = near * (cell.g > 0.02 ? cell.r / cell.g : 0.0);
+		light = near * (cell.g > 0.003 ? cell.r / cell.g : 0.0);
 	}
 	if (near < 1.0) {
-		float open = day_open(at) + day_open(at + vec3(6.0, 0.0, 0.0)) + day_open(at - vec3(6.0, 0.0, 0.0)) + day_open(at + vec3(0.0, 0.0, 6.0)) + day_open(at - vec3(0.0, 0.0, 6.0));
-		light += (1.0 - near) * smoothstep(0.05, 0.5, open);
+		// The place itself counts as much as what lies around it. Nothing at all is open sky, but not beside a tunnel.
+		vec2 open = day_open(at) * 4.0 + day_open(at + vec3(6.0, 0.0, 0.0)) + day_open(at - vec3(6.0, 0.0, 0.0)) + day_open(at + vec3(0.0, 0.0, 6.0)) + day_open(at - vec3(0.0, 0.0, 6.0));
+		light += (1.0 - near) * (open.y > 0.0 ? smoothstep(0.05, 0.5, open.x / open.y) : 1.0);
 	}
 	return mix(1.0, light, day_ready);
 }

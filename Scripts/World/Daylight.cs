@@ -7,7 +7,7 @@ namespace CampCheck.World;
 /// between them near an opening. A canopy with open sides stays near 1, and tree crowns do not count. Light, storms and
 /// sounds all go by it. Shaders ask daylight.gdshaderinc for the same. docs/reference/daylight.md
 /// </summary>
-internal sealed partial class Daylight : Node
+internal sealed partial class Daylight : Node3D
 {
     // The grid is trusted this far from its middle, and what is farther goes by the map of roofs.
     internal const float Sure = 60f, Ends = 76f, SureHigh = 18f, EndsHigh = 26f;
@@ -15,7 +15,10 @@ internal sealed partial class Daylight : Node
     private static readonly Vector3 Half = new(DaylightGrid.Wide / 2f, DaylightGrid.High / 2f, DaylightGrid.Wide / 2f);
     private static Daylight? _shown;
 
-    private sealed record Roofs(float[] Tops, int Wide, int Deep, Rect2 Ground, ImageTexture Picture);
+    private sealed record Roofs(float[] Tops, int Wide, int Deep, Rect2 Ground, ImageTexture Picture)
+    {
+        internal List<ArrayMesh> Ceilings = [];
+    }
 
     private readonly ZoneWalls _walls;
     private readonly Func<bool> _aside;
@@ -54,18 +57,23 @@ internal sealed partial class Daylight : Node
         return Mathf.Lerp(1f, light, _ready);
     }
 
-    private float Far(Vector3 place)
+    private float Far(Vector3 place) => _roofs == null ? 1f : Far(_roofs, place);
+
+    private static readonly (float X, float Z, float Weight)[] Around = [(0f, 0f, 4f), (6f, 0f, 1f), (-6f, 0f, 1f), (0f, 6f, 1f), (0f, -6f, 1f)];
+
+    private static float Far(Roofs roofs, Vector3 place)
     {
-        if (_roofs == null) return 1f;
-        float open = 0f;
-        foreach (var (x, z) in new[] { (0f, 0f), (6f, 0f), (-6f, 0f), (0f, 6f), (0f, -6f) }) if (Top(place.X + x, place.Z + z) < place.Y + 1f) open += .2f;
-        return Mathf.SmoothStep(.05f, .5f, open);
+        // The place itself counts as much as what lies around it. Nothing at all is open sky, but not beside a tunnel.
+        float open = 0f, known = 0f;
+        foreach (var (x, z, weight) in Around)
+            if (Top(roofs, place.X + x, place.Z + z) is var top && top > -1e8f) (open, known) = (open + (top < place.Y + .2f ? weight : 0f), known + weight);
+        return known > 0f ? Mathf.SmoothStep(.05f, .5f, open / known) : 1f;
     }
 
-    private float Top(float x, float z)
+    private static float Top(Roofs roofs, float x, float z)
     {
-        int cx = (int)((x - _roofs!.Ground.Position.X) / _roofs.Ground.Size.X * _roofs.Wide), cz = (int)((z - _roofs.Ground.Position.Y) / _roofs.Ground.Size.Y * _roofs.Deep);
-        return cx < 0 || cz < 0 || cx >= _roofs.Wide || cz >= _roofs.Deep ? -1e9f : _roofs.Tops[cz * _roofs.Wide + cx];
+        int cx = (int)((x - roofs.Ground.Position.X) / roofs.Ground.Size.X * roofs.Wide), cz = (int)((z - roofs.Ground.Position.Y) / roofs.Ground.Size.Y * roofs.Deep);
+        return cx < 0 || cz < 0 || cx >= roofs.Wide || cz >= roofs.Deep ? -1e9f : roofs.Tops[cz * roofs.Wide + cx];
     }
 
     public override void _Process(double delta)
@@ -75,6 +83,8 @@ internal sealed partial class Daylight : Node
         if (_roofs == null && _roofing.IsCompletedSuccessfully && _roofing.Result is { } roofs)
         {
             _roofs = roofs;
+            if (!ZoneSky.InsideOffForTest) foreach (var mesh in roofs.Ceilings)
+                AddChild(new MeshInstance3D { Name = "Ceiling", Mesh = mesh, MaterialOverride = new StandardMaterial3D { CullMode = BaseMaterial3D.CullModeEnum.Disabled }, Layers = LightShadows.ZoneLayer, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
             if (_shown == this) Tell();
         }
         if (GetViewport()?.GetCamera3D() is { } camera) Follow(camera.GlobalPosition);
@@ -168,6 +178,62 @@ internal sealed partial class Daylight : Node
                 }
         });
         var bytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes(tops.AsSpan()).ToArray();
-        return new Roofs(tops, wide, deep, ground, EngineWork.Texture(Image.CreateFromData(wide, deep, false, Image.Format.Rf, bytes)));
+        var roofs = new Roofs(tops, wide, deep, ground, EngineWork.Texture(Image.CreateFromData(wide, deep, false, Image.Format.Rf, bytes)));
+        Ceil(walls, roofs);
+        return roofs;
+    }
+
+    /// <summary>Whether a surface that faces up lies right at a spot of a ceiling, up to 1.5 m above or below.</summary>
+    private static bool Floored(ZoneWalls walls, Vector3 at)
+    {
+        bool found = false;
+        walls.Over(new Rect2(at.X, at.Z, 0f, 0f), (a, b, c) =>
+        {
+            if (found || Math.Max(a.Y, Math.Max(b.Y, c.Y)) < at.Y - 1.5f || Math.Min(a.Y, Math.Min(b.Y, c.Y)) > at.Y + 1.5f) return;
+            var way = (b - a).Cross(c - a);
+            if (way.Y <= 1e-6f) return;
+            float Side(Vector3 p, Vector3 q) => (q.Z - p.Z) * (at.X - p.X) - (q.X - p.X) * (at.Z - p.Z);
+            if (Side(a, b) < 0f || Side(b, c) < 0f || Side(c, a) < 0f) return;
+            found = Math.Abs(a.Y - (way.X * (at.X - a.X) + way.Z * (at.Z - a.Z)) / way.Y - at.Y) < 1.5f;
+        });
+        return found;
+    }
+
+    /// <summary>
+    /// Many tunnels and caves have only an inner side, and light passes through the back of a surface. So their ceilings and
+    /// walls throw a shadow to both sides. Cliffs at the border of a zone, which also have only one, are left as they are.
+    /// </summary>
+    private static void Ceil(ZoneWalls walls, Roofs roofs)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        const float Tile = 128f;
+        var tiles = new Dictionary<(int, int), HashSet<(Vector3, Vector3, Vector3)>>();
+        walls.Over(roofs.Ground, (a, b, c) =>
+        {
+            var way = (b - a).Cross(c - a);
+            float size = way.Length();
+            if (size < 1e-6f || way.Y > .5f * size) return;
+            var middle = (a + b + c) / 3f;
+            if (way.Y > -.25f * size && middle + way / size is var before && Top(roofs, before.X, before.Z) < before.Y + 1f) return;
+            var key = (Mathf.FloorToInt(middle.X / Tile), Mathf.FloorToInt(middle.Z / Tile));
+            if (!tiles.TryGetValue(key, out var tile)) tiles[key] = tile = [];
+            tile.Add((a, b, c));
+            // One with nothing above it once more, a little higher: close below a surface its own shadow is still missing. The
+            // underside of a floor or of the ground has that floor there, and would throw stains on it.
+            if (way.Y > -.25f * size || Floored(walls, middle)) return;
+            var up = way / size * -.5f;
+            tile.Add((a + up, b + up, c + up));
+        });
+        foreach (var tile in tiles.Values)
+        {
+            EngineWork.StopIfClosing();
+            using var arrays = new Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = tile.SelectMany(t => new[] { t.Item1, t.Item2, t.Item3 }).ToArray();
+            var mesh = new ArrayMesh();
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            roofs.Ceilings.Add(mesh);
+        }
+        GD.Print($"EverQuest: {tiles.Values.Sum(t => t.Count):N0} faces of ceilings throw shadows, {clock.ElapsedMilliseconds} ms");
     }
 }

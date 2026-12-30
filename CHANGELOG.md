@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — No sun inside
+
+- Tunnels, caves and houses in outdoor zones, such as the East Commons tunnel, are dark inside by day. Daylight still falls in at mouths, doors and windows and fades over 10 to 15 m. Open canopies stay light.
+- The sun no longer shines through ceilings onto floors and walls.
+- Torches and lamps inside are strong by day too. Infravision and ultravision help inside at any hour.
+- It is each player's own picture. Servers don't change, and no zone has to be prepared again. See [daylight](docs/reference/daylight.md).
+
 ## Unreleased — Trees stand where they belong
 
 - In 29 zones, most of them in Kunark and Velious, trees stood too high or too low and their branches beside the trunk, because our first reading of EverQuest's files was wrong. In the Swamp of No Hope about 3,000 hung in the air. Each of these zones is read again by itself on your next visit, which takes some seconds more, once. Thousands of missing plants come back with it. See [trees taken apart](docs/reference/eq-extractor.md#trees-taken-apart).
