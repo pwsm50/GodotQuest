@@ -464,6 +464,7 @@ internal sealed partial class ZoneMap
         string name = Prefix().Replace(m.Name.Trim().ToLowerInvariant(), "");
         if (name.StartsWith(zone + "_", StringComparison.Ordinal)) name = name[(zone.Length + 1)..];
         if (name.Contains("invis")) return (Ground.None, false, true);
+        if (WaterSurface.IsSlime(m.Name)) return (Ground.Slime, false, false);
         if (WaterSurface.Classify(m.Name, zone) != WaterSurface.Kind.None) return (Ground.Water, false, false);
         if (LavaSurface.Classify(m.Name) is LavaSurface.Kind.Pool or LavaSurface.Kind.Fall) return (Ground.Lava, false, false);
         if (SludgeSurface.Classify(m.Name)) return (Ground.Slime, false, false);

@@ -433,6 +433,12 @@ internal static class OnlineChecks
                 Check(await TrunkChecks.Walk(game, app.World, null), "trunks stop a player on a server, and its creatures stand beside them");
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "temple")
+            {
+                Check(await TempleChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "the slime and the orb of Cazic-Thule work on a server");
+                Check(game.OtherPlayers.Any(), "with another player in the zone");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "meteorite")
             {
                 Check(await MeteoriteChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "the meteorite smolders on a server");

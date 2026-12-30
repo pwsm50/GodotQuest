@@ -7,6 +7,12 @@
 - `/loc` there also gives the numbers of the old zone, as guides have them. See [joined zones](docs/reference/joined-zones.md).
 - Servers and games have to be updated together. A server on a computer without EverQuest needs `server-files.cmd` once more for the new zone.
 
+## Unreleased — The slime and the orb of Cazic-Thule
+
+- The green slime of the Temple of Cazic-Thule and of Runnyeye is murky water with drifting algae now, instead of a flat bright picture. Its falls in Runnyeye run like other waterfalls.
+- The ball of water in the temple, where the Avatar of Fear waits, is round and clear like crystal, bends the view, glints and lights the room around it. Inside one sees clearly. One swims in it as before.
+- The water of Upper and Lower Guk, and the pools of Sebilis and Cazic-Thule that were still flat pictures, move, mirror and can be looked into like other water.
+
 ## Unreleased — Light and clear pools in the Hole
 
 - Light falls in through the skylights of the Hole: a bright opening, a beam with dust in it down to the floor, and real light on what it meets. The painted blue funnels are gone. See [skylights](docs/reference/skylights.md).

@@ -2,7 +2,7 @@
 
 Code: `WaterSurface.cs` and `Shaders/water.gdshader` (surface), `UnderwaterView.cs` and `Shaders/underwater.gdshader` (view under water), `ZoneRegions.cs` (volumes), `PlayerController.cs` (swimming).
 
-- Zone materials are matched by texture name when the zone loads, so no new bake is needed. Lava has its own surface, see below. Slime, blood and stone keep their textures, except the see-through sewage of Chardok (see [waterfalls](#waterfalls)). New zones may need a name added in `WaterSurface.Classify`. The names of Velious to Planes of Power are in, except the sludge, which has its own surface too, and the beds that share their pool's texture. The maps use the same names to draw water.
+- Zone materials are matched by texture name when the zone loads, so no new bake is needed. Lava has its own surface, see below. Blood, stone and solid ground painted like a liquid keep their textures. See-through sheets of slime and green water (`OverItsOwnBed`) are water, because their beds and undersides often share the name. New zones may need a name added in `WaterSurface.Classify`. The names of Velious to Planes of Power are in, except the sludge, which has its own surface too, and the beds that share their pool's texture. The maps use the same names to draw water.
 - The shader works in world space: moving ripples, refraction, colour that deepens with distance through the water, and sky reflection. The colour comes from the average of the painted texture, so each zone keeps its hue.
 - Under water the fog thickens and a full-screen shader moves the picture by about 0.2% to 0.3% of its size. Interface panels are not affected.
 - Swimming starts with water at 70% of body height. The controls match debug flying without the double tap: level movement, Space up, Shift down. Speed is 70% of normal, more with the Swimming skill, and air runs out (see [survival](survival.md#breath)). Shift does not slow the swimmer. Space stops with only the head above the surface, and stands up where the bottom is within reach.
@@ -55,9 +55,18 @@ Large waters have [waves](waves.md).
 ## Slime
 
 - The slime of Upper Guk, Lower Guk, Runnyeye and Cazic-Thule is marked `waterblocklos` in the region files, EverQuest's water that blocks the line of sight. It swims like water at the same speed. The view inside is green and fades within a few metres, and splashes are green. In Upper Guk it is a layer of 0.6 m on top of ordinary water, and Lower Guk has one patch about 3 m wide.
+- Its see-through sheets (`slime1`) are drawn by `water.gdshader` with `scum`: hardly any sight into it, and patches of algae that drift slowly, gather at walls and are lit like the ground. The slime falls of Runnyeye are [waterfalls](#waterfalls). The maps keep drawing it as slime.
 - It does no damage. No source says that it did in EverQuest, and none says outright that it did not.
 - Creatures keep their line of sight through it, unlike in EverQuest.
 - `CAMP_CHECK_FEEL_ONLY=slime` with `--self-test --zone` checks a zone.
+
+## The orb of Cazic-Thule
+
+- `CrystalOrb.cs` takes the painted ball (`grnwtr1`, but not the level pools of that name) out of the zone while the ground is joined, and puts a round one in its place, 15.2 by 13.2 m, drawn by `Shaders/crystal_orb.gdshader`. The view bends where it enters and runs through the ball to whoever swims in it, or out at the far side, whose soft facets break it up.
+- Its light breathes slowly. The spikes around it throw shadows by the player's setting for lights (`LightShadows.Carry` with `bodies: false`), but whoever swims in it does not, or a big creature would darken the room.
+- It is only a picture, made by each player's own game, and nothing is sent. The water one swims in, the walls and the creatures are unchanged. EverQuest marks it as slime, but `UnderwaterView.InOrb` keeps the view inside clear.
+- `WaterGaps.json` has water in a few meters between the orb and the bowl under it, which EverQuest does not have. Without it the orb could be entered from above only.
+- `CAMP_CHECK_FEEL_ONLY=temple` checks the slime and the orb and, with a display, takes pictures (`CAMP_CHECK_VIEWS=slime,slimelow,orb,orbnear,orbroom,inside`). `CAMP_CHECK_TEMPLE_CLIP=48` with `--fixed-fps 15` saves that many frames of each. `CAMP_CHECK_ONLINE_ONLY=temple` does the same on a server with a second player.
 
 ## Sludge
 
