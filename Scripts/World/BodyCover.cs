@@ -80,6 +80,9 @@ internal abstract class BodyCover
     protected static bool IsSolid(BaseMaterial3D own)
         => own.Transparency != BaseMaterial3D.TransparencyEnum.Alpha && own.BlendMode == BaseMaterial3D.BlendModeEnum.Mix && own.AlbedoColor.A > 0f;
 
+    /// <summary>The same for flat things that are seen from behind as well.</summary>
+    protected static Shader BothSides(Shader one) => new() { Code = one.Code.Replace("cull_back", "cull_disabled") };
+
     /// <summary>The picture and color of a material, and which body part and which armor it is, for everybody who asks.</summary>
     protected static void Paint(ShaderMaterial over, BaseMaterial3D own)
     {

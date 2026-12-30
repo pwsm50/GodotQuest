@@ -24,7 +24,7 @@ Each player's game tells the server with every step (`PlayerMove.Ghostly`), and 
 
 ## Rules for new code
 
-- Code that changes the materials of a player's body calls `GhostLook.Lift` before and `GhostLook.Cover` after, as `ArmorTextures.Apply` does. Parts that are added are found within a tenth of a second.
+- Code that changes the materials of a player's body calls `BodyCover.Lift` before and `BodyCover.Cover` after, as `ArmorTextures.Apply` does. Parts that are added are found within a tenth of a second.
 - `body_image` and `worn_image` are also on the ghostly materials.
 
 ## Gaps

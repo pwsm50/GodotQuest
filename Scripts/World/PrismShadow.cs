@@ -37,7 +37,12 @@ internal sealed partial class PrismShadow : Node3D
             RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled, PositionalShadowAtlasSize = 0,
         };
         var white = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = Colors.White, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
-        foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(body)) { part.MaterialOverride = white; part.ExtraCullMargin = 100; }
+        foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(body))
+        {
+            (part.MaterialOverride, part.ExtraCullMargin) = (white, 100);
+            // His pictures are not needed, and this body is nobody else's.
+            if (part.Mesh is ArrayMesh own) for (int i = 0; i < own.GetSurfaceCount(); i++) own.SurfaceSetMaterial(i, null);
+        }
         made._view.AddChild(body);
         made._view.AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = Colors.Black, TonemapMode = Godot.Environment.ToneMapper.Linear } });
         // From above, with the way he looks at the top of the picture.

@@ -656,6 +656,9 @@ public partial class ContentWorldRenderer : Node3D
     internal MountBody Stable(CampCheck.Game.Characters.MountDef mount)
         => new(_models.Get(new NpcDef { ModelCode = mount.IsDrogmor ? CampCheck.Game.Characters.Mounts.DrogmorModel : CampCheck.Game.Characters.Mounts.HorseModel, Look = (mount.Texture, 0) }), CampCheck.Game.Characters.Mounts.HeightFeet);
 
+    /// <summary>What holds the model of somebody, with their gear and mount.</summary>
+    internal Node3D? HolderOf(string id) => _actors.GetValueOrDefault(id) is { } a && a.Holder.IsInsideTree() ? a.Holder : null;
+
     internal MountBody? MountOf(string id) => _actors.GetValueOrDefault(id)?.Mount;
 
     private void Saddle(Actor a)

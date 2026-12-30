@@ -12,7 +12,6 @@ internal sealed class GhostLook : BodyCover
 
     private static readonly Lazy<(Shader Paint, Shader Depth)> OneSided = new(() => (GD.Load<Shader>("res://Shaders/ghost.gdshader"), GD.Load<Shader>("res://Shaders/ghost_depth.gdshader")));
     private static readonly Lazy<(Shader Paint, Shader Depth)> TwoSided = new(() => (BothSides(OneSided.Value.Paint), BothSides(OneSided.Value.Depth)));
-    private static Shader BothSides(Shader one) => new() { Code = one.Code.Replace("cull_back", "cull_disabled") };
 
     /// <summary>
     /// When the body is drawn. Flames, glows and smoke in front of it come later. The surface of water paints over everything that

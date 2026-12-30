@@ -915,10 +915,7 @@ public sealed partial class CharacterState
             // The sets name both rings and both earrings, but nobody has two of a Lore item.
             if (NoPlaceFor(item, item.Slot) == null) _equipped[item.Slot] = item.Id;
         }
-        SyncWornEffects();
-        Recalculate();
-        EquipmentChanged?.Invoke();
-        NotifyChanged();
+        GearChanged();
         return _equipped.Count > 0;
     }
 
