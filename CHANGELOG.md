@@ -7,6 +7,12 @@
 - `/loc` also gives the numbers of the old zone, as guides have them. See [joined zones](docs/reference/joined-zones.md).
 - Servers and games have to be updated together. A server on a computer without EverQuest needs `server-files.cmd` once more for the new zone.
 
+## Unreleased — Streams run downhill
+
+- The stream in Firiona Vie was a flat, dark sheet above eye level, and below it so clear that its bed looked dry. It runs downhill now: ripples and streaks follow its bends, it gets fast and white where it is steep, breaks at rocks and banks, and sprays where it falls.
+- The same goes for the streams of the Lake of Ill Omen, Warsliks Woods, the Stonebrunt Mountains, the Great Divide, Hollowshade Moor and the Plane of Growth. See [streams](docs/reference/water.md#streams).
+- No zone has to be prepared again, and servers don't change.
+
 ## Unreleased — The pink plate in Cazic-Thule
 
 - The flat pink octagon under the bone fountain of the Temple of Cazic-Thule is gone. It was a stand-in picture in EverQuest's own files for something see-through, and did nothing. So is a blue strip reading TRANSPARENT on a floor in the Tower of Frozen Shadow. See [stand-in pictures](docs/reference/cutout-textures.md#stand-in-pictures).

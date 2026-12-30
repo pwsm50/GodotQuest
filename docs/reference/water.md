@@ -26,6 +26,18 @@ Large waters have [waves](waves.md).
 - `to_shore` in `water.gdshader` works out the distance to the waterline from the slope of the bed behind the surface. The older foam went by the depth along the line of sight, which made it a wide white band on flat ground and a thin line at everything else.
 - Each player's own game draws it. Nothing is sent, and two players may see different patches.
 
+## Streams
+
+- `Streams.cs` finds them while the game joins the ground, so no zone has to be prepared again. `Shaders/stream.gdshader` draws them, in the color of the zone's own water.
+- `water.gdshader` is for level water: it takes everything higher than the camera for water seen from below. On a slope that made a flat, dark sheet above eye level, and a line across the stream at the height of the eye.
+- Water is a stream if it hangs together, slopes over at least 20 square meters and drops at least 1 m. Level stretches up to 32 m wide between the slopes run too. Wider ones are ponds and lakes, and stay level water.
+- Each corner stores in its texture coordinates which way the water runs and how fast, up to 5 m/s. The way leads along the stream to its lowest place, as level stretches and small bumps don't tell. After a slope the water stays fast and white for a while.
+- Many streams have a second sheet for their lower side, 5 cm off and cut differently. It is left out.
+- Where a stream falls steeply by 1.5 m or more, it gets the foam and spray of [waterfalls](#waterfalls).
+- It is only a picture, made by each player's own game. Where one swims comes from EverQuest's volumes, for server and game alike. In Firiona Vie these fit the depth: nearly all water deeper than 1.2 m has one.
+- Zones with streams: Firiona Vie, Lake of Ill Omen, Warsliks Woods, Stonebrunt Mountains, Great Divide, Hollowshade Moor, Plane of Growth. In Emerald Jungle, Trakanon's Teeth and the Swamp of No Hope a few pieces of water slope as well. Only outdoor zones were searched.
+- `CAMP_CHECK_FEEL_ONLY=streams` with `--self-test --zone` checks a zone and, with a display, takes pictures by day and by night. `CAMP_CHECK_ONLINE_ONLY=streams` does it on a server, and needs the real `firiona`.
+
 ## Waterfalls
 
 - `Waterfalls.cs` prepares them while the game joins the ground, so no zone has to be prepared again. `Shaders/waterfall.gdshader` draws them: clear at the crest, torn into soft strands that stretch as they fall, see-through in between, and white where they land.

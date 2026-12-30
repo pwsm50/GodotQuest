@@ -116,8 +116,16 @@ public static class ZoneCacheReader
         if (crystals > 0) GD.Print($"EverQuest: {crystals:N0} crystals are ice, {watch.ElapsedMilliseconds} ms");
         watch.Restart();
         int sheets = TwoSides.Part(cells, all);
+        var looks = new Dictionary<int, int>();
+        var (rapids, running) = Streams.Shape(cells, id => id >= 0 && id < materials.Length && WaterSurface.IsPool(materials[id]), id =>
+        {
+            if (looks.TryGetValue(id, out int look)) return look;
+            all.Add(WaterSurface.Running((ShaderMaterial)materials[id]));
+            return looks[id] = all.Count - 1;
+        });
+        if (running > 0) GD.Print($"EverQuest: {running:N0} pieces of water run downhill");
         materials = [.. all];
-        foreach (var (at, spray, triangles) in Waterfalls.Spray(Waterfalls.Shape(cells, id => id >= 0 && id < materials.Length && WaterSurface.IsFall(materials[id])), meta.CellSize))
+        foreach (var (at, spray, triangles) in Waterfalls.Spray(Waterfalls.Shape(cells, id => id >= 0 && id < materials.Length && WaterSurface.IsFall(materials[id])).Concat(rapids).ToList(), meta.CellSize))
             result.Add(new ZoneBlock(Mathf.FloorToInt(at.X / meta.CellSize), Mathf.FloorToInt(at.Z / meta.CellSize), spray, triangles, false, []));
         if (sheets > 0) GD.Print($"EverQuest: {sheets:N0} sheets with holes have their other side, {watch.ElapsedMilliseconds} ms");
         for (int c = 0; c < cells.Length; c++)
