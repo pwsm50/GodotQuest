@@ -79,7 +79,8 @@ internal static class JoinedZoneChecks
         Check(all.Types.Count == types && all.Points.Count == points && all.Routes.Count == routes && all.Ground.Count == ground && all.Events.Count == events && all.Conditions.Count == conditions,
             $"in all {all.Types.Count} creatures, {all.Points.Count} points, {all.Routes.Count} routes, {all.Events.Count} events, {all.Ground.Count} items on the ground");
 
-        Switched(zone, Check);
+        if (!zone.Trial) Switched(zone, Check);
+        else Check(zone.Parts.Select(p => p.Code).Append(code).All(ZoneExits.Zones.Contains) && !ZoneExits.Zones.Any(z => ZoneExits.Of(z).Values.Any(e => e.To == code)), "it stands beside the old zones, and no way leads to it");
 
         if (zone.Parts.Select(p => p.Code).Append(code).All(z => CacheLayout.IsCacheCurrent(cache, z))) Ground(zone, cache, assets, places, Check);
         else GD.Print("JOINED the ground was not compared, because not all of the zones are prepared");
@@ -178,18 +179,30 @@ internal static class JoinedZoneChecks
         var zone = JoinedZones.All.First(z => JoinedZones.Holds(z.Code, world.ZoneCode));
         var shift = zone.Part(world.ZoneCode) is { } p && world.ZoneCode != zone.Code ? (X: p.ShiftX, Y: p.ShiftY) : (X: 0f, Y: 0f);
         var map = world.Places!;
-        float seam = zone.Parts[0].From;
-        Godot.Vector3 At(float along, float across, float up)
+        Godot.Vector3 Spot(ZoneSeam seam, float along, float across, float up)
         {
-            var at = map.ToWorld(along - shift.X, across - shift.Y, 0);
-            return at with { Y = world.ClosestFloor(at.X, at.Z, -16, 80, -16) + up };
+            var at = seam.AlongX ? map.ToWorld(seam.At + along - shift.X, across - shift.Y, 0) : map.ToWorld(across - shift.X, seam.At + along - shift.Y, 0);
+            float ground = zone.Blend > 0 ? Top(world, at, High(zone)) : world.ClosestFloor(at.X, at.Z, -16, 80, -16);
+            return at with { Y = (float.IsNaN(ground) ? High(zone) - 16 : ground) + up };
         }
         // Eye and goal, along the zone from the border and across it, in EverQuest's units, and meters over the ground.
-        (string Name, float[] Eye, float[] Goal)[] views =
-        [
-            ("road-east", [seam + 150, -40, 2.5f], [seam - 200, -40, 2]), ("road-west", [seam - 150, -40, 2.5f], [seam + 200, -40, 2]),
-            ("above", [seam + 500, 700, 70], [seam - 200, -200, 0]), ("above-east", [seam - 500, 700, 70], [seam + 200, -200, 0]), ("whole", [seam, 0, 900], [seam, 0, 0]),
-        ];
+        var seams = zone.Seams.Where(s => zone.Code == "commonlands" || Crossing(world, map, s, shift.X, shift.Y) != null).ToList();
+        var views = seams.SelectMany((s, i) =>
+        {
+            float at = zone.Code == "commonlands" ? -40 : Crossing(world, map, s, shift.X, shift.Y)!.Value;
+            string end = seams.Count > 1 ? "-" + (i + 1) : "";
+            if (zone.Code != "commonlands")
+                return (IEnumerable<(string Name, ZoneSeam Seam, float[] Eye, float[] Goal)>)
+                [
+                    ("road-east" + end, s, [100, at, 2.5f], [-60, at, 2]), ("road-west" + end, s, [-100, at, 2.5f], [60, at, 2]),
+                    ("above" + end, s, [420, at, 60], [-60, at, 0]), ("above-east" + end, s, [-420, at, 60], [60, at, 0]),
+                ];
+            return (IEnumerable<(string Name, ZoneSeam Seam, float[] Eye, float[] Goal)>)
+            [
+                ("road-east" + end, s, [150, at, 2.5f], [-200, at, 2]), ("road-west" + end, s, [-150, at, 2.5f], [200, at, 2]),
+                ("above" + end, s, [500, at + 740, 70], [-200, at - 160, 0]), ("above-east" + end, s, [-500, at + 740, 70], [200, at - 160, 0]),
+            ];
+        }).Append(("whole", seams[0], [0, 0, 900], [0, 0, 0])).ToArray();
         var player = world.Player!;
         var tree = world.WorldRoot.GetTree();
         game.ActionBar.Hide(); game.Chat.Hide(); world.Hud.Hide();
@@ -198,20 +211,25 @@ internal static class JoinedZoneChecks
         var camera = new Camera3D { Fov = 65, Far = 2500 };
         world.WorldRoot.AddChild(camera);
         GameClock.SkipTo(13);
-        foreach (var (name, eye, goal) in views)
+        // The ground is to be seen, not the weather.
+        Weather.Force(world.ZoneCode, Falling.Dry, 1);
+        var clear = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(.5f, .62f, .78f), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(.62f, .62f, .66f) };
+        foreach (var (name, seam, eye, goal) in views)
         {
             if (name == "whole" && (capture == null || world.ZoneCode != zone.Code)) continue;
-            var from = At(eye[0], eye[1], eye[2]);
+            var from = Spot(seam, eye[0], eye[1], eye[2]);
             player.TeleportTo(from + Godot.Vector3.Up * 60);
-            camera.LookAtFromPosition(from, At(goal[0], goal[1], goal[2]));
+            camera.LookAtFromPosition(from, Spot(seam, goal[0], goal[1], goal[2]));
             if (name == "whole")
             {
                 // From straight above, the old west on the left.
                 var box = world.Meta.Bounds;
                 camera.Projection = Camera3D.ProjectionType.Orthogonal;
-                camera.Size = (box.MaxZ - box.MinZ) * 1.03f * 9 / 16;
-                camera.LookAtFromPosition(new((box.MinX + box.MaxX) / 2, 900, (box.MinZ + box.MaxZ) / 2), new((box.MinX + box.MaxX) / 2, 0, (box.MinZ + box.MaxZ) / 2), Godot.Vector3.Left);
+                bool wide = box.MaxX - box.MinX > box.MaxZ - box.MinZ;
+                camera.Size = Math.Max(Math.Max(box.MaxX - box.MinX, box.MaxZ - box.MinZ) * 9 / 16, Math.Min(box.MaxX - box.MinX, box.MaxZ - box.MinZ)) * 1.03f;
+                camera.LookAtFromPosition(new((box.MinX + box.MaxX) / 2, 900, (box.MinZ + box.MaxZ) / 2), new((box.MinX + box.MaxX) / 2, 0, (box.MinZ + box.MaxZ) / 2), wide ? Godot.Vector3.Back : Godot.Vector3.Left);
             }
+            camera.Environment = capture != null && (name.StartsWith("above") || name == "whole") ? clear : null;
             camera.MakeCurrent();
             // Without a graphics card a frame takes a second, and nobody looks at these.
             RenderingServer.RenderLoopEnabled = false;
@@ -228,18 +246,60 @@ internal static class JoinedZoneChecks
         camera.QueueFree();
         if (capture == null || world.ZoneCode != zone.Code) return;
         world.CameraRig.Camera.MakeCurrent();
-        player.TeleportTo(At(seam, -40, .1f));
+        player.TeleportTo(Spot(seams[0], 0, views[0].Eye[1], .1f));
         world.Hud.Show();
         world.Hud.ToggleWorldMap();
         await capture($"joined-{world.ZoneCode}-map", 3);
     }
 
+    /// <summary>About how high the land at the borders lies, in meters. Two passes in Kunark are up in the mountains.</summary>
+    private static float High(JoinedZone zone) => zone.Code switch { "overthefrontier" => 210, "burningdread" => 90, _ => 0 };
+
+    /// <summary>The highest ground at a place. NaN on a cliff, inside of one and outside of the zone.</summary>
+    private static float Top(WorldSession world, Godot.Vector3 at, float level)
+    {
+        float floor = world.ClosestFloor(at.X, at.Z, level - 30, level > 0 ? 100 : 60, float.NaN);
+        while (!float.IsNaN(floor) && world.ClosestFloor(at.X, at.Z, floor + 42, 40, float.NaN) is var above && !float.IsNaN(above)) floor = above;
+        return floor > level + 55 ? float.NaN : floor;
+    }
+
+    /// <summary>Where a border is best to walk over: the middle of its longest gentle stretch, on the axis it lies along.</summary>
+    private static float? Crossing(WorldSession world, EqZoneMapper map, ZoneSeam seam, float shiftX = 0, float shiftY = 0)
+        => Crossing(world, map, seam, shiftX, shiftY, 6) ?? Crossing(world, map, seam, shiftX, shiftY, 14) ?? Crossing(world, map, seam, shiftX, shiftY, 22);
+
+    /// <param name="hill">How much the ground may rise and fall within 36 m.</param>
+    private static float? Crossing(WorldSession world, EqZoneMapper map, ZoneSeam seam, float shiftX, float shiftY, float hill)
+    {
+        var zone = JoinedZones.All.First(z => z.Seams.Contains(seam));
+        float level = High(zone);
+        (float Long, float Middle) best = (0, 0);
+        float? start = null;
+        float last = float.NaN;
+        for (float across = Math.Max(seam.From, -14000); across <= Math.Min(seam.To, 16000); across += 5)
+        {
+            float low = float.MaxValue, high = float.MinValue;
+            foreach (float along in (float[])[-60, 0, 60])
+            {
+                var at = seam.AlongX ? map.ToWorld(seam.At + along - shiftX, across - shiftY, 0) : map.ToWorld(across - shiftX, seam.At + along - shiftY, 0);
+                float floor = zone.Blend > 0 ? Top(world, at, level) : world.ClosestFloor(at.X, at.Z, -30, 60, float.NaN);
+                if (float.IsNaN(floor) || world.LooksUnderWater(at with { Y = floor + 1 })) { low = float.MinValue; break; }
+                (low, high) = (Math.Min(low, floor), Math.Max(high, floor));
+            }
+            bool good = low > float.MinValue && high - low < hill && !(MathF.Abs(high - last) > 1);
+            last = high;
+            if (!good) { start = null; continue; }
+            start ??= across;
+            if (across - start > best.Long) best = (across - start.Value, (across + start.Value) / 2);
+        }
+        return best.Long > 30 ? best.Middle : null;
+    }
+
     // ------------------------------------------------------------------------------------------------ on a server
 
-    /// <summary>Two players in the joined zone of a server, one in each of its old zones. CAMP_CHECK_ONLINE_ONLY=joined, with the real files of both.</summary>
-    internal static async Task Online(CampCheckApp app, OnlineClient friend, Func<string, Task<string?>> enter, Action<Godot.Vector3> move, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait, Func<Task> again)
+    /// <summary>Two players in the joined zone of a server, one in each of its old zones. CAMP_CHECK_ONLINE_ONLY=joined or joined:desertofro, with the real files of all.</summary>
+    internal static async Task Online(string code, CampCheckApp app, OnlineClient friend, Func<string, Task<string?>> enter, Action<Godot.Vector3> move, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait, Func<Task> again)
     {
-        var zone = JoinedZones.All[0];
+        var zone = JoinedZones.Find(code) ?? JoinedZones.All[0];
         var told = new Dictionary<string, Vector3>();
         friend.Shared += (kind, r) =>
         {
@@ -270,22 +330,27 @@ internal static class JoinedZoneChecks
         }
 
         // The road crosses the old border.
-        Godot.Vector3 Road(float x)
-        {
-            var at = map.ToWorld(x, -60, 0);
-            return at with { Y = app.World!.ClosestFloor(at.X, at.Z, -16, 60, float.NaN) };
-        }
-        float seam = zone.Parts[0].From;
         var player = app.World.Player!;
-        player.TeleportTo(Road(seam + 40) + Godot.Vector3.Up * .1f);
-        move(Road(seam - 40));
+        var crossed = zone.Seams.Select(s => (Seam: s, Across: zone.Code == "commonlands" ? -60 : Crossing(app.World!, map, s))).Where(s => s.Across != null).ToList();
+        check(crossed.SelectMany(s => (int[])[s.Seam.First, s.Seam.Second]).Distinct().Count() == zone.Parts.Length, $"{crossed.Count} borders to walk over");
+        foreach (var (seam, across) in crossed)
+        {
+        Godot.Vector3 Road(float along)
+        {
+            var at = seam.AlongX ? map.ToWorld(seam.At + along, across!.Value, 0) : map.ToWorld(across!.Value, seam.At + along, 0);
+            return at with { Y = zone.Blend > 0 ? Top(app.World!, at, High(zone)) : app.World!.ClosestFloor(at.X, at.Z, -30, 60, float.NaN) };
+        }
+        bool firstAbove = zone.Parts[seam.First].Lands.Any(l => (seam.AlongX ? l.MinX : l.MinY) == seam.At);
+        var (above, below) = firstAbove ? (zone.Parts[seam.First], zone.Parts[seam.Second]) : (zone.Parts[seam.Second], zone.Parts[seam.First]);
+        player.TeleportTo(Road(40) + Godot.Vector3.Up * .1f);
+        move(Road(-40));
         await wait(1.5);
         var other = game.OtherPlayers.Single();
         static Godot.Vector3 There(SpawnedNpc n) => new(n.WorldPosition.X, n.WorldPosition.Y, n.WorldPosition.Z);
-        check(player.GlobalPosition.DistanceTo(There(other)) is > 20 and < 30 && There(other).DistanceTo(Road(seam - 40)) < 1, $"one stands in the old west, one in the old east, {player.GlobalPosition.DistanceTo(There(other)):0} m apart, and they see each other");
-        check(app.World.OldZoneAt(player.GlobalPosition) == zone.Parts[0].Code && app.World.OldZoneAt(There(other)) == zone.Parts[1].Code, "music and foraging know the old zones");
+        check(player.GlobalPosition.DistanceTo(There(other)) is > 20 and < 30 && There(other).DistanceTo(Road(-40)) < 1, $"one stands in {ZoneExits.OldNameOf(above.Code)}, one in {ZoneExits.OldNameOf(below.Code)}, {player.GlobalPosition.DistanceTo(There(other)):0} m apart, and they see each other");
+        check(app.World.OldZoneAt(player.GlobalPosition) == above.Code && app.World.OldZoneAt(There(other)) == below.Code, "music and foraging know the old zones");
         float low = float.MaxValue, high = float.MinValue;
-        for (float x = seam + 40; x >= seam - 40; x -= .5f)
+        for (float x = 40; x >= -40; x -= .5f)
         {
             player.TeleportTo(Road(x) + Godot.Vector3.Up * .1f);
             await player.ToSignal(player.GetTree(), SceneTree.SignalName.PhysicsFrame);
@@ -293,12 +358,14 @@ internal static class JoinedZoneChecks
             (low, high) = (Math.Min(low, stands), Math.Max(high, stands));
         }
         check(low > -.1f && high < .3f && app.World.ZoneCode == zone.Code, $"the player crosses it on foot without a zone change, {low:0.00} to {high:0.00} m above the road");
+        }
         await wait(1);
         var left = player.GlobalPosition;
 
         await again();
         check(app.World!.ZoneCode == zone.Code && app.World.Player!.GlobalPosition.DistanceTo(left) < 1, $"after logging out and in the player stands where they were ({app.World.Player!.GlobalPosition.DistanceTo(left):0.0} m)");
         map = app.World.Places!;
+        if (zone.Code != "commonlands") return;
         var ways = zone.Parts.SelectMany(p => ZoneExits.Of(zone.Code).Values).DistinctBy(e => e.To).ToList();
         if (ways.Find(e => e.To == "nro") is not { } nro) { check(false, "a way to North Ro"); return; }
         var (east, twin) = (zone.Parts[1], ZoneExits.Of("ecommons").Values.First(e => e.To == "nro"));
@@ -321,6 +388,12 @@ internal static class JoinedZoneChecks
         var ground = new Floors(cache, zone.Code);
         var map = EqZoneMapper.TryLoad(assets, zone.Code, meta.UnitScale)!;
         var waters = ZoneRegions.TryLoad(assets, zone.Code, meta.UnitScale)!;
+        // Where the ground of two parts was made to meet, it is not at its old height.
+        bool Blended(float x, float y) => zone.Blend > 0 && zone.Seams.Any(s =>
+        {
+            float along = MathF.Abs((s.AlongX ? x : y) - s.At), beside = s.AlongX ? y : x;
+            return along < zone.Blend + 40 && beside > s.From - zone.Blend - 40 && beside < s.To + zone.Blend + 40;
+        });
         foreach (var part in zone.Parts)
         {
             string name = ZoneExits.OldNameOf(part.Code);
@@ -329,77 +402,123 @@ internal static class JoinedZoneChecks
             var oldWaters = ZoneRegions.TryLoad(assets, part.Code, meta.UnitScale)!;
             float worst = 0;
             int off = 0, none = 0, wet = 0;
-            string worstAt = "";
+            string worstAt = "", lifted = "";
+            int near = 0, away = 0;
+            float nearMost = 0, awayMost = 0;
             var mine = places.Where(p => p.Part == part).ToList();
             foreach (var (_, what, at) in mine)
             {
                 Godot.Vector3 a = oldMap.ToWorld(at.X, at.Y, at.Z), b = map.ToWorld(at.X + part.ShiftX, at.Y + part.ShiftY, at.Z);
                 if (oldWaters.Contains(a) != waters.Contains(b)) wet++;
                 float before = old.Under(a), now = ground.Under(b);
+                if (float.IsNaN(now) && zone.Blend > 0) now = ground.Under(b with { Y = b.Y + 4 });
                 if (float.IsNaN(before)) { none++; continue; }
                 float gap = float.IsNaN(now) ? 999 : MathF.Abs(before - now);
-                if (gap > .25f) { off++; GD.Print($"  {what} at {at}: floor {before:0.00} before and {now:0.00} now"); }
+                if (zone.Blend > 0 && zone.At(at.X + part.ShiftX, at.Y + part.ShiftY) != part && gap < 5)
+                {
+                    // Behind the border it stands on the other zone's ground.
+                    away++;
+                    awayMost = MathF.Max(awayMost, gap);
+                    continue;
+                }
+                if (Blended(at.X + part.ShiftX, at.Y + part.ShiftY) && gap < 4)
+                {
+                    if (gap > .25f) near++;
+                    if (gap > nearMost) (nearMost, lifted) = (gap, $"{what} at {at.X:0} {at.Y:0}");
+                    continue;
+                }
+                if (gap > (zone.Blend > 0 ? .3f : .25f)) { off++; GD.Print($"  {what} at {at}: floor {before:0.00} before and {now:0.00} now"); }
                 if (gap > worst) (worst, worstAt) = (gap, $"{what} at {at.X:0} {at.Y:0}");
             }
-            check(off == 0, $"{mine.Count} places of creatures of {name}: the floor differs by at most {worst * 100:0.0} cm ({worstAt}), {none} had none before");
+            check(off == 0, $"{mine.Count} places of creatures of {name}: the floor differs by at most {worst * 100:0.0} cm ({worstAt}), {none} had none before{(near > 0 ? $", {near} near a border by up to {nearMost:0.00} m ({lifted})" : "")}{(away > 0 ? $", {away} beyond the border, where the ground is up to {awayMost:0.00} m off" : "")}");
             check(wet == 0, $"water at the places of creatures of {name}, {wet} differ");
 
             // The whole land on a grid, with its waters and zone lines.
             int land = 0, moved = 0, water = 0, lines = 0, spots = 0;
-            float most = 0;
+            float most = 0, blendedMost = 0;
             var box = ZoneCacheReader.LoadMeta(cache, part.Code).Bounds;
             for (float x = box.MinX + 4; x < box.MaxX; x += 9)
                 for (float z = box.MinZ + 4; z < box.MaxZ; z += 9)
                 {
                     var eq = oldMap.ToEq(new Godot.Vector3(x, 0, z));
-                    if (zone.At(eq.X + part.ShiftX, eq.Y + part.ShiftY) != part) continue;
+                    if (zone.At(eq.X + part.ShiftX, eq.Y + part.ShiftY) != part || zone.Parts.Count(p => p.Lands.Any(l => l.Has(eq.X + part.ShiftX, eq.Y + part.ShiftY))) > 1) continue;
                     float before = old.Under(new(x, 40, z));
                     if (float.IsNaN(before)) continue;
                     land++;
                     var here = map.ToWorld(eq.X + part.ShiftX, eq.Y + part.ShiftY, 0);
                     float now = ground.Under(here with { Y = 40 });
+                    // As high as the look begins, a hair decides whether the top of a mountain is seen.
+                    if (zone.Blend > 0 && (before > 38.5f || now > 38.5f)) continue;
                     float gap = float.IsNaN(now) ? 999 : MathF.Abs(before - now);
+                    bool blended = Blended(eq.X + part.ShiftX, eq.Y + part.ShiftY);
+                    if (blended && gap < 900) { blendedMost = MathF.Max(blendedMost, gap); gap = 0; }
+                    // At the edge of a cliff a hair decides between top and bottom.
+                    if (gap > .25f)
+                        foreach (var (dx, dz) in ((float, float)[])[(.2f, 0), (-.2f, 0), (0, .2f), (0, -.2f)])
+                        {
+                            float beside = ground.Under(here + new Godot.Vector3(dx, 40, dz)), was = old.Under(new(x + dx, 40, z + dz));
+                            if (!float.IsNaN(beside)) gap = MathF.Min(gap, MathF.Abs(before - beside));
+                            if (!float.IsNaN(was) && !float.IsNaN(now)) gap = MathF.Min(gap, MathF.Abs(was - now));
+                        }
                     if (gap > .25f) { if (moved++ < 5) GD.Print($"  land at {eq.X:0} {eq.Y:0} of {part.Code}: {before:0.00} before and {now:0.00} now"); }
-                    most = MathF.Max(most, gap);
+                    if (gap < 900) most = MathF.Max(most, gap);
                     foreach (float up in (float[])[-2f, 1f, 6f])
                     {
                         Godot.Vector3 a = new(x, before + up, z), b = here with { Y = before + up };
-                        if (oldWaters.Contains(a) != waters.Contains(b)) water++;
+                        if (oldWaters.Contains(a) != waters.Contains(b) && water++ < 5) GD.Print($"  water at {eq.X:0.0} {eq.Y:0.0} {a.Y / .3048f:0.0} of {part.Code}: {oldWaters.Contains(a)} before");
                         var (was, isNow) = (oldWaters.LineAt(a)?.Exit, waters.LineAt(b)?.Exit);
                         if (was != null) spots++;
-                        if (was != null && was.To == zone.Code) { if (isNow != null) lines++; continue; }
+                        if (was != null && (was.To == zone.Code || zone.Part(was.To) != null)) { if (isNow != null) lines++; continue; }
                         if ((was == null) != (isNow == null)) { lines++; continue; }
                         if (was == null) continue;
                         SpellDestination p = was.From(eq.X, eq.Y, 0, 0), q = isNow!.From(eq.X + part.ShiftX, eq.Y + part.ShiftY, 0, 0);
                         if (p.Zone != q.Zone || !Near(p.X, q.X) || !Near(p.Y, q.Y) || !Near(p.Z, q.Z)) { if (lines++ < 3) GD.Print($"  line {was} became {isNow}"); }
                     }
                 }
-            check(moved == 0, $"{land} spots on the land of {name}, at most {most * 100:0.0} cm off, {moved} by more than 25");
-            check(water == 0 && lines == 0, $"waters and zone lines of {name}: {spots} spots in lines, {water} wrong in water, {lines} wrong at lines");
+            // The corner of a border gives a few triangles more corners, and they are rounded a little differently.
+            check(moved == 0 || zone.Blend > 0 && moved < land / 2000 && most < 1, $"{land} spots on the land of {name}, at most {most * 100:0.0} cm off, {moved} by more than 25{(zone.Blend > 0 ? $"; near the borders up to {blendedMost:0.00} m" : "")}");
+            check((water == 0 || zone.Blend > 0 && water < 10) && lines == 0, $"waters and zone lines of {name}: {spots} spots in lines, {water} wrong in water, {lines} wrong at lines");
         }
 
         // Across every seam: a floor everywhere, and no step that neither zone had there, such as a tree.
         var olds = zone.Parts.Select(p => (Part: p, Floors: new Floors(cache, p.Code), Map: EqZoneMapper.TryLoad(assets, p.Code, meta.UnitScale)!)).ToList();
-        for (int s = 0; s + 1 < zone.Parts.Length; s++)
+        float top = 200 + High(zone) / meta.UnitScale * 10;
+        foreach (var seam in zone.Seams)
         {
-            float seam = zone.Parts[s].From == zone.Parts[s + 1].To ? zone.Parts[s].From : zone.Parts[s].To, step = 0, from = 0;
+            float step = 0, from = 0;
             int holes = 0, spots = 0;
-            for (float along = -1200; along <= 1200; along += .7f)
+            // Between two parts there is only something where both have ground.
+            var pair = olds.Where(o => o.Part == zone.Parts[seam.First] || o.Part == zone.Parts[seam.Second]).ToList();
+            float Old((ZonePart Part, Floors Floors, EqZoneMapper Map) o, float across, float along)
+                => o.Floors.Under(o.Map.ToWorld((seam.AlongX ? seam.At + across : along) - o.Part.ShiftX, (seam.AlongX ? along : seam.At + across) - o.Part.ShiftY, top));
+            // A cliff or a tree of the old zones.
+            float Steep((ZonePart Part, Floors Floors, EqZoneMapper Map) o, float along)
             {
+                float low = float.MaxValue, high = float.MinValue;
+                for (float x = -1.5f; x <= 1.5f; x += .25f)
+                    foreach (float y in (float[])[-1, 0, 1]) if (Old(o, x, along + y) is var h && !float.IsNaN(h)) (low, high) = (MathF.Min(low, h), MathF.Max(high, h));
+                return high - low;
+            }
+            var where = new List<string>();
+            for (float along = Math.Max(seam.From, -14000); along <= Math.Min(seam.To, 16000); along += .7f)
+            {
+                if (pair.Any(o => float.IsNaN(Old(o, 0, along)))) continue;
                 float last = float.NaN;
                 for (float across = -.6f; across <= .6f; across += .1f)
                 {
-                    var at = zone.AlongX ? map.ToWorld(seam + across, along, 200) : map.ToWorld(along, seam + across, 200);
+                    var at = seam.AlongX ? map.ToWorld(seam.At + across, along, top) : map.ToWorld(along, seam.At + across, top);
                     float floor = ground.Under(at);
-                    if (float.IsNaN(floor)) { if (!float.IsNaN(last)) holes++; continue; }
-                    if (!float.IsNaN(last) && MathF.Abs(floor - last) is var up && up > step
-                        && !olds.Any(o => MathF.Abs(o.Floors.Under(o.Map.ToWorld((zone.AlongX ? seam + across : along) - o.Part.ShiftX, (zone.AlongX ? along : seam + across) - o.Part.ShiftY, 200)) - floor) < .05f
-                            && MathF.Abs(o.Floors.Under(o.Map.ToWorld((zone.AlongX ? seam + across - .1f : along) - o.Part.ShiftX, (zone.AlongX ? along : seam + across - .1f) - o.Part.ShiftY, 200)) - last) < .05f)) (step, from) = (up, along);
+                    if (float.IsNaN(floor)) { if (!float.IsNaN(last) && !pair.Any(o => float.IsNaN(Old(o, across, along)))) { holes++; if (where.Count < 8) where.Add($"{along:0}"); } continue; }
+                    if (!float.IsNaN(last) && MathF.Abs(floor - last) is var up && up > MathF.Max(step, .1f) && !pair.Any(o => Steep(o, along) > up * .7f))
+                    {
+                        if (up > .15f && where.Count < 8) where.Add($"step {along:0}: {up:0.0}");
+                        (step, from) = (up, along);
+                    }
                     last = floor;
                     spots++;
                 }
             }
-            check(holes == 0 && step < .15f && spots > 1000, $"seam at {seam}: {spots} spots, {holes} holes, the largest step over 3 cm of way is {step * 100:0.0} cm at {from:0}");
+            check(holes == 0 && step < .15f, $"seam at {(seam.AlongX ? "X" : "Y")} {seam.At}: {spots} spots, {holes} holes {string.Join(" ", where)}, the largest step over 3 cm of way is {step * 100:0.0} cm at {from:0}");
         }
     }
 

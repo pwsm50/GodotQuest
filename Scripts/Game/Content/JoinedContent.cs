@@ -55,7 +55,7 @@ internal static class JoinedContent
     private static void Move(JoinedZone zone, ZonePart part, JsonObject data)
     {
         void Shift(JsonArray at, int index, float by) { if (by != 0) at[index] = at[index]!.GetValue<float>() + by; }
-        void Place(JsonNode? at) { if (at is JsonArray p) { Shift(p, 0, part.ShiftX); Shift(p, 1, part.ShiftY); } }
+        void Place(JsonNode? at) { if (at is JsonArray p) { Shift(p, 0, part.ShiftX); Shift(p, 1, part.ShiftY); if (p.Count > 2) Shift(p, 2, part.ShiftZ); } }
         void Box(JsonNode? box) { if (box is JsonArray b) { Shift(b, 0, part.ShiftX); Shift(b, 1, part.ShiftX); Shift(b, 2, part.ShiftY); Shift(b, 3, part.ShiftY); } }
         void Number(JsonNode of, string name) { if (of[name] is JsonValue v) of[name] = zone.Number(part, v.GetValue<int>()); }
         IEnumerable<JsonNode> Rows(string name) => data[name] is JsonArray rows ? rows.Select(r => r!) : data[name] is JsonObject named ? named.Select(r => r.Value!) : [];
@@ -68,10 +68,15 @@ internal static class JoinedContent
         foreach (var point in Rows("points"))
         {
             Place(point["at"]);
+            if (part.ShiftZ != 0 && point["floor"] is JsonValue floor) point["floor"] = floor.GetValue<float>() + part.ShiftZ;
             Number(point, "grid");
             if (point["c"] is JsonArray when) when[0] = zone.Number(part, when[0]!.GetValue<int>());
         }
-        foreach (var thing in Rows("ground")) Box(thing["box"]);
+        foreach (var thing in Rows("ground"))
+        {
+            Box(thing["box"]);
+            if (part.ShiftZ != 0) thing["z"] = (thing["z"]?.GetValue<float>() ?? 0) + part.ShiftZ;
+        }
         foreach (var e in Rows("events"))
         {
             if (e["at"] is JsonArray places) foreach (var at in places) Place(at);

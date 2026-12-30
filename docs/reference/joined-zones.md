@@ -15,6 +15,22 @@ Nothing of EverQuest is in the repository. `Shared/JoinedZones.cs` says which zo
 
 **Numbers.** Routes, spawn conditions, zone lines and doors have numbers that both zones use. Those of later parts are raised by 100,000 each (`JoinedZone.Number`). Creature types and spawn points are unique in all of EverQuest and stay.
 
+## On trial
+
+A row with `Trial: true` stands beside its old zones. Nothing leads to it but debug mode's list of zones (Esc, Debug mode, F8), and the old zones stay as they are. To make it final, take `Trial` away, raise `Wire.Protocol` and follow "How the old zones went".
+
+| Zone | Made of | Borders |
+|---|---|---|
+| `desertofro` The Desert of Ro | North Ro, Oasis, South Ro | Y -1447; Y -5798 to -6900 in steps, because only the Oasis has the sea |
+| `cabilisreach` The Cabilis Reach | Field of Bone, Warsliks Woods, Emerald Jungle, Swamp of No Hope | X 4916, X -1594, Y -4140 |
+| `burningdread` The Burning Dreadlands | Burning Woods, Dreadlands | Y -4484 |
+| `overthefrontier` The Overthere Frontier | Frontier Mountains, The Overthere | Y 6026 |
+
+- **Lands.** Each part owns one or more rectangles (`Land`). Where two overlap, the first part in the list wins. The borders (`Seams`) follow from the rectangles.
+- **Blending.** Where both grounds differ, `Blend` says over how many units from the border they are raised or lowered to meet halfway. Objects, solid walls, creatures and routes go along. Water stays level.
+- **Creatures** of the Oasis whose routes cross the border walk on South Ro's ground there, up to 3.4 m higher or lower than before.
+- **Trees of Kunark.** The parts are read from EverQuest again first where that is due (`ZoneRestorer`), as for a single zone.
+
 ## Rules for code
 
 - Never compare or look up `ZoneCode` with a zone's data directly if the zone can be a joined one:
@@ -50,6 +66,7 @@ All neighbors in the game were compared on 2026-12-29: once by the corners of th
 | frontiermtns, overthere | 0, 12038.88, 0 | pass, 100% at Y 4070 |
 | emeraldjungle, trakanon | 31.03, -7430.16, 0 | fits, walls inside the strip |
 | gfaydark, lfaydark | 86.25, -4806.94, 0 | tunnel, 100% at the best place |
+| steamfont, lfaydark | 4397.37, -334.31, -108.47 | winding pass, needs a height shift |
 | innothule, sro | -1.5, 5778.44, 0 | tunnel, 100% at Y 2750 |
 | lavastorm, nektulos | -491.34, -5226.22, 0 | tunnel, 100% at Y -2479 |
 | innothule, feerrott | 5030, 0, 0 | tunnel, 100% at X 1923 |
@@ -58,11 +75,12 @@ All neighbors in the game were compared on 2026-12-29: once by the corners of th
 | freporte, nro | -1044, -5474, -28 | neck of land, needs a height shift |
 | ecommons, freportw | -2394, 0, -26.25 | 100%, needs a height shift |
 
-- **Same place, but the ground differs:** northkarana-southkarana (309.22, -7402.75), firiona-swampofnohope (0, 9438.75), lakerathe-southkarana (0, 12941.94), eastwastes-greatdivide (11810.22, 0), eastwastes-iceclad (-16640, 0), burningwood-skyfire (0, 10983), frontiermtns-lakeofillomen (-7951, 0), overthere-warslikswood (-8479, 0), ecommons-nektulos (1289, 4253), feerrott-rathemtn (6514, 1), gfaydark-butcher (5768, -330), commons-kithicor (5322, -588).
+- **Same place, but the ground differs:** northkarana-southkarana (309.22, -7402.75), firiona-swampofnohope (0, 9438.75), lakerathe-southkarana (0, 12941.94), eastwastes-greatdivide (11810.22, 0), eastwastes-iceclad (-16640, 0), burningwood-skyfire (0, 10983), frontiermtns-lakeofillomen (-7951, 0), overthere-warslikswood (-8479, 0), ecommons-nektulos (1289, 4253), feerrott-rathemtn (6514, 1), commons-kithicor (5322, -588).
 - **No common ground found:** among others the rest of the Karanas, the city quarters of Qeynos and Freeport, Cabilis, Highpass and Highkeep, and Luclin.
 - **Not looked at closely:** dungeons in two parts with the same coordinates (Guk, Solusek's Eye, Neriak, the Hole and Paineel).
 - Zones that each fit a neighbor can lie on each other: Swamp of No Hope and Trakanon's Teeth do when both hang on Emerald Jungle and Field of Bone. Draw the whole chain before joining it.
-- What the joiner can't do yet: a seam by area, blending of heights that differ by more than 0.5 units, a height shift.
+- **Faydwer**, looked at closely on 2026-12-29. All three passes are in both neighbors' files. In Greater Faydark's coordinates: lfaydark (86.25, -4806.94, 0), butcher (5767.63, -330.1, 0), steamfont (-4311.12, -4472.63, 108.47). Butcherblock's southeast corner lies on Lesser Faydark, about X 2750 to 4050 and Y -3150 to -2800: there Butcherblock has mountains without spawn points, Lesser Faydark 11 spawn points.
+- What the joiner can't do yet: a height shift, and new walls where a zone is cut in the open.
 
 ## How the old zones went
 
@@ -79,6 +97,6 @@ As soon as a row stands in `JoinedZones.All`, its parts are gone. Nothing else h
 They need the real files of all parts and converted zones. The converter still takes the code of an old zone (`--zone ecommons`), only for the comparison.
 
 - `CAMP_CHECK_JOINED_ONLY=commonlands` compares it with the old zones: every spawn point, route, event, door and ground item, loot, class, wares and scripts of every creature, the ground under all of them and on a 9 m grid, waters, zone lines, and the seam.
-- `CAMP_CHECK_ONLINE_ONLY=joined`: two players on a server, one on each side of the old border.
+- `CAMP_CHECK_ONLINE_ONLY=joined:<zone>` with `--zone <zone>`: two players on a server, one on each side of each old border.
 - `CAMP_CHECK_JOINED_ONLY=pictures:<zone>` takes pictures of the border, `frames:<zone>` measures frames at the same places, in the joined zone or an old one.
 - The usual ones with `commonlands`: `CAMP_CHECK_PATHS`, `CAMP_CHECK_HEIGHTS`, `CAMP_CHECK_ZONEWALK_ONLY`, `CAMP_CHECK_BESTIARY_ONLY`.

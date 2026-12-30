@@ -52,7 +52,7 @@ internal static partial class WaterSurface
     private static readonly HashSet<string> Lakes = new(StringComparer.OrdinalIgnoreCase) { "lakerathe", "lakeofillomen", "cauldron", "twilight" };
     private const float LakeSwell = .35f;
 
-    internal static float Swell(string zone) => Seas.Contains(zone) ? 1f : Lakes.Contains(zone) ? LakeSwell : 0f;
+    internal static float Swell(string zone) => JoinedZones.Find(zone) is { } joined ? joined.Parts.Max(p => Swell(p.Code)) : Seas.Contains(zone) ? 1f : Lakes.Contains(zone) ? LakeSwell : 0f;
 
     /// <summary>
     /// Lets the sea or the lake of a zone foam at its beaches. It is the level at which most of the zone's water lies, so that ponds
@@ -61,7 +61,7 @@ internal static partial class WaterSurface
     internal static void Stir(IEnumerable<Material> materials, ZoneRegions? water, BoundsDto bounds, string zone)
     {
         float swell = Swell(zone);
-        if (swell <= 0f || water == null || MainLevel(water, bounds) is not { } level) return;
+        if (swell <= 0f || water == null || MainLevel(water, bounds, OnSea(zone, swell)) is not { } level) return;
         foreach (var material in materials.OfType<ShaderMaterial>().Where(m => m.Shader?.ResourcePath == ShaderPath))
         {
             material.SetShaderParameter("swell", swell);
@@ -69,7 +69,11 @@ internal static partial class WaterSurface
         }
     }
 
-    internal static float? MainLevel(ZoneRegions water, BoundsDto bounds)
+    /// <summary>In a joined zone only the part with the sea says how high it is, not the swamp beside it.</summary>
+    private static Func<Vector3, bool>? OnSea(string zone, float swell) => JoinedZones.Find(zone) is not { } joined ? null
+        : at => Swell(joined.At(at.Z / .3048f, -at.X / .3048f).Code) == swell;
+
+    internal static float? MainLevel(ZoneRegions water, BoundsDto bounds, Func<Vector3, bool>? counts = null)
     {
         const int Across = 24;
         const float Step = 2f, Most = 150f;
@@ -78,6 +82,7 @@ internal static partial class WaterSurface
         for (int i = 0; i < Across * Across; i++)
         {
             var at = new Vector3(Mathf.Lerp(bounds.MinX, bounds.MaxX, (i % Across + .5f) / Across), top, Mathf.Lerp(bounds.MinZ, bounds.MaxZ, (i / Across + .5f) / Across));
+            if (counts?.Invoke(at) == false) continue;
             while (at.Y > bottom && !water.Contains(at)) at.Y -= Step;
             if (at.Y <= bottom || water.IsLava(at) || water.IsSlime(at)) continue;
             float wet = at.Y, dry = at.Y + Step;

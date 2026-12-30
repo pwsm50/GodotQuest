@@ -383,7 +383,30 @@ internal sealed class ZonePopulation
             foreach (var npc in authored.Npcs) population.Adopt(npc, result, authored);
         }
         result.Npcs.AddRange(population.Points);
+        if (JoinedZones.Find(zone)?.Part("gfaydark") is { } faydark) AddFaydark(result, faydark);
         return result;
+    }
+
+    /// <summary>Greater Faydark has a list of its own instead of a file, so a joined zone takes its people from there.</summary>
+    private static void AddFaydark(ZoneContentDef result, ZonePart part)
+    {
+        if (part is not { ShiftX: 0, ShiftY: 0, ShiftZ: 0 }) throw new NotSupportedException("Greater Faydark can only be the first part of a joined zone.");
+        var own = ClassicZoneContentDatabase.GetZone(part.Code)!;
+        lock (own)
+        {
+            // Those that its quests bring are in the joined data already.
+            var known = own.Scripted?.Points.ToHashSet() ?? [];
+            foreach (var npc in own.Npcs.Where(n => !known.Contains(n)))
+            {
+                var copy = npc.Copy();
+                copy.OldZone = part.Code;
+                result.Npcs.Add(copy);
+            }
+            result.RoamPaths.AddRange(own.RoamPaths.Where(p => own.Scripted?.Routes.Contains(p) != true));
+            result.Dialogs.AddRange(own.Dialogs);
+            result.Quests.AddRange(own.Quests);
+            result.GuildHalls.AddRange(own.GuildHalls);
+        }
     }
 
     /// <summary>Everyone in a zone, without changing the zone's own record.</summary>

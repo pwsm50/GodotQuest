@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Four more joined zones to try out
+
+- The Desert of Ro (North Ro, Oasis, South Ro), The Cabilis Reach (Field of Bone, Warsliks Woods, Emerald Jungle, Swamp of No Hope), The Burning Dreadlands (Burning Woods, Dreadlands) and The Overthere Frontier (Frontier Mountains, The Overthere) can be walked through without zone lines.
+- They are on trial: only debug mode's list of zones leads to them, and the old zones stay as they are. See [joined zones](docs/reference/joined-zones.md).
+
 ## Unreleased — Keyring
 
 - Keys have a keyring of their own and take no place in the bags. Whatever opens a door, a zone or a teleporter goes there by itself, from loot, quests, trades and the ground. Keys that a character has now move there from the bags and the bank.

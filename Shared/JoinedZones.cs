@@ -1,20 +1,56 @@
 namespace CampCheck.Shared;
 
+/// <summary>A rectangle of a joined zone in server coordinates. Without a number it has no end on that side.</summary>
+public sealed record Land(float MinX = float.NegativeInfinity, float MaxX = float.PositiveInfinity, float MinY = float.NegativeInfinity, float MaxY = float.PositiveInfinity)
+{
+    public bool Has(float x, float y) => x >= MinX && x < MaxX && y >= MinY && y < MaxY;
+}
+
 /// <summary>One of EverQuest's zones inside a joined zone. All places are in server coordinates.</summary>
 /// <param name="ShiftX">What a place in the original zone gains on its way into the joined one.</param>
-/// <param name="From">Along the axis on which the zones meet, in the joined zone's coordinates: this zone's ground begins here.</param>
-/// <param name="To">And it ends here, where the next zone's begins.</param>
-public sealed record ZonePart(string Code, float ShiftX, float ShiftY, float From, float To);
+/// <param name="Lands">Where the joined zone has this zone's ground, in the joined zone's coordinates.</param>
+public sealed record ZonePart(string Code, float ShiftX, float ShiftY, params Land[] Lands)
+{
+    /// <summary>How much higher everything in it lies in the joined zone.</summary>
+    public float ShiftZ { get; init; }
+}
+
+/// <summary>A straight piece of the border between two parts.</summary>
+/// <param name="AlongX">The two lie one behind the other along server X, so the border has one X. Otherwise it has one Y.</param>
+/// <param name="From">Where it begins and ends on the other axis.</param>
+public sealed record ZoneSeam(int First, int Second, bool AlongX, float At, float From, float To);
 
 /// <summary>Several of EverQuest's zones without the zone lines between them.</summary>
-/// <param name="AlongX">The zones lie one behind the other along server X, otherwise along server Y.</param>
-public sealed record JoinedZone(string Code, string Name, bool AlongX, ZonePart[] Parts)
+/// <param name="Blend">How far from a border the ground of both sides is raised or lowered so that it meets there, in EverQuest's units. 0 when it is the same anyway.</param>
+/// <param name="Trial">It stands beside the old zones, which stay as they are, and only debug mode's list of zones leads to it.</param>
+/// <param name="Cliffs">Where the ground of one side ends far above that of the other, a wall of rock closes the gap.</param>
+public sealed record JoinedZone(string Code, string Name, ZonePart[] Parts, float Blend = 0f, bool Trial = false, bool Cliffs = false)
 {
-    /// <summary>Which of the original zones a place in the joined zone belongs to.</summary>
+    /// <summary>Which of the original zones a place in the joined zone belongs to. Where lands overlap, it is the first.</summary>
     public ZonePart At(float x, float y)
     {
-        float along = AlongX ? x : y;
-        return Array.Find(Parts, p => along >= p.From && along < p.To) ?? Parts[0];
+        foreach (var part in Parts)
+            foreach (var land in part.Lands)
+                if (land.Has(x, y)) return part;
+        return Parts[0];
+    }
+
+    private ZoneSeam[]? _seams;
+    /// <summary>All borders between two parts.</summary>
+    public IReadOnlyList<ZoneSeam> Seams => _seams ??= FindSeams().ToArray();
+
+    private IEnumerable<ZoneSeam> FindSeams()
+    {
+        for (int a = 0; a < Parts.Length; a++)
+            for (int b = a + 1; b < Parts.Length; b++)
+                foreach (var p in Parts[a].Lands)
+                    foreach (var q in Parts[b].Lands)
+                    {
+                        var (fromY, toY) = (Math.Max(p.MinY, q.MinY), Math.Min(p.MaxY, q.MaxY));
+                        if (fromY < toY && (p.MinX == q.MaxX || p.MaxX == q.MinX)) yield return new(a, b, true, p.MinX == q.MaxX ? p.MinX : p.MaxX, fromY, toY);
+                        var (fromX, toX) = (Math.Max(p.MinX, q.MinX), Math.Min(p.MaxX, q.MaxX));
+                        if (fromX < toX && (p.MinY == q.MaxY || p.MaxY == q.MinY)) yield return new(a, b, false, p.MinY == q.MaxY ? p.MinY : p.MaxY, fromX, toX);
+                    }
     }
 
     public ZonePart? Part(string zone) => Array.Find(Parts, p => p.Code.Equals(zone, StringComparison.OrdinalIgnoreCase));
@@ -41,20 +77,60 @@ public static class JoinedZones
     /// </summary>
     private const float CommonsApart = -6700.81f, CommonsSeam = -1699.6f;
 
+    /// <summary>
+    /// The two Kunark borders on X and the one on Y run through passes that are the same in both zones to a millimeter. Only behind
+    /// them all does Swamp of No Hope begin, so its line may go on to both sides.
+    /// </summary>
+    private const float WarsliksSeam = 4916f, JungleSeam = -1594f, SwampSeam = -4140f;
+
     public static readonly JoinedZone[] All =
     [
-        new("commonlands", "The Commonlands", true,
+        new("commonlands", "The Commonlands",
         [
-            new("commons", 0f, 0f, CommonsSeam, float.PositiveInfinity),
-            new("ecommons", CommonsApart, 0f, float.NegativeInfinity, CommonsSeam),
+            new("commons", 0f, 0f, new Land(MinX: CommonsSeam)),
+            new("ecommons", CommonsApart, 0f, new Land(MaxX: CommonsSeam)),
         ]),
+        // The dunes on the way to the South differ by up to a meter from the middle. The sea is only in the Oasis, so its shore
+        // stays the Oasis's down to the rocks between the two, and behind the first of these both have the same rocks.
+        new("desertofro", "The Desert of Ro",
+        [
+            new("nro", 0f, 0f, new Land(MinY: -1447f)),
+            new("oasis", 0f, -4432f, new Land(MinY: -5798f, MaxY: -1447f), new Land(MaxX: -841f, MinY: -6275f, MaxY: -5798f), new Land(MaxX: -941f, MinY: -6900f, MaxY: -6275f)),
+            new("sro", 0f, -7879f, new Land(MinX: -841f, MinY: -6275f, MaxY: -5798f), new Land(MaxY: -6275f)),
+        ], 250f, true),
+        new("cabilisreach", "The Cabilis Reach",
+        [
+            new("fieldofbone", 0f, 0f, new Land(JungleSeam, WarsliksSeam, SwampSeam)),
+            new("warslikswood", 8281.28f, 0f, new Land(MinX: WarsliksSeam, MinY: SwampSeam)),
+            new("emeraldjungle", -6624.44f, 0f, new Land(MaxX: JungleSeam, MinY: SwampSeam)),
+            new("swampofnohope", 0f, -8950.97f, new Land(MaxY: SwampSeam)),
+        ], 100f, true),
+        new("burningdread", "The Burning Dreadlands",
+        [
+            new("burningwood", 0f, 0f, new Land(MinY: -4484f)),
+            new("dreadlands", 0f, -8454.59f, new Land(MaxY: -4484f)),
+        ], 300f, true),
+        new("overthefrontier", "The Overthere Frontier",
+        [
+            new("frontiermtns", 0f, 0f, new Land(MaxY: 6026f)),
+            new("overthere", 0f, 12038.88f, new Land(MinY: 6026f)),
+        ], 100f, true),
+        // Each border runs through the middle of a pass that both zones have. Butcherblock's southeast corner would lie on Lesser
+        // Faydark, so it ends there, and a corner of Steamfont gives way to Greater Faydark.
+        new("faydwer", "The Wilds of Faydwer",
+        [
+            new("gfaydark", 0f, 0f, new Land(-2500f, 2535f, MinY: -2500f), new Land(MaxX: -2500f, MinY: -2000f), new Land(-1400f, -800f, -2650f, -2500f), new Land(2535f, 2620f, -1800f, -1400f)),
+            new("butcher", 5767.44f, -330.08f, new Land(MinX: 2535f, MinY: -1400f), new Land(2620f, MinY: -1800f, MaxY: -1400f), new Land(2535f, MinY: -2800f, MaxY: -1800f), new Land(4062f, MaxY: -2800f)),
+            new("lfaydark", 86.25f, -4806.94f, new Land(-2161f, 4062f, MaxY: -2800f), new Land(-2161f, 2535f, -2800f, -2650f), new Land(-2161f, -1400f, -2650f, -2500f), new Land(-800f, 2535f, -2650f, -2500f)),
+            new("steamfont", -4311.22f, -4472.45f, new Land(MaxX: -2161f, MaxY: -2500f), new Land(MaxX: -2500f, MinY: -2500f, MaxY: -2000f)) { ShiftZ = 108.47f },
+        ], 100f, true, true),
     ];
 
-    /// <summary>The joined zone that an old zone has become a part of, or null for any other.</summary>
+    /// <summary>The joined zone that an old zone has become a part of, or null for any other. A trial leaves its parts where they are.</summary>
     public static (JoinedZone Zone, ZonePart Part)? Around(string? zone)
     {
         foreach (var joined in All)
-            if (zone != null && joined.Part(zone) is { } part) return (joined, part);
+            if (!joined.Trial && zone != null && joined.Part(zone) is { } part) return (joined, part);
         return null;
     }
 

@@ -306,7 +306,7 @@ public partial class GameplaySession
                     Info(_world.Meta.ZoneName+" · "+(Loc(pos) is {} loc ? $"Y X Z  {loc[0]:F1}, {loc[1]:F1}, {loc[2]:F1}" : $"World XYZ  {pos.X:F1}, {pos.Y:F1}, {pos.Z:F1}")
                         // Guides have the numbers of the old zone.
                         + (CampCheck.Shared.JoinedZones.Find(_world.ZoneCode)?.Part(_world.OldZoneAt(pos)) is { } part && _mapper?.ToEq(pos) is { } eq
-                            ? $" · in {ZoneExits.OldNameOf(part.Code)}  {eq.Y - part.ShiftY:F1}, {eq.X - part.ShiftX:F1}, {eq.Z:F1}" : ""));
+                            ? $" · in {ZoneExits.OldNameOf(part.Code)}  {eq.Y - part.ShiftY:F1}, {eq.X - part.ShiftX:F1}, {eq.Z - part.ShiftZ:F1}" : ""));
                     break;
                 case "/who" or "/w" when Online!=null: WhoCommand(arg); break;
                 case "/who": case "/w": Info(WhoLine(LookNow(),_world.ZoneCode)+" (local)"); break;
