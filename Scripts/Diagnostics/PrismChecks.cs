@@ -38,10 +38,13 @@ internal sealed class PrismChecks(Node parent, string root, Func<string, double,
                     {
                         // The last one shows the effect, over the third breastplate.
                         var one = Man(Under[i < 10 ? i : 2], i < 10 ? i + 1 : 3, "p01", race);
-                        stage.AddChild(Even(one, side, i * 1.18f, out _));
-                        if (i == 10) kept = Crystal(one);
+                        stage.AddChild(Even(one, side, i < 10 ? i * 1.18f : 12.4f, out _));
+                        if (i < 10) continue;
+                        kept = Crystal(one);
+                        foreach (var part in PrismLook.Air(1.8f, out var air)) { part.Position += new Vector3(12.4f, 0, 0); stage.AddChild(part); kept.AddRange(air); }
+                        foreach (var look in kept) look.SetShaderParameter("amount", 1f);
                     }
-                    EquipmentLookChecks.Stage(parent, stage, 2.35f, new Vector3(5.9f, .98f, 20));
+                    EquipmentLookChecks.Stage(parent, stage, 2.5f, new Vector3(6.2f, .98f, 20));
                     Mood(stage, .55f);
                     await capture($"prism-race-{race}-{(side < 0 ? "front" : "back")}", 1.0);
                     GD.Print($"PRISM {race}: {kept.Count} changed surfaces");
@@ -70,13 +73,6 @@ internal sealed class PrismChecks(Node parent, string root, Func<string, double,
             EquipSlot.Arms or EquipSlot.Wrist1 or EquipSlot.Hands or EquipSlot.Legs or EquipSlot.Feet => Piece(slot, 3, "#77777F"),
             _ => null,
         }, 0);
-        foreach (var mesh in NearMobTemplate.FindAll<MeshInstance3D>(scene))
-        {
-            if (mesh.Mesh == null || mesh.Skin == null) continue;
-            var over = Enumerable.Range(0, mesh.Mesh.GetSurfaceCount()).Select(mesh.GetSurfaceOverrideMaterial).ToArray();
-            mesh.Mesh = BodyNormals.Of(mesh.Mesh);
-            for (int i = 0; i < over.Length; i++) mesh.SetSurfaceOverrideMaterial(i, over[i]);
-        }
         var player = NearMobTemplate.FindFirst<AnimationPlayer>(scene)!;
         player.Play(player.GetAnimationList().First(c => c.StartsWith(clip, StringComparison.OrdinalIgnoreCase)));
         return scene;

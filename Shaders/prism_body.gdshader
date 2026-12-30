@@ -21,7 +21,8 @@ void fragment() {
 	vec3 own = whole.rgb;
 	float lum = light_of(own);
 	vec3 view = normalize(VIEW), n = normalize(NORMAL);
-	float slant = 1.0 - clamp(dot(n, view), 0.0, 1.0);
+	// The back of some skirts has normals that point inward: without abs() it would be one bright patch.
+	float slant = 1.0 - min(abs(dot(n, view)), 1.0);
 	float cloud = noise(spot * 0.06 + vec3(0.0, -TIME * 0.02, 0.0));
 	float hue = slant * 0.8 + n.x * 0.3 + cloud * 1.5 + spot.y * 0.13 - TIME * 0.10;
 	// Red, green and blue leave a prism at slightly different places.

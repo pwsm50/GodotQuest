@@ -1,5 +1,15 @@
 # EverQuest changelog
 
+## Unreleased — Light falls on the right side
+
+- Sun, torches and spells lit the wrong side of characters, creatures and everything they hold. Light and shade now follow their shape. The first time each creature appears after this change it loads a little longer, because its saved model is made anew.
+## Unreleased — EverQuest's raid bosses are gear checks again
+
+- Raid bosses can be stunned, slept, feared, charmed or rooted only where EverQuest allowed it, with its resists and level limits. The general rules from before, no stuns and at most 8 seconds of any control on players, are gone: the bosses' own spells last as long as in EverQuest.
+- All of them have new health and damage, measured with 24 test players, or 12 for the smaller ones. A raid in ordinary gear that knows the fight wins about 9 of 10, a new raid about half. Poor gear nearly always loses, the best gear nearly always wins. The [tables](docs/reference/raid-tuning.md) have every number.
+- Eleven more creatures count as raid bosses, among them the second form of Rizlona. Wuoshi is for 24 players now instead of 12.
+- Test players in a raid prepare for a boss: they cast the resistance spells that fit its attacks, a bard sings one, and mobs can now also be controlled with the spells of lower levels.
+
 ## Unreleased — Keyring
 
 - Keys have a keyring of their own and take no place in the bags. Whatever opens a door, a zone or a teleporter goes there by itself, from loot, quests, trades and the ground. Keys that a character has now move there from the bags and the bank.

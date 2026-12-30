@@ -47,16 +47,6 @@ internal static class RaidTuning
     });
 
     internal static IReadOnlyDictionary<int, Boss> All => Bosses.Value;
-    /// <summary>No raid boss can be kept stunned or asleep. EverQuest gave that to most of them, but a raid of 12 held Phinigel still until he died.</summary>
-    internal static MobProfile Steady(MobProfile profile, Boss boss)
-    {
-        if (boss.Together.Length > 0 || profile.Has(MobSpecial.StunImmune) && profile.Has(MobSpecial.MezImmune)) return profile;
-        var specials = profile.Specials.ToDictionary(s => s.Key, s => s.Value);
-        specials.TryAdd(MobSpecial.StunImmune, [1]);
-        specials.TryAdd(MobSpecial.MezImmune, [1]);
-        return profile with { Specials = specials };
-    }
-
     internal static Boss? Find(int type) => Bosses.Value.GetValueOrDefault(type);
 
     /// <summary>How much stronger a creature is in a private copy than in the open world: its health, and its blows with the damage of its spells.</summary>
