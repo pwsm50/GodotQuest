@@ -96,6 +96,7 @@ public partial class ZoneRenderer : Node3D
     private void LimitAll()
     {
         _limited = _reach;
+        Culling.Wake();
         // Other things hang here too, and have limits of their own.
         foreach (var drawn in GetChildren().Concat(Culling.GetChildren()).OfType<MeshInstance3D>()) if (drawn.HasMeta(Beyond)) Limit(drawn);
     }
@@ -108,6 +109,9 @@ public partial class ZoneRenderer : Node3D
         drawn.SetMeta(Beyond, whole.Size.Length() / 2f + whole.GetCenter().DistanceTo(box.GetCenter()) + 5f);
         Limit(drawn);
     }
+
+    /// <summary>How much farther than <see cref="Reach"/> the middle of this piece may be, for whoever asks often. Asking Godot takes longer.</summary>
+    internal static float BeyondOf(MeshInstance3D drawn) => RoundForTest ? (float)drawn.GetMeta(Beyond) : float.MaxValue;
 
     private static readonly StringName Beyond = "beyond";
     private static void Limit(MeshInstance3D drawn) => drawn.VisibilityRangeEnd = RoundForTest ? _reach + (float)drawn.GetMeta(Beyond) : 0f;
