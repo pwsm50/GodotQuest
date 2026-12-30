@@ -14,11 +14,15 @@ internal static partial class WaterSurface
     // The same for the zones from Velious to Planes of Power.
     [GeneratedRegex(@"^((new|gnew|icy|b)wat1|(grn|koi|tim)wat01|(blu|fnt)wat00|vkwater01|gdw1|stwt01|foam1)$")]
     private static partial Regex LaterPool();
-    // Pools whose beds or banks have the texture of their surface. Only the see-through one is water.
-    [GeneratedRegex(@"^t\d+_(vewater1|redagua1|charpoop1)$")]
+    // Pools whose beds, banks or undersides have the texture of their surface. Only the see-through one is water.
+    [GeneratedRegex(@"^t\d+_(vewater1|redagua1|charpoop1|wguk1|grnwtr1|fakewtr|greengoop1|slime1)$")]
     private static partial Regex OverItsOwnBed();
-    [GeneratedRegex(@"^(guk|eru|crush|char|dro|p)?falls?[01]$|^(blufall01|vkfall01|sgfall1|waterfall1)$")]
+    [GeneratedRegex(@"^(guk|eru|crush|char|dro|p)?falls?[01]$|^(blufall01|vkfall01|sgfall1|slimefall1|waterfall1)$")]
     private static partial Regex Fall();
+    // Slime: water that one hardly sees into, with algae on it.
+    [GeneratedRegex(@"^t\d+_slime1$")]
+    private static partial Regex Slime();
+    internal static bool IsSlime(string material) => Slime().IsMatch(material.Trim().ToLowerInvariant());
     [GeneratedRegex(@"^(d|tm|ta|tau|t\d+)_")]
     private static partial Regex Prefix();
 
@@ -140,6 +144,14 @@ internal static partial class WaterSurface
         material.SetShaderParameter("deep_color", deep);
         float most = MathF.Max(.001f, MathF.Max(deep.R, MathF.Max(deep.G, deep.B)));
         if (!plain) material.SetShaderParameter("absorption", new Vector3(Soak(deep.R), Soak(deep.G), Soak(deep.B)));
+        if (IsSlime(meta.Name))
+        {
+            material.SetShaderParameter("scum", 1f);
+            material.SetShaderParameter("scum_color", deep);
+            material.SetShaderParameter("deep_color", new Color(deep.R * .55f, deep.G * .66f, deep.B * .6f));
+            material.SetShaderParameter("absorption", new Vector3(1.5f, 1.05f, 2.4f));
+            material.SetShaderParameter("ripple_strength", .07f);
+        }
         if (kind == Kind.Pool) material.SetMeta(PoolMark, true);
         if (plain)
         {

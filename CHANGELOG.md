@@ -6,12 +6,44 @@
 - The same goes for the streams of the Lake of Ill Omen, Warsliks Woods, the Stonebrunt Mountains, the Great Divide, Hollowshade Moor and the Plane of Growth. See [streams](docs/reference/water.md#streams).
 - No zone has to be prepared again, and servers don't change.
 
+## Unreleased — No sun inside
+
+- Tunnels, caves and houses in outdoor zones, such as the East Commons tunnel, are dark inside by day. Daylight still falls in at mouths, doors and windows and fades over 10 to 15 m. Open canopies stay light.
+- The sun no longer shines through ceilings onto floors and walls.
+- Torches and lamps inside are strong by day too. Infravision and ultravision help inside at any hour.
+- It is each player's own picture. Servers don't change, and no zone has to be prepared again. See [daylight](docs/reference/daylight.md).
+
+## Unreleased — Trees stand where they belong
+
+- In 29 zones, most of them in Kunark and Velious, trees stood too high or too low and their branches beside the trunk, because our first reading of EverQuest's files was wrong. In the Swamp of No Hope about 3,000 hung in the air. Each of these zones is read again by itself on your next visit, which takes some seconds more, once. Thousands of missing plants come back with it. See [trees taken apart](docs/reference/eq-extractor.md#trees-taken-apart).
+- Trees that EverQuest itself had placed in the air are gone.
+- A server on a computer without EverQuest needs `server-files.cmd` once more.
+
+## Unreleased — Crystals, blocks and caves of ice
+
+- The crystals of the Crystal Caverns, Great Divide, Western Wastes, Thurgadin and Siren's Grotto are ice: blue and cloudy with depth, cracks, rime on the edges and a sheen, a denser version of the blocks in Vox's lair. So are the icicles of Velketor's Labyrinth and Thurgadin and the columns between Iceclad and the Eastern Wastes.
+- The ice blocks in the Dreadlands and the blue walls of its caves are the same ice. The picture on the walls no longer repeats.
+- The frozen lake of the Dreadlands is smooth ice with long cracks, and snow drifts onto it from the shore instead of ending in a hard edge.
+- Only the look changed. No zone has to be prepared again. See [dense ice](docs/reference/crystal-ice.md).
+
+## Unreleased — The Commonlands, a trial
+
+- East and West Commonlands as one zone, without a zone line between them. The ground, the road and the walls run on where the border was. Creatures, merchants, quests, doors, waters and music stand where they always stood.
+- It is a zone of its own beside the old two, which are unchanged. To see it, enable debug mode and port to The Commonlands. The first visit prepares it from the EverQuest files on the computer.
+- `/loc` there also gives the numbers of the old zone, as guides have them. See [joined zones](docs/reference/joined-zones.md).
+- Servers and games have to be updated together. A server on a computer without EverQuest needs `server-files.cmd` once more for the new zone.
+
+## Unreleased — The slime and the orb of Cazic-Thule
+
+- The green slime of the Temple of Cazic-Thule and of Runnyeye is murky water with drifting algae now, instead of a flat bright picture. Its falls in Runnyeye run like other waterfalls.
+- The ball of water in the temple, where the Avatar of Fear waits, is round and clear like crystal, bends the view, glints and lights the room around it. Inside one sees clearly. One swims in it as before.
+- The water of Upper and Lower Guk, and the pools of Sebilis and Cazic-Thule that were still flat pictures, move, mirror and can be looked into like other water.
+
 ## Unreleased — Light and clear pools in the Hole
 
 - Light falls in through the skylights of the Hole: a bright opening, a beam with dust in it down to the floor, and real light on what it meets. The painted blue funnels are gone. See [skylights](docs/reference/skylights.md).
 - Shallow pools no longer look like holes. Their floor was drawn as water, and is stone now. This also covers Neriak, Paineel and the Temple of Cazic-Thule. See [beds](docs/reference/water.md#beds).
 - No zone has to be prepared again, and servers don't change.
-
 
 ## Unreleased — Nobody walks under the ground
 

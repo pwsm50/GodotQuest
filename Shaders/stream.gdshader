@@ -11,6 +11,7 @@ uniform sampler2D ripple_a : hint_normal, repeat_enable, filter_linear_mipmap_an
 uniform sampler2D ripple_b : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D foam_tex : repeat_enable, filter_linear_mipmap_anisotropic;
 global uniform vec3 zone_light;
+#include "res://Shaders/inside.gdshaderinc"
 uniform vec3 deep_color : source_color = vec3(0.02, 0.13, 0.17);
 uniform vec3 absorption = vec3(0.42, 0.16, 0.12);
 
@@ -61,8 +62,11 @@ void fragment() {
 	// How deep it is, whatever the angle one looks from.
 	float depth = max(straight, 0.0) * abs(dot(normalize((VIEW_MATRIX * vec4(up, 0.0)).xyz), VIEW));
 
-	vec3 deep = deep_color * zone_light;
-	vec3 behind = textureLod(screen_tex, bent, 0.0).rgb;
+	// Under a roof there is less light on the water and on its bed.
+	float sky = daylight(world + up * (below ? -0.7 : 0.7));
+	vec3 left = inside_share(sky);
+	vec3 deep = deep_color * zone_light * left;
+	vec3 behind = textureLod(screen_tex, bent, 0.0).rgb * inside_light(bent, 1.0 / VIEWPORT_SIZE, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float mirror = below ? 0.0 : 0.02 + 0.98 * pow(1.0 - facing, 5.0);
 	// Stirred up, so less clear than a pool. It never hides its bed altogether.
@@ -83,10 +87,10 @@ void fragment() {
 	foam = max(foam, edge * smoothstep(0.34, 0.66, fine) * mix(0.12, 0.5, fast));
 	if (below) foam *= 0.4;
 
-	ALBEDO = FOAM * foam;
-	EMISSION = body * (1.0 - mirror) * (1.0 - foam) + FOAM * foam * zone_light * 0.12;
+	ALBEDO = FOAM * foam * left;
+	EMISSION = body * (1.0 - mirror) * (1.0 - foam) + FOAM * foam * zone_light * left * 0.12;
 	ROUGHNESS = mix(0.16, 0.8, foam);
-	SPECULAR = below ? 0.0 : 0.32 * (1.0 - foam);
+	SPECULAR = below ? 0.0 : 0.32 * (1.0 - foam) * sky; // no sun gleams under a roof
 	METALLIC = 0.0;
 	ALPHA = smoothstep(0.0, 0.14, depth + foam * 0.03);
 }

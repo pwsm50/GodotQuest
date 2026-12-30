@@ -1,4 +1,5 @@
 using System.Text.Json;
+using CampCheck.Shared;
 using CampCheck.Game.Items;
 
 namespace CampCheck.Game.Content;
@@ -26,5 +27,5 @@ internal static class QuestSupply
     internal static IEnumerable<LootTables.Group> Drops(int type) => RaidGear.Tables.ContainsKey(type) ? [] : Loaded.Value.Drops.GetValueOrDefault(type, []).Where(l => Expansions.Has(l.From)).Select(l => l.Group);
 
     /// <summary>The later creatures of a zone, in the form of a population file.</summary>
-    internal static JsonElement? In(string zone) => Loaded.Value.Zones.TryGetValue(zone, out var found) ? found : null;
+    internal static JsonElement? In(string zone) => JoinedZones.Find(zone) is { } joined ? JoinedContent.Supply(joined) : Loaded.Value.Zones.TryGetValue(zone, out var found) ? found : null;
 }

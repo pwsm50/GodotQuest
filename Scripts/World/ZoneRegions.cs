@@ -92,7 +92,10 @@ internal sealed class ZoneRegions
         }
     }
 
-    private static Gap[] GapsOf(string code) => !AllGaps.Value.TryGetValue(code, out var rows) ? [] : rows.Select(r =>
+    private static Gap[] GapsOf(string code) => JoinedZones.Find(code) is { } joined ? [.. joined.Parts.SelectMany(p => GapsOf(p.Code).Select(g => g with
+    {
+        MinX = g.MinX - p.ShiftY * .1f, MaxX = g.MaxX - p.ShiftY * .1f, MinZ = g.MinZ + p.ShiftX * .1f, MaxZ = g.MaxZ + p.ShiftX * .1f,
+    }))] : !AllGaps.Value.TryGetValue(code, out var rows) ? [] : rows.Select(r =>
     {
         string kind = r.Length > 6 ? r[6].GetString()! : "";
         return new Gap(r[0].GetSingle(), r[1].GetSingle(), r[2].GetSingle(), r[3].GetSingle(), r[4].GetSingle(), r[5].GetSingle(),
@@ -110,7 +113,8 @@ internal sealed class ZoneRegions
         // to keep the heading.
         float? Read(string name, float keep) => line.GetProperty(name) is { ValueKind: JsonValueKind.Number } v && v.GetSingle() < keep ? v.GetSingle() : null;
         string to = line.GetProperty("zone").GetString() ?? "";
-        return new Line(-1, ZoneExits.Knows(to) ? new ZoneExit(to, Read("y", 900000), Read("x", 900000), Read("z", 900000), Read("heading", 512)) : null);
+        return new Line(-1, ZoneExits.Knows(to) ? new ZoneExit(to, Read("y", 900000), Read("x", 900000), Read("z", 900000), Read("heading", 512),
+            line.TryGetProperty("shiftX", out var x) ? x.GetSingle() : 0f, line.TryGetProperty("shiftY", out var y) ? y.GetSingle() : 0f) : null);
     }
 
     /// <summary>Whether a point is in water, slime or lava.</summary>

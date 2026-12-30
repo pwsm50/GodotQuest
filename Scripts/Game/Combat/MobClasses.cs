@@ -1,3 +1,4 @@
+using CampCheck.Game.Content;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -223,6 +224,7 @@ public static class MobClassDatabase
         Data data = Loaded.Value;
         string clean = Clean(name);
         if (typeId > 0 && data.ById.TryGetValue(typeId, out MobProfile? byId) && Clean(byId.Name).Equals(clean, StringComparison.OrdinalIgnoreCase)) return byId;
+        zone = JoinedContent.HomeOf(zone, typeId);
         MobProfile? near = data.ByName.GetValueOrDefault(Key(zone, clean))?.OrderBy(p => p.Source).MinBy(p => Math.Abs(p.Level - level));
         if (near != null) return near;
         ClassId? trained = Enum.GetValues<ClassId>().Cast<ClassId?>().FirstOrDefault(c => c.ToString()!.Equals(trainedClass, StringComparison.OrdinalIgnoreCase));

@@ -68,6 +68,7 @@ internal static partial class LootTables
     internal static Creature? Find(string zone, NpcDef npc)
     {
         if (NumberOf(zone, npc) is { } type && Creatures.TryGetValue(type, out Creature? known)) return known;
+        zone = JoinedContent.HomeOf(zone, npc.NpcTypeId);
         string name = Plain(npc.Name);
         int Gap(Creature c) => Math.Max(0, Math.Max(c.MinLevel - npc.Level, npc.Level - c.MaxLevel));
         Creature? Nearest(IEnumerable<Creature> named) => named.OrderBy(Gap).ThenBy(c => c.Table == 0).ThenBy(c => c.Type).FirstOrDefault();

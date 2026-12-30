@@ -30,11 +30,11 @@ internal static partial class WallChecks
         var surfaces = WallGain.SurfacesOf(world);
         var middles = surfaces.Select(s => Enumerable.Range(0, s.Corners.Length / 3).Select(i => (s.Points[s.Corners[i * 3]] + s.Points[s.Corners[i * 3 + 1]] + s.Points[s.Corners[i * 3 + 2]]) / 3f).ToArray()).ToArray();
         int whole = surfaces.Sum(s => s.Corners.Length / 3);
-        var spots = new List<Vector3>();
+        var spots = WallGain.Named(world);
         int most = int.TryParse(OS.GetEnvironment("CAMP_CHECK_WALLS_SPOTS"), out int wanted) ? wanted : draws ? 3 : 14;
         if (OS.GetEnvironment("CAMP_CHECK_WALLS_AT") is { Length: > 0 } text)
             foreach (var one in text.Split(';')) { var n = one.Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); spots.Add(new(n[0], n[1], n[2])); }
-        else foreach (var npc in Living().OrderBy(n => (n.Id + "x").Sum(c => c * 7919) % 1009))
+        else if (spots.Count == 0) foreach (var npc in Living().OrderBy(n => (n.Id + "x").Sum(c => c * 7919) % 1009))
         {
             var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             if (spots.All(s => s.DistanceTo(at) > 40)) spots.Add(at);
@@ -44,17 +44,18 @@ internal static partial class WallChecks
         // And anywhere on the ground, because in the cloud creatures may stand in the wrong places.
         var random = new Random(5);
         var tops = world.Zone.Ground.SelectMany(g => g.Chunk(3)).Where(t => (t[1] - t[0]).Cross(t[2] - t[0]).Length() > 8f).ToArray();
-        for (int i = 0; i < 2000 && spots.Count < most * 2 && tops.Length > 0; i++)
+        for (int i = 0; i < 2000 && OS.GetEnvironment("CAMP_CHECK_WALLS_LOC") == "" && spots.Count < most * 2 && tops.Length > 0; i++)
         {
             var t = tops[random.Next(tops.Length)];
             var at = (t[0] + t[1] + t[2]) / 3f;
             if (spots.All(s => s.DistanceTo(at) > 25)) spots.Add(at);
         }
 
-        int views = 0, wrongParts = 0, wrongBodies = 0, hiddenBodies = 0, ahead = 0;
+        int seams = 0, views = 0, wrongParts = 0, wrongBodies = 0, hiddenBodies = 0, ahead = 0;
         long drawn = 0, seen = 0, usual = 0;
         var (times, looked) = (new List<double>(), new List<int>());
         double worst = 0, drawing = 0;
+        var needless = new Dictionary<string, (int Count, long Triangles)>();
         string wrong = "";
         void Judge(bool settled)
         {
@@ -71,8 +72,27 @@ internal static partial class WallChecks
                     if (kept[s][t])
                     {
                         if (settled) seen++;
+                        if (left && WallGain.LastWhose.Count(w => w == (s, t)) == 1 && WallGain.LastWhose.AsSpan().IndexOf((s, t)) is var point && WallGain.Open(camera, surfaces, point, depth[point]) is var open)
+                        {
+                            GD.Print($"WALLS one point at {point % WallGain.Wide},{point / WallGain.Wide} shows {middles[s][t]} from {camera.GlobalPosition}, open in {open} of 961 places");
+                            // Less than a thousandth of a point is where walls meet, not a gap.
+                            if (open == 0) { seams++; continue; }
+                        }
                         if (left) { wrongParts++; if (wrong.Length < 300) wrong += $" {middles[s][t]} from {camera.GlobalPosition} settled {settled} points {WallGain.LastWhose.Count(w => w == (s, t))} at {WallGain.LastWhose.AsSpan().IndexOf((s, t)) % WallGain.Wide},{WallGain.LastWhose.AsSpan().IndexOf((s, t)) / WallGain.Wide} size {culling.SizeForTest}"; }
                     }
+                }
+            }
+            if (settled)
+            {
+                foreach (var (block, box, triangles, kind, why) in culling.DrawnForTest(planes))
+                {
+                    bool shows = false;
+                    for (int s = 0; s < surfaces.Count && !shows; s++)
+                        if (surfaces[s].Block == block) for (int t = 0; t < kept[s].Length && !shows; t++) shows = kept[s][t] && box.HasPoint(middles[s][t]);
+                    string sort = shows ? "shows" : why.StartsWith("beside") || why.StartsWith("around") ? why : kind.StartsWith("whole") ? "whole block" : why.StartsWith("0 tiles") ? "too deep" : "holes";
+                    var (count, sum) = needless.GetValueOrDefault(sort);
+                    needless[sort] = (count + 1, sum + triangles);
+                    if (OS.GetEnvironment("CAMP_CHECK_WALLS_SAY") == "1") GD.Print($"WALLS drawn {(shows ? "shows" : "NEEDLESS")} {kind}, {triangles} triangles, {box.GetCenter().DistanceTo(camera.GlobalPosition):0} m, size {box.Size}: {why}");
                 }
             }
             if (settled) { var (now, without) = culling.TrianglesForTest(planes); (drawn, usual) = (drawn + now, usual + without); }
@@ -140,9 +160,10 @@ internal static partial class WallChecks
                 pictures += $" {off * 100.0 / a.Length:0.00}%";
             }
         }
-        check(wrongParts == 0 && wrongBodies == 0, $"in {views} views nothing was left out that shows ({wrongParts} triangles, {wrongBodies} creatures){wrong}");
+        check(wrongParts == 0 && wrongBodies == 0, $"in {views} views nothing was left out that shows ({wrongParts} triangles, {wrongBodies} creatures, {seams} points where walls meet){wrong}");
         check(drawn < usual, $"at rest {drawn * 100.0 / whole / (views / 3):0}% of the zone's triangles are drawn, {usual * 100.0 / whole / (views / 3):0}% without this, {seen * 100.0 / whole / (views / 3):0.0}% show");
         GD.Print($"WALLS {world.ZoneCode} {ahead} creatures ahead, {hiddenBodies} of them behind walls and left out; costs {times.Order().ElementAt(times.Count / 2):0.00} ms in the middle, {times.Order().ElementAt(times.Count * 95 / 100):0.00} at 95%, {worst:0.00} at worst, {drawing / times.Sum() * 100:0}% of it for the walls; {looked.Average():0} triangles looked at");
+        GD.Print($"WALLS pieces drawn per view: {string.Join(", ", needless.OrderByDescending(n => n.Value.Triangles).Select(n => $"{n.Key} {n.Value.Count * 3.0 / views:0.0} ({n.Value.Triangles * 300.0 / whole / views:0.0}%)"))}");
         if (draws) check(apart < .002, $"pictures with and without differ in{pictures}");
 
         // Whoever becomes the target is there at once, and as before afterwards.

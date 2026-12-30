@@ -186,7 +186,7 @@ internal static class OnlineChecks
             await Picture("2b-servers", .5);
             app.LoginPage!.FindChildren("*", "Button", true, false).OfType<Button>().First(b => b.Text == "Back").EmitSignal(BaseButton.SignalName.Pressed);
 
-            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "meteorite" or "falls" or "streams" or "trunks" or "sight" or "skylights")
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "meteorite" or "falls" or "streams" or "trunks" or "sight" or "skylights" or "crystals")
             {
                 Tell("expansions kunark"); // the Burning Woods, Chardok, Firiona Vie and the City of Mist are closed on a new server
                 await Until(() => friend.Expansion == Expansions.Kunark, "word of the opened expansion", 10);
@@ -422,14 +422,38 @@ internal static class OnlineChecks
                 Check(game.OtherPlayers.Any(), "with another player in the zone");
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "joined")
+            {
+                await JoinedZoneChecks.Online(app, friend, there => friend.EnterAsync(guest.Id, there, look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)), p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, async () =>
+                {
+                    app.World!.Gameplay!.Escape.Open();
+                    app.World.Gameplay.Escape.CampToRoster();
+                    await Until(() => app.SelectReady && app.World == null && app.Menu?.Select != null, "character select on the server");
+                    Press("EnterWorld");
+                    await Until(() => app.World?.Gameplay != null && !app.Entering, "the way back in");
+                });
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "trunks")
             {
                 Check(await TrunkChecks.Walk(game, app.World, null), "trunks stop a player on a server, and its creatures stand beside them");
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "temple")
+            {
+                Check(await TempleChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "the slime and the orb of Cazic-Thule work on a server");
+                Check(game.OtherPlayers.Any(), "with another player in the zone");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "meteorite")
             {
                 Check(await MeteoriteChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "the meteorite smolders on a server");
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "crystals")
+            {
+                Check(await CrystalChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "crystals and blocks are ice on a server");
+                Check(game.OtherPlayers.Any(), "with another player in the zone");
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "skylights")
@@ -610,6 +634,12 @@ internal static class OnlineChecks
                 }
                 Tell("serverpassword off");
                 await RaidGroupChecks.RunAsync(app, form, files, Restart, Tell, Said, Check, Until, Wait, Picture);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "daylight")
+            {
+                // Each player's game works it out alone, from the same zone, so all that can differ is whether it runs here too.
+                await DaylightChecks.World(app.World!.Gameplay!, app.World, Check);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "fire")

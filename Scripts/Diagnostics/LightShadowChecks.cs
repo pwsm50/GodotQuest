@@ -74,8 +74,10 @@ internal static class LightShadowChecks
             await Wait(2);
             Check(shadows.Shown is > 0 and <= 8, $"{shadows.Shown} of at most 8");
             GameClock.SkipTo(13);
-            for (int i = 0; i < 20 && (FireLights.Strength > .35f || shadows.Shown > 0); i++) await Wait(.5);
-            Check(FireLights.Strength > .4f || shadows.Shown == 0, $"in daylight there are none (fires at {FireLights.Strength:0.00})");
+            // Inside a house fires are strong by day too, and throw shadows there.
+            float Fires() => FireLights.StrengthAt(game.GetViewport().GetCamera3D().GlobalPosition);
+            for (int i = 0; i < 20 && (FireLights.Strength > .35f || shadows.Shown > 0 && Fires() <= .4f); i++) await Wait(.5);
+            Check(Fires() > .4f || shadows.Shown == 0, $"in daylight there are none (fires at {FireLights.Strength:0.00}, at the camera {Fires():0.00})");
             GameClock.SkipTo(0);
             Check((world.Sun.ShadowCasterMask & LightShadows.WallLayer) == 0, "the sun and the moon draw the zone only once");
             if (capture == null) return ok;

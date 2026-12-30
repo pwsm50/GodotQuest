@@ -35,10 +35,19 @@ internal sealed class EqObjectModels
     /// </summary>
     internal static IReadOnlyList<string> Installations(string assetsRoot, string zone)
     {
+        zone = JoinedZones.Like(zone);
         var local = Local(Inside(EqAssetsIndex.ChosenFolder).Concat(Inside(assetsRoot)));
         // An installation that was moved into the chosen folder still has its old place in the list.
         string Place(string source) => local.FirstOrDefault(l => Path.GetFileName(l).Equals(Path.GetFileName(source.Replace('\\', '/').TrimEnd('/')), StringComparison.OrdinalIgnoreCase)) ?? source;
         return [.. Sources(assetsRoot, zone).Select(Place).Concat(local).Distinct(StringComparer.OrdinalIgnoreCase).Where(Directory.Exists)];
+    }
+
+    /// <summary>The installation that a zone was read from, if it is still there and has the zone. Another one may have built it differently.</summary>
+    internal static string? HomeOf(string assetsRoot, string zone)
+    {
+        static string Name(string folder) => Path.GetFileName(folder.Replace('\\', '/').TrimEnd('/'));
+        return Sources(assetsRoot, zone) is [var own, ..]
+            ? Installations(assetsRoot, zone).FirstOrDefault(f => Name(f).Equals(Name(own), StringComparison.OrdinalIgnoreCase) && File.Exists(Path.Combine(f, zone + ".s3d"))) : null;
     }
 
     /// <summary>The folders that the prepared files came from, whether they still exist or not.</summary>
@@ -96,7 +105,8 @@ internal sealed class EqObjectModels
         var result = new EqObjectModels();
         // The zone's own archive comes first, so later additions never replace it. A few doors are held items, such as a notice
         // board, or creatures, such as a ship.
-        var names = new List<string> { $"{zone}_obj.s3d", $"{zone}_obj2.s3d", $"{zone}_2_obj.s3d", $"{zone}.s3d", "global_obj.s3d", "gequip.s3d", $"{zone}_chr.s3d" };
+        var names = (JoinedZones.Find(zone)?.Parts.Select(p => p.Code) ?? [zone])
+            .SelectMany(z => (string[])[$"{z}_obj.s3d", $"{z}_obj2.s3d", $"{z}_2_obj.s3d", $"{z}.s3d", "global_obj.s3d", "gequip.s3d", $"{z}_chr.s3d"]).Distinct().ToList();
         if (Neighbors.TryGetValue(zone, out string? neighbor)) names.Add($"{neighbor}_obj.s3d");
         foreach (string path in installations.SelectMany(i => names.Select(n => Path.Combine(i, n))))
         {

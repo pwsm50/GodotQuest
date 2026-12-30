@@ -291,7 +291,7 @@ internal sealed partial class ZoneMap
     private void PlantTrees(List<Vector3> leaves, ZoneCacheMeta meta, string assetsRoot)
     {
         var picture = new byte[Width * Height * 2];
-        var trunks = ReadObjects(Path.Combine(assetsRoot ?? "", "world", EqAssetsIndex.CleanKey(meta.ZoneCode), "Zone", "object_instances.txt"), meta.UnitScale * .1f);
+        var trunks = ReadObjects(EqAssetsIndex.ObjectsFile(assetsRoot, EqAssetsIndex.CleanKey(meta.ZoneCode)) ?? "", meta.UnitScale * .1f);
         const float cell = 16;
         var grid = new Dictionary<(int, int), List<int>>();
         for (int i = 0; i < trunks.Count; i++)
@@ -464,6 +464,7 @@ internal sealed partial class ZoneMap
         string name = Prefix().Replace(m.Name.Trim().ToLowerInvariant(), "");
         if (name.StartsWith(zone + "_", StringComparison.Ordinal)) name = name[(zone.Length + 1)..];
         if (name.Contains("invis")) return (Ground.None, false, true);
+        if (WaterSurface.IsSlime(m.Name)) return (Ground.Slime, false, false);
         if (WaterSurface.Classify(m.Name, zone) != WaterSurface.Kind.None) return (Ground.Water, false, false);
         if (LavaSurface.Classify(m.Name) is LavaSurface.Kind.Pool or LavaSurface.Kind.Fall) return (Ground.Lava, false, false);
         if (SludgeSurface.Classify(m.Name)) return (Ground.Slime, false, false);

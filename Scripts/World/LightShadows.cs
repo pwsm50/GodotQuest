@@ -22,12 +22,16 @@ internal sealed partial class LightShadows : Node3D
     /// <summary>How many lights have a shadow at once. A setting of the player.</summary>
     internal static int Most { get; set; } = UI.GameSettings.DefaultLightShadows;
 
-    private sealed class Carried(OmniLight3D light, Node3D bearer)
+    private sealed class Carried(OmniLight3D light, Node3D bearer, bool bodies)
     {
+        internal readonly bool Bodies = bodies;
         internal readonly OmniLight3D Light = light;
         internal readonly Node3D Bearer = bearer;
     }
     private static readonly List<Carried> Bearers = new();
+
+    /// <summary>All lights that are carried.</summary>
+    internal static IEnumerable<OmniLight3D> Borne => Bearers.Select(b => b.Light);
 
     private sealed class Cast(OmniLight3D light, Node3D? bearer)
     {
@@ -66,7 +70,8 @@ internal sealed partial class LightShadows : Node3D
     }
 
     /// <summary>A light that moves with somebody. Undo with <see cref="PutAway"/> when it leaves the world.</summary>
-    internal static void Carry(OmniLight3D light, Node3D bearer) => Bearers.Add(new Carried(light, bearer));
+    /// <param name="bodies">False when only walls are to throw shadows, for a light in whose middle somebody swims.</param>
+    internal static void Carry(OmniLight3D light, Node3D bearer, bool bodies = true) => Bearers.Add(new Carried(light, bearer, bodies));
     internal static void PutAway(OmniLight3D light) => Bearers.RemoveAll(b => b.Light == light);
 
     /// <summary>The body that holds something: the player, or the creature below the renderer of them all.</summary>
@@ -104,7 +109,7 @@ internal sealed partial class LightShadows : Node3D
             {
                 // First what it falls on.
                 if (!Ready(cast.Light)) continue;
-                cast.Light.ShadowCasterMask = 1u | WallLayer | WallCulling.HiddenLayer | (cast.Bearer == null ? BearerLayer : 0u);
+                cast.Light.ShadowCasterMask = Bearers.Any(b => b.Light == cast.Light && !b.Bodies) ? WallLayer : 1u | WallLayer | WallCulling.HiddenLayer | (cast.Bearer == null ? BearerLayer : 0u);
                 cast.Light.ShadowOpacity = 0f;
                 cast.Light.ShadowEnabled = true;
             }
@@ -134,7 +139,7 @@ internal sealed partial class LightShadows : Node3D
     {
         if (Most == 0 && _casts.Count == 0) return;
         var chosen = new List<(OmniLight3D Light, Node3D? Bearer, float Away)>();
-        if (Most > 0 && FireLights.Strength > Dim && IsVisibleInTree() && GetViewport()?.GetCamera3D() is { } camera)
+        if (Most > 0 && IsVisibleInTree() && GetViewport()?.GetCamera3D() is { } camera && FireLights.StrengthAt(camera.GlobalPosition) > Dim)
         {
             var eye = camera.GlobalPosition;
             var world = GetWorld3D();

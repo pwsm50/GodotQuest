@@ -18,6 +18,8 @@ internal sealed class ConvertOptions
     public GroundRounding.Settings? Rounding { get; set; }
     public bool NoRounding { get; set; }
     public bool List { get; set; }
+    /// <summary>Only names the trees that hang in the air, in all zones.</summary>
+    public bool Hanging { get; set; }
     public bool Icons { get; set; }
     public bool LoadingArt { get; set; }
     public bool ClassArt { get; set; }
@@ -86,6 +88,17 @@ internal static class Program
             return 1;
         }
 
+        if (opts.Hanging)
+        {
+            float scale = ResolveUnitScale(index, opts.Scale, opts.Verbose);
+            foreach (var one in index.Zones.Values.Where(z => OutdoorZones.ClearsHangingTrees(z.Code) && File.Exists(z.FileFull)).OrderBy(z => z.Code, StringComparer.Ordinal))
+            {
+                var found = HangingTrees.TakeOut(GltfReader.Read(one.FileFull, DoubledObjects.ReadList(one.FileFull)), scale);
+                Console.WriteLine($"HANGING {one.Code} {found.Count}{(RestoredZones.IsOld(one.Code, one.FileFull) ? " (old files)" : "")}: {string.Join(", ", found.Take(12).Select(h => h.Model + " " + h.Place))}");
+            }
+            return 0;
+        }
+
         EqZoneRef zone = SelectZone(index, opts.Zone);
         EqMobRef mob = SelectMob(index, opts.Mob);
         float unitScale = ResolveUnitScale(index, opts.Scale, opts.Verbose);
@@ -108,13 +121,15 @@ internal static class Program
 
         void Log(string message) => Console.WriteLine(message);
 
+        if (JoinedZones.Find(zoneCode) is { } joined) ZoneJoiner.Build(joined, zone, Log);
         var mobBake = MobBaker.Bake(mob, zoneDir, assetsRoot, unitScale, mobMaterials, Log);
         var rounding = opts.NoRounding ? null : opts.Rounding ?? (OutdoorZones.HasRoundedGround(zoneCode) ? new GroundRounding.Settings() : null);
         ZoneBakeResult zoneBake = ZoneBaker.Bake(zone, zoneCode, zoneDir, unitScale, opts.CellSize, opts.MaxTexture, zoneMaterials, Log, rounding);
 
         ZoneCacheMeta meta = zoneBake.Meta;
         // A trial with other settings counts as well, so that the game can show it.
-        meta.GroundVersion = rounding != null ? OutdoorZones.GroundVersionOf(zoneCode) : 0;
+        meta.GroundVersion = rounding != null || zone.Parts.Length > 0 ? OutdoorZones.GroundVersionOf(zoneCode) : 0;
+        meta.ObjectsVersion = RestoredZones.VersionOf(zoneCode);
         meta.Mob = mobBake.meta;
         meta.Mob.Materials = mobMaterials.Materials;
         meta.SourceStamp = BuildSourceStamp(zone, mob, assetsRoot);
@@ -255,6 +270,7 @@ internal static class Program
             string arg = args[i];
             if (arg is "-h" or "--help" or "/?") { opts.Help = true; continue; }
             if (arg == "--list") { opts.List = true; continue; }
+            if (arg == "--hanging") { opts.Hanging = true; continue; }
             if (arg == "--icons") { opts.Icons = true; continue; }
             if (arg == "--loading-art") { opts.LoadingArt = true; continue; }
             if (arg == "--spell-art") { opts.SpellArt = true; continue; }

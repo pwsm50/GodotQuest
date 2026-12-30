@@ -23,6 +23,19 @@ internal static class GltfReader
         return reader.ReadAll(placed);
     }
 
+    /// <summary>For reading a file node by node.</summary>
+    public static Parts Open(string path)
+    {
+        byte[] bytes = File.ReadAllBytes(path);
+        var reader = new Reader(ParseDocument(bytes, out byte[]? glb, out _).RootElement, Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".", glb, bytes.Length);
+        reader.LoadAll();
+        return new Parts(reader.ReadNode, reader.PlaceOf);
+    }
+
+    /// <param name="Read">What hangs on a node, in the units of the scene.</param>
+    /// <param name="PlaceOf">Where a node stands.</param>
+    public sealed record Parts(Func<int, IEnumerable<RawPrimitive>> Read, Func<int, Vector3> PlaceOf);
+
     private static JsonDocument ParseDocument(byte[] bytes, out byte[]? glbBin, out string jsonText)
     {
         glbBin = null;
@@ -77,11 +90,25 @@ internal static class GltfReader
 
         private HashSet<int> _extras = new();
 
-        public GltfContent ReadAll(List<DoubledObjects.Placed>? placed)
+        public void LoadAll()
         {
             LoadBuffers();
             LoadArrays();
             LoadImagesAndMaterials();
+        }
+
+        public Vector3 PlaceOf(int node) => LocalMatrix(_nodes[node]).Translation;
+
+        public List<RawPrimitive> ReadNode(int node)
+        {
+            var found = new GltfContent();
+            TraverseNode(node, Matrix4x4.Identity, new HashSet<int>(), found, 0);
+            return found.Primitives;
+        }
+
+        public GltfContent ReadAll(List<DoubledObjects.Placed>? placed)
+        {
+            LoadAll();
 
             var result = new GltfContent();
             result.Materials.AddRange(_materials);
@@ -292,7 +319,12 @@ internal static class GltfReader
             {
                 int meshIndex = meshProp.GetInt32();
                 // Per glTF, a skinned mesh's node/ancestor transform is ignored; skinning matrices position it.
-                ReadMesh(meshIndex, hasSkin ? Matrix4x4.Identity : world, output, _extras.Contains(nodeIndex) ? output.Doubled : output.Primitives);
+                var into = _extras.Contains(nodeIndex) ? output.Doubled : output.Primitives;
+                int before = into.Count;
+                ReadMesh(meshIndex, hasSkin ? Matrix4x4.Identity : world, output, into);
+                string? model = meshIndex >= 0 && meshIndex < _meshes.Count ? DoubledObjects.ModelName(GetString(_meshes[meshIndex], "name") ?? GetString(node, "name") ?? "") : null;
+                for (int i = before; i < into.Count; i++) (into[i].Node, into[i].Model, into[i].Place) = (nodeIndex, model, world.Translation);
+                if (into == output.Doubled) output.LeftOut.Add((model ?? "", world.Translation));
             }
             if (node.TryGetProperty("children", out var children) && children.ValueKind == JsonValueKind.Array)
             {

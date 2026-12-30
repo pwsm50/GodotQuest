@@ -273,6 +273,7 @@ public sealed partial class WorldSession
         var portal = new FearPortal();
         var meteorite = new Meteorite();
         var skylights = new Skylights();
+        var orb = new CrystalOrb(meta, zoneCode);
         var zoneMaterials = MakeMaterials(meta, meta.Materials, textures, fire, smoke, rainbows, portal, meteorite, skylights, zoneCode);
         var farMaterials = MakeFarMaterials(meta, textures);
 
@@ -284,7 +285,7 @@ public sealed partial class WorldSession
         ZoneWalls walls = null!;
         Task<List<ZoneBlock>> meshTask = EngineWork.Run(() =>
         {
-            var cells = ZoneCacheReader.BuildBlocks(cellBytes, zoneDir, meta, zoneMaterials, out undersides, out walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s) || portal.Take(s) || meteorite.Take(s) || skylights.Take(s));
+            var cells = ZoneCacheReader.BuildBlocks(cellBytes, zoneDir, meta, zoneMaterials, out undersides, out walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s) || portal.Take(s) || meteorite.Take(s) || skylights.Take(s) || orb.Take(s));
             fire.ReadEmitters(assetsRoot, zoneCode, meta.UnitScale);
             fire.Solve();
             smoke.Solve();
@@ -337,6 +338,7 @@ public sealed partial class WorldSession
         portal.Hang(session.Zone);
         meteorite.Hang(session.Zone);
         skylights.Hang(session.Zone);
+        orb.Hang(session.Zone);
         SkyDraft.Hang(session.Zone, session.ZoneCode, assetsRoot, meta.UnitScale);
 
         session.Fire = fire;
@@ -492,6 +494,10 @@ public sealed partial class WorldSession
                 return new UI.ZoneMapView.Place(g.Key, ZoneMap.Flat(halls.Average(h => h.X), halls.Average(h => h.Z)));
             }).ToList();
     }
+
+    /// <summary>EverQuest's own zone at a place. Only a joined zone has more than one.</summary>
+    internal string OldZoneAt(Vector3? at) => JoinedZones.Find(ZoneCode) is not { } joined ? ZoneCode
+        : at is { } place && Places?.ToEq(place) is { } there ? joined.At(there.X, there.Y).Code : joined.Parts[0].Code;
 
     internal EqZoneMapper? Places => _places ??= EqZoneMapper.TryLoad(AssetsRoot, ZoneCode, Meta.UnitScale);
 
@@ -911,12 +917,12 @@ public sealed partial class WorldSession
     {
         if (TrunkAt(feet) is not { } trunk) return feet;
         float away = MathF.Atan2(feet.Z - trunk.Middle.Y, feet.X - trunk.Middle.X);
-        for (float room = .8f; room < 6f; room += 1.2f)
+        for (float room = .8f; room < 12f; room += 1.2f)
             for (int i = 0; i < 16; i++)
             {
                 float angle = away + (i + 1) / 2 * MathF.Tau / 16f * (i % 2 == 0 ? 1f : -1f);
                 float x = trunk.Middle.X + MathF.Cos(angle) * (trunk.Radius + room), z = trunk.Middle.Y + MathF.Sin(angle) * (trunk.Radius + room);
-                float floor = ClosestFloor(x, z, feet.Y, 3f, float.NaN);
+                float floor = ClosestFloor(x, z, feet.Y, room < 3f ? 3f : 6f, float.NaN);
                 if (!float.IsNaN(floor) && TrunkAt(new Vector3(x, floor, z)) == null) return new Vector3(x, floor, z);
             }
         return feet;

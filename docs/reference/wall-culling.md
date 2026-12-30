@@ -9,7 +9,8 @@ Godot only skips what lies outside of the camera's view. The game also skips wha
 - The zone's blocks of 512 m stay whole while all of a block is in view. When some of it is hidden, smaller parts of 64 m, or 128 m in large zones, take its place. They are cut from the zone's present files 1.5 s after it appears, so no zone has to be prepared again.
 - Creatures are asked for with all that belongs to them, the name too. The target is never left out. Who is hidden also holds still, unless their shadow could be seen (see [graphics](graphics.md)).
 - Shadows stay: what is hidden goes to `WallCulling.HiddenLayer`, which the camera leaves out and lights do not.
-- When the walls take more than 1 ms, it looks at fewer of them. Then it leaves out less.
+- After 1 ms the walls that are left over wait for the next frame, nearest first. They are taken up as soon as the camera stands still. Until then it leaves out less.
+- A part is known by up to eight boxes around what is in it, and only what of them is in the view counts. What Godot draws beside the view, because its own test takes a large box near a corner for one in view, is left out too.
 
 Nothing is hidden by doors, lifts, leaves, bars, water, glass, or anything that moves or can be seen through.
 
@@ -25,6 +26,6 @@ Each game decides for its own picture. Nothing is sent, and the server does not 
 
 ## Checks
 
-`CAMP_CHECK_FEEL_ONLY=walls` with `--self-test --zone`, and `CAMP_CHECK_ONLINE_ONLY=walls` on a server. For each view it draws every triangle of the zone and every creature point by point and fails if one that shows was left out. With a display it also compares pictures with and without. `CAMP_CHECK_WALLS_SPOTS` sets the number of places, `CAMP_CHECK_WALLS_AT="x,y,z;…"` names them. `CAMP_CHECK_FEEL_ONLY=wallgain` measures the frame time with everything hidden that could be.
+`CAMP_CHECK_FEEL_ONLY=walls` with `--self-test --zone`, and `CAMP_CHECK_ONLINE_ONLY=walls` on a server. For each view it draws every triangle of the zone and every creature point by point and fails if one that shows was left out. With a display it also compares pictures with and without. `CAMP_CHECK_WALLS_SPOTS` sets the number of places, `CAMP_CHECK_WALLS_AT="x,y,z;…"` names them. `CAMP_CHECK_WALLS_LOC="north,west;…"` names them as the map does. It also counts what is drawn needlessly and why, with `CAMP_CHECK_WALLS_SAY=1` piece by piece. `CAMP_CHECK_FEEL_ONLY=wallgain` measures the frame time with and without, at the same places.
 
 [The detached camera](detached-camera.md) shows it in play.

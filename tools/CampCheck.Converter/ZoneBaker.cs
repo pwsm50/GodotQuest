@@ -29,6 +29,12 @@ internal static class ZoneBaker
         var warnings = new List<string>();
         GltfContent content = GltfReader.Read(zone.FileFull, DoubledObjects.ReadList(zone.FileFull));
         if (content.DoubledObjects > 0) log($"  left out {content.DoubledObjects:N0} objects that were placed twice");
+        // Of a zone that could not be read again it is not known what EverQuest left in the air.
+        if (OutdoorZones.ClearsHangingTrees(zoneCode) && !RestoredZones.IsOld(zoneCode, zone.FileFull) && HangingTrees.TakeOut(content, unitScale) is { Count: > 0 } hanging)
+        {
+            log($"  left out {hanging.Count:N0} trees that hang in the air: {string.Join(", ", hanging.Take(8).Select(h => h.Model + " " + h.Place))}");
+            content.LeftOut.AddRange(hanging);
+        }
         foreach (string w in content.Warnings) { warnings.Add(w); log("  glTF warning: " + w); }
         if (content.Primitives.Count == 0) throw new InvalidDataException($"Zone glTF has no triangle geometry: {zone.FileFull}");
 
@@ -167,6 +173,7 @@ internal static class ZoneBaker
             ZoneEra = zone.Era,
             ConvertedUtc = DateTime.UtcNow.ToString("o"),
             UnitScale = unitScale,
+            LeftOut = content.LeftOut.Select(o => new LeftOutMeta { Model = o.Model, X = o.Place.X, Y = o.Place.Y, Z = o.Place.Z }).ToList(),
             CellSize = cellSize,
             Bounds = new BoundsDto
             {

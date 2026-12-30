@@ -56,7 +56,10 @@ public static class Experience
     public static long Paced(int level, long xp) => (long)decimal.Round(xp * Pace(level));
 
     public static int ZoneModifier(string zone)
-        => Zones.TryGetValue(zone, out int known) ? known : Unlisted.Contains(zone) ? UnlistedZone : UsualZone;
+    {
+        zone = Shared.JoinedZones.Like(zone);
+        return Zones.TryGetValue(zone, out int known) ? known : Unlisted.Contains(zone) ? UnlistedZone : UsualZone;
+    }
 
     /// <summary>
     /// How hard a creature is for a player, in the seven colors EverQuest has used since 19 September 2006, by the formula of the EQEmu server.
