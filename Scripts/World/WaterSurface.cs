@@ -130,7 +130,7 @@ internal static partial class WaterSurface
     internal static Kind Classify(string material, string zone)
     {
         string name = Prefix().Replace(material.Trim().ToLowerInvariant(), "");
-        if (name.StartsWith(zone + "_", StringComparison.Ordinal)) name = name[(zone.Length + 1)..];
+        name = CampCheck.Shared.JoinedZones.Bare(name, zone);
         return Pool().IsMatch(name) || LaterPool().IsMatch(name) || OverItsOwnBed().IsMatch(material.Trim().ToLowerInvariant()) ? Kind.Pool : Fall().IsMatch(name) ? Kind.Fall : Kind.None;
     }
 

@@ -18,6 +18,8 @@ internal static class DaylightChecks
         for (double waited = 0; !day.Ready && waited < 20; waited += .1) await Wait(.1);
         check(day.Ready, $"known {(day.GridForTest is { } first ? $"in {first.Milliseconds:F0} ms, {first.Covered:N0} covered cells" : "never")}");
         if (!day.Ready) return;
+        var (stains, spots) = day.StainsForTest();
+        check(spots > 0 && stains <= spots / 1000, $"far away {stains} of {spots:N0} spots of open ground are taken for covered");
         if (OS.GetEnvironment("CAMP_CHECK_DAYLIGHT") == "scout") { Scout(world); return; }
 
         if (DisplayServer.GetName() != "headless")

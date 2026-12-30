@@ -282,6 +282,61 @@ internal static class JoinedZoneChecks
         return wrong == 0;
     }
 
+    /// <summary>
+    /// Whether one gets on foot from one old zone deep into the next: from spawn point to spawn point, over every border.
+    /// CAMP_CHECK_JOINED_ONLY=walk:desertofro. Without a world, from the prepared files.
+    /// </summary>
+    internal static bool Walk(string code, string cache, string assets)
+    {
+        var zone = JoinedZones.Find(code) ?? throw new ArgumentException("no joined zone " + code);
+        var meta = ZoneCacheReader.LoadMeta(cache, code);
+        var map = EqZoneMapper.TryLoad(assets, code, meta.UnitScale)!;
+        var faces = System.Runtime.InteropServices.MemoryMarshal.Cast<float, Godot.Vector3>(ZoneCacheReader.LoadCollision(ZoneCacheReader.ZoneDir(cache, code), meta).AsSpan()).ToArray();
+        var blocks = new Dictionary<(int, int), List<int>>();
+        for (int i = 0; i + 2 < faces.Length; i += 3)
+        {
+            Godot.Vector3 low = faces[i].Min(faces[i + 1]).Min(faces[i + 2]), high = faces[i].Max(faces[i + 1]).Max(faces[i + 2]);
+            if (high.X - low.X > 9000) continue;
+            for (int x = Mathf.FloorToInt((low.X - .02f) / 12f); x <= Mathf.FloorToInt((high.X + .02f) / 12f); x++)
+                for (int z = Mathf.FloorToInt((low.Z - .02f) / 12f); z <= Mathf.FloorToInt((high.Z + .02f) / 12f); z++)
+                {
+                    if (!blocks.TryGetValue((x, z), out var list)) blocks[(x, z)] = list = [];
+                    list.Add(i);
+                }
+        }
+        var paths = new ZonePaths(faces, blocks, () => null) { Immediate = true, PatienceForTest = 40 };
+        var people = ZonePopulation.Merge(code, "", null)!.Npcs.Where(n => n.HasEqCoords && !n.IsAquatic).Select(n => new Vector3(n.EqX, n.EqY, n.EqZ)).Distinct().ToList();
+        int wrong = 0;
+        foreach (var pair in zone.Seams.Where(s => s.To - s.From > 60).GroupBy(s => (s.First, s.Second)))
+        {
+            Vector3 Nearest(ZoneSeam s, Vector3 p) => s.AlongX ? new(s.At, Math.Clamp(p.Y, s.From, s.To), 0) : new(Math.Clamp(p.X, s.From, s.To), s.At, 0);
+            float Off(Vector3 p) => pair.Min(s => Vector2.Distance(new(p.X, p.Y), new(Nearest(s, p).X, Nearest(s, p).Y)));
+            // Past the strip that both old zones had.
+            List<Vector3> Side(int part) => people.Where(p => zone.At(p.X, p.Y) == zone.Parts[part] && Off(p) is > 700 and < 3500).ToList();
+            var (here, there) = (Side(pair.Key.First), Side(pair.Key.Second));
+            var tries = here.SelectMany(a => there.Select(b => (A: a, B: b))).OrderBy(t => Vector3.DistanceSquared(t.A, t.B)).ToList();
+            var used = new HashSet<Vector3>();
+            int went = 0, tried = 0;
+            string why = "";
+            foreach (var (a, b) in tries)
+            {
+                if (used.Contains(a) || used.Contains(b)) continue;
+                (_, _) = (used.Add(a), used.Add(b));
+                var (from, to) = (map.ToWorld(a.X, a.Y, a.Z), map.ToWorld(b.X, b.Y, b.Z));
+                var way = paths.Chase(from, to, false);
+                tried++;
+                if (way.Arrives) went++;
+                else if (why.Length < 300) why += $"; {a.X:0} {a.Y:0} to {b.X:0} {b.Y:0}: {way.Why}{(way.Steps.Length > 0 ? $" at {map.ToEq(way.Steps[^1])}" : "")}";
+                if (tried == 6 || went == 3) break;
+            }
+            bool ok = went == 3;
+            if (!ok) wrong++;
+            GD.Print($"JOINED {(ok ? "ok  " : "FAIL")} on foot from {ZoneExits.OldNameOf(zone.Parts[pair.Key.First].Code)} to {ZoneExits.OldNameOf(zone.Parts[pair.Key.Second].Code)}: {went} of {tried} ways{why}");
+        }
+        GD.Print($"JOINED walk through {code}: {wrong} issues");
+        return wrong == 0;
+    }
+
     // ------------------------------------------------------------------------------------------------ to look at
 
     /// <summary>

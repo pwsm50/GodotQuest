@@ -586,6 +586,7 @@ internal sealed class ZoneJoiner
     {
         using var to = new StreamWriter(_target.CollisionFull!, false, new UTF8Encoding(false)) { NewLine = "\n" };
         to.WriteLine($"# Collision for {_zone.Code}, joined from {string.Join(" and ", _zone.Parts.Select(p => p.Code))}");
+        var fence = Fence(models);
         for (int p = 0; p < models.Length; p++)
         {
             var shift = Shift(_zone.Parts[p]);
@@ -610,7 +611,7 @@ internal sealed class ZoneJoiner
 
             float[] walls = ObjReader.Load(_target.Parts[p].CollisionFull!, 1f, out int before);
             var cut = new List<Corner>();
-            int whole = 0, written = 0;
+            int whole = 0, written = 0, gone = 0;
             for (int t = 0; t + 8 < walls.Length; t += 9)
             {
                 Vector3 a = At(walls, t) + shift, b = At(walls, t + 3) + shift, c = At(walls, t + 6) + shift;
@@ -621,6 +622,14 @@ internal sealed class ZoneJoiner
                     if (known.Mine) Write(a + up, b + up, c + up);
                     continue;
                 }
+                if (fence.Rest(p, a, b, c) is { } rest && !fence.Seen(p, a, b, c))
+                {
+                    // It goes around both lands, wherever the border runs, so it is not cut there.
+                    if (rest.Stay is [(0, 1)]) { Write(a, b, c); continue; }
+                    gone++;
+                    foreach (var (start, end) in rest.Stay) Slice(a, b, c, rest.From, rest.To, start, end);
+                    continue;
+                }
                 cut.Clear();
                 Cut(p, new Corner { At = a }, new Corner { At = b }, new Corner { At = c }, cut);
                 var sewn = cut;
@@ -628,7 +637,29 @@ internal sealed class ZoneJoiner
                 else for (int s = 0; s < seams.Length; s++) if (_zone.Seams[s] is var seam && (seam.First == p || seam.Second == p) && sewn.Exists(v => IsOn(s, v.At))) sewn = Stitch(s, sewn, seams[s]);
                 for (int i = 0; i < sewn.Count; i += 3) Write(sewn[i].At, sewn[i + 1].At, sewn[i + 2].At);
             }
-            _log($"  {_target.Parts[p].Name}: {written:N0} of {before:N0} solid triangles, {whole:N0} belong to objects on the seam");
+            _log($"  {_target.Parts[p].Name}: {written:N0} of {before:N0} solid triangles, {whole:N0} belong to objects on the seam, {gone:N0} of the old zone's fence are gone or shorter");
+
+            // The stretch of an upright triangle between two shares of the way along it.
+            void Slice(Vector3 a, Vector3 b, Vector3 c, Vector2 start, Vector2 end, float from, float to)
+            {
+                var way = end - start;
+                float Along(Vector3 v) => Vector2.Dot(new Vector2(v.X, v.Z) - start, way) / way.LengthSquared();
+                List<Vector3> body = [a, b, c];
+                foreach (var (at, sign) in ((float, float)[])[(from, 1f), (to, -1f)])
+                {
+                    var kept = new List<Vector3>();
+                    for (int i = 0; i < body.Count; i++)
+                    {
+                        Vector3 v = body[i], w = body[(i + 1) % body.Count];
+                        float here = (Along(v) - at) * sign, there = (Along(w) - at) * sign;
+                        if (here >= -1e-5f) kept.Add(v);
+                        if (here > 1e-5f && there < -1e-5f || here < -1e-5f && there > 1e-5f) kept.Add(Vector3.Lerp(v, w, here / (here - there)));
+                    }
+                    body = kept;
+                    if (body.Count < 3) return;
+                }
+                for (int i = 1; i + 1 < body.Count; i++) if (Vector3.Cross(body[i] - body[0], body[i + 1] - body[0]).LengthSquared() > 1e-8f) Write(body[0], body[i], body[i + 1]);
+            }
 
             void Write(Vector3 a, Vector3 b, Vector3 c)
             {
@@ -655,6 +686,40 @@ internal sealed class ZoneJoiner
         static bool Has((Vector3 A, Vector3 B, Vector3 C, bool, float) o, Vector3 v) => Vector3.Distance(o.A, v) <= SameTriangle || Vector3.Distance(o.B, v) <= SameTriangle || Vector3.Distance(o.C, v) <= SameTriangle;
         static (int, int, int) Box(Vector3 v) => ((int)MathF.Floor(v.X * 10), (int)MathF.Floor(v.Y * 10), (int)MathF.Floor(v.Z * 10));
         static Vector3 At(float[] from, int i) => new(from[i], from[i + 1], from[i + 2]);
+    }
+
+    /// <summary>The unseen walls around the old zones. What is solid and has no counterpart among what is drawn is unseen.</summary>
+    private ZoneFence Fence(Model[] models)
+    {
+        var walls = new Vector3[models.Length][];
+        var seen = new HashSet<(int, int, int)>[models.Length];
+        for (int p = 0; p < models.Length; p++)
+        {
+            var shift = Shift(_zone.Parts[p]);
+            float[] raw = ObjReader.Load(_target.Parts[p].CollisionFull!, 1f, out _);
+            walls[p] = MemoryMarshal.Cast<float, Vector3>(raw.AsSpan(0, raw.Length / 9 * 9)).ToArray();
+            for (int i = 0; i < walls[p].Length; i++) walls[p][i] += shift;
+            var drawn = seen[p] = [];
+            foreach (var body in models[p].Read(models[p].Nodes))
+            {
+                var at = MemoryMarshal.Cast<float, Vector3>(body.Positions.AsSpan());
+                for (int t = 0; t + 2 < body.Indices.Length; t += 3)
+                {
+                    Vector3 a = at[body.Indices[t]], b = at[body.Indices[t + 1]], c = at[body.Indices[t + 2]];
+                    if (MathF.Max(a.Y, MathF.Max(b.Y, c.Y)) - MathF.Min(a.Y, MathF.Min(b.Y, c.Y)) > 5f) drawn.Add(Spot((a + b + c) / 3 + shift));
+                }
+            }
+        }
+        return new ZoneFence(walls, (p, a, b, c) =>
+        {
+            var (x, y, z) = Spot((a + b + c) / 3);
+            for (int i = -1; i <= 1; i++)
+                for (int j = -1; j <= 1; j++)
+                    for (int k = -1; k <= 1; k++) if (seen[p].Contains((x + i, y + j, z + k))) return true;
+            return false;
+        }, _log);
+
+        static (int, int, int) Spot(Vector3 v) => ((int)MathF.Round(v.X * 50), (int)MathF.Round(v.Y * 50), (int)MathF.Round(v.Z * 50));
     }
 
     // ------------------------------------------------------------------------------------------------ waters and zone lines

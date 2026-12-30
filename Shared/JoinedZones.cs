@@ -67,7 +67,7 @@ public sealed record JoinedZone(string Code, string Name, ZonePart[] Parts, floa
 public static class JoinedZones
 {
     /// <summary>Raise this when the converter joins them differently. They are converted again then.</summary>
-    public const int Version = 1;
+    public const int Version = 2;
     /// <summary>The folder among the extracted files that holds the joined ones.</summary>
     public const string Folder = "joined";
 
@@ -141,6 +141,17 @@ public static class JoinedZones
 
     /// <summary>The zone whose sky, weather, music and the like a joined zone has. Any other zone is itself.</summary>
     public static string Like(string zone) => Find(zone)?.Parts[0].Code ?? zone;
+
+    /// <summary>The name of a picture or material without the zone that EverQuest often puts before it. In a joined zone that is one of the old ones.</summary>
+    public static string Bare(string name, string zone)
+    {
+        if (Find(zone) is { } joined)
+        {
+            foreach (var part in joined.Parts)
+                if (name.StartsWith(part.Code + "_", StringComparison.OrdinalIgnoreCase)) return name[(part.Code.Length + 1)..];
+        }
+        return name.StartsWith(zone + "_", StringComparison.OrdinalIgnoreCase) ? name[(zone.Length + 1)..] : name;
+    }
 
     /// <summary>A name for one old zone's part of a joined zone, for the weather there: "faydwer/butcher".</summary>
     public static string AreaOf(string zone, string part) => zone + "/" + part;
