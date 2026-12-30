@@ -52,23 +52,13 @@ internal static class ServerListChecks
             await Click("Luclin");
             check(!Field("Name or number").Visible && Field("Name or number").Text == here, "a click chooses a server");
 
-            // Somebody's own server may not change what is offered.
-            ServerList.Learn("somewhere.example", ["bad.example"]);
-            ServerList.Learn(here, ["bad address", "../x", ""]);
-            check(ServerList.Read().SequenceEqual([here]), "a server that is not in the list cannot change it, nor can nonsense");
-            tell($"servers add {there} Luclin");
-            await Reopen();
-            await until(() => app.LoginPage!.FindChild("Servers", true, false) != null && Texts().Any(t => t == "0 playing"), "the answer", 10);
-            check(ServerList.Read().SequenceEqual([here]), "nor can one that has not proved who it is");
-
-            // The server has moved. The old address still answers and says so.
+            // The server has moved, and a newer game knows where to. Its certificate is still the same.
             File.WriteAllText(online, known);
             string zones = Path.Combine(KnownServer.Folder, "online", $"127.0.0.1_{port}", "zones"), moved = zones.Replace("127.0.0.1", "localhost");
             Directory.CreateDirectory(zones);
             File.WriteAllText(Path.Combine(zones, "mark.txt"), "seen");
+            File.WriteAllText(list, $"{there} = Qeynos\n");
             await Reopen();
-            await until(() => ServerList.Read().SequenceEqual([there]), "word of the new address", 10);
-            check(true, "a known server passes on where the servers are now");
             await until(() => Texts().Count(t => t.StartsWith(account) && t.Contains("0 playing")) == 2, "the account at the new address", 10);
             app.LoginPage!.Use(there, account, password, "");
             app.LoginPage.Submit(false);
@@ -79,11 +69,6 @@ internal static class ServerListChecks
             app.OpenLogin();
             await until(() => Texts().Any(t => t.Contains("playing") && t.EndsWith("here now")), "the row of the server where the player is", 10);
             await picture("servers-here", .5);
-
-            // A newer game comes with another list.
-            File.WriteAllText(list, $"{here} = Freeport\n{there} = Qeynos\n");
-            check(ServerList.Read().SequenceEqual([here, there]), "the list of a newer game replaces what servers have passed on");
-            tell("servers off");
         }
         finally { System.Environment.SetEnvironmentVariable("CAMP_CHECK_SERVERS_FILE", null); }
     }

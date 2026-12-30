@@ -89,21 +89,10 @@ internal sealed partial class GameServer
 
     // ------------------------------------------------------------------------------------------------ passwords
 
-    private const int FreeTries = 3, FreeTriesOfHome = 10, TriesFromEverywhere = 10;
-    private const double LongestWait = 300, ForgetSeconds = 900, StrangeWait = 30;
-    private const string Everywhere = "*";
-    /// <summary>By home and account. Without an account: all of that home. Without a home: everybody who tries that account.</summary>
-    private readonly Dictionary<(string Home, string Account), (int Times, double Until, double At)> _failures = new();
+    private PasswordGuard? _passwords;
+    private PasswordGuard Passwords => _passwords ??= new(() => Now, name => _store.Find(name)?.Address, LogOften, _due.Enqueue);
 
-    /// <summary>Why nobody from there may try that account now, or null. Before the password is looked at, so that guesses cost nothing.</summary>
-    private string? WhyWait(string address, string name)
-    {
-        string home = Gate.NetworkOf(address), account = name.ToLowerInvariant();
-        double until = Math.Max(_failures.GetValueOrDefault((home, "")).Until, account == "" ? 0 : _failures.GetValueOrDefault((home, account)).Until);
-        // Many homes that guess one password together. Whoever owns the account still gets in from where they last were.
-        if (account != "" && !(_store.Find(name) is { Address.Length: > 0 } known && Gate.NetworkOf(known.Address) == home)) until = Math.Max(until, _failures.GetValueOrDefault((Everywhere, account)).Until);
-        return until > Now ? $"Too many wrong tries. Wait {Math.Ceiling(until - Now)} seconds." : null;
-    }
+    private string? WhyWait(string address, string name) => Passwords.WhyWait(address, name);
 
     private void Fail(Guest guest, string why, string name = "")
     {
@@ -111,64 +100,19 @@ internal sealed partial class GameServer
         Send(guest, Msg.Refused, w => w.Write(why));
     }
 
-    private void NoteFailure(Guest guest, string why, string name = "")
-    {
-        string home = Gate.NetworkOf(guest.Address), account = name.ToLowerInvariant();
-        // The wait doubles, up to five minutes.
-        static double Wait(int times, int free) => times < free ? 0 : Math.Min(LongestWait, 5 * Math.Pow(2, Math.Min(20, times - free)));
-        void Count((string, string) of, Func<int, double> wait)
-        {
-            int times = _failures.GetValueOrDefault(of).Times + 1;
-            _failures[of] = (times, Now + wait(times), Now);
-        }
-        // A family shares its address, so one who has forgotten a password does not lock out the others at once.
-        Count((home, ""), times => Wait(times, account == "" ? FreeTries : FreeTriesOfHome));
-        if (account != "")
-        {
-            Count((home, account), times => Wait(times, FreeTries));
-            Count((Everywhere, account), times => times < TriesFromEverywhere ? 0 : StrangeWait);
-        }
-        LogOften($"A login from {guest.Address} failed: {why}");
-    }
+    private void NoteFailure(Guest guest, string why, string name = "") => Passwords.Note(guest.Address, why, name);
+    private void ForgetFailures(string address, string name) => Passwords.Forget(address, name);
 
-    /// <summary>They knew the password in the end. Only the tries for this account are forgiven, or an own account would pay for guesses at others.</summary>
-    private void ForgetFailures(string address, string name)
-    {
-        string home = Gate.NetworkOf(address);
-        if (!_failures.Remove((home, name.ToLowerInvariant()), out var own) || !_failures.TryGetValue((home, ""), out var all)) return;
-        if (all.Times <= own.Times) _failures.Remove((home, ""));
-        else _failures[(home, "")] = all with { Times = all.Times - own.Times };
-    }
+    private bool IsFamiliar(Guest guest) => _gate?.IsFamiliar(guest.Address) == true;
+    private bool IsCrowded(Guest guest) => Passwords.IsCrowded(IsFamiliar(guest));
 
-    private const int MostChecks = 40;
-    /// <summary>Homes that somebody has logged in from before have a queue of their own, so strangers cannot hold them up.</summary>
-    private readonly SemaphoreSlim[] _hashing = [new(1), new(1)];
-    private readonly int[] _checks = new int[2];
-    private int QueueOf(Guest guest) => _gate?.IsFamiliar(guest.Address) == true ? 1 : 0;
-    private bool IsCrowded(Guest guest) => _checks[QueueOf(guest)] >= MostChecks;
-
-    /// <summary>Checking a password is slow on purpose, so other threads do it, one at a time in each queue.</summary>
     private void CheckPassword(Guest guest, Func<(bool Right, Account? Made)> check, Action<bool, Account?> then)
     {
-        int queue = QueueOf(guest);
         guest.Checking = true;
-        _checks[queue]++;
-        Task.Run(async () =>
+        Passwords.Check(IsFamiliar(guest), check, (right, made) =>
         {
-            (bool Right, Account? Made) found = default;
-            await _hashing[queue].WaitAsync();
-            try { found = check(); }
-            catch (Exception ex) { _due.Enqueue(() => GD.PushError($"A password could not be checked: {ex}")); }
-            finally
-            {
-                _hashing[queue].Release();
-                _due.Enqueue(() =>
-                {
-                    guest.Checking = false;
-                    _checks[queue]--;
-                    if (!guest.Closing && _guests.ContainsValue(guest)) then(found.Right, found.Made);
-                });
-            }
+            guest.Checking = false;
+            if (!guest.Closing && _guests.ContainsValue(guest)) then(right, made);
         });
     }
 
@@ -225,7 +169,7 @@ internal sealed partial class GameServer
         if (Now < _nextGuard) return;
         _nextGuard = Now + 5;
         if (_unsaid > 0 && _lines.IsFull(Now)) { Log($"{_unsaid} more lines of that kind were left out."); _unsaid = 0; }
-        foreach (var of in _failures.Where(f => Now - Math.Max(f.Value.At, f.Value.Until) > ForgetSeconds).Select(f => f.Key).ToList()) _failures.Remove(of);
+        Passwords.Sweep();
         foreach (string name in _travels.Where(t => t.Value.Visits.IsFull(Now) && t.Value.Copies.IsFull(Now)).Select(t => t.Key).ToList()) _travels.Remove(name);
         if (Now < _nextClean) return;
         _nextClean = Now + 600;
@@ -242,6 +186,6 @@ internal sealed partial class GameServer
         if (_gate != null) Print($"  Gate: {_gate.Tell()}");
         Print($"  Left of the limits, for whoever came closest: messages {_closest[0]:0%}, questions {_closest[1]:0%}, work {_closest[2]:0%}, answers {_closest[3]:0%}. The longest save had {_longestSave / 1024.0:0.0} of {ServerStore.MostCharacter / 1024} KB");
         Array.Fill(_closest, 1);
-        if (_checks.Sum() + _failures.Count > 0) Print($"  Logins: {_checks.Sum()} being checked, {_failures.Count} counts of wrong tries");
+        if (Passwords.Checking + Passwords.Failures > 0) Print($"  Logins: {Passwords.Checking} being checked, {Passwords.Failures} counts of wrong tries");
     }
 }

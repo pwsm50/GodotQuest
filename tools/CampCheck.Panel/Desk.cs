@@ -35,6 +35,8 @@ internal sealed class Desk : IDisposable
     /// <summary>Nobody has looked for a while, and nothing is being built.</summary>
     internal bool IsLeft => DateTime.UtcNow - _seen > TimeSpan.FromSeconds(90) && !_building.Busy;
 
+    internal bool IsBuilding => _building.Busy;
+
     private void Connect()
     {
         _fleet?.Dispose();

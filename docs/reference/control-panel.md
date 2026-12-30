@@ -21,7 +21,7 @@ The key stays on that computer (`%APPDATA%\CampCheck\panel-key.bin`), readable o
 | World settings | [Expansions](expansions.md), server password, recovery, [player killing](player-killing.md), private raids, zones, weather |
 | Petitions and GMs, Cheating | As on the server's [settings page](../hosting.md) |
 | Backups | Back up now, go back to a backup with the whole world or one character, reset the world |
-| Updates | What is new on GitHub, update, run an earlier version |
+| Game updates | What is new on GitHub, update, run an earlier version |
 | Command line | The server's log and every command |
 | All servers | Every server with its state and cost, making a new one, removing one, and bringing a removed one back |
 
@@ -46,6 +46,12 @@ The machine has no door for this. The panel gives Amazon a signed order (Systems
 - Amazon keeps orders and answers for 30 days in the account. So [private tells](game-masters.md#private-tells) cannot be opened here, only in the game. New passwords for players are in that history too, so players should change them.
 
 `tools/hosting/panel-access.sh` makes the order and the user, from a cloud session. Nobody but the host makes the key.
+
+## Updating the panel itself
+
+This has nothing to do with the page Game updates, and never touches the game server. While the window is open, the panel looks on GitHub every 20 minutes. When something about the panel has changed, a button **Panel update available** appears at the bottom left. It downloads and builds the new panel, and the same window goes on with it after about half a minute. If the new one cannot be built or started, the old one stays.
+
+The new panel lies in `%LOCALAPPDATA%\CampCheck\panel`, not in the project folder, which is only read. So unfinished work there cannot be lost. `panel.cmd` uses that copy until the project folder has caught up, as `play.cmd` does, and then deletes it. Until then, changes to the panel in the project folder do not show. `parts.txt` lists what the panel is made of: a file that it needs from elsewhere has to be added there. The code is `Self.cs`.
 
 ## Several servers
 

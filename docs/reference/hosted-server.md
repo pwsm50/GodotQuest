@@ -16,6 +16,8 @@ A rented machine at Amazon (AWS) runs the server day and night, so nobody has to
 | `server.sh start`, `server.sh stop` | Turns the machine on or off. It starts the server by itself |
 
 | `server.sh resize m7i-flex.large` | Moves the server to a machine of another size, which takes some minutes, and adjusts the budget. The address and the files stay |
+| `server.sh login "accounts"` | Types a command at the [login server](login-server.md) |
+| `server.sh login-update` | Brings the login to the build of the game. `deploy` leaves it alone |
 | `server.sh servers` | All servers with state, address and cost, and the kept backups of removed ones |
 | `server.sh create beta "Beta"`, `server.sh remove beta beta` | Makes or removes a server |
 
@@ -40,7 +42,9 @@ Measured with the real zones: about 680 MB at the start, and about 75 MB more fo
 
 ## Several servers
 
-Each server has its own machine, address, accounts, world and backups. They only share the private storage and the budget.
+**Settings belong to the host.** The name, expansions and everything else set in the panel live in the server's own files. Deployments, restarts and machine changes never touch them, and nobody changes them without being asked. Amazon's label for the machine follows the name within five minutes.
+
+Each server has its own machine, address, characters, world and backups. The accounts are at the [login server](login-server.md) on the first machine. They only share the private storage and the budget.
 
 - The function `eq-servers` at Amazon (`tools/hosting/fleet`) makes and removes them. The control panel may call this function and has no right to rent anything itself. After a change to it, run `fleet/setup.sh`.
 - It allows three servers at most, and only small machines. Those limits are in the function and in its role.
@@ -57,7 +61,7 @@ Each server has its own machine, address, accounts, world and backups. They only
 
 | Threat | What stops it |
 | --- | --- |
-| Somebody logs in to the machine | There is no way in from the internet: SSH is off, and only the game's UDP port is open. Commands arrive through Amazon's own signed service |
+| Somebody logs in to the machine | There is no way in from the internet: SSH is off, and only the UDP ports of the game (27960) and of the shared login (27950) are open. Commands arrive through Amazon's own signed service |
 | A break-in through the game | The game's user cannot reach the internet, the machine's keys or other files (`nftables.conf`, `eq-server.service`) |
 | A flood of packets | One address may send 1,500 packets a second and start 120 connections a minute. The game has [limits of its own](server-attacks.md) |
 | A flood that costs money | Only outgoing traffic costs anything. It is capped at 20 Mbit/s, and the machine turns itself off above 5 GB in an hour or 25 GB in a day |
