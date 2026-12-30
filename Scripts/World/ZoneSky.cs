@@ -187,6 +187,7 @@ internal sealed partial class ZoneSky : Node3D
         Rage((float)delta);
         Dress();
         Shade();
+        Inside();
         if ((_wait -= delta) > 0) return;
         _wait = Often;
         Falls = _pinned ? Measured : Weather.At(_zone);

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, specular_schlick_ggx;
+stencil_mode write, compare_always, 2; // glows by itself, so daylight_sheet.gdshader leaves it as it is
 // The portal to the Plane of Fear: blood pours down before a black depth, and what is behind it presses faces and hands into it.
 #include "res://Shaders/blood.gdshaderinc"
 uniform float tall = 24.0; // meters

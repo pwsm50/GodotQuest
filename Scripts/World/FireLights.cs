@@ -35,6 +35,15 @@ internal sealed partial class FireLights : Node3D
     /// <summary>How much of their full light fires show in the zone on screen, less in daylight.</summary>
     internal static float Strength { get; private set; } = 1f;
 
+    /// <summary>The same at one place: in a tunnel or a house fires are strong by day too.</summary>
+    internal static float StrengthAt(Vector3 place) => Mathf.Lerp(1f, Strength, Daylight.At(place));
+
+    private static readonly List<FireLights> InWorld = new();
+    /// <summary>All fires and lamps that shine now, of every zone there is.</summary>
+    internal static IEnumerable<OmniLight3D> Shining => InWorld.SelectMany(f => f.Burning);
+    public override void _EnterTree() => InWorld.Add(this);
+    public override void _ExitTree() => InWorld.Remove(this);
+
     internal int Count => _lights.Count;
     /// <summary>Those that shine now.</summary>
     internal IEnumerable<OmniLight3D> Burning => _lights.Where(l => l.Lit).Select(l => l.Light);
@@ -141,7 +150,7 @@ internal sealed partial class FireLights : Node3D
             // Hidden lights leave the renderer's lists.
             bool seen = lamp.InView && lamp.Shown > 0f;
             if (lamp.Lit != seen) lamp.Light.Visible = lamp.Lit = seen;
-            if (seen) lamp.Light.LightEnergy = lamp.Energy * lamp.Shown * Strength * (lamp.Steady ? 1f : Flicker(lamp.Phase));
+            if (seen) lamp.Light.LightEnergy = lamp.Energy * lamp.Shown * StrengthAt(ToGlobal(lamp.At)) * (lamp.Steady ? 1f : Flicker(lamp.Phase));
         }
     }
 }

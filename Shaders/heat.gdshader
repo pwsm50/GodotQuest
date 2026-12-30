@@ -25,6 +25,8 @@ global uniform vec3 crown_dark;
 #define dark_color crown_dark
 #include "res://Shaders/canopy.gdshaderinc"
 
+#include "res://Shaders/inside.gdshaderinc"
+
 global uniform float storm_rage;
 uniform float rooted = 1.0; // 0 for a fire that is carried, or the ripples would race as it moves
 
@@ -60,7 +62,7 @@ void fragment() {
 	bend.y *= VIEWPORT_SIZE.x / VIEWPORT_SIZE.y;
 	vec2 bent = clamp(SCREEN_UV + bend, vec2(0.001), vec2(0.999));
 	if (scene_distance(bent, INV_PROJECTION_MATRIX) < away) discard; // something in front must not smear
-	ALBEDO = textureLod(screen_tex, bent, 0.0).rgb;
+	ALBEDO = textureLod(screen_tex, bent, 0.0).rgb * inside_light(bent, 1.0 / VIEWPORT_SIZE, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 	if (crown_layer.z > 0.0) {
 		vec4 to = INV_PROJECTION_MATRIX * vec4(bent * 2.0 - 1.0, max(texture(depth_tex, bent).r, 1e-6), 1.0);
 		vec3 way = (INV_VIEW_MATRIX * vec4(to.xyz / to.w, 1.0)).xyz - CAMERA_POSITION_WORLD;
