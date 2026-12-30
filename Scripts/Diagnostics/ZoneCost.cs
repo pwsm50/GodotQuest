@@ -42,6 +42,20 @@ internal static partial class ZoneCost
             ("at half the resolution", () => root.Scaling3DScale = .5f, () => root.Scaling3DScale = 1f),
         };
         GD.Print($"COST {world.ZoneCode}: preset {GraphicsPreset.Of(game.Settings)?.Name}, {root.Size}, scale {root.Scaling3DScale}, blocks of {ZoneRenderer.BlockMeters} m, {world.Zone!.BlockCount} blocks, {world.Zone.DrawCount} surfaces, {world.Zone.Triangles} triangles, {game.Content.Npcs.Count(n => n.IsAlive)} creatures, sun shadows {sun} to {world.Sun.DirectionalShadowMaxDistance} m, {root.GetTree().GetNodeCount()} nodes");
+        // What the zone's surfaces are, and how many would do.
+        foreach (var kind in world.Zone.GetChildren().OfType<MeshInstance3D>().GroupBy(b => b.Name.ToString().EndsWith("solid")))
+        {
+            var looks = kind.SelectMany(b => Enumerable.Range(0, b.Mesh.GetSurfaceCount()).Select(i => (Block: b.Name.ToString(), Look: b.Mesh.SurfaceGetMaterial(i), Points: b.Mesh is ArrayMesh m ? m.SurfaceGetArrayIndexLen(i) / 3 : 0))).ToArray();
+            string Kind(Material m) => m switch
+            {
+                StandardMaterial3D p => $"plain {p.Transparency} {p.CullMode} {(p.TextureRepeat ? "repeats" : "ends")} {p.ShadingMode} {(p.AlbedoColor == Colors.White ? "" : "tinted ")}{(p.NormalTexture != null ? "normals " : "")}{(p.EmissionEnabled ? "glows " : "")}{(p.NextPass != null ? "next " : "")}{p.AlbedoTexture?.GetWidth()}x{p.AlbedoTexture?.GetHeight()}",
+                ShaderMaterial q => $"{q.Shader?.ResourcePath.GetFile()} {(q.Shader?.GetShaderUniformList().Select(u => q.GetShaderParameter(u.AsGodotDictionary()["name"].AsString()).Obj as Texture2D).FirstOrDefault(t => t != null) is { } t ? $"{t.GetWidth()}x{t.GetHeight()}" : "")}",
+                _ => "nothing",
+            };
+            GD.Print($"COST pieces {(kind.Key ? "solid" : "clear")}: {kind.Count()} blocks, {looks.Length} surfaces, {looks.Select(l => l.Look).Distinct().Count()} materials, {looks.Sum(l => l.Points)} triangles");
+            foreach (var g in looks.GroupBy(l => Kind(l.Look)).OrderByDescending(g => g.Count()).Take(25))
+                GD.Print($"COST pieces   {g.Count(),5} surfaces, {g.Select(l => l.Look).Distinct().Count(),4} materials, {g.Select(l => l.Block).Distinct().Count(),4} blocks, {g.Sum(l => l.Points),8} triangles: {g.Key}");
+        }
         // Children of the root, the app, the world and the session, in the order in which they are processed.
         foreach (var (node, name) in new[] { (root as Node, "root"), (world.WorldRoot, "world"), (game, "session") })
             foreach (var child in node.GetChildren()) child.AddChild(new Phase { Name_ = $"{name}: {child.Name}" });
@@ -98,7 +112,8 @@ internal static partial class ZoneCost
                         ways[w].Back();
                     }
                 for (int w = 0; w < ways.Length; w++) all[w].Add(Enumerable.Range(0, 8).Select(k => seen[w].Select(t => t[k]).Order().ElementAt(seen[w].Count / 2)).ToArray());
-                GD.Print($"COST view {turn} of {spot}: frame {all[0][^1][0]:0.00}, processor drawing {all[0][^1][2]:0.00}, graphics card {all[0][^1][3]:0.00} ms");
+                int busy = game.Content.Npcs.Count(n => game.Actors!.BodyOf(n.Id) != null && game.Actors.IsRigBusy(n.Id) == true);
+                GD.Print($"COST {busy} skeletons at work; view {turn} of {spot}: frame {all[0][^1][0]:0.00}, processor drawing {all[0][^1][2]:0.00}, graphics card {all[0][^1][3]:0.00} ms");
             }
         }
         RenderingServer.Singleton.FramePreDraw -= Before;
