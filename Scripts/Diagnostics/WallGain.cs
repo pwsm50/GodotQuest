@@ -6,15 +6,14 @@ using Godot;
 namespace CampCheck.Diagnostics;
 
 /// <summary>
-/// What skipping things behind walls could save at most: CAMP_CHECK_FEEL_ONLY=wallgain with --zone, a display, --disable-vsync
-/// and CAMP_CHECK_OFFSCREEN=full. It draws each view on the processor to know exactly what is hidden, and then takes the
-/// times with everything, with unseen creatures resting, without the creatures behind walls, and without the hidden
-/// triangles of the zone too. The culling itself would cost time that is not counted here.
+/// What leaving out things behind walls gains and costs: CAMP_CHECK_FEEL_ONLY=wallgain with --zone, a display, --disable-vsync
+/// and CAMP_CHECK_OFFSCREEN=full. The same views with and without it, with the camera at rest and in motion.
+/// The check of what is left out draws its views with <see cref="Draw"/>.
 /// </summary>
 internal static class WallGain
 {
     internal const int Wide = 960, High = 402;
-    private static readonly string[] Ways = ["all", "resting", "no hidden creatures", "no hidden walls either"];
+    private static readonly string[] Ways = ["without", "with, camera at rest", "with, camera in motion"];
 
     internal sealed record Surface(MeshInstance3D Block, int Index, Vector3[] Points, int[] Corners, bool Opaque, bool Both);
 
@@ -30,87 +29,73 @@ internal static class WallGain
         var rid = root.GetViewportRid();
         RenderingServer.ViewportSetMeasureRenderTime(rid, true);
 
-        var surfaces = SurfacesOf(world);
-        int whole = surfaces.Sum(s => s.Corners.Length / 3);
-
-        // Where people hunt: beside creatures all over the zone, looking four ways.
         SpawnedNpc[] Living() => game.Content.Npcs.Where(n => n is { IsAlive: true, Unseen: false } && actors.BodyOf(n.Id) != null).ToArray();
-        var spots = new List<Vector3>();
+        var spots = Named(world);
+        // Where people hunt: beside creatures all over the zone, looking four ways.
         int most = int.TryParse(OS.GetEnvironment("CAMP_CHECK_WALLGAIN_SPOTS"), out int wanted) ? wanted : 5;
-        foreach (var npc in Living().OrderBy(n => n.Id.GetHashCode()).OrderByDescending(n => Living().Count(o => Vector3.Zero.DistanceTo(new(o.WorldX - n.WorldX, o.WorldY - n.WorldY, o.WorldZ - n.WorldZ)) < 60)))
+        if (spots.Count == 0) foreach (var npc in Living().OrderBy(n => (n.Id + "x").Sum(c => c * 7919) % 1009).OrderByDescending(n => Living().Count(o => Vector3.Zero.DistanceTo(new(o.WorldX - n.WorldX, o.WorldY - n.WorldY, o.WorldZ - n.WorldZ)) < 60)))
         {
             var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             if (spots.All(s => s.DistanceTo(at) > 70)) spots.Add(at);
             if (spots.Count >= most) break;
         }
+        ulong begun = Time.GetTicksMsec();
+        while (!world.Zone!.Culling.Ready && Time.GetTicksMsec() - begun < 60000) await Frames(1);
         var total = new List<double[]>[Ways.Length];
         for (int w = 0; w < Ways.Length; w++) total[w] = [];
-        int inView = 0, hiddenAll = 0, triangles = 0, views = 0;
         foreach (var spot in spots)
         {
-            float floor = world.ClosestFloor(spot.X + 1, spot.Z, spot.Y, 1e5f, spot.Y);
-            player.TeleportTo(new Vector3(spot.X + 1, floor + .05f, spot.Z));
+            float floor = world.ClosestFloor(spot.X, spot.Z, spot.Y, 1e5f, spot.Y);
+            player.TeleportTo(new Vector3(spot.X, floor + .05f, spot.Z));
             await Frames(40);
             for (int turn = 0; turn < 4; turn++)
             {
                 world.CameraRig.AddYaw(Mathf.Tau / 4);
-                await Frames(4);
-                var (depth, kept) = Draw(camera, surfaces);
-                var planes = camera.GetFrustum().ToArray();
-                var near = Living().Where(n => actors.RoomOf(n.Id) is var (at, radius) && planes.All(p => p.DistanceTo(at) < radius * .6f)
-                    && at.DistanceTo(camera.GlobalPosition) < MathF.Max(140, 200 * actors.GetActorHeight(n.Id))).ToArray();
-                var hidden = near.Where(n => Behind(camera, depth, actors.RoomOf(n.Id).At, actors.GetActorHeight(n.Id))).Select(n => n.Id).ToHashSet();
-                (inView, hiddenAll, views) = (inView + near.Length, hiddenAll + hidden.Count, views + 1);
-
-                var seen = new Dictionary<MeshInstance3D, (Mesh Whole, ArrayMesh Part)>();
-                foreach (var block in surfaces.GroupBy(s => s.Block))
-                {
-                    var part = new ArrayMesh();
-                    var from = (ArrayMesh)block.Key.Mesh;
-                    foreach (var s in block)
-                    {
-                        int k = surfaces.IndexOf(s);
-                        int[] corners = s.Opaque ? s.Corners.Where((_, i) => kept[k][i / 3]).ToArray() : s.Corners;
-                        triangles += corners.Length / 3;
-                        if (corners.Length == 0) continue;
-                        using var arrays = from.SurfaceGetArrays(s.Index);
-                        arrays[(int)Mesh.ArrayType.Index] = corners;
-                        int at = part.GetSurfaceCount();
-                        part.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, flags: from.SurfaceGetFormat(s.Index) & (Mesh.ArrayFormat)(0x1FFFL << 13));
-                        part.SurfaceSetMaterial(at, from.SurfaceGetMaterial(s.Index));
-                    }
-                    seen[block.Key] = (from, part);
-                }
-
                 var times = new List<double[]>[Ways.Length];
                 for (int w = 0; w < Ways.Length; w++) times[w] = [];
                 for (int round = 0; round < 3; round++)
                     for (int w = 0; w < Ways.Length; w++)
                     {
-                        ContentWorldRenderer.RestsUnseen = w > 0;
-                        actors.HiddenForTest = w > 1 ? hidden : null;
-                        foreach (var (block, (all, part)) in seen) block.Mesh = w > 2 ? part : all;
-                        await Frames(6);
-                        for (int i = 0; i < 20; i++)
+                        WallCulling.On = w > 0;
+                        begun = Time.GetTicksMsec();
+                        while (Time.GetTicksMsec() - begun < 450) await Frames(1);
+                        for (int i = 0; i < 40; i++)
                         {
+                            // As in play, where the camera hardly ever stands still.
+                            if (w != 1) world.CameraRig.AddYaw(i % 2 == 0 ? .002f : -.002f);
                             ulong start = Time.GetTicksUsec();
                             await Frames(1);
                             times[w].Add([(Time.GetTicksUsec() - start) * .001, Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000,
                                 RenderingServer.ViewportGetMeasuredRenderTimeCpu(rid) + RenderingServer.GetFrameSetupTimeCpu(), RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid),
-                                RenderingServer.ViewportGetRenderInfo(rid, RenderingServer.ViewportRenderInfoType.Visible, RenderingServer.ViewportRenderInfo.DrawCallsInFrame)]);
+                                RenderingServer.ViewportGetRenderInfo(rid, RenderingServer.ViewportRenderInfoType.Visible, RenderingServer.ViewportRenderInfo.DrawCallsInFrame),
+                                w == 0 ? 0 : world.Zone.Culling.Cost.Milliseconds]);
                         }
                     }
-                foreach (var (block, (all, _)) in seen) block.Mesh = all;
-                actors.HiddenForTest = null;
-                ContentWorldRenderer.RestsUnseen = true;
-                for (int w = 0; w < Ways.Length; w++) total[w].Add(Enumerable.Range(0, 5).Select(k => Middle(times[w].Select(t => t[k]))).ToArray());
-                GD.Print($"WALLS {spot} view {turn}: {near.Length} creatures ahead, {hidden.Count} behind walls, frame " + string.Join(" / ", total.Select(t => $"{t[^1][0]:0.00}")) + " ms");
+                for (int w = 0; w < Ways.Length; w++) total[w].Add(Enumerable.Range(0, 6).Select(k => Middle(times[w].Select(t => t[k]))).ToArray());
+                GD.Print($"WALLS {spot} view {turn}: frame " + string.Join(" / ", total.Select(t => $"{t[^1][0]:0.00}")) + $" ms, {string.Join(" / ", total.Select(t => $"{t[^1][4]:0}"))} draw calls");
             }
         }
-        GD.Print($"WALLS {world.ZoneCode}: {views} views, {inView / (double)views:0.0} creatures ahead of whom {hiddenAll / (double)views:0.0} behind walls, {triangles / views} of {whole} triangles seen, {root.Size}");
+        WallCulling.On = true;
+        GD.Print($"WALLS {world.ZoneCode}: {total[0].Count} views, {root.Size}");
         for (int w = 0; w < Ways.Length; w++)
-            GD.Print($"WALLS {Ways[w],-24} frame {total[w].Average(t => t[0]):0.000}  game {total[w].Average(t => t[1]):0.000}  drawing, processor {total[w].Average(t => t[2]):0.000}  graphics card {total[w].Average(t => t[3]):0.000} ms  {total[w].Average(t => t[4]):0} draw calls  worst frame {total[w].Max(t => t[0]):0.00}");
-        check(views > 0, "measured");
+            GD.Print($"WALLS {Ways[w],-32} frame {total[w].Average(t => t[0]):0.000}  game {total[w].Average(t => t[1]):0.000}  drawing, processor {total[w].Average(t => t[2]):0.000}  graphics card {total[w].Average(t => t[3]):0.000} ms  {total[w].Average(t => t[4]):0} draw calls  finding out {total[w].Average(t => t[5]):0.000}, at worst {total[w].Max(t => t[5]):0.000}  worst view {total[w].Max(t => t[0]):0.00}");
+        check(total[0].Count > 0, "measured");
+    }
+
+    /// <summary>The places of CAMP_CHECK_WALLS_LOC="north,west;…", as the map and /loc give them, on every floor there.</summary>
+    internal static List<Vector3> Named(WorldSession world)
+    {
+        var spots = new List<Vector3>();
+        if (OS.GetEnvironment("CAMP_CHECK_WALLS_LOC") is not { Length: > 0 } text || EqZoneMapper.TryLoad(world.AssetsRoot, world.ZoneCode, world.Meta.UnitScale) is not { } mapper) return spots;
+        foreach (var one in text.Split(';'))
+        {
+            var n = one.Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            var at = mapper.ToWorld(n[1], n[0], 0f);
+            for (float y = -600f; y < 600f; y += 3f)
+                if (world.ClosestFloor(at.X, at.Z, y, 1e5f, float.NaN) is var floor && !float.IsNaN(floor) && spots.All(s => new Vector3(at.X, floor, at.Z).DistanceTo(s) > 1f)) spots.Add(new Vector3(at.X, floor, at.Z));
+        }
+        GD.Print($"WALLS places {string.Join(" ", spots)}");
+        return spots;
     }
 
     internal static List<Surface> SurfacesOf(WorldSession world)
