@@ -690,10 +690,11 @@ public partial class GameplaySession : Node
         if (_world.Player != null)
         {
             _world.Player.InputEnabled = false;
-            _world.Player.PlayOneShot(AvatarAnimState.Death);
         }
         if (Combat.IsAutoAttacking) Combat.StopAutoAttack();
+        // The corpse goes on from the pose that the player still has.
         LeaveCorpse();
+        _world.Player?.PlayOneShot(AvatarAnimState.Death);
         _hudTimer = 1f;
     }
 

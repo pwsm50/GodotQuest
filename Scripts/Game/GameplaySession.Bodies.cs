@@ -57,6 +57,8 @@ public partial class GameplaySession
     {
         foreach (string id in _bodies.Keys) Actors.RemoveCorpse(id);
         _bodies.Clear();
+        _awaitsFall.Clear();
+        _seenGraves.Clear();
         _lyingSince.Clear();
         Loot.SetFree([]);
     }
@@ -86,14 +88,64 @@ public partial class GameplaySession
         string id = body.What.Id;
         // One's own news coming back.
         if (!body.Free && Loot.Pending.Any(c => c.Id == id)) return;
-        if (!_bodies.ContainsKey(id)) Actors.ShowBody(body.What, body.Named, body.Source);
+        if (!_bodies.ContainsKey(id) && !AwaitsFall(body)) Actors.ShowBody(body.What, body.Named, body.Source);
         _bodies[id] = body;
         ListFree();
+    }
+
+    // ------------------------------------------------------------------------------------------------ other players' deaths
+
+    /// <summary>The news of a corpse comes a moment before its owner is seen dying, because others are shown where they were a little ago.</summary>
+    private const double FallWaitSeconds = 1;
+    private readonly Dictionary<string, (ushort Owner, double Until)> _awaitsFall = new();
+    private readonly HashSet<string> _seenGraves = [];
+
+    private static Vector3 At(Remains body) => new(body.X, body.Y, body.Z);
+
+    /// <summary>Whether this is the corpse of somebody who is just dying here. It then shows as soon as they fall.</summary>
+    private bool AwaitsFall(SharedBody body)
+    {
+        // A corpse that was only moved has been seen before.
+        if (!body.Named || !_seenGraves.Add(body.What.Id)) return false;
+        foreach (var (id, peer) in _peers)
+        {
+            if (body.What.Name != peer.Look.Name + "'s corpse" || !IsSamePlace(At(peer.Actor), At(body.What))) continue;
+            peer.Corpse = body.What.Id;
+            _awaitsFall[body.What.Id] = (id, Clock / 1000.0 + FallWaitSeconds);
+            return true;
+        }
+        return false;
+    }
+
+    private void LayOut()
+    {
+        foreach (var (corpse, (owner, until)) in _awaitsFall.ToArray())
+        {
+            bool died = _peers.TryGetValue(owner, out var peer) && peer.Actor.CurrentHp == 0;
+            if (!died && Clock / 1000.0 < until) continue;
+            _awaitsFall.Remove(corpse);
+            var body = _bodies[corpse];
+            Actors.ShowBody(body.What, body.Named, body.Source, died ? Actors.PoseOf(peer!.Actor.Id) : null);
+            if (died) Bury(peer!);
+        }
+    }
+
+    /// <summary>Shows a dead player's corpse or their body, never both.</summary>
+    private void Bury(Peer peer)
+    {
+        bool dead = peer.Actor.CurrentHp == 0;
+        if (!dead && peer.WasDead) peer.Corpse = null;
+        // They were dead before the player came.
+        if (dead && peer.Corpse == null)
+            peer.Corpse = _bodies.Values.FirstOrDefault(b => b.Named && b.What.Name == peer.Look.Name + "'s corpse" && IsSamePlace(At(peer.Actor), At(b.What)))?.What.Id;
+        peer.WasDead = dead;
+        peer.Actor.LeftBody = dead && peer.Corpse is { } id && _bodies.TryGetValue(id, out var body) && !_awaitsFall.ContainsKey(id) && IsCorpseShown(id, body.What.Name);
     }
 
     private void LoseBody(string id)
     {
         if (!_bodies.Remove(id)) return;
+        _awaitsFall.Remove(id);
         Actors.RemoveCorpse(id);
         ListFree();
     }

@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — One body for every death
+
+- Whoever dies leaves one body on the ground. Before, the corpse fell a second time beside the player who already lay there, most visibly after being knocked out. Other players see one as well.
+- Auto-attack stays on or off through a knockout, as you had it.
+
 ## Unreleased — One account for all servers
 
 - Log in once, then pick a server from the list. Each server has its own characters.

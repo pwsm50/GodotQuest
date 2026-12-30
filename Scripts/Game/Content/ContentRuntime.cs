@@ -88,6 +88,8 @@ public sealed class SpawnedNpc
     /// <summary>Researched spawns: where it came up, in offsets, which is not always the listed point.</summary>
     /// <summary>Invisible to this game's player.</summary>
     internal bool Unseen { get; set; }
+    /// <summary>A dead player whose corpse is shown instead.</summary>
+    internal bool LeftBody { get; set; }
     /// <summary>A player who is invisible or hides, whether or not this game's player sees them.</summary>
     internal bool Veiled { get; set; }
     /// <summary>A player under any invisibility, who looks like a ghost to whoever sees them.</summary>
