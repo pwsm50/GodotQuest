@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_back, diffuse_lambert, specular_schlick_ggx;
+stencil_mode write, compare_always, 2; // glows by itself, so daylight_sheet.gdshader leaves it as it is
 // The great crystals over the dragons. Solid, but one looks into them: cracks and veils lie at different depths, and power climbs down
 // their middle. CUSTOM0: meters to each edge of the triangle, 50 where there is none to see. CUSTOM1: across the stone, and along it
 // from the tip (0) to the root (1).

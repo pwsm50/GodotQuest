@@ -15,7 +15,7 @@ namespace CampCheck.World;
 internal static partial class ZoneTrees
 {
     // Goes up when the file is written differently, or other models count as trees.
-    private const int Version = 2;
+    private const int Version = 3;
     /// <summary>Corners closer than this are the same one, in meters.</summary>
     private const float Same = .04f;
 

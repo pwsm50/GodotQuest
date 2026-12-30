@@ -16,6 +16,8 @@ public sealed class MeshSurfaceData
     public int[] Indices { get; set; } = Array.Empty<int>();
     /// <summary>How far each corner gives way to the wind, two floats, or empty for what stands still. Never stored.</summary>
     public float[] Sway { get; set; } = Array.Empty<float>();
+    /// <summary>What the ice shader needs to know at each corner of a crystal, four floats, or empty for all else. Never stored.</summary>
+    public float[] Ice { get; set; } = Array.Empty<float>();
     public int VertexCount => Positions.Length / 3;
     public int TriangleCount => Indices.Length / 3;
 }

@@ -502,12 +502,14 @@ namespace LanternExtractor.EQ.Wld.Fragments
 
             while (currentBone != null)
             {
-                if (!tracks.ContainsKey(currentBone.CleanedName))
+                // Camp Check patch: the pose of an object is in the bone itself. Two bones may share a name.
+                bool own = !isCharacterAnimation && animName == "pos";
+                if (!own && !tracks.ContainsKey(currentBone.CleanedName))
                 {
                     break;
                 }
 
-                var track = tracks[currentBone.CleanedName].TrackDefFragment;
+                var track = (own ? currentBone.Track : tracks[currentBone.CleanedName]).TrackDefFragment;
                 int realFrame = frame >= track.Frames.Count ? 0 : frame;
                 currentBone = Skeleton[boneIndex].Parent;
 

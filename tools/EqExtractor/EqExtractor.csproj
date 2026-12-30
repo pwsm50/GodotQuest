@@ -10,6 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\..\Shared\EqPlace.cs" Link="Shared\EqPlace.cs" />
+    <Compile Include="..\..\Shared\RestoredZones.cs" Link="Shared\RestoredZones.cs" />
     <EmbeddedResource Include="..\..\Scripts\Game\Content\ZoneLines.json" LogicalName="ZoneLines.json" />
   </ItemGroup>
   <!-- What LanternExtractor (Lantern\, MIT) needs. -->

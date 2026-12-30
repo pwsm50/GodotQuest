@@ -25,6 +25,8 @@ public static class ZoneCacheReader
             throw new InvalidDataException($"Cache format {meta.FormatVersion} does not match runtime format {CacheFormat.Version}. Re-run the converter.");
         if (meta.GroundVersion != OutdoorZones.GroundVersionOf(zoneCode))
             throw new InvalidDataException($"The ground of {zoneCode} has version {meta.GroundVersion}, not {OutdoorZones.GroundVersionOf(zoneCode)}. Re-run the converter.");
+        if (meta.ObjectsVersion != RestoredZones.VersionOf(zoneCode))
+            throw new InvalidDataException($"The objects of {zoneCode} have version {meta.ObjectsVersion}, not {RestoredZones.VersionOf(zoneCode)}. Re-run the converter.");
         if (meta.Cells.Count == 0) throw new InvalidDataException("Zone cache has no cells.");
         string assets = assetsRoot ?? Path.Combine(Path.GetDirectoryName(Path.GetFullPath(cacheRoot)) ?? "", EqPlace.Assets);
         if (!Directory.Exists(assets)) assets = EqAssetsIndex.ResolveAssetsRoot();
@@ -110,9 +112,20 @@ public static class ZoneCacheReader
         // Everything above asks for materials by their number in the zone. From here on there are copies behind them.
         watch.Restart();
         var all = materials.ToList();
+        int crystals = CrystalIce.Measure(cells, all);
+        if (crystals > 0) GD.Print($"EverQuest: {crystals:N0} crystals are ice, {watch.ElapsedMilliseconds} ms");
+        watch.Restart();
         int sheets = TwoSides.Part(cells, all);
+        var looks = new Dictionary<int, int>();
+        var (rapids, running) = Streams.Shape(cells, id => id >= 0 && id < materials.Length && WaterSurface.IsPool(materials[id]), id =>
+        {
+            if (looks.TryGetValue(id, out int look)) return look;
+            all.Add(WaterSurface.Running((ShaderMaterial)materials[id]));
+            return looks[id] = all.Count - 1;
+        });
+        if (running > 0) GD.Print($"EverQuest: {running:N0} pieces of water run downhill");
         materials = [.. all];
-        foreach (var (at, spray, triangles) in Waterfalls.Spray(Waterfalls.Shape(cells, id => id >= 0 && id < materials.Length && WaterSurface.IsFall(materials[id])), meta.CellSize))
+        foreach (var (at, spray, triangles) in Waterfalls.Spray(Waterfalls.Shape(cells, id => id >= 0 && id < materials.Length && WaterSurface.IsFall(materials[id])).Concat(rapids).ToList(), meta.CellSize))
             result.Add(new ZoneBlock(Mathf.FloorToInt(at.X / meta.CellSize), Mathf.FloorToInt(at.Z / meta.CellSize), spray, triangles, false, []));
         if (sheets > 0) GD.Print($"EverQuest: {sheets:N0} sheets with holes have their other side, {watch.ElapsedMilliseconds} ms");
         for (int c = 0; c < cells.Length; c++)
@@ -184,6 +197,7 @@ public static class ZoneCacheReader
         return new MeshSurfaceData
         {
             Sway = parts.Any(p => p.Sway.Length > 0) ? parts.SelectMany(p => p.Sway.Length > 0 ? p.Sway : new float[p.VertexCount * 2]).ToArray() : [],
+            Ice = parts.Any(p => p.Ice.Length > 0) ? parts.SelectMany(p => p.Ice.Length > 0 ? p.Ice : new float[p.VertexCount * CrystalIce.Each]).ToArray() : [],
             MaterialId = material, Indices = indices,
             Positions = parts.SelectMany(p => p.Positions).ToArray(), Normals = parts.SelectMany(p => p.Normals).ToArray(), Uvs = parts.SelectMany(p => p.Uvs).ToArray(),
         };
@@ -228,12 +242,14 @@ public static class ZoneCacheReader
             var own = s.MaterialId >= 0 && s.MaterialId < materials.Length ? materials[s.MaterialId] : null;
             var windy = s.Sway.Length > 0 && own is StandardMaterial3D plain ? SwayingTrees.Material(plain) : null;
             if (windy != null) arrays[(int)Mesh.ArrayType.Custom0] = SwayingTrees.Pack(s.Sway);
+            var ice = s.Ice.Length > 0 && own is StandardMaterial3D crystal ? CrystalIce.Material(crystal) : null;
+            if (ice != null) arrays[(int)Mesh.ArrayType.Custom0] = CrystalIce.Pack(s.Ice);
 
             int before = mesh.GetSurfaceCount();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, flags: windy != null ? SwayingTrees.Format : 0);
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, flags: ice != null ? CrystalIce.Format : windy != null ? SwayingTrees.Format : 0);
             if (mesh.GetSurfaceCount() > before)
             {
-                if (own != null) mesh.SurfaceSetMaterial(before, windy ?? own);
+                if (own != null) mesh.SurfaceSetMaterial(before, ice ?? windy ?? own);
                 added++;
             }
             Pace.Mesh(vertices.Length + indices.Length / 3);

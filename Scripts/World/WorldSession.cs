@@ -919,12 +919,12 @@ public sealed partial class WorldSession
     {
         if (TrunkAt(feet) is not { } trunk) return feet;
         float away = MathF.Atan2(feet.Z - trunk.Middle.Y, feet.X - trunk.Middle.X);
-        for (float room = .8f; room < 6f; room += 1.2f)
+        for (float room = .8f; room < 12f; room += 1.2f)
             for (int i = 0; i < 16; i++)
             {
                 float angle = away + (i + 1) / 2 * MathF.Tau / 16f * (i % 2 == 0 ? 1f : -1f);
                 float x = trunk.Middle.X + MathF.Cos(angle) * (trunk.Radius + room), z = trunk.Middle.Y + MathF.Sin(angle) * (trunk.Radius + room);
-                float floor = ClosestFloor(x, z, feet.Y, 3f, float.NaN);
+                float floor = ClosestFloor(x, z, feet.Y, room < 3f ? 3f : 6f, float.NaN);
                 if (!float.IsNaN(floor) && TrunkAt(new Vector3(x, floor, z)) == null) return new Vector3(x, floor, z);
             }
         return feet;

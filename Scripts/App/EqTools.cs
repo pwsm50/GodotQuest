@@ -18,6 +18,15 @@ internal static class EqTools
     internal static ProcessStartInfo Converter(params string[] arguments) => Start("CampCheck.Converter", "net10.0", arguments);
     internal static ProcessStartInfo Extractor(params string[] arguments) => Start("EqExtractor", "net10.0", arguments);
 
+    /// <summary>Only in the project: play.cmd builds the converter alone.</summary>
+    internal static ProcessStartInfo ExtractorBuild()
+    {
+        var start = Start("EqExtractor", "net10.0", ["-c", "Release", "--nologo", "-v:minimal"]);
+        (start.ArgumentList[0], string dll) = ("build", start.ArgumentList[0]);
+        start.ArgumentList.Insert(1, Path.GetFullPath(Path.Combine(Path.GetDirectoryName(dll)!, "..", "..", "..")));
+        return start;
+    }
+
     private static ProcessStartInfo Start(string name, string framework, string[] arguments)
     {
         string root = Packaged ? Path.GetDirectoryName(OS.GetExecutablePath())! : ProjectSettings.GlobalizePath("res://");

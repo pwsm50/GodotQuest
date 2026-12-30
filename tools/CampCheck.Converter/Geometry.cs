@@ -25,6 +25,10 @@ internal sealed class SourceMaterial
 internal sealed class RawPrimitive
 {
     public int MaterialIndex { get; set; } = -1;
+    /// <summary>The node of the zone it belongs to, the name of its model, and where that stands.</summary>
+    public int Node { get; set; } = -1;
+    public string? Model { get; set; }
+    public Vector3 Place { get; set; }
     public float[] Positions { get; set; } = Array.Empty<float>();
     public float[] Normals { get; set; } = Array.Empty<float>();
     public float[] Uvs { get; set; } = Array.Empty<float>();
@@ -48,6 +52,8 @@ internal sealed class GltfContent
     /// <summary>Objects that were placed too often. They are left out of the zone.</summary>
     public List<RawPrimitive> Doubled { get; } = new();
     public int DoubledObjects { get; set; }
+    /// <summary>Where the objects stand that are left out, in the units of the glTF.</summary>
+    public List<(string Model, Vector3 Place)> LeftOut { get; } = new();
     public List<SourceMaterial> Materials { get; } = new();
     public GltfBounds Bounds { get; } = new();
     public List<string> Warnings { get; } = new();

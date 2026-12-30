@@ -23,6 +23,7 @@ uniform float sea_level = 0.0; // Only the surface at this height moves. Ponds a
 uniform float painted_flow = 0.0;
 uniform sampler2DArray painting : source_color, repeat_enable, filter_linear_mipmap_anisotropic; // its 16 frames, 100 ms each
 
+#include "res://Shaders/inside.gdshaderinc"
 // Slime: patches of algae that drift slowly on it, lit like the ground.
 uniform float scum = 0.0;
 uniform vec3 scum_color : source_color = vec3(0.24, 0.30, 0.08);
@@ -209,8 +210,11 @@ void fragment() {
 	// Something in front of the water must not smear into it.
 	if (through < 0.0) { bent_uv = SCREEN_UV; through = straight; }
 	through = max(through, 0.0);
-	vec3 deep = deep_color * zone_light;
-	vec3 behind = textureLod(screen_tex, bent_uv, 0.0).rgb;
+	// In a cave the water has no sky to mirror, and its bed lies in the dark.
+	float sky = daylight(world + up * (below ? -0.7 : 0.7));
+	vec3 left = inside_share(sky);
+	vec3 deep = deep_color * zone_light * left;
+	vec3 behind = textureLod(screen_tex, bent_uv, 0.0).rgb * inside_light(bent_uv, 1.0 / VIEWPORT_SIZE, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float mirror = 0.02 + 0.98 * pow(1.0 - facing, 5.0);
@@ -268,10 +272,10 @@ void fragment() {
 		shore.a *= (1.0 - smoothstep(150.0, 250.0, surface_distance)) * smoothstep(0.03, 0.06, mirror);
 	}
 
-	ALBEDO = vec3(foam);
-	EMISSION = (body * (1.0 - mirror) + shore.rgb * mirror * shore.a) * (1.0 - foam);
+	ALBEDO = vec3(foam) * left;
+	EMISSION = (body * (1.0 - mirror) + shore.rgb * left * mirror * shore.a) * (1.0 - foam);
 	ROUGHNESS = mix(0.06, 0.6, foam);
-	SPECULAR = below ? 0.0 : 0.5 * (1.0 - shore.a); // the sky is not seen where the shore is
+	SPECULAR = below ? 0.0 : 0.5 * (1.0 - shore.a) * sky; // the sky is not seen where the shore is
 	if (scum > 0.0 && !below) {
 		// Too thick to mirror like clear water.
 		EMISSION = mix(EMISSION, body, 0.45);
@@ -285,7 +289,7 @@ void fragment() {
 		// Crumbs come loose from the edges.
 		film = max(film * 0.55, mat) * mix(0.75, 1.0, crumb);
 		vec3 algae = scum_color * mix(vec3(0.75, 0.85, 0.55), vec3(2.3, 2.2, 1.2), clamp(grain * 0.6 + crumb * 0.8 - 0.25, 0.0, 1.0)) * mix(0.75, 1.15, smoothstep(0.48, 0.64, thick));
-		ALBEDO = mix(ALBEDO, algae, film);
+		ALBEDO = mix(ALBEDO, algae * left, film);
 		EMISSION *= 1.0 - film;
 		ROUGHNESS = mix(ROUGHNESS, 0.55, film);
 		SPECULAR *= mix(0.3, 0.12, film); // slime lies under roofs, where the sun or moon must not gleam on it

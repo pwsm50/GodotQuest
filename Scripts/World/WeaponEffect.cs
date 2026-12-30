@@ -71,7 +71,7 @@ public sealed partial class WeaponEffect : Node3D
         if (_light!.Visible != shines) _light.Visible = shines;
         if (!shines) return;
         _light.GlobalPosition = GlobalTransform * _look!.LightAt;
-        _light.LightEnergy = .55f * _look.Strength * FireLights.Strength * (1f + .12f * Mathf.Sin(Time.GetTicksMsec() * .0021f + GetInstanceId() % 97));
+        _light.LightEnergy = .55f * _look.Strength * FireLights.StrengthAt(GlobalPosition) * (1f + .12f * Mathf.Sin(Time.GetTicksMsec() * .0021f + GetInstanceId() % 97));
     }
 
     /// <summary>Picks the weapons nearest to the camera to give light, a few times a second.</summary>

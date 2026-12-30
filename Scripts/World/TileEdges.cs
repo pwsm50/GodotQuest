@@ -37,7 +37,7 @@ internal static class TileEdges
     /// <param name="copies">Where the copy of a material is.</param>
     internal static IEnumerable<MeshSurfaceData> Split(MeshSurfaceData s, List<Material> materials, Dictionary<int, int> copies)
     {
-        if (s.MaterialId < 0 || s.MaterialId >= materials.Count || s.Uvs.Length != s.VertexCount * 2 || EndsOf(materials[s.MaterialId]) is not { } ends) return [s];
+        if (s.Ice.Length > 0 || s.MaterialId < 0 || s.MaterialId >= materials.Count || s.Uvs.Length != s.VertexCount * 2 || EndsOf(materials[s.MaterialId]) is not { } ends) return [s];
         var once = new List<Triangle>();
         var along = new List<Triangle>();
         var rest = new List<Triangle>();

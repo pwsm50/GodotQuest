@@ -42,6 +42,14 @@ internal sealed class EqObjectModels
         return [.. Sources(assetsRoot, zone).Select(Place).Concat(local).Distinct(StringComparer.OrdinalIgnoreCase).Where(Directory.Exists)];
     }
 
+    /// <summary>The installation that a zone was read from, if it is still there and has the zone. Another one may have built it differently.</summary>
+    internal static string? HomeOf(string assetsRoot, string zone)
+    {
+        static string Name(string folder) => Path.GetFileName(folder.Replace('\\', '/').TrimEnd('/'));
+        return Sources(assetsRoot, zone) is [var own, ..]
+            ? Installations(assetsRoot, zone).FirstOrDefault(f => Name(f).Equals(Name(own), StringComparison.OrdinalIgnoreCase) && File.Exists(Path.Combine(f, zone + ".s3d"))) : null;
+    }
+
     /// <summary>The folders that the prepared files came from, whether they still exist or not.</summary>
     internal static IReadOnlyList<string> Sources(string assetsRoot, string zone = "")
     {

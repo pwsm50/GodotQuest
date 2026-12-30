@@ -243,6 +243,8 @@ internal static class LooksChecks
             Check(cloth[3] == 0 && cloth[(32 * Side + 32) * 4 + 3] == 255 && MathF.Abs(share - (1 - 48f * 48 / (64 * 64))) < .001f, $"dark cloth stays, and the background of red {red} goes");
         }
         Check(LostMasks.Cut(Rope(0), Side, Side, orange) == 0 && LostMasks.Of("tm_treebark") == null, "pictures that have their transparency are left alone");
+        bool Drawn(string name) => TextureFactory.CreateMaterial(new CampCheck.Shared.MaterialMeta { Name = name, AlphaMode = 1 }, null).AlbedoColor.A > 0f;
+        Check(!Drawn("t50_translayer") && !Drawn("d_1transp") && Drawn("d_inurn") && Drawn("t50_falls1"), "stand-in pictures for see-through surfaces are not drawn, and others are");
     }
 
     private static void Eyes(GameplaySession game)

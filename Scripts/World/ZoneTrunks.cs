@@ -15,7 +15,7 @@ internal static partial class ZoneTrunks
 {
     internal const string FileName = "trunks.bin";
     // Goes up when other things become solid. Raise Wire.Protocol with it: game and server need the same walls.
-    private const int Version = 1;
+    private const int Version = 2;
 
     /// <summary>A trunk thinner than this is a bush. In meters, at chest height.</summary>
     private const float Thin = .25f;
@@ -83,7 +83,7 @@ internal static partial class ZoneTrunks
                     GD.PushWarning($"EverQuest: {meta.ZoneCode} has no {FileName}, so its trees may not be solid. Run server-files.cmd again and copy the folder to the server.");
                     return [];
                 }
-                var found = Search(source, meta.UnitScale, ground);
+                var found = Search(source, meta.UnitScale, ground, meta.LeftOut);
                 Keep(kept, stamp, ground.Length, found);
                 return found;
             }
@@ -95,11 +95,13 @@ internal static partial class ZoneTrunks
         }
     }
 
-    private static List<(Trunk Where, float[] Faces)> Search(string file, float unitScale, float[] ground)
+    private static List<(Trunk Where, float[] Faces)> Search(string file, float unitScale, float[] ground, List<LeftOutMeta> leftOut)
     {
         using var doc = JsonDocument.Parse(File.ReadAllBytes(file));
         var root = doc.RootElement;
         var meshes = root.GetProperty("meshes").EnumerateArray().ToArray();
+        static Vector3I Spot(Vector3 p) => new(Mathf.RoundToInt(p.X * 50f), Mathf.RoundToInt(p.Y * 50f), Mathf.RoundToInt(p.Z * 50f));
+        var gone = leftOut.Select(o => (o.Model.ToLowerInvariant(), Spot(new Vector3(o.X, o.Y, o.Z) * unitScale))).ToHashSet();
         var placed = new Dictionary<string, (int Mesh, bool Tree, List<Transform3D> At)>(StringComparer.OrdinalIgnoreCase);
         foreach (var node in root.GetProperty("nodes").EnumerateArray())
         {
@@ -107,8 +109,10 @@ internal static partial class ZoneTrunks
             string name = (meshes[index.GetInt32()].TryGetProperty("name", out var called) ? called.GetString() : null) ?? (node.TryGetProperty("name", out called) ? called.GetString() : null) ?? "";
             name = Number().Replace(name, "");
             if (!IsHard(name, out bool tree)) continue;
+            var place = ZoneTrees.Place(node, unitScale);
+            if (gone.Contains((name.ToLowerInvariant(), Spot(place.Origin)))) continue;
             if (!placed.TryGetValue(name, out var all)) placed[name] = all = (index.GetInt32(), tree, []);
-            all.At.Add(ZoneTrees.Place(node, unitScale));
+            all.At.Add(place);
         }
         if (placed.Count == 0) return [];
 

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode diffuse_lambert, specular_schlick_ggx, cull_disabled;
+stencil_mode write, compare_always, 2; // glows by itself, so daylight_sheet.gdshader leaves it as it is
 // The Sleeper: EverQuest's own scales, whole, with colors that wander as one walks around him, power that runs along the painted
 // lightning, and light from within that swells as he breathes.
 #include "res://Shaders/ward.gdshaderinc"

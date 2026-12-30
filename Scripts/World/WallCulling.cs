@@ -19,11 +19,12 @@ internal sealed partial class WallCulling : Node3D
 
     /// <summary>Leave out only what has been hidden for so long, or some things would come and go at every step.</summary>
     private const float Patience = .3f;
-    /// <summary>How many triangles a leaf holds, how many a view looks at, and up to how far away.</summary>
-    private const int LeafTriangles = 64, Budget = 5000, LeastBudget = 800;
-    /// <summary>When it takes longer than this, it looks at fewer walls, which leaves out less but never too much.</summary>
-    private const double DearMilliseconds = 1.0;
-    private float _budget = Budget;
+    /// <summary>How many triangles a leaf holds, and how many a view looks at in any case.</summary>
+    private const int LeafTriangles = 64, Least = 800;
+    /// <summary>After this long the walls left over wait for the next frame, if the camera then still stands. Fewer walls leave out less, never too much.</summary>
+    private const double MostMilliseconds = 1.0;
+    /// <summary>In how many boxes a part tells where it has anything.</summary>
+    private const int BoxesPerPart = 8;
     private const float ReachMeters = 500f;
     private const float WaitSeconds = 1.5f;
     private const int NodesPerFrame = 24;
@@ -36,6 +37,9 @@ internal sealed partial class WallCulling : Node3D
         internal MeshInstance3D? Node;
         internal ArrayMesh? Mesh;
         internal Aabb Box;
+        /// <summary>Closer around what is in it, and the one that was last in view.</summary>
+        internal Aabb[] Boxes = [];
+        internal int Last;
         internal int Surfaces;
         internal float Covered;
         internal bool Hidden, InView;
@@ -100,7 +104,6 @@ internal sealed partial class WallCulling : Node3D
         Look(camera);
         Works = true;
         DrawingForTest = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-        if (_drawn) _budget = Mathf.Clamp(_budget * (DrawingForTest > DearMilliseconds ? .9f : DrawingForTest < DearMilliseconds * .6 ? 1.05f : 1f), LeastBudget, Budget);
         if (Ready) Sort(camera, (float)delta);
         Cost = (Stopwatch.GetElapsedTime(start).TotalMilliseconds, Cost.Triangles, Cost.Leaves);
     }
@@ -234,9 +237,32 @@ internal sealed partial class WallCulling : Node3D
         foreach (var some in cells.Values)
         {
             if (ZoneCacheReader.BuildMesh(some, block.Materials) is not { } mesh) continue;
-            parts.Add(new Part { Mesh = mesh, Box = mesh.GetAabb().Grow(some.Any(s => s.Sway.Length > 0) ? 3f : .05f), Surfaces = mesh.GetSurfaceCount() });
+            float margin = some.Any(s => s.Sway.Length > 0) ? 3f : .05f;
+            parts.Add(new Part { Mesh = mesh, Box = mesh.GetAabb().Grow(margin), Boxes = Around(some, margin), Surfaces = mesh.GetSurfaceCount() });
         }
         return parts.ToArray();
+    }
+
+    private static Aabb[] Around(List<MeshSurfaceData> some, float margin)
+    {
+        var triangles = new List<Aabb>();
+        foreach (var s in some)
+            for (int i = 0; i + 2 < s.Indices.Length; i += 3)
+            {
+                Vector3 a = FireVolumes.At(s, s.Indices[i]), b = FireVolumes.At(s, s.Indices[i + 1]), c = FireVolumes.At(s, s.Indices[i + 2]), low = a.Min(b).Min(c);
+                triangles.Add(new Aabb(low, a.Max(b).Max(c) - low));
+            }
+        var groups = new List<Aabb[]> { triangles.ToArray() };
+        while (groups.Count < BoxesPerPart && groups.MaxBy(g => g.Length) is { Length: > 1 } largest)
+        {
+            groups.Remove(largest);
+            Vector3 least = largest.Select(t => t.GetCenter()).Aggregate((a, b) => a.Min(b)), most = largest.Select(t => t.GetCenter()).Aggregate((a, b) => a.Max(b));
+            int axis = (int)(most - least).MaxAxisIndex();
+            Array.Sort(largest.Select(t => t.GetCenter()[axis]).ToArray(), largest);
+            groups.Add(largest[..(largest.Length / 2)]);
+            groups.Add(largest[(largest.Length / 2)..]);
+        }
+        return groups.Select(g => g.Aggregate((a, b) => a.Merge(b)).Grow(margin)).ToArray();
     }
 
     private static (int, int, int) KeyOf(Vector3 at, float side) => (Mathf.FloorToInt(at.X / side), Mathf.FloorToInt(at.Y / (side * .5f)), Mathf.FloorToInt(at.Z / side));
@@ -257,7 +283,7 @@ internal sealed partial class WallCulling : Node3D
             for (int i = 0; i < from.Count; i++) Array.Copy(all, from[i] * each, some, i * each, each);
             return some;
         }
-        return new MeshSurfaceData { MaterialId = s.MaterialId, Indices = indices, Positions = Take(s.Positions, 3), Normals = Take(s.Normals, 3), Uvs = Take(s.Uvs, 2), Sway = Take(s.Sway, 2) };
+        return new MeshSurfaceData { MaterialId = s.MaterialId, Indices = indices, Positions = Take(s.Positions, 3), Normals = Take(s.Normals, 3), Uvs = Take(s.Uvs, 2), Sway = Take(s.Sway, 2), Ice = Take(s.Ice, CrystalIce.Each) };
     }
 
     // ----- In every frame.
@@ -276,8 +302,14 @@ internal sealed partial class WallCulling : Node3D
         // Every second point of a very large picture.
         while (size.X > 2000) size = (size + Vector2I.One) / 2;
         var now = (at, camera.Fov, camera.Near, size);
-        _drawn = now != _last;
-        if (!_drawn) return;
+        _start = Stopwatch.GetTimestamp();
+        if (now == _last)
+        {
+            // It stands still, so there is time for the walls that were left over.
+            if (_view.Bands.All(b => b.Done)) return;
+            Parallel.For(0, _view.Bands.Length, _work!);
+            return;
+        }
         _last = now;
         _view.Begin(at, camera.Fov, camera.Near, size.X, size.Y);
         int n = 0;
@@ -291,12 +323,13 @@ internal sealed partial class WallCulling : Node3D
         }
         Array.Sort(_distances, _order, 0, n);
         _ahead = n;
+        foreach (var band in _view.Bands) (band.Next, band.Done) = (0, false);
         Parallel.For(0, _view.Bands.Length, _work ??= Fill);
         int looked = _view.Bands.Max(b => b.Looked), leaves = _view.Bands.Max(b => b.Leaves);
         Cost = (0, looked, leaves);
     }
 
-    private bool _drawn;
+    private long _start;
     private int _ahead;
     private Action<int>? _work;
 
@@ -304,14 +337,27 @@ internal sealed partial class WallCulling : Node3D
     {
         var band = _view.Bands[number];
         (band.Looked, band.Leaves) = (0, 0);
-        for (int k = 0; k < _ahead && band.Looked < _budget; k++)
+        while (band.Next < _ahead)
         {
+            if (band.Looked >= Least && Stopwatch.GetElapsedTime(_start).TotalMilliseconds > MostMilliseconds) return;
+            int k = band.Next++;
             var leaf = _leaves[_order[k]];
             if (_distances[k] > 1f && band.Skips(leaf.Box)) continue;
             for (int i = leaf.First; i < leaf.First + leaf.Count; i++) { ref var w = ref _walls[i]; band.Add(w.A, w.B, w.C, w.Both); }
             band.Looked += leaf.Count;
             band.Leaves++;
         }
+        band.Done = true;
+    }
+
+    /// <summary>Whether the picture shows nothing of a part.</summary>
+    private bool Unseen(Part part)
+    {
+        if (part.Boxes.Length < 2) return _view.Hides(part.Box);
+        // Most often the same one shows as in the frame before.
+        if (!_view.Hides(part.Boxes[part.Last])) return false;
+        for (int i = 0; i < part.Boxes.Length; i++) if (i != part.Last && !_view.Hides(part.Boxes[i])) { part.Last = i; return false; }
+        return true;
     }
 
     private void Sort(Camera3D camera, float delta)
@@ -328,16 +374,16 @@ internal sealed partial class WallCulling : Node3D
                 if (hide != block.Hidden) Hide(block, hide);
                 continue;
             }
-            int surfaces = 0, hidden = 0;
+            int surfaces = 0, away = 0;
             foreach (var part in block.Parts)
             {
                 part.InView = CullWatch.Touches(_planes, part.Box);
-                Wait(ref part.Covered, part.InView && (covered || _view.Hides(part.Box)), delta);
-                if (part.Covered >= Patience) hidden++;
-                else if (part.InView) surfaces += part.Surfaces;
+                Wait(ref part.Covered, part.InView && (covered || Unseen(part)), delta);
+                if (!part.InView || part.Covered >= Patience) away++;
+                else surfaces += part.Surfaces;
             }
             // Not many more pieces to draw than the block has, because each costs the processor time.
-            bool split = hidden > 0 && surfaces <= block.Surfaces * (block.Split ? 1.5f : 1.25f);
+            bool split = away > 0 && surfaces <= (block.Split ? block.Surfaces * 1.5f + 8f : block.Surfaces * 1.25f + 4f);
             if (split != block.Split) Split(block, split);
             if (!split) continue;
             foreach (var part in block.Parts)
@@ -405,5 +451,22 @@ internal sealed partial class WallCulling : Node3D
         var block = _blocks.First(b => b.Node == node);
         if (!block.Split) return block.Hidden;
         return block.Parts.Where(p => p.Box.Grow(.1f).HasPoint(middle)).All(p => p.Hidden);
+    }
+
+    /// <summary>For the checks: every piece of the zone that is drawn, and why it is not left out.</summary>
+    internal IEnumerable<(MeshInstance3D Block, Aabb Box, int Triangles, string Kind, string Why)> DrawnForTest(Plane[] planes)
+    {
+        foreach (var block in _blocks)
+        {
+            if (!CullWatch.Touches(planes, block.Box) || block.Hidden) continue;
+            if (!block.Split)
+            {
+                int hidden = block.Parts.Count(p => p.Covered >= Patience || !CullWatch.Touches(planes, p.Box));
+                yield return (block.Node, block.Box, block.Made.Triangles, block.Parts.Length == 0 ? "water" : $"whole block, {hidden} of {block.Parts.Length} parts hidden, surfaces {block.Parts.Where(p => p.InView && p.Covered < Patience).Sum(p => p.Surfaces)} instead of {block.Surfaces}", _view.WhyForTest(block.Box));
+            }
+            else foreach (var part in block.Parts)
+                if (!part.Hidden && CullWatch.Touches(planes, part.Box))
+                    yield return (block.Node, part.Box, Enumerable.Range(0, part.Surfaces).Sum(i => part.Mesh!.SurfaceGetArrayIndexLen(i) / 3), "part", _view.WhyForTest(part.Box));
+        }
     }
 }

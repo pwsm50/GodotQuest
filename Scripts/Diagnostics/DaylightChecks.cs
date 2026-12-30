@@ -20,6 +20,28 @@ internal static class DaylightChecks
         if (!day.Ready) return;
         if (OS.GetEnvironment("CAMP_CHECK_DAYLIGHT") == "scout") { Scout(world); return; }
 
+        if (DisplayServer.GetName() != "headless")
+        {
+            await Wait(.2);
+            var left = world.Sky.InsideLightForTest;
+            check(world.Sky.InsideForTest && left.Y is > .02f and < .95f, $"inside {left.Y:P0} of the light of the sky is left at this hour");
+            var view = game.GetViewport().GetViewportRid();
+            RenderingServer.ViewportSetMeasureRenderTime(view, true);
+            var costs = new[] { new List<double>(), new List<double>() };
+            for (int turn = 0; turn < 4; turn++)
+            {
+                ZoneSky.InsideOffForTest = turn % 2 == 0;
+                for (int i = 0; i < 8; i++)
+                {
+                    await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+                    if (i >= 3) costs[turn % 2].Add(RenderingServer.ViewportGetMeasuredRenderTimeGpu(view));
+                }
+            }
+            RenderingServer.ViewportSetMeasureRenderTime(view, false);
+            double Typical(List<double> all) => all.Order().ElementAt(all.Count / 2);
+            GD.Print($"DAYLIGHT a picture takes {Typical(costs[0]):F2} ms without and {Typical(costs[1]):F2} ms with the light inside");
+        }
+
         // Far above everything, so that only these shapes count.
         var walls = world.Zone.Walls;
         var ground = walls.Ground;

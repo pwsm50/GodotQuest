@@ -4,6 +4,7 @@ render_mode cull_disabled, depth_draw_always, specular_schlick_ggx;
 // the far side, whose soft facets break it up and glint. Only what the screen already shows can be seen through it.
 uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear_mipmap;
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
+#include "res://Shaders/inside.gdshaderinc"
 uniform sampler3D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform vec3 reach = vec3(7.6, 6.6, 7.6); // half its size
 uniform float swell = 0.5;
@@ -79,7 +80,7 @@ void fragment() {
 		vec2 seen = clamp(SCREEN_UV + (VIEW_MATRIX * vec4(rough, 0.0)).xy * 0.35, vec2(0.002), vec2(0.998));
 		// Who swims in front of it must not smear into it.
 		if (scene_distance(seen, INV_PROJECTION_MATRIX) < away) seen = SCREEN_UV;
-		vec3 view = textureLod(screen_tex, seen, 0.0).rgb;
+		vec3 view = textureLod(screen_tex, seen, 0.0).rgb * inside_light(seen, 1.0 / VIEWPORT_SIZE, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 		float ridge = 1.0 - abs(noise(world * 0.07 + drift) - noise(world * 0.06 - drift.zxy + 0.4)) * 5.0;
 		vec3 shine = light_color * (0.03 + 0.03 * swell + 0.25 * pow(clamp(ridge, 0.0, 1.0), 6.0));
 		ALBEDO = vec3(0.0);
@@ -150,7 +151,7 @@ void fragment() {
 		// Crystal splits the colors.
 		vec2 split = (seen - SCREEN_UV) * (met ? 0.01 : 0.045);
 		float blur = met ? 0.0 : 0.8;
-		vec3 behind = vec3(textureLod(screen_tex, seen - split, blur).r, textureLod(screen_tex, seen, blur).g, textureLod(screen_tex, seen + split, blur).b);
+		vec3 behind = vec3(textureLod(screen_tex, seen - split, blur).r, textureLod(screen_tex, seen, blur).g, textureLod(screen_tex, seen + split, blur).b) * inside_light(seen, 1.0 / VIEWPORT_SIZE, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 		vec3 body = behind * exp(-absorption * went) * 1.15;
 
 		float slant = 1.0 - clamp(dot(-ray, bumpy), 0.0, 1.0);

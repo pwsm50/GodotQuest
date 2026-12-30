@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_back, diffuse_lambert, specular_schlick_ggx;
+stencil_mode write, compare_always, 2; // glows by itself, so daylight_sheet.gdshader leaves it as it is
 // The orb over the shrine in the Eastern Wastes: a round window into a deep violet night in which something old breathes. Solid,
 // so nothing shows through. All that happens in it is marched inside a ball of radius 1.
 #include "res://Shaders/ward.gdshaderinc"

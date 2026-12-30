@@ -47,6 +47,14 @@ internal static class TrunkChecks
                 bool good = first.AsSpan().SequenceEqual(again) && blocked >= tried * .97f && !inside.Any(n => n.Def.RoamPathId == null && world.TrunkAt(new Vector3(n.WorldX, n.WorldY, n.WorldZ)) is { } trunk && trunk.Low < n.WorldY + .5f);
                 ok &= good;
                 GD.Print($"TRUNKS {zone} {(good ? "ok" : "ISSUE")}: {world.Trunks.Length} things solid ({world.Trunks.Count(t => t.Radius > 0)} trees), {meta.Collision.Triangles:N0} + {first.Length / 9 - meta.Collision.Triangles:N0} triangles, {blocked} of {tried} stop a ray, {hanging} hang above the head, found in {search:0} ms, read in {read:0} ms; {game.Content.Npcs.Count} creatures, {inside.Count} in a trunk ({string.Join(", ", inside.Take(4).Select(n => n.Def.Name + (n.Def.RoamPathId != null ? " on its route" : "")))}); 30 m in sight {Sight(world):P0}");
+                if (OS.GetEnvironment("CAMP_CHECK_TRUNKS_LIST") == "1")
+                    foreach (var n in inside)
+                    {
+                        Vector3 at = new(n.WorldX, n.WorldY, n.WorldZ), up = Vector3.Up;
+                        var trunk = world.TrunkAt(at)!.Value;
+                        var free = Enumerable.Range(0, 16).Select(i => { var to = new Vector3(MathF.Cos(i * MathF.Tau / 16), 0, MathF.Sin(i * MathF.Tau / 16)); return Hits(world, at + up, at + up + to * (trunk.Radius * 2 + 2)) ? 'x' : '-'; });
+                        GD.Print($"TRUNKS      {n.Def.Name} at {at}, in water {n.Swimming}, {trunk}, away {new Vector2(at.X, at.Z).DistanceTo(trunk.Middle):0.0}, ways out {new string([.. free])}, put {world.OutOfTrunk(at)}, floor {world.ClosestFloor(at.X, at.Z, at.Y, 3f, float.NaN)}");
+                    }
             }
             catch (Exception e) { GD.Print($"TRUNKS {zone} ISSUE {e}"); ok = false; }
             finally { space.QueueFree(); folder.Delete(true); }
@@ -61,6 +69,15 @@ internal static class TrunkChecks
         return world.WorldRoot.GetWorld3D().DirectSpaceState.IntersectRay(query).Count > 0;
     }
 
+    /// <summary>The ground beside a trunk. Its roots may end far below, and look like a floor there.</summary>
+    private static float Beside(WorldSession world, ZoneTrunks.Trunk t)
+    {
+        float floor = float.NaN;
+        for (int way = 0; way < 4 && float.IsNaN(floor); way++)
+            floor = world.OpenGround(t.Middle.X + (way < 2 ? way * 2 - 1 : 0) * (t.Radius + 1f), t.Middle.Y + (way < 2 ? 0 : way * 2 - 5) * (t.Radius + 1f));
+        return floor;
+    }
+
     private static (int Blocked, int Tried, int Hanging) Rays(WorldSession world)
     {
         int blocked = 0, tried = 0, hanging = 0;
@@ -68,10 +85,7 @@ internal static class TrunkChecks
         for (int k = 0; k < trees.Length; k += Math.Max(1, trees.Length / 300))
         {
             var t = trees[k];
-            // The ground beside it: roots may end far below, and look like a floor there.
-            float floor = float.NaN;
-            for (int way = 0; way < 4 && float.IsNaN(floor); way++)
-                floor = world.OpenGround(t.Middle.X + (way < 2 ? way * 2 - 1 : 0) * (t.Radius + 1f), t.Middle.Y + (way < 2 ? 0 : way * 2 - 5) * (t.Radius + 1f));
+            float floor = Beside(world, t);
             if (float.IsNaN(floor) || floor > t.High - 2f) continue;
             Vector3 middle = new(t.Middle.X, floor + 1.4f, t.Middle.Y), side = new(t.Radius + 1f, 0, 0);
             bool At(float up) => Hits(world, middle - side + Vector3.Up * up, middle + side + Vector3.Up * up);
@@ -116,7 +130,7 @@ internal static class TrunkChecks
         for (int k = 0; k < trees.Length && tried < 8; k += Math.Max(1, trees.Length / 40))
         {
             var t = trees[k];
-            float floor = world.ClosestFloor(t.Middle.X, t.Middle.Y, t.Low + 1f, 60f, float.NaN);
+            float floor = Beside(world, t);
             Vector3 from = new(t.Middle.X - t.Radius - 3f, 0, t.Middle.Y);
             from.Y = world.ClosestFloor(from.X, from.Z, floor, 2f, float.NaN);
             if (float.IsNaN(floor) || float.IsNaN(from.Y) || t.Low > floor + .5f || world.IsInTrunk(from)) continue;
@@ -141,7 +155,7 @@ internal static class TrunkChecks
             float went = new Vector2(player.GlobalPosition.X - start.X, player.GlobalPosition.Z - start.Z).Length();
             GD.Print($"TRUNKS      {t.Radius * 2:0.0} m wide: ran {went:0.0} m from {start}, no closer than {closest:0.0} m to its middle");
             if (went > .8f && closest > t.Radius * .6f && closest < t.Radius + 2f) stopped++;
-            if (tried == 1 && capture != null) await capture("trunk", .3);
+            if (tried <= 4 && capture != null) await capture($"trunk-{world.ZoneCode}-{tried}", .3);
         }
         Check(tried > 0 && stopped == tried, $"{stopped} of {tried} trunks stop the player");
 
@@ -149,7 +163,7 @@ internal static class TrunkChecks
         int free = 0, put = 0;
         for (int k = 0; k < trees.Length && put < 50; k += Math.Max(1, trees.Length / 50))
         {
-            float floor = world.ClosestFloor(trees[k].Middle.X, trees[k].Middle.Y, trees[k].Low + 1f, 60f, float.NaN);
+            float floor = Beside(world, trees[k]);
             Vector3 place = new(trees[k].Middle.X, floor, trees[k].Middle.Y);
             if (float.IsNaN(floor) || !world.IsInTrunk(place)) continue;
             put++;
@@ -158,7 +172,18 @@ internal static class TrunkChecks
         Check(put > 0 && free == put, $"{free} of {put} places inside a trunk lead out of it");
 
         var inside = game.Content.Npcs.Where(n => n.IsAlive && n.Def.RoamPathId == null && world.IsInTrunk(new Vector3(n.WorldX, n.WorldY, n.WorldZ))).ToList();
-        Check(inside.Count == 0, $"{game.Content.Npcs.Count} creatures, {inside.Count} of those without a route in a trunk");
+        // The roots of the swamp's trees stand apart, and creatures wander between them. That is fine as long as they get out again.
+        int stuck = 0;
+        foreach (var n in inside)
+        {
+            Vector3 at = new(n.WorldX, n.WorldY, n.WorldZ), beside = world.OutOfTrunk(at);
+            var way = world.Paths?.Chase(at, beside, n.Swimming);
+            for (int i = 0; i < 100 && way is { IsKnown: false }; i++) await Wait(.1);
+            bool leaves = way is { IsKnown: true, Arrives: true };
+            if (!leaves) stuck++;
+            GD.Print($"TRUNKS      {n.Def.Name} is between roots at {at}, {new Vector2(at.X, at.Z).DistanceTo(new Vector2(beside.X, beside.Z)):0.0} m from the open: {(leaves ? "finds its way out" : way == null ? "no ways here" : "stuck, " + way.Why)}");
+        }
+        Check(stuck == 0, $"{game.Content.Npcs.Count} creatures, {inside.Count} of those without a route between roots, {stuck} stuck");
         return ok;
     }
 }

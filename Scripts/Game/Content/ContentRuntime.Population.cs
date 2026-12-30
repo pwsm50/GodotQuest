@@ -20,6 +20,7 @@ internal sealed record WorldProbe(
     public Func<Vector3, Vector3, bool, World.ZonePaths.Way?> Way { get; init; } = (_, _, _) => null;
     /// <summary>The closest ground beside a tree for a place inside its trunk, otherwise the place itself.</summary>
     public Func<Vector3, Vector3> OutOfTrunk { get; init; } = at => at;
+    public Func<Vector3, bool> InTrunk { get; init; } = _ => false;
 }
 
 /// <summary>A walk to one place, in offsets, and how many corners of the way lie behind.</summary>
@@ -450,7 +451,7 @@ public sealed partial class ContentRuntime
                     : _probe?.Ground(OriginX + x, OriginZ + z) ?? float.NaN;
                 if (float.IsNaN(y) || (Floats(npc) ? !IsDeep(npc, OriginX + x, y, OriginZ + z) : _probe!.IsWet(new Vector3(OriginX + x, y + .6f, OriginZ + z)))) continue;
                 if (!Floats(npc) && float.IsNaN(_probe!.Floor(OriginX + x, OriginZ + z, y, .5f))) continue;
-                if (_probe!.OutOfTrunk(new Vector3(OriginX + x, y, OriginZ + z)) != new Vector3(OriginX + x, y, OriginZ + z)) continue;
+                if (_probe!.InTrunk(new Vector3(OriginX + x, y, OriginZ + z))) continue;
                 (npc.OffsetX, npc.OffsetZ, npc.WorldY) = (x, z, y);
                 Settle(npc, y);
                 break;
