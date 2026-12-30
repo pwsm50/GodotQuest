@@ -27,10 +27,15 @@ function Fetch([string]$url, [string]$file) {
 }
 
 # ---- the server that players will find
+# The servers that players pick by name, a line for each: address = name. Git leaves this folder out.
+$list = Join-Path $root "eq-files\servers.txt"
 $config = if ($onWindows) { Join-Path $env:APPDATA "CampCheck\server.txt" } else { Join-Path $Output "server.txt" }
 if (-not $PSBoundParameters.ContainsKey("Address")) {
     $known = @{}
     if (Test-Path -LiteralPath $config) { Get-Content -LiteralPath $config -Encoding UTF8 | ForEach-Object { $a, $b = $_ -split '=', 2; if ($b) { $known[$a.Trim()] = $b.Trim() } } }
+    # The first server of the list comes before what was typed in last time.
+    $first = if (Test-Path -LiteralPath $list) { Get-Content -LiteralPath $list -Encoding UTF8 | Where-Object { $_ -match '^\s*[^#\s]' } | Select-Object -First 1 }
+    if ($first) { $a, $b = $first -split '=', 2; $known['address'] = $a.Trim(); $known['name'] = "$b".Trim() }
     Write-Host "Players find your server without typing anything when you fill this in. Press Enter to keep what is in brackets."
     $Address = Read-Host "Address of your server, such as my-name.duckdns.org [$($known['address'])]"
     if (-not $Address) { $Address = $known['address'] }
@@ -113,6 +118,7 @@ if ($Address) {
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $config) | Out-Null
     Set-Content -LiteralPath $config -Value $lines -Encoding UTF8
 }
+if (Test-Path -LiteralPath $list) { Copy-Item -LiteralPath $list -Destination (Join-Path $stage "servers.txt") }
 $commit = & git -C $root rev-parse --short HEAD
 $day = Get-Date -Format "yyyy-MM-dd-HHmm"
 Set-Content -LiteralPath (Join-Path $stage "version.txt") -Value "$day $commit" -Encoding ASCII
