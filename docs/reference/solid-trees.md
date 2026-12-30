@@ -28,7 +28,9 @@ After a change to what counts as solid raise `ZoneTrunks.Version`, and `Wire.Pro
 
 EverQuest itself placed some trees in the air, a few of them hundreds of meters up. Paul (December 29, 2026): "they can be removed, it's fine." The converter leaves them out of outdoor zones, from the picture and from the walls (`HangingTrees.cs`). A tree counts if there is more than 2 m of air under its lowest root, also 2 m around its foot. Trees on slopes, with a root over an edge, or outside of the zone's ground stay. So do those of the Plane of Air and the Plane of Mischief.
 
-`zone.json` lists what was left out as `leftOut`. **Code that reads the zone's glTF again has to skip these**, as `ZoneTrunks` does.
+About 80 trees in 21 zones went that way, most of them in the Warsliks Woods (31) and the Greater Faydark (14). The 14 zones among them that needed no new reading (`RestoredZones.Cleared`) are prepared again on the next visit.
+
+`zone.json` lists what was left out as `leftOut`, together with the [objects placed twice](eq-extractor.md#objects-placed-twice). **Code that reads the zone's glTF again has to skip these**, as `ZoneTrunks` does.
 
 Most of the trees that once hung in the Swamp of No Hope were a mistake of ours, see [trees taken apart](eq-extractor.md#trees-taken-apart).
 
