@@ -104,8 +104,10 @@ internal static partial class ZoneCost
             }
         }
         var all = ways.Select(_ => new List<double[]>()).ToArray();
-        var work = new Dictionary<string, (double Sum, double Most)>();
+        var work = new Dictionary<string, (double Sum, double Most, long Bytes)>();
         int counted = 0;
+        var passes = new int[3];
+        double held = 0;
         foreach (var spot in spots)
         {
             float floor = world.ClosestFloor(spot.X, spot.Z, spot.Y, 1e5f, spot.Y);
@@ -121,6 +123,8 @@ internal static partial class ZoneCost
                         ways[w].Off();
                         await Wait(250);
                         if (w == 0) Pace.Count(work);
+                        double heldBefore = GC.GetTotalPauseDuration().TotalMilliseconds;
+                        int[] passesBefore = [GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2)];
                         for (int i = 0; i < 40; i++)
                         {
                             world.CameraRig.AddYaw(i % 2 == 0 ? .002f : -.002f);
@@ -133,6 +137,11 @@ internal static partial class ZoneCost
                             if (w == 0) counted++;
                         }
                         Pace.Count(null);
+                        if (w == 0)
+                        {
+                            held += GC.GetTotalPauseDuration().TotalMilliseconds - heldBefore;
+                            for (int g = 0; g < 3; g++) passes[g] += GC.CollectionCount(g) - passesBefore[g];
+                        }
                         ways[w].Back();
                     }
                 for (int w = 0; w < ways.Count; w++) all[w].Add(Enumerable.Range(0, 8).Select(k => seen[w].Select(t => t[k]).Order().ElementAt(seen[w].Count / 2)).ToArray());
@@ -147,7 +156,9 @@ internal static partial class ZoneCost
             double Of(int k) => all[w].Average(t => t[k]);
             GD.Print($"COST {ways[w].Name,-46} frame {Of(0):0.00}, worst view {all[w].Max(t => t[0]):0.00}, game {Of(1):0.00}, processor drawing {Of(2):0.00}, graphics card {Of(3):0.00} ms; {Of(4):0} draw calls, {Of(5) / 1000:0}k triangles; shadows {Of(6):0} draw calls, {Of(7) / 1000:0}k triangles");
         }
-        foreach (var (name, (sum, most)) in work.OrderByDescending(p => p.Value.Sum).Take(32)) GD.Print($"COST work {sum / counted,7:0.000} ms a frame, at most {most,7:0.00}: {name}");
+        foreach (var (name, (sum, most, bytes)) in work.OrderByDescending(p => p.Value.Sum).Take(32)) GD.Print($"COST work {sum / counted,7:0.000} ms a frame, at most {most,7:0.00}, {bytes / 1024.0 / counted,7:0.0} KB: {name}");
+        foreach (var (name, (_, _, bytes)) in work.OrderByDescending(p => p.Value.Bytes).Take(12)) GD.Print($"COST memory {bytes / 1024.0 / counted,7:0.0} KB a frame: {name}");
+        GD.Print($"COST memory: {passes[0]} small, {passes[1]} middle and {passes[2]} full clean-ups in {counted} frames as in play held everything up for {held:0.0} ms, {work.Values.Sum(w => w.Bytes) / 1024.0 / counted:0} KB a frame");
         check(all[0].Count > 0, "measured");
 
         double Seen(RenderingServer.ViewportRenderInfoType type, RenderingServer.ViewportRenderInfo what) => RenderingServer.ViewportGetRenderInfo(rid, type, what);

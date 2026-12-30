@@ -62,13 +62,14 @@ internal static partial class Pace
         if (Report) foreach (var child in node.GetChildren()) child.AddChild(new Probe());
     }
 
-    /// <summary>Set by the checks: what all laps of a name took together, and the longest of them.</summary>
-    internal static void Count(Dictionary<string, (double Sum, double Most)>? into) => (_sums, _lap) = (into, Time.GetTicksUsec());
-    private static Dictionary<string, (double Sum, double Most)>? _sums;
+    /// <summary>Set by the checks: what all laps of a name took together, the longest of them, and how much memory they asked for.</summary>
+    internal static void Count(Dictionary<string, (double Sum, double Most, long Bytes)>? into) => (_sums, _lap, _bytes) = (into, Time.GetTicksUsec(), GC.GetAllocatedBytesForCurrentThread());
+    private static Dictionary<string, (double Sum, double Most, long Bytes)>? _sums;
     /// <summary>Whether laps are being added up, for those too small for anything else.</summary>
     internal static bool Counts => _sums != null;
 
     private static ulong _lap;
+    private static long _bytes;
 
     /// <summary>Main thread only: prints what came since the last lap, if it took long.</summary>
     internal static void Lap(string name)
@@ -76,8 +77,9 @@ internal static partial class Pace
         if (_sums is { } sums)
         {
             double ms = (Time.GetTicksUsec() - _lap) / 1000.0;
-            var (sum, most) = sums.GetValueOrDefault(name);
-            sums[name] = (sum + ms, Math.Max(most, ms));
+            var (sum, most, bytes) = sums.GetValueOrDefault(name);
+            sums[name] = (sum + ms, Math.Max(most, ms), bytes + GC.GetAllocatedBytesForCurrentThread() - _bytes);
+            _bytes = GC.GetAllocatedBytesForCurrentThread();
             _lap = Time.GetTicksUsec();
             return;
         }
