@@ -10,6 +10,9 @@ uniform vec3 deep : source_color = vec3(0.13, 0.36, 0.52);
 uniform vec3 thin : source_color = vec3(0.50, 0.74, 0.85);
 uniform vec3 absorption = vec3(0.95, 0.27, 0.15); // a meter
 uniform float size = 1.0; // clouds, cracks and rime of a block as large as a house are this much coarser
+uniform bool lake = false; // a frozen lake: one smooth sheet with long cracks, and snow that drifts onto it from its shore
+uniform sampler2D shore_tex : filter_linear, repeat_disable;
+uniform vec4 shore_field = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float bumps = 0.05;
 uniform float clouds = 1.0;
 
@@ -68,7 +71,7 @@ void fragment() {
 	// Worn and lumpy: broad hollows, and small dents that only show from near.
 	vec3 rough = lumps(world * 0.11, blur) * 0.6 + (fine > 0.0 ? lumps(world * 0.43 + 0.3, blur) * 0.25 * fine : vec3(0.0));
 	float facet = 1.0;
-	bool wall = ice.x > 9.0 && ice.y > 9.0 && ice.z > 9.0 && ice.w > 3.0;
+	bool wall = !lake && ice.x > 9.0 && ice.y > 9.0 && ice.z > 9.0 && ice.w > 3.0;
 	float thick = max(ice.w, 0.02);
 	float edge = min(min(ice.x, ice.y), ice.z);
 	if (wall) {
@@ -78,7 +81,7 @@ void fragment() {
 		edge = lump.w * 0.5;
 		facet = mix(0.6, 1.45, lump.z);
 	}
-	vec3 bumpy = normalize(own - (rough - own * dot(rough, own)) * bumps);
+	vec3 bumpy = normalize(own - (rough - own * dot(rough, own)) * (lake ? bumps * 0.4 : bumps));
 	if (dot(bumpy, ray) > -0.02) bumpy = normalize(bumpy - ray * (dot(bumpy, ray) + 0.05));
 	NORMAL = normalize((VIEW_MATRIX * vec4(bumpy, 0.0)).xyz);
 
@@ -114,12 +117,31 @@ void fragment() {
 	vec3 depth = mix(deep * 0.45, thin, smoothstep(0.40, 0.60, swim) * mix(0.55, 1.0, slim));
 	light += left * (depth + milk * streak * 0.4);
 
+	float drift = 0.0;
+	if (lake) {
+		// Long cracks part the sheet into plates, short ones run between them, and both are seen again deeper down.
+		vec3 bent = world + (vec3(calm(world * 0.09), 0.5, calm(world * 0.09 + 0.7)) - 0.5) * 1.3;
+		vec3 below = bent + inward * 0.35;
+		float line = 0.012 + away * 0.0006;
+		float cracks = 1.0 - smoothstep(0.0, line * 1.6, chunk(bent * vec3(0.32, 0.05, 0.32)).w);
+		cracks = max(cracks, (1.0 - smoothstep(0.0, line * 2.0, chunk(bent * vec3(0.95, 0.05, 0.95) + 7.0).w)) * smoothstep(0.46, 0.60, calm(world * 0.21 + 0.5)) * 0.7);
+		float sunk = 1.0 - smoothstep(0.0, 0.09, chunk(below * vec3(0.32, 0.05, 0.32)).w);
+		light = mix(light * mix(0.5, 0.85, smoothstep(0.35, 0.65, calm(world * 0.07 + 0.3))), milk, sunk * 0.22);
+		light = mix(light, milk, cracks * 0.75 * (1.0 - smoothstep(20.0, 90.0, away) * 0.6));
+		float near_snow = texture(shore_tex, (world.xz * size - shore_field.xy) / shore_field.zw).r;
+		float grain = noise(world * 0.9, blur) * 0.6 + noise(world * 0.23, blur) * 0.4;
+		drift = smoothstep(0.22, 0.48, near_snow + (grain - 0.5) * 0.5);
+		drift = max(drift, smoothstep(0.56, 0.70, calm(world * 0.11 + 0.15) * 0.7 + grain * 0.3) * 0.7);
+	}
+
 	// Rime on the worn edges.
 	float worn = noise(world * 0.8, blur) * 0.6 + noise(world * 2.3, blur) * 0.4;
 	float width = min((0.02 + 0.07 * worn) * (1.0 + thick), thick * 0.16) * (wall ? 0.35 : 1.0);
 	float rime = (1.0 - smoothstep(0.0, width, edge)) * mix(0.3, 0.85, worn) * (wall ? 0.75 * smoothstep(0.42, 0.62, calm(world * 0.45 + 0.2)) : 1.0);
 	if (wall) light *= facet * vec3(0.80, 0.95, 1.22);
-	rime = clamp(max(rime, smoothstep(0.56, 0.75, worn) * (wall ? 0.0 : mix(0.12, 0.5, smoothstep(0.6, 0.95, own.y)))), 0.0, 0.9);
+	rime = clamp(max(rime, smoothstep(0.56, 0.75, worn) * (wall || lake ? 0.0 : mix(0.12, 0.5, smoothstep(0.6, 0.95, own.y)))), 0.0, 0.9);
+
+	rime = max(rime, drift * 0.95);
 
 	float slant = 1.0 - clamp(dot(-ray, bumpy), 0.0, 1.0);
 	float mirror = 0.02 + 0.98 * pow(slant, 5.0);
@@ -129,11 +151,11 @@ void fragment() {
 	// A wall far from any lamp still catches a gleam here and there from the mouth of the cave.
 	float gleam = wall ? pow(max(dot(reflect(ray, bumpy), vec3(0.36, 0.80, 0.48)), 0.0), 24.0) * 0.45 : 0.0;
 
-	ALBEDO = mix(light * (1.0 - mirror), milk, rime);
+	ALBEDO = mix(light * (1.0 - mirror), mix(milk, vec3(0.88, 0.89, 0.95), drift), rime);
 	// The light that wanders through the ice comes out again at thin places and along the edges, and the smooth sides mirror the cave.
 	EMISSION = lamp * (milk * (0.10 * slim + 0.10 * (1.0 - smoothstep(0.0, width * 3.0, edge))) + milk * (mirror * 0.35 + gleam) + (wall ? light * 0.55 : vec3(0.0))) * (1.0 - rime);
 	BACKLIGHT = milk * 0.35 * slim;
-	ROUGHNESS = mix(0.10, 0.75, rime);
+	ROUGHNESS = mix(0.10, lake ? 0.95 : 0.75, rime);
 	SPECULAR = wall ? 0.08 : mix(0.15, 0.5, open); // deep inside there is no sky to mirror
 	METALLIC = 0.0;
 }

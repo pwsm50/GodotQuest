@@ -10,6 +10,7 @@
 
 - The crystals of the Crystal Caverns, Great Divide, Western Wastes, Thurgadin and Siren's Grotto are ice: blue and cloudy with depth, cracks, rime on the edges and a sheen, a denser version of the blocks in Vox's lair. So are the icicles of Velketor's Labyrinth and Thurgadin and the columns between Iceclad and the Eastern Wastes.
 - The ice blocks in the Dreadlands and the blue walls of its caves are the same ice. The picture on the walls no longer repeats.
+- The frozen lake of the Dreadlands is smooth ice with long cracks, and snow drifts onto it from the shore instead of ending in a hard edge.
 - Only the look changed. No zone has to be prepared again. See [dense ice](docs/reference/crystal-ice.md).
 
 ## Unreleased — The Commonlands, a trial
