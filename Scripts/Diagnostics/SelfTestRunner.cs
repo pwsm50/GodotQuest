@@ -258,6 +258,7 @@ public static class SelfTestRunner
                 $"triangles on the graphics card: {session.Zone.Triangles:N0}, undersides added: {session.Zone.Undersides:N0}, fire cards replaced: {session.Fire.CardTriangles:N0}, invisible ones left out: {left:N0}");
             OpenFloorChecks.Rules(Check);
             TwoSidesChecks.Rules(Check);
+            SkylightChecks.Rules(Check);
             WaterfallChecks.Rules(Check);
             Check(meta.Stats.Tier2Triangles < meta.Stats.Tier0Triangles, $"LOD reduces triangles: tier0={meta.Stats.Tier0Triangles:N0} → tier2={meta.Stats.Tier2Triangles:N0}");
             var seams = ZoneSeamChecks.Run(session, meta);
