@@ -31,6 +31,7 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
         if (mode == "held") return await new InstrumentHoldChecks(parent, _root, capture).RunAll();
         if (mode == "grip") return await new InstrumentHoldChecks(parent, _root, capture).RunGrip();
         if (mode == "epics") return await new EpicChecks(parent, _root, capture).Run();
+        if (mode == "light") return await Light();
         if (mode == "doll") return await new InstrumentHoldChecks(parent, _root, capture).RunDoll();
         _errors.AddRange(Items(_root));
         await Heads();
@@ -111,6 +112,69 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
         foreach (var player in NearMobTemplate.FindAll<AnimationPlayer>(scene))
             if (NearMobTemplate.PickClip(player, AvatarAnimState.Idle, out _) is { } clip) player.Play(clip);
         return scene;
+    }
+
+    /// <summary>
+    /// Bodies, creatures and held items in light from one side. Every normal has to face the way of the surface that is drawn, or the light falls
+    /// on the wrong side. CAMP_CHECK_LIGHT names the models, otherwise some of each kind; those that are not extracted are left out.
+    /// </summary>
+    private async Task<bool> Light()
+    {
+        var index = EqWeaponModels.LoadIndex(_root)!;
+        string[] rows = OS.GetEnvironment("CAMP_CHECK_LIGHT") is { Length: > 0 } some ? some.Split(',')
+            : ["hum huf elf dwm trf ikm kef", "ske orc wol spi dra ele pri", "it1 it2 it3 it10 it200"];
+        bool well = true;
+        foreach (string row in rows)
+        {
+            var stage = new Node3D();
+            float x = 0;
+            foreach (string code in row.Split(' '))
+            {
+                string? file = index.Races.TryGetValue(code, out var race) ? race.FileFull : index.Mobs.TryGetValue(code, out var mob) ? mob.FileFull
+                    : index.Equipment.TryGetValue(code, out var held) ? held.FileFull : null;
+                if (file == null || !System.IO.File.Exists(file)) { GD.Print($"LOOK {code} is not extracted"); continue; }
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                if (Model(file, 0, ["p01", "o01"]) is not { } scene) continue;
+                double took = clock.Elapsed.TotalMilliseconds;
+                var (sum, all) = (0f, 0);
+                foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(scene))
+                {
+                    bool mirrored = part.Skin is { } skin && NearMobTemplate.FindFirst<Skeleton3D>(scene) is { } bones
+                        ? bones.GetBoneGlobalRest(Math.Max(skin.GetBindBone(0), 0)).Basis.Determinant() * skin.GetBindPose(0).Basis.Determinant() < 0
+                        : part.Transform.Basis.Determinant() < 0;
+                    for (int s = 0; s < part.Mesh.GetSurfaceCount(); s++)
+                    {
+                        using var arrays = part.Mesh.SurfaceGetArrays(s);
+                        var points = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                        var normals = arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+                        var corners = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+                        for (int i = 0; i + 2 < corners.Length; i += 3)
+                        {
+                            Vector3 a = points[corners[i]], face = (points[corners[i + 1]] - a).Cross(points[corners[i + 2]] - a).Normalized() * (mirrored ? 1 : -1);
+                            if (face == Vector3.Zero) continue;
+                            for (int k = 0; k < 3; k++, all++) sum += face.Dot(normals[corners[i + k]]);
+                        }
+                    }
+                }
+                float fits = sum / Math.Max(all, 1);
+                GD.Print($"LOOK {code}: normals face the way of the surface by {fits:0.00}, loaded in {took:0} ms");
+                if (fits < .6f) { well = false; GD.Print($"LOOK {code} is lit from the wrong side"); }
+                var box = EqWeaponModels.MeasureBounds(scene);
+                float scale = 2f / MathF.Max(box.Size.Y, MathF.Max(box.Size.X, box.Size.Z) * .7f);
+                var holder = new Node3D { Scale = Vector3.One * scale, RotationDegrees = new Vector3(0, -65, 0), Position = new Vector3(x, -box.GetCenter().Y * scale, 0) };
+                holder.AddChild(scene);
+                stage.AddChild(holder);
+                x += 2.1f;
+            }
+            if (x == 0) continue;
+            var camera = Stage(parent, stage, x * .5f + .6f, new Vector3(x / 2 - 1.05f, 0, 20));
+            stage.GetChildren().OfType<WorldEnvironment>().First().Environment.AmbientLightEnergy = .12f;
+            var lamp = stage.GetChildren().OfType<DirectionalLight3D>().First();
+            (lamp.RotationDegrees, lamp.LightEnergy) = (new Vector3(-25, 70, 0), 1.6f); // from the right
+            if (capture != null) await capture("light-" + row.Split(' ')[0], 1.0);
+            stage.QueueFree();
+        }
+        return well;
     }
 
     /// <summary>Every creature that has more than one head, with the skin of the same number.</summary>

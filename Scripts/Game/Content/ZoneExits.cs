@@ -5,11 +5,11 @@ using CampCheck.Game.Combat;
 namespace CampCheck.Game.Content;
 
 /// <summary>Where a zone line leads, in server coordinates. A missing coordinate or heading stays what it was.</summary>
-internal sealed record ZoneExit(string To, float? X = null, float? Y = null, float? Z = null, float? H = null, float ShiftX = 0f, float ShiftY = 0f)
+internal sealed record ZoneExit(string To, float? X = null, float? Y = null, float? Z = null, float? H = null, float ShiftX = 0f, float ShiftY = 0f, float ShiftZ = 0f)
 {
     /// <summary>The arrival for someone who leaves from the given server coordinates.</summary>
     internal SpellDestination From(float x, float y, float z, float heading)
-        => new(To, X ?? x + ShiftX, Y ?? y + ShiftY, Z ?? z, H ?? heading, AnyHeight: Z == null);
+        => new(To, X ?? x + ShiftX, Y ?? y + ShiftY, Z ?? z + ShiftZ, H ?? heading, AnyHeight: Z == null);
 }
 
 /// <summary>A circle that takes whoever stands in it to another zone: the spires on Norrath and the platforms of the Nexus. Lengths are in EverQuest units.</summary>
@@ -43,7 +43,8 @@ internal static class ZoneExits
     /// <summary>The same way with the present place of its end.</summary>
     internal static ZoneExit Now(ZoneExit exit) => JoinedZones.Around(exit.To) is not { } now ? exit : exit with
     {
-        To = now.Zone.Code, X = exit.X + now.Part.ShiftX, Y = exit.Y + now.Part.ShiftY, ShiftX = exit.ShiftX + now.Part.ShiftX, ShiftY = exit.ShiftY + now.Part.ShiftY,
+        To = now.Zone.Code, X = exit.X + now.Part.ShiftX, Y = exit.Y + now.Part.ShiftY, Z = exit.Z + now.Part.ShiftZ,
+        ShiftX = exit.ShiftX + now.Part.ShiftX, ShiftY = exit.ShiftY + now.Part.ShiftY, ShiftZ = exit.ShiftZ + now.Part.ShiftZ,
     };
 
     /// <summary>A joined zone has the ways out of all its parts, except those from one to the other.</summary>
@@ -51,11 +52,11 @@ internal static class ZoneExits
     {
         var rows = zone.Parts.Select(p => (Part: p, Row: table.Zones[p.Code])).ToArray();
         var lines = rows.SelectMany(r => (r.Row.Lines ?? []).Where(l => zone.Part(l.Value.To) == null)
-            .Select(l => (Number: zone.Number(r.Part, l.Key), Exit: l.Value with { ShiftX = l.Value.ShiftX - r.Part.ShiftX, ShiftY = l.Value.ShiftY - r.Part.ShiftY }))).ToDictionary(l => l.Number, l => l.Exit);
-        float[]? safe = rows[0].Row.Safe is [var x, var y, var z] ? [x + rows[0].Part.ShiftX, y + rows[0].Part.ShiftY, z] : null;
+            .Select(l => (Number: zone.Number(r.Part, l.Key), Exit: l.Value with { ShiftX = l.Value.ShiftX - r.Part.ShiftX, ShiftY = l.Value.ShiftY - r.Part.ShiftY, ShiftZ = l.Value.ShiftZ - r.Part.ShiftZ }))).ToDictionary(l => l.Number, l => l.Exit);
+        float[]? safe = rows[0].Row.Safe is [var x, var y, var z] ? [x + rows[0].Part.ShiftX, y + rows[0].Part.ShiftY, z + rows[0].Part.ShiftZ] : null;
         table.Zones[zone.Code] = new ZoneRow(zone.Name, rows.Max(r => r.Row.Era), lines, safe);
         foreach (var portal in table.Portals.ToList())
-            if (zone.Part(portal.Zone) is { } part) table.Portals.Add(portal with { Zone = zone.Code, At = [portal.At[0] + part.ShiftX, portal.At[1] + part.ShiftY, .. portal.At.Skip(2)] });
+            if (zone.Part(portal.Zone) is { } part) table.Portals.Add(portal with { Zone = zone.Code, At = [portal.At[0] + part.ShiftX, portal.At[1] + part.ShiftY, portal.At[2] + part.ShiftZ, .. portal.At.Skip(3)] });
     }
 
     internal static IReadOnlyList<Portal> Portals => Data.Value.Portals;

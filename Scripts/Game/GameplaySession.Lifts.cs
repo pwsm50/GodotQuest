@@ -1,3 +1,4 @@
+using CampCheck.Shared;
 using CampCheck.Game.Content;
 using CampCheck.World;
 using Godot;
@@ -38,7 +39,11 @@ public partial class GameplaySession
     {
         if (_mapper is not { } map) return [];
         Vector3 World(float[] at) => map.ToWorld(at[0], at[1], at[2]);
-        var spots = LiftSpot.All.Where(s => s.Zone == _world.ZoneCode).ToList();
+        var spots = JoinedZones.Find(_world.ZoneCode) is not { } joined ? LiftSpot.All.Where(s => s.Zone == _world.ZoneCode).ToList() : joined.Parts.SelectMany(p =>
+        {
+            float[] Moved(float[] at) => [at[0] + p.ShiftX, at[1] + p.ShiftY, at[2] + p.ShiftZ];
+            return LiftSpot.All.Where(s => s.Zone == p.Code).Select(s => s with { Zone = joined.Code, Id = joined.Number(p, s.Id), Deck = Moved(s.Deck), Low = Moved(s.Low), Top = Moved(s.Top), High = Moved(s.High) });
+        }).ToList();
         if (spots.Count == 0) return [];
         return [.. from def in ZoneDoorData.Load(_world.ZoneCode)
                    where def.Kind == DoorKind.Lift && def.Present && !def.IsLocked

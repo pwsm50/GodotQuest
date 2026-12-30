@@ -199,7 +199,7 @@ public sealed class EqAssetsIndex
                 Code = joined.Code, Name = joined.Name, Era = parts[0].Era, FileFull = In(".gltf"), CollisionFull = In("_collision.obj"), RegionsFull = In("_regions.json"), Parts = parts,
             };
         }
-        foreach (string old in JoinedZones.All.SelectMany(z => z.Parts).Select(p => p.Code))
+        foreach (string old in JoinedZones.All.Where(z => !z.Trial).SelectMany(z => z.Parts).Select(p => p.Code))
             if (index.Zones.Remove(old, out var gone)) index.Ingredients[old] = gone;
 
         JsonElement mobsElement = default;

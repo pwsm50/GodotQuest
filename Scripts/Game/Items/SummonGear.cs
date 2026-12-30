@@ -42,6 +42,8 @@ internal static class SummonGear
     /// <summary>For the raid checks: medium gear comes from ordinary creatures five levels below the wearer at every level, together with these items, which the
     /// bosses dropped who had to die on the way.</summary>
     internal static IReadOnlySet<string>? SpoilsForTest;
+    /// <summary>For the raid checks: the resistances for the next boss, the most important first. Raids put on what they have of it.</summary>
+    internal static string[] ResistsForTest = [];
 
     internal static void Dress(CharacterState state, GearTier tier)
     {
@@ -108,6 +110,7 @@ internal static class SummonGear
         if (state.ClassDef.ManaStat is { } mana) value += Stat("MANA") + Stat(mana == StatId.Wisdom ? "WIS" : "INT") * 4f;
         // The breath and spells of later bosses kill whoever resists nothing.
         if (state.Level > ClassicLevel) value += (Stat("SV_MAGIC") + Stat("SV_FIRE") + Stat("SV_COLD") + Stat("SV_POISON") + Stat("SV_DISEASE")) * .5f;
+        for (int i = 0; i < ResistsForTest.Length; i++) value += Stat(ResistsForTest[i]) * (i == 0 ? 2f : .75f);
         if (!melee) return value;
         value += Stat("STR") * 2f + Stat("DEX") + Stat("AGI") + Math.Max(0f, item.HastePct - quick) * 4f;
         if (slot is EquipSlot.MainHand or EquipSlot.OffHand && item.IsWeapon) value += item.WeaponDamage * 200f / Math.Max(10, item.WeaponDelay);
