@@ -523,7 +523,7 @@ public sealed partial class CombatEngine
             Weaken(lasting, mob);
             if (spell.HealthPercent > 0) lasting.HpPerTick = -Math.Max(1, _player.MaxHp * spell.HealthPercent / 100);
             _player.AddEffect(lasting);
-            if (_player.IsHelpless) { StopAutoAttack(); InterruptCast("Your spell is interrupted."); }
+            if (_player.IsHelpless) { if (_player.IsHeld) StopAutoAttack(); InterruptCast("Your spell is interrupted."); }
         }
         if (damage <= 0) return;
         DamagePlayerSide(mob, damage, magic: true, with: spell.Name);

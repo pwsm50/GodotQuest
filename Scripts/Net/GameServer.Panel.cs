@@ -59,6 +59,9 @@ internal sealed partial class GameServer
         {
             name = _store.Settings.Name,
             greeting = _store.Settings.Greeting,
+            common = IsCommon,
+            // It tells ranks and takes "on" and "off" for the page Rights.
+            rights = true,
             port = _store.Settings.Port,
             protocol = Wire.Protocol,
             up = (int)Now,
@@ -72,9 +75,9 @@ internal sealed partial class GameServer
             }).ToList(),
             accounts = _store.Accounts.Select(a => new
             {
-                name = a.Name, banned = a.Banned, reason = a.BanReason, muted = Later(a.MutedUntil), suspended = Later(a.SuspendedUntil), why = a.SuspendReason, debug = a.Debug,
+                name = a.Name, banned = a.Banned, reason = a.BanReason, muted = Later(a.MutedUntil), suspended = Later(a.SuspendedUntil), why = a.SuspendReason, debug = a.Debug, worldSettings = a.WorldSettings,
                 online = _guests.Values.Any(g => g.Account == a),
-                characters = _store.Of(a).Select(c => new { id = c.Id, name = c.Draft.Name, level = c.Level, job = c.Draft.Class.ToString(), zone = ZoneName(c.Zone) }).ToList(),
+                characters = _store.Of(a).Select(c => new { id = c.Id, name = c.Draft.Name, level = c.Level, job = c.Draft.Class.ToString(), zone = ZoneName(c.Zone), rank = _store.RankOf(c.Id).ToString() }).ToList(),
             }).ToList(),
         });
     }) ?? "";

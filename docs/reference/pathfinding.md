@@ -17,10 +17,23 @@ How creatures get around walls, trees, fences and water. Code: `ZonePaths.cs` (f
 
 ## How it works
 
-- The ground is a grid of 0.6 m squares with up to 31 floors above each other. It is worked out from the zone's collision mesh with its [solid trees](solid-trees.md), square by square, when somebody needs a way there. So there are no files to prepare, and `server-files.cmd` and the setup file need nothing new.
+- The ground is a grid of 0.6 m squares with up to 31 floors above each other. It is worked out from the zone's collision mesh with its [solid trees](solid-trees.md), square by square, when somebody needs a way there. So there are no files that have to be prepared.
 - Neighbouring squares that are connected form areas of at most 9.6 m. A search first plans from area to area, which also shows quickly when no way exists, and then runs an A* over the squares of the areas on that plan and next to it. The result is pulled straight wherever a body 0.7 m wide fits.
 - Searches run on a thread of their own, one at a time for each zone, chases before patrols: a patrol's search stops and starts over when a chase needs a way. The game never waits for them. A creature stands for at most a quarter of a second until its first way is known.
 - Whoever moves a creature finds its way: the server for a shared zone, the game for a private world. Nothing about ways is sent, so players see only where creatures are.
+
+## On a server
+
+The ways of patrols are the same every time, and working them out takes up to several minutes of a processor in a large zone. So a server keeps them (`RouteBook.cs`):
+
+- `routes.bin` beside a zone's files is made ahead of time. What patrols ask for later goes into the folder `routes` of the server, at most 30,000 ways a zone. Both may be deleted, they are only worked out again.
+- Only ways that start at a stop of a route are kept. A roamer's next place, and every chase, is never the same twice.
+- A book names the ground it was made for: triangles with trunks and ladders, water, and `ZonePaths.Revision`. Another ground makes it worthless and it is not used. **Raise `ZonePaths.Revision` with every change to how ways are found.**
+- `CAMP_CHECK_ROUTES=all` with `--self-test` makes `routes.bin` for all converted zones, by running each for three hours of its own time. `=all/4/0` does every fourth, to share the work between four programs. It takes about an hour on 4 cores.
+- A private world does without: there is one zone, and the player's computer has time.
+- A server keeps less of the ground in mind the more zones are awake, 25,000 to 120,000 squares each, and forgets all of it when nobody in the zone has asked for a way for 15 seconds (`ZonePaths.Served`).
+- One thread looks for ways in all zones, behind everything else the server does (`ZonePaths.Line`).
+- It has no physics shapes. `WorldSession.Solid` finds out what stands in a line, from the same triangles. New code that asks the physics engine about walls finds nothing there, so ask `HasLineOfSight`, `IsOpenLine` or `RayHits` of `GameplaySession`.
 
 ## Checks
 
@@ -30,6 +43,7 @@ With `--self-test`:
 | --- | --- |
 | `CAMP_CHECK_PATHS=1` | Made-up rooms: a doorway, a dead end, stairs, a ledge, a closed room. Needs no zones |
 | `CAMP_CHECK_PATHS=zone,zone` | Converted zones, run as a server does: ten minutes of patrols and up to 40 chases. Counts steps through walls |
+| `CAMP_CHECK_SERVED=zone,zone` | What a server keeps of a zone: 20,000 lines of sight against those of the physics engine, routes that come back from the disk, ground shared between private copies |
 | `CAMP_CHECK_NO_PATHS=1` | Together with any other check: switches the path finder off, to compare |
 
 ## Ladders

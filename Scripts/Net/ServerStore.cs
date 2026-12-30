@@ -25,6 +25,8 @@ internal sealed class ServerSettings
     public int ManaRecovery { get; set; } = 100;
     public int HealthRecoveryInCombat { get; set; } = 100;
     public int ManaRecoveryInCombat { get; set; } = 100;
+    /// <summary>How much experience everything gives, in percent of the usual.</summary>
+    public int Experience { get; set; } = 100;
     /// <summary>Whom players may attack without a duel: 0 nobody, 1 those who chose it, 2 everyone.</summary>
     public int PlayerKilling { get; set; } = 1;
     /// <summary>Teams for player killing: 0 none, 1 by race, 2 by deity.</summary>
@@ -102,6 +104,8 @@ internal sealed class Account
     public List<string> Notices { get; set; } = [];
     /// <summary>The host lets them use the debug tools, which give anything and open every zone.</summary>
     public bool Debug { get; set; }
+    /// <summary>The host lets them change the world's settings from their game: expansions and recovery.</summary>
+    public bool WorldSettings { get; set; }
     /// <summary>Ids of the characters who gave themselves abilities or skills with those tools. They keep them.</summary>
     public HashSet<string> Gifted { get; set; } = [];
     /// <summary>Where the last login came from. Whoever is banned makes no new account from there.</summary>
@@ -287,6 +291,12 @@ internal sealed partial class ServerStore
     internal void Ban(Account account, bool banned, string reason = "")
     {
         (account.Banned, account.BanReason, account.Session) = (banned, reason, "");
+        PutAccounts();
+    }
+
+    internal void LetSettings(Account account, bool may)
+    {
+        account.WorldSettings = may;
         PutAccounts();
     }
 

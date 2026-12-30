@@ -20,6 +20,8 @@ It is the game itself, started with `--login-server` (`--server-data <folder>` a
 3. For the chosen server the game asks for a ticket. It is signed, names one account and one server, is good for two minutes and only once.
 4. The game server checks the signature with the login's public key. It needs no connection to the login server, and play goes on while that one is off. Only new logins wait.
 
+**Remember Me** keeps no password. The login gives that computer a key, which Windows encrypts for the player's own Windows account (`login-kept.json`, `KeptLogin.cs`). It ends with a new password, a ban, or 90 days without use.
+
 A game server with a login key takes nothing but tickets. One without it keeps accounts of its own, as when somebody [hosts at home](../hosting.md), and is reached with **Another Server**. The private world on this computer needs no login and no internet.
 
 An account that a game server had before the login existed goes on with its characters: the login takes over the names and passwords from `import.json`, a copy of that server's `accounts.json`, and the first ticket for a name ties the two together.
@@ -51,6 +53,8 @@ A hidden server is on nobody's list and gets no tickets for the others. Somebody
 - `server.sh login-fence` once: the machines may put the login's backups into the private storage and never read them, because the key that signs tickets is in them.
 - If the machine is off, nobody can log in to any server that uses this login.
 - For the control panel: `127.0.0.1:27951` has `/panel` and `/command` as the page of a game server does.
+
+- `login.json` for the games holds `Address` (the port may be missing) and `Certificate`, the text of `server.crt`. `eq-server --headless -- --login-check` with `CAMP_CHECK_LOGIN_FILE=<that file>` says whether it answers.
 
 ## Backups and moving
 

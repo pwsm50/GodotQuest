@@ -82,7 +82,7 @@ internal sealed partial class SharedZone : IZoneEar
     /// <summary>Loads a zone. Main thread, though most of the work happens on others.</summary>
     internal static async Task<SharedZone> OpenAsync(Node host, CmdLineOptions opts, string cacheRoot, string assetsRoot, string zone, string folder, Action<ushort, byte[], bool> send)
     {
-        var world = await WorldSession.BuildShellAsync(cacheRoot, assetsRoot, zone);
+        var world = await WorldSession.BuildShellAsync(cacheRoot, assetsRoot, zone, Path.Combine(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(folder))!, "routes"));
         var game = await EngineWork.Run(() => GameplaySession.Serve(host, world, opts, folder));
         // Every zone has a physics space of its own, and none of them is ever drawn.
         var space = new SubViewport { Name = "Zone_" + zone, OwnWorld3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled, Size = new Vector2I(2, 2) };

@@ -66,11 +66,33 @@ internal sealed partial class LoginClient : Node
     private LoginMsg _wanted;
     private bool _closed;
 
-    internal static Task SignInAsync(Node parent, string account, string password, bool create) => AskAsync(parent, async login =>
+    internal static Task SignInAsync(Node parent, string account, string password, bool create, bool keep = false) => AskAsync(parent, async login =>
     {
-        login.TakeSession(await login.Ask(LoginMsg.SignedIn, LoginMsg.SignIn, w => { w.Write(account); w.Write(password); w.Write(create); }));
+        login.TakeSession(await login.Ask(LoginMsg.SignedIn, LoginMsg.SignIn, w => { w.Write(account); w.Write(password); w.Write(create); w.Write(keep); }));
+        if (keep) KeptLogin.Write(LoginSession.Current!.Account, LoginSession.Current.Key);
+        else KeptLogin.Forget();
         return true;
     });
+
+    /// <summary>As whoever this computer remembers.</summary>
+    internal static Task ReturnAsync(Node parent, KeptLogin kept) => AskAsync(parent, async login =>
+    {
+        try { login.TakeSession(await login.Ask(LoginMsg.SignedIn, LoginMsg.Return, w => w.Write(kept.Key))); }
+        catch (OnlineException ex) when (ex.LogInAgain)
+        {
+            KeptLogin.Forget();
+            throw new OnlineException("Enter your password again.", final: true) { LogInAgain = true };
+        }
+        return true;
+    });
+
+    /// <summary>For the host: whether the login of login.json can be reached from here. Leaves nothing behind but one wrong try.</summary>
+    internal static async Task<string> ProbeAsync(Node parent)
+    {
+        try { await SignInAsync(parent, "NobodyAtAll", Guid.NewGuid().ToString("N"), false); }
+        catch (OnlineException ex) { return ex.Message.Contains("not right") ? "The login answers, and knows its business." : ex.Message; }
+        return "That name should not exist.";
+    }
 
     /// <summary>Asks for the list of servers again.</summary>
     internal static Task RefreshAsync(Node parent) => AskAsync(parent, async login => { await login.Return(); return true; });
@@ -97,6 +119,7 @@ internal sealed partial class LoginClient : Node
                 string problem = r.ReadShort(300), key = r.ReadShort(100);
                 if (problem != "") return problem;
                 LoginSession.Current = LoginSession.Current! with { Key = key };
+                if (KeptLogin.Read()?.Account == LoginSession.Current.Account) KeptLogin.Write(LoginSession.Current.Account, key);
                 return null;
             });
         }
@@ -125,6 +148,7 @@ internal sealed partial class LoginClient : Node
     private async Task<string> GreetAsync(LoginPlace place)
     {
         var (name, port) = KnownServer.Split(place.Address)!.Value;
+        if (!place.Address.Contains(':')) port = LoginServer.DefaultPort;
         string address = await Task.Run(() => OnlineClient.Resolve(name, ask: true)) ?? throw new OnlineException(Silent);
         if (!IsInsideTree()) throw new OnlineException(Silent);
         var certificate = new X509Certificate();

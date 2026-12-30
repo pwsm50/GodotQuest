@@ -47,8 +47,11 @@
   <h2>New players</h2>
   <p>Everybody who has the address can make an account. Set a password here to let in only those who know it. Whoever has an account is not asked.</p>
   <form id="join"><input id="password" maxlength="40" placeholder="No password" aria-label="Server password" autocomplete="off"><button>Save</button></form>
-  <h2>Health and mana recovery</h2>
-  <p>How fast players get health and mana back by themselves, in percent. 100 is EverQuest's pace, 200 twice that, up to 10000. Mana comes back as fast standing as sitting.</p>
+  <div id="learning" hidden><h2>Experience</h2>
+  <p>How much experience kills and quests give everybody, in percent. 100 is the usual, 200 twice that. From 10 to 10000.</p>
+  <form id="experience"></form></div>
+  <h2>Health and mana regeneration</h2>
+  <p>How fast players regenerate health and mana, in percent. Their maximum health and mana stay the same. 100 is EverQuest's pace, 200 twice that, up to 10000. Mana comes back as fast standing as sitting.</p>
   <form id="recovery"></form>
   <h2>Player killing</h2>
   <p>Whom players can attack without a duel.</p>
@@ -101,7 +104,7 @@ function show(state) {
   const password = document.getElementById('password');
   if (password.value === (password.dataset.kept || '')) password.value = state.password || '';
   password.dataset.kept = state.password || '';
-  if (state.recovery) rates(state.recovery);
+  if (state.recovery) { rates('recovery', state.recovery.slice(0, 4), 0); rates('experience', state.recovery.slice(4), 4); document.getElementById('learning').hidden = state.recovery.length < 5; }
   if (state.staff) staff(state.staff);
   if (!state.killing) return;
   radios(killing, state.killing, '/killing');
@@ -189,19 +192,19 @@ function staff(now) {
   if (!now.petitions.length) box.textContent = 'None.';
   document.getElementById('stafflog').replaceChildren(...now.log.slice().reverse().map(l => part('div', l)));
 }
-function rates(all) {
-  const form = document.getElementById('recovery');
+function rates(id, all, first) {
+  const form = document.getElementById(id);
   if (!form.childElementCount) {
     form.addEventListener('submit', e => e.preventDefault());
     all.forEach((e, i) => {
       const row = document.createElement('label'), box = document.createElement('input'), title = document.createElement('b');
       box.type = 'number';
       box.className = 'rate';
-      box.min = 100;
+      box.min = e.least || 100;
       box.max = 10000;
       // Leaving the field is what saves it.
       box.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); box.blur(); } });
-      box.addEventListener('change', () => allow('/recovery' + i, box.value === '' ? 0 : Number(box.value)));
+      box.addEventListener('change', () => allow('/recovery' + (first + i), box.value === '' ? 0 : Number(box.value)));
       title.textContent = e.name;
       row.append(box, title);
       form.append(row);

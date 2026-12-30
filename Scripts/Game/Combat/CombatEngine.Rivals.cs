@@ -101,7 +101,7 @@ public sealed partial class CombatEngine
         effect.IsCharm = false;
         if (!_player.AddEffect(effect)) return;
         Message?.Invoke($"{foe.Name}'s {effect.Name} takes hold of you.");
-        if (_player.IsHelpless) { StopAutoAttack(); InterruptCast("Your spell is interrupted."); }
+        if (_player.IsHelpless) { if (_player.IsHeld) StopAutoAttack(); InterruptCast("Your spell is interrupted."); }
     }
 
     internal void DispelledBy(CombatMob foe, string id)

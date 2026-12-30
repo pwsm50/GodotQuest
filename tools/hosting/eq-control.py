@@ -70,6 +70,32 @@ def tell(line):
     return ask("/command", line)
 
 
+# Not "moved" and "stop": they would lock everybody out of every server.
+LOGIN = ("servers", "hidden", "allow", "forget", "accounts", "password", "ban", "unban", "block", "unblock", "load", "backup")
+
+
+def login(data):
+    """The common login of all servers, where it is on this machine. docs/reference/login-server.md"""
+    site, line = "http://127.0.0.1:27951", str(data.get("line") or "").strip()
+
+    def of(path, body=None):
+        call = urllib.request.Request(site + path, None if body is None else json.dumps(body).encode(), {} if body is None else {"Origin": site})
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(call, timeout=8) as answer:
+            return answer.read().decode()
+    try:
+        said = None
+        if line:
+            if line.lstrip("/").split(" ")[0].lower() not in LOGIN:
+                raise Problem("The panel does not do that at the login.")
+            said = of("/command", line)
+        state = json.loads(of("/panel"))
+        return dict(said=said, login=state if state.get("login") else None)
+    except (OSError, ValueError):
+        if line:
+            raise Problem("The login does not answer.")
+        return dict(login=None)
+
+
 def now():
     return datetime.now(timezone.utc)
 
@@ -731,7 +757,7 @@ def main():
         return run_job(data)
     if verb == "part":
         return part(data)
-    verbs = dict(look=look, history=history, page=page, command=command, character=character, people=lambda d: dict(people=people(d.get("name"))), cancel=lambda d: cancel())
+    verbs = dict(look=look, login=login, history=history, page=page, command=command, character=character, people=lambda d: dict(people=people(d.get("name"))), cancel=lambda d: cancel())
     try:
         if verb in verbs:
             answer = verbs[verb](data)

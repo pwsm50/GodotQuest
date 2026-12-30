@@ -7,7 +7,7 @@ namespace CampCheck.Net;
 // The zones that live on the server. One wakes when a player enters it and goes back to sleep some time after the last has left.
 internal sealed partial class GameServer
 {
-    private const double SleepSeconds = 300, SaveSeconds = 120;
+    private const double SleepSeconds = 120, SaveSeconds = 120;
     /// <summary>The folder with the zones' ground, made on the computer that has EverQuest and copied to the server's.</summary>
     internal const string WorldFolder = "world";
 
@@ -90,6 +90,7 @@ internal sealed partial class GameServer
 
     private void TickZones(double delta)
     {
+        CampCheck.World.ZonePaths.Awake = _zones.Count;
         foreach (var zone in _zones.Values.ToList())
         {
             try { zone.Tick(delta); }

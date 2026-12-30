@@ -43,8 +43,10 @@ internal enum Msg : byte
     RainEnds,
     // The host gives an account the debug tools, or takes them away.
     Debugging,
+    /// <summary>From the server: whether the host lets this account change the world's settings. To it: one change, which setting (0 the expansions, then the recovery rates) and its value.</summary>
+    WorldSettings = 142,
     // The host changes how fast health and mana come back.
-    Recovery,
+    Recovery = 123,
     // Private copies of raids: a game asks to go into one, and from the server which one or why not, that one has closed, and how long
     // the player has to wait for each boss. docs/reference/raid-copies.md.
     CopyAsk, CopyOpen, CopyList, CopyGone, RaidWaits,
@@ -103,7 +105,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 106;
+    internal const int Protocol = 107;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>

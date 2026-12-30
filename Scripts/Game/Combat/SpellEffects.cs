@@ -9,6 +9,8 @@ namespace CampCheck.Game.Combat;
 internal static class SpellEffects
 {
     internal const int Growing = 122, Screech = 123;
+    /// <summary>The most percent that a spell takes from running.</summary>
+    internal const int MostSnare = 85;
     private const int GrowthPerTick = 12, FirstFocus = 124, LastFocus = 132;
 
     internal static StatId StatOf(int kind) => kind switch
@@ -57,7 +59,7 @@ internal static class SpellEffects
                 case 0 or 100: effect.HpPerTick += value; break;
                 case 1: effect.AcModifier += value / 3; break;
                 case 2: effect.AttackModifier += value; break;
-                case 3: if (value < 0) { effect.SnarePct = Math.Max(effect.SnarePct, Math.Min(85, -value)); effect.IsSnare = true; } else effect.RunSpeedPct = value; break;
+                case 3: if (value < 0) { effect.SnarePct = Math.Max(effect.SnarePct, Math.Min(MostSnare, -value)); effect.IsSnare = true; } else effect.RunSpeedPct = value; break;
                 case >= 4 and <= 10: AddStat(StatOf(fx.Kind), value); break;
                 // Percent of normal attack speed.
                 case 11: if (value >= 100) effect.HastePct = value - 100; else if (onPlayer) effect.HastePct = value - 100; else { effect.SlowPct = Math.Max(effect.SlowPct, 100 - value); slowsHands = true; } break;

@@ -16,7 +16,9 @@ internal sealed class Desk : IDisposable
     private Fleet? _fleet;
     private Machine? _machine;
     private string _id = Fleet.First, _buildFor = "";
-    private JsonObject? _servers;
+    private JsonObject? _servers, _login;
+    private DateTime _loginAsked;
+    private readonly Dictionary<string, DateTime> _offered = [];
     private JsonObject? _look, _host;
     private object? _credit;
     private string _power = "", _problem = "", _cursor = "";
@@ -41,8 +43,8 @@ internal sealed class Desk : IDisposable
     {
         _fleet?.Dispose();
         _fleet = _nearby?.Split('|') is [var script, var uploads] ? new NearbyFleet(script, uploads) : Keys.Read() is { } key ? new HostedFleet(key.Id, key.Secret) : null;
-        (_credit, _servers) = (null, null);
-        _creditAsked = _serversAsked = default;
+        (_credit, _servers, _login) = (null, null, null);
+        _creditAsked = _serversAsked = _loginAsked = default;
         Turn(Keys.Chosen);
     }
 
@@ -91,13 +93,86 @@ internal sealed class Desk : IDisposable
         if (found["servers"]?.AsArray() is { Count: > 0 } all && all.All(s => s!["id"]!.GetValue<string>() != _id)) Choose(all[0]!["id"]!.GetValue<string>());
     }
 
+    // ------------------------------------------------------------------------------------------------ the common login
+
+    /// <summary>The server whose machine has the login, whichever server the page shows.</summary>
+    private string Home => Servers.FirstOrDefault(s => s["login"]?.GetValue<bool>() == true)?["id"]!.GetValue<string>() ?? Fleet.First;
+
+    private async Task LoginAsync()
+    {
+        if (DateTime.UtcNow - _loginAsked < TimeSpan.FromSeconds(20)) return;
+        _loginAsked = DateTime.UtcNow;
+        var fleet = All;
+        JsonObject? found = null;
+        if (StateOf(Home) == "on")
+            // A machine from before the login does not know the order.
+            try { found = (await fleet.Of(Home).AskAsync("login", null, _end.Token))["login"]?.DeepClone() as JsonObject; } catch (Problem) { }
+        if (fleet != _fleet) return;
+        lock (_lock) _login = found;
+        if (found != null) await OfferAsync(fleet, found);
+    }
+
+    private IEnumerable<JsonNode> Servers => _servers?["servers"]?.AsArray().Select(s => s!) ?? [];
+    private string? StateOf(string id) => Servers.FirstOrDefault(s => s["id"]!.GetValue<string>() == id)?["state"]?.GetValue<string>();
+
+    /// <summary>Keeps the players' list as the servers are: new ones come in, hidden at first, and removed ones go.</summary>
+    private async Task OfferAsync(Fleet fleet, JsonObject login)
+    {
+        static string Text(JsonNode? of, string what) => of?[what]?.GetValue<string>() ?? "";
+        static string Tidy(string name) => string.Join(' ', name.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        var list = login["servers"]!.AsArray();
+        // Only what was removed here goes. A server that somebody runs at home is not Amazon's to know.
+        var gone = (_servers?["removed"] as JsonArray ?? []).Select(r => Text(r, "id")).Where(id => id != "" && StateOf(id) == null).Distinct().Where(id => list.Any(l => Text(l, "id") == id));
+        foreach (string id in gone.ToList()) await CommandAsync(fleet, $"servers remove {id}");
+        foreach (var server in Servers.Where(s => Text(s, "state") == "on" && Text(s, "address") != "").ToList())
+        {
+            string id = Text(server, "id"), address = Text(server, "address");
+            var entry = list.FirstOrDefault(l => Text(l, "id") == id);
+            string name = Tidy(id == _id && _look?["panel"] is { } shown ? Text(shown, "name") : entry == null ? Text(server, "name") : Text(entry, "name"));
+            if (entry != null && Text(entry, "address").Split(':')[0] == address && (name == "" || name == Text(entry, "name"))) continue;
+            // One that is not ready for it is asked again later, not all the time.
+            if (_offered.TryGetValue(id, out var before) && DateTime.UtcNow - before < TimeSpan.FromMinutes(2)) continue;
+            _offered[id] = DateTime.UtcNow;
+            try
+            {
+                var machine = fleet.Of(id);
+                string said = Text(await machine.AskAsync("command", new JsonObject { ["line"] = "loginkey" }, _end.Token), "said");
+                if (said.Contains("accounts of its own")) said = Text(await machine.AskAsync("command", new JsonObject { ["line"] = "loginkey " + Text(login, "key") }, _end.Token), "said");
+                string print = said.Split("Fingerprint of this server:") is [_, var rest] ? rest.Trim().Split('\n')[0].Trim() : "";
+                if (print != "") await CommandAsync(fleet, $"servers add {id} {address} {print.Replace(" ", "")} {(name == "" ? id : name)}");
+            }
+            catch (Problem) { }
+        }
+    }
+
+    private async Task<string> CommandAsync(Fleet fleet, string line)
+    {
+        var answer = await fleet.Of(Home).AskAsync("login", new JsonObject { ["line"] = line }, _end.Token);
+        lock (_lock) if (fleet == _fleet) (_login, _loginAsked) = (answer["login"]?.DeepClone() as JsonObject, DateTime.UtcNow);
+        return answer["said"]?.GetValue<string>() ?? "";
+    }
+
+    internal async Task<string> LoginAsync(string line)
+    {
+        var fleet = All;
+        string said = await CommandAsync(fleet, line);
+        // A ban at the login lets nobody in any more, but whoever is playing would stay.
+        if (line.Split(' ', StringSplitOptions.RemoveEmptyEntries) is ["ban", var name, ..])
+            await Task.WhenAll(Servers.Where(s => s["state"]?.GetValue<string>() == "on").Select(async s =>
+            {
+                try { await fleet.Of(s["id"]!.GetValue<string>()).AskAsync("command", new JsonObject { ["line"] = "kick " + name }, _end.Token); } catch (Problem) { }
+            }));
+        return said;
+    }
+
     /// <summary>"create" with an id, a name and perhaps "from", or "remove" with the id twice.</summary>
     internal async Task FleetAsync(JsonNode? order, CancellationToken stop)
     {
         if (order is not JsonObject what || what["verb"]?.GetValue<string>() is not ("create" or "remove")) throw new Problem("There is no such order.");
         if (_building.Busy && what["id"]?.GetValue<string>() == _buildFor) throw new Problem("An update for that server is being prepared. Wait for it, or call it off.");
+        if (what["verb"]!.GetValue<string>() == "remove" && what["id"]?.GetValue<string>() == Home && _login != null) throw new Problem("Everybody logs in through this server, also to the others. It can only be removed once the login has moved to another machine. Ask Claude for that.");
         await All.OrderAsync(what.DeepClone().AsObject(), stop);
-        _serversAsked = _powerAsked = _asked = default;
+        _serversAsked = _powerAsked = _asked = _loginAsked = default;
     }
 
     private async Task WatchAsync()
@@ -118,6 +193,7 @@ internal sealed class Desk : IDisposable
     private async Task LookAsync()
     {
         await ListAsync();
+        await LoginAsync();
         if (_machine is not { } machine) return;
         if (_power != "running" || DateTime.UtcNow - _powerAsked > TimeSpan.FromSeconds(30))
         {
@@ -159,7 +235,7 @@ internal sealed class Desk : IDisposable
         lock (_lock)
             return new JsonObject
             {
-                ["key"] = _machine != null, ["server"] = _id, ["servers"] = _servers?.DeepClone(), ["power"] = _power, ["problem"] = _problem, ["look"] = _look?.DeepClone(), ["age"] = _look == null ? null : (int)(DateTime.UtcNow - _lookAt).TotalSeconds,
+                ["key"] = _machine != null, ["server"] = _id, ["servers"] = _servers?.DeepClone(), ["login"] = _login?.DeepClone(), ["power"] = _power, ["problem"] = _problem, ["look"] = _look?.DeepClone(), ["age"] = _look == null ? null : (int)(DateTime.UtcNow - _lookAt).TotalSeconds,
                 ["credit"] = _credit == null ? null : System.Text.Json.JsonSerializer.SerializeToNode(_credit),
                 ["build"] = new JsonObject { ["text"] = _building.Text, ["busy"] = _building.Busy, ["good"] = _building.Good, ["server"] = _buildFor },
                 ["petitions"] = (_host?["staff"]?["petitions"] as JsonArray)?.Count ?? 0, ["cases"] = (_host?["cheating"]?["cases"] as JsonArray)?.Count ?? 0,

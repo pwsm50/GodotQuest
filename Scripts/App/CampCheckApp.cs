@@ -165,6 +165,13 @@ public abstract partial class CampCheckApp : Node3D
         // Godot registers the text field inside a SpinBox when the first one is made, and warns if that is on another thread.
         // The windows of the game are built on one.
         new SpinBox().Free();
+        if (opts.LoginCheck)
+        {
+            string answer = await Net.LoginClient.ProbeAsync(this);
+            GD.Print(answer);
+            Leave(answer.StartsWith("The login answers") ? 0 : 1);
+            return;
+        }
         if (opts.LoginServer)
         {
             Net.LoginServer.Start(this, opts, Leave);
@@ -322,6 +329,16 @@ public abstract partial class CampCheckApp : Node3D
             if (OS.GetEnvironment("CAMP_CHECK_PATHS") is { Length: > 0 } walks)
             {
                 Leave(await PathChecks.RunAll(this, opts, opts.Cache, EqAssetsIndex.ResolveAssetsRoot(opts.Assets), walks) ? 0 : 1);
+                return;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_SERVED") is { Length: > 0 } served)
+            {
+                Leave(await ServedGroundChecks.RunAll(this, opts.Cache, EqAssetsIndex.ResolveAssetsRoot(opts.Assets), served) ? 0 : 1);
+                return;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ROUTES") is { Length: > 0 } patrols)
+            {
+                Leave(await ServedGroundChecks.Learn(this, opts, EqAssetsIndex.ResolveCacheRoot(opts.Cache), EqAssetsIndex.ResolveAssetsRoot(opts.Assets), patrols) ? 0 : 1);
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_TRUNKS") is { Length: > 0 } woodlands)
@@ -1745,6 +1762,12 @@ public abstract partial class CampCheckApp : Node3D
                 {
                     try { Leave(await PostureChecks.Run(feelGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
                     catch (Exception e) { GD.Print("POSTURE failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel=="footing")
+                {
+                    try { Leave(await FootingChecks.Run(feelGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("FOOTING failed "+e); Leave(1); }
                     return;
                 }
                 if (feel=="gait")

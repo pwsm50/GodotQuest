@@ -5,7 +5,7 @@ The host of a server decides which expansions are open. A new server, and the pr
 ## Opening one
 
 - **Server:** the console shows the address of a settings page when it starts, `http://127.0.0.1:27961/`. Type `settings` to open it in a browser. It works on the server's own computer only. Check the boxes there, or type `expansions kunark`.
-- **Private world:** "World Settings" on the first screen. On a server the same window shows what the host has opened.
+- **Private world:** "World Settings" on the first screen. On a server the button is only there for accounts that the host lets change the settings (`worldsettings <account> on`, or **Rights** in the control panel). The server checks the right with every change.
 - Each expansion needs those before it. Checking one opens them too, and unchecking one closes the later ones.
 - A change works at once for everybody and is kept. Doors and boats that an expansion adds to a zone appear the next time somebody enters it.
 - Nobody is thrown out when an expansion closes. Those who are there can move around in it and leave.

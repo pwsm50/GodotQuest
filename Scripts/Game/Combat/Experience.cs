@@ -50,10 +50,11 @@ public static class Experience
     /// It raises what is earned and not what a level needs, so the experience in a save keeps its meaning.
     /// Kills, quests and the server's count of what a player can have learned all use it.
     /// </summary>
-    public static decimal Pace(int level) => level <= 10 ? 2m : level <= 20 ? 4m / 3m : 1m;
+    /// <param name="rate">The host's rate in percent, or null for the one that counts now.</param>
+    public static decimal Pace(int level, int? rate = null) => (level <= 10 ? 2m : level <= 20 ? 4m / 3m : 1m) * (rate ?? Content.RecoveryRates.Current.Experience) / 100m;
 
     /// <summary>What a reward is worth at this level.</summary>
-    public static long Paced(int level, long xp) => (long)decimal.Round(xp * Pace(level));
+    public static long Paced(int level, long xp, int? rate = null) => (long)decimal.Round(xp * Pace(level, rate));
 
     public static int ZoneModifier(string zone)
     {
@@ -78,14 +79,14 @@ public static class Experience
 
     /// <summary>What one member of a group learns from a kill.</summary>
     /// <param name="sharing">How many share the kill, the learner included.</param>
-    public static int ForKill(CharacterState learner, int mobLevel, int zoneModifier, int sharing)
+    public static int ForKill(CharacterState learner, int mobLevel, int zoneModifier, int sharing, int? rate = null)
     {
         decimal share = Con(learner.Level, mobLevel) switch { ConColor.Gray => 0m, ConColor.Green => .5m, _ => 1m };
         if (share == 0m) return 0;
         int level = Math.Max(1, mobLevel), among = Math.Max(1, sharing);
-        decimal pace = Pace(learner.Level), xp = (decimal)level * level * zoneModifier * share * pace;
+        decimal pace = Pace(learner.Level, rate), xp = (decimal)level * level * zoneModifier * share * pace;
         xp *= 1m + (Math.Min(among, LargestGroup) - 1) * BonusPerFriend / 100m;
         xp /= among;
-        return (int)Math.Max(1m, decimal.Round(Math.Min(xp, learner.ExperienceSpanForLevel * MostOfALevel * pace), 6));
+        return (int)Math.Clamp(decimal.Round(Math.Min(xp, learner.ExperienceSpanForLevel * MostOfALevel * pace), 6), 1m, int.MaxValue);
     }
 }

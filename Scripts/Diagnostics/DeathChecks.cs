@@ -60,6 +60,30 @@ internal static class DeathChecks
         Check(died == 1 && !engine.IsLying, "one death");
         me.RestoreAll();
         engine.NotifyPlayerRevived();
+        // Auto-attack stays the way it was.
+        var foe = new CombatMob { Id = 1, DefId = "foe", Name = "Foe", Level = 20, Hp = 90000, MaxHp = 90000, AttackDelaySeconds = 1e6f, X = 2f };
+        engine.SetPlayerPosition(0, 0, 0);
+        engine.AddMob(foe);
+        engine.SetTarget(foe);
+        foreach (bool on in new[] { true, false })
+        {
+            me.RestoreAll();
+            engine.Tick(.1f);
+            if (on) Check(engine.StartAutoAttack(), "attacks");
+            else engine.StopAutoAttack();
+            for (int i = 0; i < 100; i++) engine.Tick(.1f);
+            foe.Aggroed = true;
+            me.TakeDamage(me.Hp + 5);
+            engine.Tick(.1f);
+            int left = foe.Hp;
+            for (int i = 0; i < 100; i++) engine.Tick(.1f);
+            Check(me.IsUnconscious && engine.IsAutoAttacking == on && foe.Hp == left && (left < foe.MaxHp), $"unconscious, auto-attack is still {on} and nobody is struck ({left}, {foe.Hp})");
+            me.Heal(50);
+            for (int i = 0; i < 200; i++) engine.Tick(.1f);
+            Check(!me.IsUnconscious && engine.IsAutoAttacking == on && (foe.Hp < left) == on, $"awake again, it goes on as before ({on}: {left}, {foe.Hp})");
+        }
+        engine.RemoveMob(foe.Id);
+        me.RestoreAll();
         // Poison goes on below zero.
         me.TakeDamage(me.Hp - 3);
         me.AddEffect(new ActiveEffect { Id = "test_poison", Name = "Poison", IsDebuff = true, HpPerTick = -8, DurationSeconds = 60, RemainingSeconds = 60 });
@@ -228,8 +252,12 @@ internal static class DeathChecks
         game.TickForTest(1, 10);
         Check(!player.IsLying && player.CurrentState != AvatarAnimState.Death, "and stand up when they come to");
         Vector3 fell = player.GlobalPosition;
-        Die();
+        me.TakeDamage(me.MaxHp * 10);
+        game.TickForTest(1, 10);
         PlayerCorpse corpse = game.Graves.All.Single();
+        Check(!me.IsAlive && player.IsDead && !player.ModelRoot.Visible && game.Actors.CorpseOf(corpse.Id)?.Visible == true, "while dead, only the corpse is seen and not the body as well");
+        game.TickForTest(3, 30);
+        Check(me.IsAlive && !player.HasLeftBody && player.ModelRoot.Visible, "the body is back with life");
         Check(me.IsAlive && me.EquippedItemIds.Count == 0 && !me.Inventory.AllIds().Any() && game.Combat.CoinsCopper == 0, "alive again with nothing");
         Check(new Vector3(corpse.X, corpse.Y, corpse.Z).DistanceTo(fell) < 1.5f && game.Actors.CorpseCount == looks + 1, $"the corpse lies where the player fell ({corpse.X}, {corpse.Y}, {corpse.Z} for {fell}, {game.Actors.CorpseCount} shown, {looks} before)");
         Check(corpse.Debt == me.ExperienceDebt && corpse.Debt == me.ExperienceSpanForLevel / 10, "the debt of one death");

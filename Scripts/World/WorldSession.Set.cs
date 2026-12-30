@@ -29,7 +29,7 @@ public sealed partial class WorldSession
     private sealed record Source(ZoneCacheMeta Meta, string Dir, List<MeshSurfaceData>[] Cells, Vector3[] Collision);
 
     /// <summary>Everything a set lacks to be the zone.</summary>
-    private sealed record Rest(MapFileData Map, Vector3[] Faces, Dictionary<(int, int), List<int>> Grid, StaticBody3D? Body, ConcavePolygonShape3D? Shape,
+    private sealed record Rest(MapFileData Map, Vector3[] Faces, FloorGrid Grid, StaticBody3D? Body, ConcavePolygonShape3D? Shape,
         ZoneRenderer Zone, FireVolumes Fire, Node3D Fires, SmokeVolumes Smoke, Node3D Smokes, RainbowVolumes Rainbows, Node3D Bows, ArrayMesh Far, NearMobTemplate Near, ZoneRegions? Regions, int Textures, int Missing);
 
     private Vector3[]? _setFaces;
@@ -349,7 +349,7 @@ public sealed partial class WorldSession
         string dir = ZoneCacheReader.ZoneDir(CacheRoot, ZoneCode);
         MapFileData map = null!;
         Vector3[] faces = null!;
-        Dictionary<(int, int), List<int>> grid = null!;
+        FloorGrid grid = null!;
         (StaticBody3D? Body, ConcavePolygonShape3D? Shape) solid = default;
         ArrayMesh? far = null;
         NearMobTemplate near = null!;
@@ -485,7 +485,7 @@ public sealed partial class WorldSession
     {
         if (_collisionFaces == null) return yaw;
         float needed = CharacterShot.RoomFor(height), best = 0f, found = yaw;
-        var near = Cut(_collisionFaces, new Rect2(place.X - needed, place.Z - needed, needed * 2f, needed * 2f));
+        var near = Cut(_collisionFaces.All(), new Rect2(place.X - needed, place.Z - needed, needed * 2f, needed * 2f));
         var eyes = place + Vector3.Up * height * .55f;
         for (int i = 0; i < 24; i++)
         {

@@ -314,19 +314,9 @@ internal static class JoinedZoneChecks
         var meta = ZoneCacheReader.LoadMeta(cache, code);
         var map = EqZoneMapper.TryLoad(assets, code, meta.UnitScale)!;
         var faces = System.Runtime.InteropServices.MemoryMarshal.Cast<float, Godot.Vector3>(ZoneCacheReader.LoadCollision(ZoneCacheReader.ZoneDir(cache, code), meta).AsSpan()).ToArray();
-        var blocks = new Dictionary<(int, int), List<int>>();
-        for (int i = 0; i + 2 < faces.Length; i += 3)
-        {
-            Godot.Vector3 low = faces[i].Min(faces[i + 1]).Min(faces[i + 2]), high = faces[i].Max(faces[i + 1]).Max(faces[i + 2]);
-            if (high.X - low.X > 9000) continue;
-            for (int x = Mathf.FloorToInt((low.X - .02f) / 12f); x <= Mathf.FloorToInt((high.X + .02f) / 12f); x++)
-                for (int z = Mathf.FloorToInt((low.Z - .02f) / 12f); z <= Mathf.FloorToInt((high.Z + .02f) / 12f); z++)
-                {
-                    if (!blocks.TryGetValue((x, z), out var list)) blocks[(x, z)] = list = [];
-                    list.Add(i);
-                }
-        }
-        var paths = new ZonePaths(faces, blocks, () => null) { Immediate = true, PatienceForTest = 40 };
+        // Without the box around the zone.
+        var solid = faces.Chunk(3).Where(t => t.Length == 3 && t.Max(c => c.X) - t.Min(c => c.X) <= 9000).SelectMany(t => t).ToArray();
+        var paths = new ZonePaths(new(solid), new(solid), () => null) { Immediate = true, PatienceForTest = 40 };
         var people = ZonePopulation.Merge(code, "", null)!.Npcs.Where(n => n.HasEqCoords && !n.IsAquatic).Select(n => new Vector3(n.EqX, n.EqY, n.EqZ)).Distinct().ToList();
         int wrong = 0;
         foreach (var pair in zone.Seams.Where(s => s.To - s.From > 60).GroupBy(s => (s.First, s.Second)))

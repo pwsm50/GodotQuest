@@ -474,7 +474,8 @@ public sealed partial class CharacterState
     internal MountDef? Mount => _effects.Find(e => e.MountSpell != 0) is { } riding ? Mounts.Get(riding.MountSpell) : null;
     public int ZoomPercent => _effects.Select(e => e.ZoomPercent).DefaultIfEmpty().Max();
     /// <summary>Held by an effect that leaves no control over the character.</summary>
-    public bool IsHelpless => IsUnconscious || _effects.Any(e => e.IsStun || e.IsMez || e.IsFear || e.IsCharm);
+    public bool IsHelpless => IsUnconscious || IsHeld;
+    internal bool IsHeld => _effects.Any(e => e.IsStun || e.IsMez || e.IsFear || e.IsCharm);
 
     /// <summary>Fired whenever level changes (XP or debug), with the new level. Use this to sync granted abilities.</summary>
     public event Action<int>? LevelChanged;

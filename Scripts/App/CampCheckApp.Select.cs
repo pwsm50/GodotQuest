@@ -130,6 +130,11 @@ public abstract partial class CampCheckApp
     /// <param name="ready">Their characters and the menu, when those were made during the swing back.</param>
     private async Task SelectCharacterAsync(CmdLineOptions opts, CharacterSave? playing = null, Task<(IReadOnlyList<CharacterSave>, MainMenuScreen)>? ready = null, string? notice = null)
     {
+        if (playing == null && _online == null && !_private && Net.LoginPlace.Read() != null)
+        {
+            if (!await WelcomeAsync(notice)) { Leave(0); return; }
+            notice = null;
+        }
         var (saves, menu) = ready != null ? await ready : MakeMenu(opts, null);
         if (_curtain == null) AddChild(_curtain = new Curtain());
         // Window mode and render scale change now rather than while entering.
@@ -166,6 +171,7 @@ public abstract partial class CampCheckApp
         AddChild(menu);
         menu.OnlineRequested += () => OpenLogin();
         menu.ExpansionsRequested += OpenExpansions;
+        menu.OffersSettings = _online is not { MaySetWorld: false };
         menu.DeleteRequested += OpenDelete;
         menu.PasswordRequested += OpenPassword;
         menu.FilesRequested += () => _ = ChangeFolderAsync();
@@ -173,7 +179,7 @@ public abstract partial class CampCheckApp
         _reselect = () => { elsewhere = true; choice.TrySetResult(null); };
         if (notice != null) OpenLogin(notice);
         // Whoever got the game together with a server wants to play there.
-        else if (!_welcomed && playing == null && _online == null && (Net.HandedServer.Read() != null || EqTools.Packaged && Net.LoginPlace.Read() != null)) OpenLogin();
+        else if (!_welcomed && playing == null && _online == null && Net.HandedServer.Read() != null && Net.LoginPlace.Read() == null) OpenLogin();
         _welcomed = true;
         if (saves.Count == 0) _ = _curtain.Fade(0f, 0);
         if (saves.Count > 0)

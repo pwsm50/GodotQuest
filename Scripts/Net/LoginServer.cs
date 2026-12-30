@@ -26,6 +26,8 @@ internal sealed partial class LoginServer : Node
         internal bool Greeted, Checking;
         internal double EndAt = double.MaxValue;
         internal Account? Account;
+        /// <summary>Their key is one that a computer remembers.</summary>
+        internal bool Kept;
         internal string Address => Way.Address;
     }
 
@@ -235,7 +237,7 @@ internal sealed partial class LoginServer : Node
                 Send(caller, LoginMsg.Welcome, w => { w.Write(Version); w.Write(_store.Settings.MovedTo); });
                 break;
             case var _ when _store.Settings.MovedTo != "": Refuse(caller, "The login has moved. Try again."); break;
-            case LoginMsg.SignIn: SignIn(caller, r.ReadShort(), r.ReadShort(100), r.ReadBoolean()); break;
+            case LoginMsg.SignIn: SignIn(caller, r.ReadShort(), r.ReadShort(100), r.ReadBoolean(), r.BaseStream.Position < r.BaseStream.Length && r.ReadBoolean()); break;
             case LoginMsg.Return: Return(caller, r.ReadShort(100)); break;
             case LoginMsg.Ticket: GiveTicket(caller, r.ReadShort()); break;
             case LoginMsg.Password: ChangePassword(caller, r.ReadShort(100), r.ReadShort(100)); break;
@@ -259,7 +261,7 @@ internal sealed partial class LoginServer : Node
         });
     }
 
-    private void SignIn(Caller caller, string name, string password, bool create)
+    private void SignIn(Caller caller, string name, string password, bool create, bool keep)
     {
         if (caller.Checking || caller.Account != null) return;
         if (_passwords.WhyWait(caller.Address, name) is { } wait) { Refuse(caller, wait); return; }
@@ -283,7 +285,8 @@ internal sealed partial class LoginServer : Node
                 _passwords.Forget(caller.Address, account.Name);
                 _logins++;
                 LogOften($"{account.Name} logged in.");
-                Admit(caller, account, _store.Begin(account, caller.Address));
+                caller.Kept = keep;
+                Admit(caller, account, _store.Begin(account, caller.Address, keep));
             }
         });
     }
@@ -292,7 +295,7 @@ internal sealed partial class LoginServer : Node
     {
         if (caller.Checking || caller.Account != null) return;
         if (_passwords.WhyWait(caller.Address, "") is { } wait) { Refuse(caller, wait); return; }
-        if (_store.ByKey(key) is { } account) Admit(caller, account, key);
+        if (_store.ByKey(key) is { } account) { caller.Kept = _store.IsKept(key); Admit(caller, account, key); }
         else Fail(caller, "You have to log in again.", again: true);
     }
 
@@ -336,7 +339,7 @@ internal sealed partial class LoginServer : Node
             _passwords.Forget(caller.Address, account.Name);
             _store.ChangePassword(account, fresh);
             Log($"{account.Name} has changed their password.");
-            Answer("", _store.Begin(account, caller.Address));
+            Answer("", _store.Begin(account, caller.Address, caller.Kept));
         });
     }
 

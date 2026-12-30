@@ -118,7 +118,8 @@ def servers():
                 state, text = said["state"], said["text"]
                 if state in ("creating", "removing") and now() - datetime.fromisoformat(said["at"]) > timedelta(minutes=20):
                     state, text = "failed", "That took too long. " + ("Remove the server and make it again." if state == "creating" else "Try to remove it again.")
-            found.append(dict(id=id, name=tags.get("eq-name", ""), machine=m["InstanceId"], state=state, text=text, address=m.get("PublicIpAddress", ""), type=m["InstanceType"],
+            # The shared login lives on a machine with the label eq-login.
+            found.append(dict(id=id, login="eq-login" in tags, name=tags.get("eq-name", ""), machine=m["InstanceId"], state=state, text=text, address=m.get("PublicIpAddress", ""), type=m["InstanceType"],
                               since=m["LaunchTime"].isoformat(), monthlyOn=round(MONTHLY.get(m["InstanceType"], 0) + KEEPING, 1), monthlyOff=KEEPING))
     return sorted(found, key=lambda s: (s["id"] != "main", s["id"]))
 
@@ -214,6 +215,8 @@ def remove(id, confirm):
     if confirm != id:
         raise Problem("Type the short name of the server to remove it.")
     server = found[0]
+    if server["login"]:
+        raise Problem("The shared login runs on this machine, and without it nobody could log in to any server. Ask Claude to move the login first.")
     if server["state"] in ("creating", "removing"):
         raise Problem("The server is still busy. Wait a moment.")
     if server["state"] in ("off", "starting", "stopping"):

@@ -43,6 +43,17 @@ internal static class RecoveryChecks
             foe.Threat.Clear();
             check(Gain(2) == (10, 6 * full), "and after it the first two again");
 
+            // The usual experience times the host's rate, for kills and for quests, with the most that a kill may give along with it.
+            RecoveryRates.Set(new());
+            int kill = Experience.ForKill(cleric, 50, 75, 1), most = Experience.ForKill(cleric, 200, 200, 1);
+            RecoveryRates.Set(new(Experience: 300));
+            check(kill > 0 && Experience.ForKill(cleric, 50, 75, 1) == kill * 3 && Math.Abs(Experience.ForKill(cleric, 200, 200, 1) - most * 3L) <= 3 && Experience.Paced(50, 1000) == 3000, "three times the experience");
+            RecoveryRates.Set(new(Experience: 50));
+            check(Math.Abs(Experience.ForKill(cleric, 50, 75, 1) - kill / 2) <= 1 && Experience.Paced(50, 1000) == 500, "and half of it");
+            check(RecoveryRates.ExperienceLately == 300 && Experience.Paced(50, 1000, RecoveryRates.ExperienceLately) == 3000, "the server still accepts what was earned just before the change");
+            RecoveryRates.Set(new(Experience: RecoveryRates.Most));
+            check(Experience.ForKill(cleric, 200, 200, 1) > most, "the highest rate does not overflow");
+
             foreach (string? server in new[] { null, "Family" })
             {
                 RecoveryRates.Set(new());
@@ -61,6 +72,10 @@ internal static class RecoveryChecks
                     RecoveryRates.Set(new(ManaFighting: 777));
                     check(row.Disabled && Rate() == "777%", "on a server it only shows what the host chose");
                 }
+                var more = (Button)page.FindChild("Recovery4", true, false);
+                RecoveryRates.Set(new());
+                if (server == null) more.EmitSignal(BaseButton.SignalName.Pressed);
+                check(more.Disabled == (server != null) && RecoveryRates.Current.Experience == (server == null ? 150 : 100), "the experience rate is there too");
                 page.Free();
             }
         }
@@ -114,6 +129,20 @@ internal static class RecoveryChecks
         await Until(() => settings().Contains("5000"), "the server's settings file", 10);
         var other = await again();
         Check(other.Recovery == new RecoveryRates(5000, 300, 2000, 300), "whoever logs in later hears of them, and nonsense changes nothing");
+
+        me.SetLevel(Math.Clamp(mob.Level, 1, 50));
+        RecoveryRates was = RecoveryRates.Current;
+        int usually = Experience.ForKill(me, mob.Level, game.Combat.ZoneModifier, 1);
+        tell("experience 300");
+        tell("experience 5");
+        await Until(() => RecoveryRates.Current == was with { Experience = 300 }, "word of the experience rate", 10);
+        long before = me.Experience;
+        game.Combat.DebugKill(mob);
+        await Until(() => me.Experience > before, "the experience for the kill", 10);
+        Check(Math.Abs(me.Experience - before - usually * 3L) <= 3, $"a kill gives three times as much: {usually} before, {me.Experience - before} now");
+        tell("recovery normal");
+        await Until(() => RecoveryRates.Current == new RecoveryRates(Experience: 300), "the usual regeneration, with the experience rate left alone", 10);
+        await Until(() => settings().Contains("\"Experience\": 300"), "the experience rate in the server's settings file", 10);
         me.DebugUnkillable = false;
     }
 }
