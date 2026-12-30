@@ -5,6 +5,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 // the time, so only that way is computed on the processor. A map of the highest surfaces keeps it out of houses and caves.
 global uniform vec3 zone_light;
 uniform sampler2D roof_tex : filter_nearest, repeat_disable;
+uniform sampler2D water_tex : filter_nearest, repeat_disable, hint_default_black;
 uniform vec2 roof_from = vec2(0.0);
 uniform vec2 roof_size = vec2(1.0);
 #include "res://Shaders/weather_in.gdshaderinc"
@@ -40,6 +41,8 @@ void vertex() {
 		bool inside = own * 0.98 + 0.01 > smoothstep(0.35, 0.8, daylight(at));
 		gone = inside || gone && rage * max(snow, dust) < 0.5;
 	}
+	// Drawn after the water, which would hide those before it, so they end at its surface. The sea goes on past the map's edge.
+	gone = gone || at.y < textureLod(water_tex, clamp(spot, vec2(0.001), vec2(0.999)), 0.0).r;
 	vec3 off = abs(at - eye) / (box * 0.5);
 	float reach = distance(at, eye);
 	fade = smoothstep(1.0, 0.75, max(off.x, max(off.y, off.z))) * smoothstep(0.5, 1.6 + 1.6 * rage * (snow + dust), reach);

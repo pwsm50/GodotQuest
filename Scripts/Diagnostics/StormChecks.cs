@@ -88,12 +88,12 @@ internal static class StormChecks
         return _ok;
     }
 
-    /// <summary>How far a server's clock has to run ahead to be in the middle of the next long storm of a zone.</summary>
-    internal static double UntilStorm(string zone)
+    /// <summary>How far a server's clock has to run ahead to be in the middle of a storm in all of these zones, wherever the new character starts.</summary>
+    internal static double UntilStorm(params string[] zones)
     {
-        double now = GameClock.Exact;
-        var storm = Enumerable.Range(1, 500).Select(i => Weather.StormOf(zone, (long)(now / Weather.StormEvery) + i)).OfType<Weather.Spell>().First(s => s.To - s.From > 150);
-        return storm.From + 40 - now;
+        double at = GameClock.Exact + 100;
+        while (!zones.All(z => Weather.At(z, at).Rage == 1f && Weather.At(z, at + 60).Rage == 1f)) at += 5;
+        return at - GameClock.Exact;
     }
 
     /// <summary>One storm for a server, the game of a player and a second player, each with a clock of its own.</summary>
@@ -198,12 +198,12 @@ internal static class StormChecks
             return _ok;
         }
 
-        if (what is "film" or "film-clear" or "up" or "up-clear")
+        if (what is "film" or "film-clear" or "film-rain" or "up" or "up-clear")
         {
             // Every frame counts the same, however long it takes to draw.
             int fps = 15, frames = int.TryParse(OS.GetEnvironment("CAMP_CHECK_SKY_FRAMES"), out int wanted) ? wanted : 90;
             if (what.EndsWith("-clear")) Weather.Force(zone, Falling.Dry, 1);
-            else Weather.Force(zone, kind);
+            else Weather.Force(zone, what == "film-rain" ? StormKind.Thunder : kind);
             double from = GameClock.Exact + 30;
             world.CameraRig.TiltForTest = kind == StormKind.Thunder ? .1f : .2f;
             // Tunnels are too low for a camera behind the player.
@@ -325,7 +325,7 @@ internal static class StormChecks
         }
         if (!dark) GD.Print($"STORM {zone}: nobody stands deep inside");
         Face(place, Vector3.Forward);
-        await Wait(2.5);
+        for (int i = 0; i < 50 && sky.ShelterForTest >= .1f; i++) await Wait(.2);
         Check(sky.ShelterForTest < .1f || OS.GetEnvironment("CAMP_CHECK_SKY_HEIGHT") != "", $"{zone}: outside again it storms");
         // Under a tree or a canopy: something solid is above, and the sky still comes in from all sides.
         var solid = game.GetViewport().World3D.DirectSpaceState;

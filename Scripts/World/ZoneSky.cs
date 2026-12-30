@@ -35,6 +35,7 @@ internal sealed partial class ZoneSky : Node3D
     private Daylight? _day;
     internal Daylight? DayForTest => _day;
     private Vector3[]? _faces;
+    private Vector3[] _pools = [];
     private MapFileData? _seen;
     private Task<RoofMap?>? _roof;
     private RoofMap? _cover;
@@ -146,7 +147,7 @@ internal sealed partial class ZoneSky : Node3D
     /// <summary>The zone's solid surfaces, which keep rain out of houses and caves, and the map of what can be seen of it.</summary>
     internal void Under(Vector3[] faces, MapFileData? seen, ZoneRenderer? zone)
     {
-        (_faces, _seen, _roof, _cover) = (faces, seen, null, null);
+        (_faces, _seen, _roof, _cover, _pools) = (faces, seen, null, null, zone?.Pools ?? []);
         Crown(zone);
         _day?.QueueFree();
         _day = zone == null || Mood.Indoors ? null : new Daylight(zone.Walls, () => _aside);
@@ -301,7 +302,7 @@ internal sealed partial class ZoneSky : Node3D
 
     private void FindCover()
     {
-        if (_faces is { } faces && _seen is var seen) _roof ??= EngineWork.Run(() => RoofMap.Of(faces, seen));
+        if (_faces is { } faces && _seen is var seen) _roof ??= EngineWork.Run(() => RoofMap.Of(faces, seen, _pools));
         if (_cover == null && _roof is { IsCompletedSuccessfully: true, Result: { } known }) _cover = known;
     }
 
@@ -317,7 +318,7 @@ internal sealed partial class ZoneSky : Node3D
             _dropsFor = WorldEffects.Now.StormDetail;
             _cards = WorldEffects.Now.StormDetail switch { StormDetail.High => 10000, StormDetail.Medium => 7500, _ => UsualCards };
             AddChild(_drops = Everywhere(new MeshInstance3D { Name = "Drops", Mesh = Cards(_cards) }));
-            var drops = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/falling.gdshader") };
+            var drops = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/falling.gdshader"), RenderPriority = 3 };
             if (Mood.RainColor is { } own) drops.SetShaderParameter("rain_color", new Vector3(own.R, own.G, own.B) * 3.4f);
             _drops.Mesh.SurfaceSetMaterial(0, drops);
             _sample?.QueueFree();
@@ -329,6 +330,7 @@ internal sealed partial class ZoneSky : Node3D
         look.SetShaderParameter("roof_tex", _cover.Texture);
         look.SetShaderParameter("roof_from", _cover.From);
         look.SetShaderParameter("roof_size", _cover.Size);
+        look.SetShaderParameter("water_tex", _cover.Waters);
         look.SetShaderParameter("here", _aside ? 0f : 1f);
         look.SetShaderParameter("snow", snow ? 1f : 0f);
         look.SetShaderParameter("dust", dust ? 1f : 0f);
@@ -405,8 +407,10 @@ internal sealed class RoofMap
     internal Vector2 From { get; }
     internal Vector2 Size { get; }
     internal ImageTexture Texture { get; }
+    /// <summary>The highest surface of water alone.</summary>
+    internal ImageTexture Waters { get; }
 
-    private RoofMap(Vector3[] faces, MapFileData? seen)
+    private RoofMap(Vector3[] faces, MapFileData? seen, Vector3[] pools)
     {
         Vector3 low = faces[0], high = faces[0];
         foreach (var p in faces) (low, high) = (low.Min(p), high.Max(p));
@@ -418,6 +422,10 @@ internal sealed class RoofMap
         var highest = seen is { Heights.Length: > 0 } ? Highest(seen) : null;
         Raise(_heights, faces, highest);
         Texture = Picture(_heights);
+        var waters = new float[_heights.Length];
+        Array.Fill(waters, -1e9f);
+        Raise(waters, pools, null);
+        Waters = Picture(waters);
     }
 
     /// <summary>The same with the surfaces of water, for the ground, which gets no puddles below them.</summary>
@@ -479,7 +487,7 @@ internal sealed class RoofMap
         return result;
     }
 
-    internal static RoofMap? Of(Vector3[] faces, MapFileData? seen = null) => faces.Length < 3 ? null : new RoofMap(faces, seen);
+    internal static RoofMap? Of(Vector3[] faces, MapFileData? seen = null, Vector3[]? pools = null) => faces.Length < 3 ? null : new RoofMap(faces, seen, pools ?? []);
 
     internal float At(float x, float z)
     {
