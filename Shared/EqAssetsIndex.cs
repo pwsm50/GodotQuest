@@ -49,6 +49,8 @@ public sealed class EqAssetsIndex
 {
     public string Root { get; private set; } = "";
     public SortedDictionary<string, EqZoneRef> Zones { get; } = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Zones that are only files here, because they have become parts of a joined one.</summary>
+    public Dictionary<string, EqZoneRef> Ingredients { get; } = new(StringComparer.OrdinalIgnoreCase);
     public SortedDictionary<string, EqMobRef> Mobs { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, EqMobRef> Races { get; } = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>manifest.equipment: weapon/shield/held item glTF models keyed by clean code (it1, it3, ...).</summary>
@@ -197,6 +199,8 @@ public sealed class EqAssetsIndex
                 Code = joined.Code, Name = joined.Name, Era = parts[0].Era, FileFull = In(".gltf"), CollisionFull = In("_collision.obj"), RegionsFull = In("_regions.json"), Parts = parts,
             };
         }
+        foreach (string old in JoinedZones.All.SelectMany(z => z.Parts).Select(p => p.Code))
+            if (index.Zones.Remove(old, out var gone)) index.Ingredients[old] = gone;
 
         JsonElement mobsElement = default;
         if (hasMobs && !root.TryGetProperty("mobs", out mobsElement) && world.HasValue)
@@ -355,11 +359,11 @@ public static class CacheLayout
 
     public static string? ResolveZoneCode(string cacheRoot, string? requested)
     {
-        if (!string.IsNullOrWhiteSpace(requested)) return EqAssetsIndex.CleanKey(requested);
+        if (!string.IsNullOrWhiteSpace(requested)) return JoinedZones.Now(EqAssetsIndex.CleanKey(requested));
         string lastPath = Path.Combine(cacheRoot, CacheFormat.LastZoneFileName);
         if (File.Exists(lastPath))
         {
-            string code = EqAssetsIndex.CleanKey(File.ReadAllText(lastPath).Trim());
+            string code = JoinedZones.Now(EqAssetsIndex.CleanKey(File.ReadAllText(lastPath).Trim()));
             if (code.Length > 0 && IsCacheCurrent(cacheRoot, code)) return code;
         }
         if (!Directory.Exists(cacheRoot)) return null;
@@ -378,7 +382,7 @@ public static class CacheLayout
         if (!Directory.Exists(cacheRoot)) return new List<string>();
         return Directory.GetFiles(cacheRoot, CacheFormat.ZoneMetaFileName, SearchOption.AllDirectories)
             .Select(p => Path.GetFileName(Path.GetDirectoryName(p)!))
-            .Where(code => IsCacheCurrent(cacheRoot, code))
+            .Where(code => JoinedZones.Around(code) == null && IsCacheCurrent(cacheRoot, code))
             .OrderBy(p => p, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }

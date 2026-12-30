@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — The Commonlands
+
+- East and West Commonlands are one zone now, The Commonlands, without a zone line between them. The ground, the road and the walls run on where the border was. Creatures, merchants, quests, doors, waters and music stand where they always stood.
+- The old two are gone. Every zone line, travel spell and quest leads to The Commonlands, and characters who logged out in one of the old zones stand at the same spot of the new one.
+- `/loc` also gives the numbers of the old zone, as guides have them. See [joined zones](docs/reference/joined-zones.md).
+- Servers and games have to be updated together. A server on a computer without EverQuest needs `server-files.cmd` once more for the new zone.
+
 ## Unreleased — No sun inside
 
 - Tunnels, caves and houses in outdoor zones, such as the East Commons tunnel, are dark inside by day. Daylight still falls in at mouths, doors and windows and fades over 10 to 15 m. Open canopies stay light.
@@ -19,13 +26,6 @@
 - The ice blocks in the Dreadlands and the blue walls of its caves are the same ice. The picture on the walls no longer repeats.
 - The frozen lake of the Dreadlands is smooth ice with long cracks, and snow drifts onto it from the shore instead of ending in a hard edge.
 - Only the look changed. No zone has to be prepared again. See [dense ice](docs/reference/crystal-ice.md).
-
-## Unreleased — The Commonlands, a trial
-
-- East and West Commonlands as one zone, without a zone line between them. The ground, the road and the walls run on where the border was. Creatures, merchants, quests, doors, waters and music stand where they always stood.
-- It is a zone of its own beside the old two, which are unchanged. To see it, enable debug mode and port to The Commonlands. The first visit prepares it from the EverQuest files on the computer.
-- `/loc` there also gives the numbers of the old zone, as guides have them. See [joined zones](docs/reference/joined-zones.md).
-- Servers and games have to be updated together. A server on a computer without EverQuest needs `server-files.cmd` once more for the new zone.
 
 ## Unreleased — The slime and the orb of Cazic-Thule
 

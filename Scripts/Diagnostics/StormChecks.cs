@@ -26,7 +26,7 @@ internal static class StormChecks
 
         Weather.Forget();
         const double start = 1000 * 7 * 1440.0;
-        foreach (string zone in new[] { "everfrost", "qeytoqrg", "nro", "stonebrunt", "commons" })
+        foreach (string zone in new[] { "everfrost", "qeytoqrg", "nro", "stonebrunt", "commonlands" })
         {
             var storms = Enumerable.Range(0, 2000).Select(i => Weather.StormOf(zone, (long)(start / Weather.StormEvery) + i)).OfType<Weather.Spell>().ToArray();
             double share = storms.Sum(s => s.To - s.From) / (2000.0 * Weather.StormEvery);

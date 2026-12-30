@@ -67,6 +67,7 @@ internal sealed partial class QuestEngine
                 if (Rehearses) return Nothing;
                 if (JoinedZones.Holds(World.Zone, a.Text(0)))
                     World.SetCondition(JoinedZones.Find(World.Zone) is { } joined && joined.Part(a.Text(0)) is { } part ? joined.Number(part, a.Int(1)) : a.Int(1), a.Int(2));
+                else if (JoinedZones.Around(a.Text(0)) is { } around) World.SetConditionIn(around.Zone.Code, around.Zone.Number(around.Part, a.Int(1)), a.Int(2));
                 else World.SetConditionIn(a.Text(0).ToLowerInvariant(), a.Int(1), a.Int(2));
                 return Nothing;
             case "repop_zone": if (!Rehearses) Later(World.Repop); return Nothing;

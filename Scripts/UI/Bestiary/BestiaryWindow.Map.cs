@@ -19,8 +19,7 @@ internal sealed partial class BestiaryWindow
     /// <summary>The way of each place, or null where it stands still.</summary>
     private readonly List<SpawnMapView.Trail?> _ways = [];
 
-    /// <summary>The zone on the map. In a joined zone the creatures of its old zones are shown on the whole of it.</summary>
-    private string MapZone => _open!.Mob.Zone is var zone && JoinedZones.Holds(_game.Zone(), zone) ? _game.Zone() : zone;
+    private string MapZone => _open!.Mob.Zone;
 
     private void AskForMap()
     {
@@ -65,11 +64,7 @@ internal sealed partial class BestiaryWindow
         if (_page == Page.Spawns) PlaceMarks();
     }
 
-    private Vector3 WorldOf(float x, float y, float z, string? from = null)
-    {
-        if (_open != null && JoinedZones.Find(MapZone)?.Part(from ?? _open.Mob.Zone) is { } part) (x, y) = (x + part.ShiftX, y + part.ShiftY);
-        return _sheet?.Places is { } places ? places.ToWorld(x, y, z) : new Vector3(-y, z, x) * .3048f;
-    }
+    private Vector3 WorldOf(float x, float y, float z) => _sheet?.Places is { } places ? places.ToWorld(x, y, z) : new Vector3(-y, z, x) * .3048f;
 
     private Vector3? WorldOf(NpcDef def)
         => def.HasEqCoords ? WorldOf(def.EqX, def.EqY, def.EqZ) : _sheet?.Map != null ? _sheet.Focus + new Vector3(def.OffsetX, def.GroundHintY is { } y ? y - _sheet.Focus.Y : 0, def.OffsetZ) : null;
@@ -83,7 +78,7 @@ internal sealed partial class BestiaryWindow
         if (_open == null || _open.Places == 0) return;
         string zone = MapZone;
         var exits = _sheet?.Map?.Exits.Select(e => (Flat(e.At), "To " + ZoneExits.NameOf(e.To))).ToArray() ?? [];
-        _map.SetZone(_sheet?.Map, ZoneMood.Of(zone).Indoors, (JoinedZones.Find(zone)?.Parts.Select(p => p.Code) ?? [zone]).SelectMany(z => Book.Everyone(z).Select(n => Flat(WorldOf(n.EqX, n.EqY, n.EqZ, z)))).ToArray(), exits);
+        _map.SetZone(_sheet?.Map, ZoneMood.Of(zone).Indoors, Book.Everyone(zone).Select(n => Flat(WorldOf(n.EqX, n.EqY, n.EqZ))).ToArray(), exits);
         var marks = new List<SpawnMapView.Mark>();
         var known = new Dictionary<string, SpawnMapView.Trail>();
         _ways.Clear();

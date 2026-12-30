@@ -14,7 +14,7 @@ There are two `ivm` models. The one in `global` is empty. The one in `world/ivm`
 
 | Creature | Where | In hand |
 |---|---|---|
-| a shadowed man | West Commonlands, Innothule, Kithicor, Lavastorm, Lesser Faydark, Nektulos, South Karana | Four kinds: two one-handed weapons, one two-handed weapon, a book, or a ball |
+| a shadowed man | The Commonlands, Innothule, Kithicor, Lavastorm, Lesser Faydark, Nektulos, South Karana | Four kinds: two one-handed weapons, one two-handed weapon, a book, or a ball |
 | Ssynthi | Mistmoore | The Shadowed Book when it carries it (20%), otherwise nothing |
 | Shadowman Leader | Lesser Faydark | Nothing. Its Shadowed Code Book cannot be held |
 

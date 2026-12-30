@@ -313,8 +313,22 @@ public abstract partial class CampCheckApp
         finally { _converting.Release(); }
     }
 
+    /// <summary>Zones that have become parts of a joined one were prepared by themselves before. Nothing reads that any more, and it takes a lot of room.</summary>
+    private static void DropOldZones(CmdLineOptions opts)
+    {
+        if (UserFolder.Test != null) return;
+        string cache = EqAssetsIndex.ResolveCacheRoot(opts.Cache);
+        foreach (string old in JoinedZones.All.SelectMany(z => z.Parts).Select(p => CacheLayout.ZoneDirectory(cache, p.Code)))
+        {
+            if (!File.Exists(Path.Combine(old, CacheFormat.ZoneMetaFileName))) continue;
+            try { Directory.Delete(old, true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.PushWarning($"{old} could not be deleted: {ex.Message}"); }
+        }
+    }
+
     private (IReadOnlyList<CharacterSave>, MainMenuScreen) MakeMenu(CmdLineOptions opts, CharacterSave? playing)
     {
+        DropOldZones(opts);
         var net = _online;
         var saves = net?.Characters() ?? CharacterSave.Read(CharacterSave.DirectoryPath);
         // A character plays only where it was made, also when somebody copies its file.
