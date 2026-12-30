@@ -33,13 +33,15 @@ A row with `Trial: true` stands beside its old zones. Nothing leads to it but de
 - **Rock walls.** With `Cliffs`, a wall of rock closes a border wherever the two grounds differ, and something solid and unseen stands above it. Butcherblock's southeast corner would lie on Lesser Faydark, so it ends at such a wall. Stops of creatures' routes behind a wall are left out (two goblin and orc routes).
 - **Greater Faydark's creatures** come from a list of its own with names instead of numbers. In a joined zone they carry `NpcDef.OldZone`, and Greater Faydark has to be the first part.
 - **Not there yet:** ships and small boats. They go by the old zones' codes, so none calls at a joined zone.
+- **Light and weather.** Each part keeps its own light, fog, sky, dark treetops, and kind and amount of weather (`ZoneSky.Areas.cs`). What is on screen is that of the place the camera is at, mixed over 60 m on both sides of a border. So Greater and Lesser Faydark are dark, Butcherblock and Steamfont are not. All parts throw the same dice for rain and storms, so a storm comes over all of the zone together, as a blizzard in the Dreadlands and a thunderstorm in the Burning Woods. Weather set by hand counts everywhere. Nothing is sent, as in any zone.
 - **Creatures** of the Oasis whose routes cross the border walk on South Ro's ground there, up to 3.4 m higher or lower than before.
 - **Trees of Kunark.** The parts are read from EverQuest again first where that is due (`ZoneRestorer`), as for a single zone.
 
 ## Rules for code
 
 - Never compare or look up `ZoneCode` with a zone's data directly if the zone can be a joined one:
-  - `JoinedZones.Like(zone)`: for what a whole zone has one of (sky, weather, experience).
+  - `JoinedZones.Like(zone)`: for what a whole zone has one of (experience, mounts).
+  - `ZoneSky.Mood` and `ZoneSky.WeatherArea`: the light and weather where the camera is. `JoinedZones.AreaOf(zone, part)` names the weather of one part.
   - `JoinedZones.Holds(zone, other)`: whether a creature or place of `other` belongs here.
   - `JoinedContent.HomeOf(zone, type)`: the old zone of a creature, for loot, class, script, bestiary.
   - `JoinedZones.Now(zone)`: the zone that is there now, for a code that comes from data, a save or a player.
@@ -105,4 +107,5 @@ They need the real files of all parts and converted zones. The converter still t
 - `CAMP_CHECK_JOINED_ONLY=commonlands` compares it with the old zones: every spawn point, route, event, door and ground item, loot, class, wares and scripts of every creature, the ground under all of them and on a 9 m grid, waters, zone lines, and the seam.
 - `CAMP_CHECK_ONLINE_ONLY=joined:<zone>` with `--zone <zone>` (`--zone gfaydark` for `faydwer`): two players on a server, one on each side of each old border.
 - `CAMP_CHECK_JOINED_ONLY=pictures:<zone>` takes pictures of the border, `frames:<zone>` measures frames at the same places, in the joined zone or an old one.
+- `CAMP_CHECK_JOINED_ONLY=light:<zone>`: light, fog, treetops and weather of each part against the old zone, and how fast they change at the borders. With a display also pictures.
 - The usual ones with `commonlands`: `CAMP_CHECK_PATHS`, `CAMP_CHECK_HEIGHTS`, `CAMP_CHECK_ZONEWALK_ONLY`, `CAMP_CHECK_BESTIARY_ONLY`.

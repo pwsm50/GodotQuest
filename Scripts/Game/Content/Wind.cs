@@ -36,7 +36,7 @@ internal static class Wind
     internal static (float X, float Z) Way(string zone)
     {
         uint hash = 2166136261;
-        foreach (char c in zone.ToLowerInvariant()) hash = (hash ^ c) * 16777619;
+        foreach (char c in Shared.JoinedZones.WholeOf(zone).ToLowerInvariant()) hash = (hash ^ c) * 16777619;
         float angle = hash % 360 * MathF.PI / 180f;
         return (MathF.Cos(angle), MathF.Sin(angle));
     }

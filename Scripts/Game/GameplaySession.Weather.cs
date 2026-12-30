@@ -61,7 +61,7 @@ public partial class GameplaySession
             }
         }
         if (_world.Sky.Mood.Indoors) { Say(ChatKind.System, "There is no weather in here."); return; }
-        var now = Weather.At(zone);
+        var now = Weather.At(_world.Sky.WeatherArea);
         string much = now.Force switch { < 1.5f => "light ", > 2.5f => "heavy ", _ => "" };
         string what = now.Rage > 0f ? now.Kind switch { Falling.Snow => "a blizzard", Falling.Dust => "a dust storm", _ => "a thunderstorm" } : now.Kind == Falling.Dry ? "dry" : much + now.Kind.ToString().ToLowerInvariant();
         Say(ChatKind.System, $"Weather: {what}{(Weather.IsForced(zone) ? ", set by hand (/weather auto undoes it)" : "")}");

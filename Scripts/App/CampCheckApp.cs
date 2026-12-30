@@ -469,10 +469,15 @@ public abstract partial class CampCheckApp : Node3D
             {
                 try
                 {
-                    if (joined.StartsWith("pictures:") || joined.StartsWith("frames:"))
+                    if (joined.StartsWith("pictures:") || joined.StartsWith("frames:") || joined.StartsWith("light:"))
                     {
                         await StartWorldAsync(opts,false,CreateDefaultDraft(),joined[(joined.IndexOf(':')+1)..],null,"Joined zones");
                         if (_session?.Gameplay is not {} joinedGame) { Leave(1); return; }
+                        if (joined.StartsWith("light:"))
+                        {
+                            Leave(await JoinedZoneChecks.Light(joinedGame, _session, DisplayServer.GetName() == "headless" ? null : CaptureAsync) ? 0 : 1);
+                            return;
+                        }
                         await JoinedZoneChecks.Look(joinedGame, _session, joined.StartsWith("pictures:") ? CaptureAsync : null);
                         Leave(0);
                         return;

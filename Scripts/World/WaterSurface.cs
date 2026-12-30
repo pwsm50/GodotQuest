@@ -54,6 +54,9 @@ internal static partial class WaterSurface
 
     internal static float Swell(string zone) => JoinedZones.Find(zone) is { } joined ? joined.Parts.Max(p => Swell(p.Code)) : Seas.Contains(zone) ? 1f : Lakes.Contains(zone) ? LakeSwell : 0f;
 
+    /// <summary>The part of a joined zone whose wind moves the sea. Any other zone is that itself.</summary>
+    internal static string SeaArea(string zone) => JoinedZones.Find(zone) is { } joined ? JoinedZones.AreaOf(zone, joined.Parts.MaxBy(p => Swell(p.Code))!.Code) : zone;
+
     /// <summary>
     /// Lets the sea or the lake of a zone foam at its beaches. It is the level at which most of the zone's water lies, so that ponds
     /// and fountains elsewhere in the zone stay still.

@@ -142,6 +142,15 @@ public static class JoinedZones
     /// <summary>The zone whose sky, weather, music and the like a joined zone has. Any other zone is itself.</summary>
     public static string Like(string zone) => Find(zone)?.Parts[0].Code ?? zone;
 
+    /// <summary>A name for one old zone's part of a joined zone, for the weather there: "faydwer/butcher".</summary>
+    public static string AreaOf(string zone, string part) => zone + "/" + part;
+
+    /// <summary>The old zone in the name of an area. Any other name stays.</summary>
+    public static string PartOf(string area) => area[(area.IndexOf('/') + 1)..];
+
+    /// <summary>The joined zone in the name of an area. Any other name stays.</summary>
+    public static string WholeOf(string area) => area.IndexOf('/') is >= 0 and var end ? area[..end] : area;
+
     /// <summary>Whether a zone is this one or a part of it.</summary>
     public static bool Holds(string zone, string other) => zone.Equals(other, StringComparison.OrdinalIgnoreCase) || Find(zone)?.Part(other) != null;
 }

@@ -195,6 +195,93 @@ internal static class JoinedZoneChecks
         return (did, differs);
     }
 
+    // ------------------------------------------------------------------------------------------------ light and weather
+
+    /// <summary>
+    /// Each old zone keeps its own light and weather, and they change softly at the borders. CAMP_CHECK_JOINED_ONLY=light:faydwer,
+    /// with a display also pictures of each old zone.
+    /// </summary>
+    internal static async Task<bool> Light(GameplaySession game, WorldSession world, Func<string, double, Task>? capture)
+    {
+        var zone = JoinedZones.Find(world.ZoneCode)!;
+        int wrong = 0;
+        void Check(bool ok, string what) { if (!ok) wrong++; GD.Print($"JOINED {(ok ? "ok  " : "FAIL")} {what}"); }
+        var tree = world.WorldRoot.GetTree();
+        async Task Wait(double seconds) => await tree.ToSignal(tree.CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+        game.ActionBar.Hide(); game.Chat.Hide(); world.Hud.Hide();
+        var player = world.Player!;
+        player.InputEnabled = false;
+        player.SetDebugMovement(true, true);
+        var camera = new Camera3D { Fov = 65, Far = 2500 };
+        world.WorldRoot.AddChild(camera);
+        camera.MakeCurrent();
+        world.Sky.EyesForTest = Game.Characters.NightSight.None;
+        Weather.Force(zone.Code, Falling.Dry, 1);
+        foreach (double hour in (double[])[13, 0])
+        {
+            GameClock.SkipTo(hour);
+            foreach (var part in zone.Parts)
+            {
+                // By a creature near the middle of those that stand in the open.
+                var own = game.Content.Npcs.Where(n => n.IsAlive && world.OldZoneAt(new(n.WorldX, 0, n.WorldZ)) == part.Code && !game.IsWet(new(n.WorldX, n.WorldY, n.WorldZ))
+                    && ZoneSky.SharesForTest(zone.Code, new(n.WorldX, 0, n.WorldZ))[part.Code] == 1f && ZoneSky.Reach(new(n.WorldX, n.WorldY + 2, n.WorldZ)) > .9f).ToList();
+                if (own.Count == 0) { Check(false, "a place in " + part.Code); continue; }
+                var middle = new Vector2(own.Average(n => n.WorldX), own.Average(n => n.WorldZ));
+                var by = own.MinBy(n => new Vector2(n.WorldX - middle.X, n.WorldZ - middle.Y).Length())!;
+                var at = new Godot.Vector3(by.WorldX, by.WorldY + 2.5f, by.WorldZ);
+                player.TeleportTo(at + Godot.Vector3.Up * 40);
+                camera.LookAtFromPosition(at, at + new Godot.Vector3(20, 3, 12));
+                await Wait(.7);
+                var mood = ZoneMood.Of(part.Code);
+                var (look, alone) = (world.Sky.Look, SkyLook.Of(mood, GameClock.TimeOfDay, default));
+                Check(MathF.Abs(look.Light.G - alone.Light.G) < .01f && MathF.Abs(look.Fog.R - alone.Fog.R) < .01f && MathF.Abs(look.FogDensity - alone.FogDensity) < .0001f && MathF.Abs(look.Cover - alone.Cover) < .01f,
+                    $"{ZoneExits.OldNameOf(part.Code)} at {hour}: light {look.Light.G:0.00}, sun {look.ShineEnergy:0.00}, fog {look.FogDensity:0.0000}, as in the old zone ({alone.Light.G:0.00}, {alone.ShineEnergy:0.00}, {alone.FogDensity:0.0000})");
+                Check(world.Sky.CanopyForTest == (mood.Canopy != null), $"dark air at the treetops: {world.Sky.CanopyForTest}");
+                if (capture != null) await capture($"light-{zone.Code}-{part.Code}-{hour}", .5);
+            }
+        }
+        // Over each border, a step of 7 meters is a second of running.
+        foreach (var seam in zone.Seams.Where(s => s.To - s.From > 200))
+        {
+            float middle = Math.Clamp((Math.Max(seam.From, -12000) + Math.Min(seam.To, 14000)) / 2, Math.Max(seam.From, -12000), 14000), most = 0;
+            SkyLook? last = null;
+            Dictionary<string, float>? first = null, end = null;
+            for (float along = -260; along <= 260; along += 23)
+            {
+                var at = seam.AlongX ? new Godot.Vector3(-middle * .3048f, 0, (seam.At + along) * .3048f) : new Godot.Vector3(-(seam.At + along) * .3048f, 0, middle * .3048f);
+                var shares = ZoneSky.SharesForTest(zone.Code, at);
+                if (MathF.Abs(shares.Values.Sum() - 1) > .001f) Check(false, $"the shares at {at} make {shares.Values.Sum()}");
+                SkyLook? look = null;
+                float sum = 0;
+                foreach (var (code, share) in shares.Where(s => s.Value > 0)) { sum += share; var own = SkyLook.Of(ZoneMood.Of(code), 13, default); look = look?.Toward(own, share / sum) ?? own; }
+                if (last is { } l) most = MathF.Max(most, MathF.Abs(l.Light.G - look!.Value.Light.G));
+                last = look;
+                first ??= shares;
+                end = shares;
+            }
+            Check(most < .08f, $"over the border at {(seam.AlongX ? "X" : "Y")} {seam.At} the light changes by at most {most:0.000} in a second of running, from {string.Join("+", first!.Where(s => s.Value > 0).Select(s => s.Key))} to {string.Join("+", end!.Where(s => s.Value > 0).Select(s => s.Key))}");
+        }
+        // Weather: what is set by hand counts everywhere, and by itself it comes and goes together.
+        Weather.Force(zone.Code, Falling.Rain, 3);
+        Check(zone.Parts.All(p => Weather.IsForced(JoinedZones.AreaOf(zone.Code, p.Code)) && Weather.At(JoinedZones.AreaOf(zone.Code, p.Code), GameClock.Exact + 30) is { Kind: Falling.Rain, Strength: 1 }), "rain by hand falls in all of it");
+        Weather.Release(zone.Code);
+        Weather.Forget();
+        foreach (var part in zone.Parts)
+        {
+            string area = JoinedZones.AreaOf(zone.Code, part.Code);
+            int storms = 0, with = 0, falls = 0;
+            string kinds = "";
+            for (long s = 0; s < 400; s++)
+                if (Weather.StormOf(area, s) is { } storm) { storms++; if (Weather.StormOf(JoinedZones.AreaOf(zone.Code, zone.Parts[0].Code), s) is { } same && same.From == storm.From) with++; }
+            for (double t = 0; t < 4000; t++) if (Weather.At(area, t * 37) is { Strength: > 0 } now) { falls++; if (!kinds.Contains(now.Kind.ToString())) kinds += now.Kind + " "; }
+            var mood = ZoneMood.Of(part.Code);
+            Check(storms == with && kinds.Contains("Snow") == (mood.Snow.Any(c => c.Percent > 0)), $"{ZoneExits.OldNameOf(part.Code)}: {falls / 40}% of the time {kinds}, {storms} great storms of the kind {mood.Storm}, {with} together with the first part");
+        }
+        world.Sky.EyesForTest = null;
+        GD.Print($"JOINED light of {zone.Code}: {wrong} issues");
+        return wrong == 0;
+    }
+
     // ------------------------------------------------------------------------------------------------ to look at
 
     /// <summary>

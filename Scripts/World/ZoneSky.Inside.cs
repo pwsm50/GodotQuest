@@ -47,7 +47,7 @@ internal sealed partial class ZoneSky
         // Eyes that see in the dark see in the dark of a tunnel too, by day as well.
         float sight = Eyes switch { NightSight.Ultravision => 2.1f, NightSight.Infravision => 1.5f, _ => 1f };
         // Rock and wood take the blue out of what little light gets in.
-        var left = new Vector3(bright, bright, bright).Lerp(sky, .35f) * Mathf.Min(LeftAtNight, Left * sight * Mathf.Lerp(1f, Mood.Light, .5f) / bright);
+        var left = new Vector3(bright, bright, bright).Lerp(sky, .35f) * Mathf.Min(LeftAtNight, Left * sight * Mathf.Lerp(1f, Brightly, .5f) / bright);
         InsideLightForTest = left / bright;
         var fog = _murk == null ? Look.Fog.SrgbToLinear() * _env.FogLightEnergy : default;
         RenderingServer.GlobalShaderParameterSet("day_sky", sky);

@@ -76,9 +76,9 @@ internal sealed partial class ZoneSky
     // Drawn a few times without being seen, so that the graphics driver prepares both while the zone loads and not as a storm begins.
     private void Prepare()
     {
-        if (Mood.Storm == StormKind.None || _pinned || _warming > 0) return;
+        if (_areas.All(a => a.Mood.Storm == StormKind.None) || _pinned || _warming > 0) return;
         _warming = 4;
-        if (Mood.Storm != StormKind.Thunder || _boltSample != null) return;
+        if (!Has(StormKind.Thunder) || _boltSample != null) return;
         var look = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/lightning.gdshader") };
         look.SetShaderParameter("strength", 0f);
         AddChild(_boltSample = Everywhere(new MeshInstance3D { Name = "BoltSample", Mesh = Bolt(1), MaterialOverride = look }));
@@ -126,7 +126,7 @@ internal sealed partial class ZoneSky
 
     private void Strike(Camera3D? eye)
     {
-        var strike = _pinned || eye == null ? null : Lightning.Last(_zone, BoltSeconds);
+        var strike = _pinned || eye == null ? null : Lightning.Last(WeatherArea, BoltSeconds);
         if (strike is not { } now)
         {
             if (_lit) Calm();
@@ -146,7 +146,7 @@ internal sealed partial class ZoneSky
         foreach (var (_, look, _) in _bolts)
         {
             look.SetShaderParameter("age", now.Age);
-            look.SetShaderParameter("strength", bolt * (Mood.Canopy != null ? .4f : 1f));
+            look.SetShaderParameter("strength", bolt * (1f - .6f * (Crowns()?.Share ?? 0f)));
         }
         float close = _bolts.Count > 0 ? _bolts.Min(b => b.Meters) : 900f;
         Flash(glow * (1f - less) * (now.Far ? .5f : Mathf.Lerp(1f, .45f, Mathf.Clamp(close / 900f, 0f, 1f))), eye!);

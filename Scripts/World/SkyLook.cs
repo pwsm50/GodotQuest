@@ -155,6 +155,24 @@ internal readonly record struct SkyLook
         }
     }
 
+    /// <summary>On the way to another look, for the border between two old zones.</summary>
+    internal SkyLook Toward(SkyLook other, float part)
+    {
+        Color C(Color a, Color b) => a.Lerp(b, part);
+        float F(float a, float b) => Mathf.Lerp(a, b, part);
+        Vector3 V(Vector3 a, Vector3 b) => a.IsEqualApprox(b) ? a : a.Lerp(b, part) is var way && way.LengthSquared() > .001f ? way.Normalized() : part < .5f ? a : b;
+        return new SkyLook
+        {
+            Top = C(Top, other.Top), Horizon = C(Horizon, other.Horizon), Ground = C(Ground, other.Ground), GroundHorizon = C(GroundHorizon, other.GroundHorizon),
+            Fog = C(Fog, other.Fog), FogDensity = F(FogDensity, other.FogDensity), ClearDensity = F(ClearDensity, other.ClearDensity), FogSky = F(FogSky, other.FogSky),
+            Ambient = C(Ambient, other.Ambient), AmbientEnergy = F(AmbientEnergy, other.AmbientEnergy), AmbientSky = F(AmbientSky, other.AmbientSky),
+            Shine = V(Shine, other.Shine), ShineColor = C(ShineColor, other.ShineColor), ShineEnergy = F(ShineEnergy, other.ShineEnergy),
+            ToSun = V(ToSun, other.ToSun), ToMoon = V(ToMoon, other.ToMoon), SunColor = C(SunColor, other.SunColor),
+            SunDisc = F(SunDisc, other.SunDisc), MoonDisc = F(MoonDisc, other.MoonDisc), Stars = F(Stars, other.Stars),
+            CloudLit = C(CloudLit, other.CloudLit), CloudShade = C(CloudShade, other.CloudShade), Cover = F(Cover, other.Cover), Light = C(Light, other.Light),
+        };
+    }
+
     /// <summary>
     /// The same for eyes that see in the dark. EverQuest gives infravision a slightly red tint and ultravision, which is far
     /// better, a slightly purple one. The darker it is, the more they help. In full daylight nothing changes.
