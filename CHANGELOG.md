@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Light falls on the right side
+
+- Sun, torches and spells lit the wrong side of characters, creatures and everything they hold. Light and shade now follow their shape. The first time each creature appears after this change it loads a little longer, because its saved model is made anew.
+
 ## Unreleased — Keyring
 
 - Keys have a keyring of their own and take no place in the bags. Whatever opens a door, a zone or a teleporter goes there by itself, from loot, quests, trades and the ground. Keys that a character has now move there from the bags and the bank.
