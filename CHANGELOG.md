@@ -66,6 +66,7 @@
 - Zones load faster from the second time on: the shapes of creatures, needed for clicks, come from a file instead of back from the graphics card.
 - Creatures far from everybody cost less thought in every frame.
 - Leaves of trees have one layer instead of two. EverQuest gave each a back of its own, which the game doesn't need, since it shows leaves from both sides.
+- What stands behind hills, trees and walls is left out again, in large outdoor zones too: The Wilds of Faydwer draws about half as much and gained 15 frames a second in a test. See [leaving out what is behind walls](docs/reference/wall-culling.md).
 - One sees equally far in all directions. At the sides of a wide picture, things used to be drawn up to twice as far away as in the middle.
 - Drawing can have a thread of its own, which makes large zones much faster. Off for now, as the game froze with it while it loaded a zone. `play.cmd -DrawThread` starts the game with it.
 
@@ -229,7 +230,6 @@
 
 ## Unreleased — What walls hide is not drawn
 
-- Off again for now: in the Burning Woods it left out things that show.
 - Ground, buildings, trees and creatures behind walls, floors or hills are left out, inside buildings of outdoor zones as in dungeons. They are there in the same frame in which they come into view, and their shadows stay. F12 in debug mode shows what is left out. See [leaving out what is behind walls](docs/reference/wall-culling.md).
 
 ## Unreleased — Softer waterfalls
