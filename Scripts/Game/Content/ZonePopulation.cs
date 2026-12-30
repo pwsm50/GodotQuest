@@ -295,6 +295,7 @@ internal sealed class ZonePopulation
             };
             // A look for the point until its first roll.
             int first = point.Group.Entries.Select(e => e.Type).FirstOrDefault(t => t != 0);
+            def.OldZone = JoinedContent.OwnListOf(zone, first);
             if (first != 0) (result.Types[first].Unseen ? result.Triggers : result.Points).Add(def.As(result.Types[first], result.Types[first].Level));
         }
         if (root.TryGetProperty("ground", out var ground))
@@ -338,6 +339,7 @@ internal sealed class ZonePopulation
                 Id = $"{ZoneCode}_event_{number}_{i + 1}", HasEqCoords = true, EqX = p[0], EqY = p[1], EqZ = p[2],
                 SpawnYaw = p[3] * MathF.Tau / 512 - MathF.PI / 2, RoamPathId = route,
                 Point = new SpawnPoint { Id = -(number * 100 + i), Zone = this, Group = group, Event = made, RespawnSeconds = Math.Max(1, made.Cycle) },
+                OldZone = JoinedContent.OwnListOf(ZoneCode, types[0]),
             };
             def = def.As(Types[types[0]], Types[types[0]].Level);
             made.Points.Add(def);

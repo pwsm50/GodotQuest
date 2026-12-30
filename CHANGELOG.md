@@ -1,9 +1,9 @@
 # EverQuest changelog
 
-## Unreleased — Four more joined zones to try out
+## Unreleased — Five more joined zones to try out
 
-- The Desert of Ro (North Ro, Oasis, South Ro), The Cabilis Reach (Field of Bone, Warsliks Woods, Emerald Jungle, Swamp of No Hope), The Burning Dreadlands (Burning Woods, Dreadlands) and The Overthere Frontier (Frontier Mountains, The Overthere) can be walked through without zone lines.
-- They are on trial: only debug mode's list of zones leads to them, and the old zones stay as they are. See [joined zones](docs/reference/joined-zones.md).
+- The Desert of Ro (North Ro, Oasis, South Ro), The Cabilis Reach (Field of Bone, Warsliks Woods, Emerald Jungle, Swamp of No Hope), The Burning Dreadlands (Burning Woods, Dreadlands), The Overthere Frontier (Frontier Mountains, The Overthere) and The Wilds of Faydwer (Greater Faydark, Butcherblock, Lesser Faydark, Steamfont) can be walked through without zone lines.
+- They are on trial: only debug mode's list of zones leads to them, and the old zones stay as they are. No ships sail to them yet. See [joined zones](docs/reference/joined-zones.md).
 
 ## Unreleased — Keyring
 

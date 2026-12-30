@@ -25,9 +25,14 @@ A row with `Trial: true` stands beside its old zones. Nothing leads to it but de
 | `cabilisreach` The Cabilis Reach | Field of Bone, Warsliks Woods, Emerald Jungle, Swamp of No Hope | X 4916, X -1594, Y -4140 |
 | `burningdread` The Burning Dreadlands | Burning Woods, Dreadlands | Y -4484 |
 | `overthefrontier` The Overthere Frontier | Frontier Mountains, The Overthere | Y 6026 |
+| `faydwer` The Wilds of Faydwer | Greater Faydark, Butcherblock, Lesser Faydark, Steamfont | passes at X 2620, Y -2650 and X -2161; rock elsewhere |
 
 - **Lands.** Each part owns one or more rectangles (`Land`). Where two overlap, the first part in the list wins. The borders (`Seams`) follow from the rectangles.
 - **Blending.** Where both grounds differ, `Blend` says over how many units from the border they are raised or lowered to meet halfway. Objects, solid walls, creatures and routes go along. Water stays level.
+- **Height.** `ShiftZ` raises a part. Steamfont lies 108.47 units (33 m) higher in `faydwer` than alone.
+- **Rock walls.** With `Cliffs`, a wall of rock closes a border wherever the two grounds differ, and something solid and unseen stands above it. Butcherblock's southeast corner would lie on Lesser Faydark, so it ends at such a wall. Stops of creatures' routes behind a wall are left out (two goblin and orc routes).
+- **Greater Faydark's creatures** come from a list of its own with names instead of numbers. In a joined zone they carry `NpcDef.OldZone`, and Greater Faydark has to be the first part.
+- **Not there yet:** ships and small boats. They go by the old zones' codes, so none calls at a joined zone.
 - **Creatures** of the Oasis whose routes cross the border walk on South Ro's ground there, up to 3.4 m higher or lower than before.
 - **Trees of Kunark.** The parts are read from EverQuest again first where that is due (`ZoneRestorer`), as for a single zone.
 
@@ -40,6 +45,8 @@ A row with `Trial: true` stands beside its old zones. Nothing leads to it but de
   - `JoinedZones.Now(zone)`: the zone that is there now, for a code that comes from data, a save or a player.
   - `SpellDestination.Now()` and `ZoneExits.Now(exit)`: the same for a place, moved with its zone.
   - `WorldSession.OldZoneAt(place)`: the old zone at a spot, for what depends on where one stands (music, foraging).
+  - `NpcDef.IsOfFaydark(zone)`: whether a creature is from Greater Faydark's own list. Do not compare the zone's code with `gfaydark`.
+- Whoever moves something by a part's `ShiftX` and `ShiftY` must also add `ShiftZ`.
 - New data with one file or row per zone needs a reading rule for joined zones.
 - After a change to a joined zone's ground raise `JoinedZones.Version` and `Wire.Protocol`. The zone converts again by itself.
 
@@ -80,7 +87,6 @@ All neighbors in the game were compared on 2026-12-29: once by the corners of th
 - **Not looked at closely:** dungeons in two parts with the same coordinates (Guk, Solusek's Eye, Neriak, the Hole and Paineel).
 - Zones that each fit a neighbor can lie on each other: Swamp of No Hope and Trakanon's Teeth do when both hang on Emerald Jungle and Field of Bone. Draw the whole chain before joining it.
 - **Faydwer**, looked at closely on 2026-12-29. All three passes are in both neighbors' files. In Greater Faydark's coordinates: lfaydark (86.25, -4806.94, 0), butcher (5767.63, -330.1, 0), steamfont (-4311.12, -4472.63, 108.47). Butcherblock's southeast corner lies on Lesser Faydark, about X 2750 to 4050 and Y -3150 to -2800: there Butcherblock has mountains without spawn points, Lesser Faydark 11 spawn points.
-- What the joiner can't do yet: a height shift, and new walls where a zone is cut in the open.
 
 ## How the old zones went
 
@@ -97,6 +103,6 @@ As soon as a row stands in `JoinedZones.All`, its parts are gone. Nothing else h
 They need the real files of all parts and converted zones. The converter still takes the code of an old zone (`--zone ecommons`), only for the comparison.
 
 - `CAMP_CHECK_JOINED_ONLY=commonlands` compares it with the old zones: every spawn point, route, event, door and ground item, loot, class, wares and scripts of every creature, the ground under all of them and on a 9 m grid, waters, zone lines, and the seam.
-- `CAMP_CHECK_ONLINE_ONLY=joined:<zone>` with `--zone <zone>`: two players on a server, one on each side of each old border.
+- `CAMP_CHECK_ONLINE_ONLY=joined:<zone>` with `--zone <zone>` (`--zone gfaydark` for `faydwer`): two players on a server, one on each side of each old border.
 - `CAMP_CHECK_JOINED_ONLY=pictures:<zone>` takes pictures of the border, `frames:<zone>` measures frames at the same places, in the joined zone or an old one.
 - The usual ones with `commonlands`: `CAMP_CHECK_PATHS`, `CAMP_CHECK_HEIGHTS`, `CAMP_CHECK_ZONEWALK_ONLY`, `CAMP_CHECK_BESTIARY_ONLY`.

@@ -31,7 +31,7 @@ internal static class JoinedZoneChecks
         int types = 0, points = 0, routes = 0, ground = 0, events = 0, conditions = 0;
         foreach (var part in zone.Parts)
         {
-            var own = ZonePopulation.Load(part.Code)!;
+            var own = ZonePopulation.Load(part.Code) ?? ZonePopulation.LoadQuests(part.Code);
             string name = ZoneExits.OldNameOf(part.Code);
             types += own.Types.Count; points += own.Points.Count; routes += own.Routes.Count; ground += own.Ground.Count; events += own.Events.Count; conditions += own.Conditions.Count;
             Check(own.Types.Keys.All(all.Types.ContainsKey) && own.Types.Keys.All(t => JoinedContent.HomeOf(code, t) == part.Code), $"{own.Types.Count} creatures of {name}");
@@ -40,11 +40,11 @@ internal static class JoinedZoneChecks
             int off = 0;
             foreach (var p in own.Points.Concat(own.Triggers).Where(p => p.Point!.Event == null))
             {
-                if (!there.TryGetValue(p.SourcePoint!.Value, out var twin) || !Near(twin.EqX, p.EqX + part.ShiftX) || !Near(twin.EqY, p.EqY + part.ShiftY) || twin.EqZ != p.EqZ || twin.SpawnYaw != p.SpawnYaw
+                if (!there.TryGetValue(p.SourcePoint!.Value, out var twin) || !Near(twin.EqX, p.EqX + part.ShiftX) || !Near(twin.EqY, p.EqY + part.ShiftY) || !Near(twin.EqZ, p.EqZ + part.ShiftZ) || twin.SpawnYaw != p.SpawnYaw
                     || twin.RespawnSeconds != p.RespawnSeconds || !Same(own, p.RoamPathId, twin.RoamPathId, part)
                     || !twin.Point!.Group.Entries.SequenceEqual(p.Point!.Group.Entries) || zone.Number(part, p.Point.Condition) != twin.Point.Condition || !SameBox(p.Point.Group.Box, twin.Point.Group.Box, part)) off++;
                 places.Add((part, p.Name, new(p.EqX, p.EqY, p.EqZ)));
-                if (p.RoamPathId != null) foreach (var w in own.Routes.Find(r => r.Id == p.RoamPathId)!.Points) places.Add((part, p.Name + " on its way", new(w.EqWaypoint![0], w.EqWaypoint[1], w.EqWaypoint[2])));
+                if (p.RoamPathId != null) foreach (var w in Stops(own, p.RoamPathId, part)) places.Add((part, p.Name + " on its way", new(w.EqWaypoint![0], w.EqWaypoint[1], w.EqWaypoint[2])));
             }
             Check(off == 0, $"{own.Points.Count + own.Triggers.Count} spawn points of {name} with their routes, areas, timers and hours, {off} wrong");
             for (int i = 0, first = all.Events.Count - 0; i < own.Events.Count; i++)
@@ -54,23 +54,25 @@ internal static class JoinedZoneChecks
                 Check(twin != null && (!e.HasPlaces || e.Points.Zip(twin.Points).All(x => Near(x.Second.EqX, x.First.EqX + part.ShiftX) && Near(x.Second.EqY, x.First.EqY + part.ShiftY))), $"event {i + 1} of {name}");
             }
             foreach (var g in own.Ground)
-                Check(all.Ground.Any(x => x.Item == g.Item && Near(x.X1, g.X1 + part.ShiftX) && Near(x.X2, g.X2 + part.ShiftX) && Near(x.Y1, g.Y1 + part.ShiftY) && x.Z == g.Z), $"item {g.Item} on the ground of {name}");
+                Check(all.Ground.Any(x => x.Item == g.Item && Near(x.X1, g.X1 + part.ShiftX) && Near(x.X2, g.X2 + part.ShiftX) && Near(x.Y1, g.Y1 + part.ShiftY) && Near(x.Z, g.Z + part.ShiftZ)), $"item {g.Item} on the ground of {name}");
 
             var doors = ZoneDoorData.Load(code);
             foreach (var d in ZoneDoorData.Load(part.Code))
             {
                 // Where the zones overlap, both have the same door, and one is enough.
                 if (zone.At(d.X + part.ShiftX, d.Y + part.ShiftY) != part) continue;
-                bool lost = !doors.Any(x => x.Id == zone.Number(part, d.Id) && Near(x.X, d.X + part.ShiftX) && Near(x.Y, d.Y + part.ShiftY) && x.Z == d.Z);
+                bool lost = !doors.Any(x => x.Id == zone.Number(part, d.Id) && Near(x.X, d.X + part.ShiftX) && Near(x.Y, d.Y + part.ShiftY) && Near(x.Z, d.Z + part.ShiftZ));
                 if (lost) Check(false, $"door {d.Id} of {name} at {d.X} {d.Y}");
             }
             Check(true, $"{ZoneDoorData.Load(part.Code).Length} doors of {name}");
             foreach (var type in own.Types.Values)
             {
                 var def = new NpcDef().As(type, type.Level);
-                if (LootTables.Find(part.Code, def) != LootTables.Find(code, def)) Check(false, "loot of " + type.Name);
+                var twin = def.Copy();
+                twin.OldZone = JoinedContent.OwnListOf(code, type.Id);
+                if (LootTables.Find(part.Code, def) != LootTables.Find(code, twin)) Check(false, "loot of " + type.Name);
                 if (MobClassDatabase.Find(type.Id, part.Code, type.Name, type.Level).Class != MobClassDatabase.Find(type.Id, code, type.Name, type.Level).Class) Check(false, "class of " + type.Name);
-                if (MerchantStock.For(part.Code, def).Count != MerchantStock.For(code, def).Count) Check(false, "wares of " + type.Name);
+                if (MerchantStock.For(part.Code, def).Count != MerchantStock.For(code, twin).Count) Check(false, "wares of " + type.Name);
                 if (QuestScripts.Find(part.Code, type.Id, type.Name) != QuestScripts.Find(code, type.Id, type.Name)) Check(false, "script of " + type.Name);
             }
             var (did, differs) = Scripts(zone, part, own);
@@ -78,6 +80,19 @@ internal static class JoinedZoneChecks
         }
         Check(all.Types.Count == types && all.Points.Count == points && all.Routes.Count == routes && all.Ground.Count == ground && all.Events.Count == events && all.Conditions.Count == conditions,
             $"in all {all.Types.Count} creatures, {all.Points.Count} points, {all.Routes.Count} routes, {all.Events.Count} events, {all.Ground.Count} items on the ground");
+
+        // Greater Faydark's people are in a list of its own.
+        if (zone.Part("gfaydark") is { } faydark && ZonePopulation.Merge(faydark.Code, "", ClassicZoneContentDatabase.GetZone(faydark.Code)) is { } list && ZonePopulation.Merge(code, "", null) is { } whole)
+        {
+            var before = list.Npcs.Where(n => list.Scripted?.Points.Contains(n) != true).ToList();
+            var now = whole.Npcs.Where(n => n.OldZone == faydark.Code && whole.Scripted?.Points.Contains(n) != true).ToList();
+            Check(now.Count > 100 && before.Count == now.Count && before.Zip(now).All(n => n.First.Name == n.Second.Name && n.First.EqX == n.Second.EqX && n.First.EqY == n.Second.EqY && n.First.EqZ == n.Second.EqZ && n.First.RoamPathId == n.Second.RoamPathId),
+                $"{before.Count} creatures of the own list of {ZoneExits.OldNameOf(faydark.Code)}, {now.Count} here");
+            Check(now.All(n => n.RoamPathId == null || whole.RoamPaths.Any(r => r.Id == n.RoamPathId)), "and their routes");
+            int bare = before.Zip(now).Count(n => LootTables.Find(faydark.Code, n.First) != LootTables.Find(code, n.Second) || MerchantStock.For(faydark.Code, n.First).Count != MerchantStock.For(code, n.Second).Count);
+            Check(bare == 0, $"with their loot and wares, {bare} differ");
+            places.AddRange(now.Where(n => n.HasEqCoords).Select(n => (faydark, n.Name, new Vector3(n.EqX, n.EqY, n.EqZ))));
+        }
 
         if (!zone.Trial) Switched(zone, Check);
         else Check(zone.Parts.Select(p => p.Code).Append(code).All(ZoneExits.Zones.Contains) && !ZoneExits.Zones.Any(z => ZoneExits.Of(z).Values.Any(e => e.To == code)), "it stands beside the old zones, and no way leads to it");
@@ -87,12 +102,20 @@ internal static class JoinedZoneChecks
         GD.Print($"JOINED {code}: {wrong} issues");
         return wrong == 0;
 
+        // The stops of a route, without those that a rock wall has cut off.
+        List<PathPointDef> Stops(ZonePopulation own, string route, ZonePart part)
+        {
+            var stops = own.Routes.Find(r => r.Id == route)!.Points;
+            var left = stops.Where(w => !zone.Cliffs || zone.At(w.EqWaypoint![0] + part.ShiftX, w.EqWaypoint[1] + part.ShiftY) == part).ToList();
+            return left.Count > 0 ? left : stops;
+        }
         bool Same(ZonePopulation own, string? route, string? twin, ZonePart part)
         {
             if (route == null || twin == null) return route == twin;
             var a = own.Routes.Find(r => r.Id == route)!;
-            return all.Routes.Find(r => r.Id == twin) is { } b && a.Wander == b.Wander && a.Pause == b.Pause && a.Points.Count == b.Points.Count && a.Points.Zip(b.Points).All(p =>
-                Near(p.Second.EqWaypoint![0], p.First.EqWaypoint![0] + part.ShiftX) && Near(p.Second.EqWaypoint[1], p.First.EqWaypoint[1] + part.ShiftY) && p.Second.EqWaypoint[2] == p.First.EqWaypoint[2] && p.Second.WaitSeconds == p.First.WaitSeconds);
+            var stops = Stops(own, route, part);
+            return all.Routes.Find(r => r.Id == twin) is { } b && a.Wander == b.Wander && a.Pause == b.Pause && stops.Count == b.Points.Count && stops.Zip(b.Points).All(p =>
+                Near(p.Second.EqWaypoint![0], p.First.EqWaypoint![0] + part.ShiftX) && Near(p.Second.EqWaypoint[1], p.First.EqWaypoint[1] + part.ShiftY) && Near(p.Second.EqWaypoint[2], p.First.EqWaypoint[2] + part.ShiftZ) && p.Second.WaitSeconds == p.First.WaitSeconds);
         }
         static bool SameBox(float[]? a, float[]? b, ZonePart part) => a == null || b == null ? a == b : Near(b[0], a[0] + part.ShiftX) && Near(b[1], a[1] + part.ShiftX) && Near(b[2], a[2] + part.ShiftY) && Near(b[3], a[3] + part.ShiftY);
     }
@@ -137,15 +160,15 @@ internal static class JoinedZoneChecks
         foreach (var type in own.Types.Values.Where(t => QuestScripts.Find(part.Code, t.Id, t.Name) != null))
         {
             var wants = QuestScripts.WantedBy(QuestScripts.Find(part.Code, type.Id, type.Name)!).ToList();
-            HashSet<(string, int, int, EqPlace)> Play(string code, float x, float y)
+            HashSet<(string, int, int, EqPlace)> Play(string code, float x, float y, float z)
             {
                 var stage = new QuestChecks.Stage(code) { Points = 1500 };
                 var engine = new QuestEngine(stage);
                 // Chance decides in some scripts, so each gets many tries.
                 for (int round = 0; round < 60; round++)
                 {
-                    var npc = stage.Spawn(type.Id, 0, new EqPlace(x, y, 3, 0))!;
-                    stage.Stands = new EqPlace(x + 5, y, 3, 0);
+                    var npc = stage.Spawn(type.Id, 0, new EqPlace(x, y, z, 0))!;
+                    stage.Stands = new EqPlace(x + 5, y, z, 0);
                     engine.Fire(npc, "spawn");
                     engine.Say(npc, "Hail, " + npc.Name);
                     foreach (string said in Said(QuestScripts.Find(part.Code, type.Id, type.Name)!)) engine.Say(npc, said);
@@ -160,8 +183,12 @@ internal static class JoinedZoneChecks
                 return stage.Done;
             }
             static EqPlace Round(EqPlace p) => new(MathF.Round(p.X), MathF.Round(p.Y), MathF.Round(p.Z), MathF.Round(p.Heading));
-            var before = Play(part.Code, 1000, 10).Select(d => (d.Item1, d.Item2, zone.Number(part, d.Item3), d.Item1 == "walks" ? default : Round(d.Item4 with { X = d.Item4.X + part.ShiftX, Y = d.Item4.Y + part.ShiftY }))).ToHashSet();
-            var after = Play(zone.Code, 1000 + part.ShiftX, 10 + part.ShiftY).Select(d => (d.Item1, d.Item2, d.Item3, Round(d.Item4))).ToHashSet();
+            HashSet<(string, int, int, EqPlace)> Then() => Play(part.Code, 1000, 10, 3).Select(d => (d.Item1, d.Item2, zone.Number(part, d.Item3), d.Item1 == "walks" ? default : Round(d.Item4 with { X = d.Item4.X + part.ShiftX, Y = d.Item4.Y + part.ShiftY, Z = d.Item4.Z + part.ShiftZ }))).ToHashSet();
+            var before = Then();
+            HashSet<(string, int, int, EqPlace)> Now() => Play(zone.Code, 1000 + part.ShiftX, 10 + part.ShiftY, 3 + part.ShiftZ).Select(d => (d.Item1, d.Item2, d.Item3, Round(d.Item4))).ToHashSet();
+            var after = Now();
+            // Something that comes once in a hundred deaths may need more tries.
+            for (int i = 0; i < 12 && !before.SetEquals(after); i++) { before.UnionWith(Then()); after.UnionWith(Now()); }
             did += before.Count(d => d.Item2 != type.Id || d.Item1 != "comes");
             differs.AddRange(before.Except(after).Select(d => $"{type.Name}: only before {d}").Concat(after.Except(before).Select(d => $"{type.Name}: only now {d}")));
         }
@@ -181,6 +208,7 @@ internal static class JoinedZoneChecks
         var map = world.Places!;
         Godot.Vector3 Spot(ZoneSeam seam, float along, float across, float up)
         {
+            if (Pass(zone, seam) is { } way && MathF.Abs(along) < 101 && across == way.Across[3]) return OnPass(world, map, seam, way, Math.Clamp(along, -60, 60), shift.X, shift.Y) + Godot.Vector3.Up * up;
             var at = seam.AlongX ? map.ToWorld(seam.At + along - shift.X, across - shift.Y, 0) : map.ToWorld(across - shift.X, seam.At + along - shift.Y, 0);
             float ground = zone.Blend > 0 ? Top(world, at, High(zone)) : world.ClosestFloor(at.X, at.Z, -16, 80, -16);
             return at with { Y = (float.IsNaN(ground) ? High(zone) - 16 : ground) + up };
@@ -202,7 +230,10 @@ internal static class JoinedZoneChecks
                 ("road-east" + end, s, [150, at, 2.5f], [-200, at, 2]), ("road-west" + end, s, [-150, at, 2.5f], [200, at, 2]),
                 ("above" + end, s, [500, at + 740, 70], [-200, at - 160, 0]), ("above-east" + end, s, [-500, at + 740, 70], [200, at - 160, 0]),
             ];
-        }).Append(("whole", seams[0], [0, 0, 900], [0, 0, 0])).ToArray();
+        }).Concat(zone.Code == "faydwer" && world.ZoneCode == zone.Code ? [("rock-north", seams[0], [0, 0, 0], [0, 0, 0]), ("rock-south", seams[0], [0, 0, 0], [0, 0, 0])] : [])
+            .Append(("whole", seams[0], [0, 0, 900], [0, 0, 0])).ToArray();
+        // CAMP_CHECK_JOINED_VIEWS=rock takes only those whose names begin so.
+        if (OS.GetEnvironment("CAMP_CHECK_JOINED_VIEWS") is { Length: > 0 } wanted) views = [.. views.Where(v => v.Name.StartsWith(wanted))];
         var player = world.Player!;
         var tree = world.WorldRoot.GetTree();
         game.ActionBar.Hide(); game.Chat.Hide(); world.Hud.Hide();
@@ -230,6 +261,15 @@ internal static class JoinedZoneChecks
                 camera.LookAtFromPosition(new((box.MinX + box.MaxX) / 2, 900, (box.MinZ + box.MaxZ) / 2), new((box.MinX + box.MaxX) / 2, 0, (box.MinZ + box.MaxZ) / 2), wide ? Godot.Vector3.Back : Godot.Vector3.Left);
             }
             camera.Environment = capture != null && (name.StartsWith("above") || name == "whole") ? clear : null;
+            if (name.StartsWith("rock"))
+            {
+                // Along the wall that ends Butcherblock in the southeast, from both sides.
+                float side = name == "rock-north" ? 1 : -1;
+                Godot.Vector3 Stand(float x, float y, float up) { var at = map.ToWorld(x, y, 0); float floor = Top(world, at, 0); return at with { Y = (float.IsNaN(floor) ? 0 : floor) + up }; }
+                from = Stand(3500, -2800 + 330 * side, 6);
+                player.TeleportTo(from + Godot.Vector3.Up * 60);
+                camera.LookAtFromPosition(from, Stand(3300, -2800, 4));
+            }
             camera.MakeCurrent();
             // Without a graphics card a frame takes a second, and nobody looks at these.
             RenderingServer.RenderLoopEnabled = false;
@@ -263,6 +303,30 @@ internal static class JoinedZoneChecks
         return floor > level + 55 ? float.NaN : floor;
     }
 
+    /// <summary>The narrow passes of Faydwer, which wind and lie partly under rock: how high, and where across the border every 20 units from 60 before it to 60 behind it.</summary>
+    private static (float Z, float[] Across)? Pass(JoinedZone zone, ZoneSeam seam) => (zone.Code, seam.AlongX, seam.At, seam.Second) switch
+    {
+        ("faydwer", true, 2620, 1) => (0, [-1550, -1545, -1548, -1563, -1605, -1640, -1645]),
+        ("faydwer", false, -2650, 2) => (0, [-1030, -1040, -1080, -1110, -1110, -1108, -1080]),
+        ("faydwer", true, -2161, 3) => (-5, [-3755, -3770, -3780, -3810, -3840, -3882, -3890]),
+        _ => null,
+    };
+
+    private static Godot.Vector3 OnPass(WorldSession world, EqZoneMapper map, ZoneSeam seam, (float Z, float[] Across) pass, float along, float shiftX = 0, float shiftY = 0)
+    {
+        float at20 = (along + 60) / 20;
+        int from = Math.Clamp((int)at20, 0, 5);
+        float across = Mathf.Lerp(pass.Across[from], pass.Across[from + 1], at20 - from);
+        // The bend is only roughly known, so the way keeps to the floor beside it.
+        for (int i = 0; ; i++)
+        {
+            float beside = across + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 3;
+            var at = seam.AlongX ? map.ToWorld(seam.At + along - shiftX, beside - shiftY, pass.Z) : map.ToWorld(beside - shiftX, seam.At + along - shiftY, pass.Z);
+            float floor = world.ClosestFloor(at.X, at.Z, at.Y, 1, float.NaN);
+            if (!float.IsNaN(floor) || i == 16) return at with { Y = floor };
+        }
+    }
+
     /// <summary>Where a border is best to walk over: the middle of its longest gentle stretch, on the axis it lies along.</summary>
     private static float? Crossing(WorldSession world, EqZoneMapper map, ZoneSeam seam, float shiftX = 0, float shiftY = 0)
         => Crossing(world, map, seam, shiftX, shiftY, 6) ?? Crossing(world, map, seam, shiftX, shiftY, 14) ?? Crossing(world, map, seam, shiftX, shiftY, 22);
@@ -271,6 +335,7 @@ internal static class JoinedZoneChecks
     private static float? Crossing(WorldSession world, EqZoneMapper map, ZoneSeam seam, float shiftX, float shiftY, float hill)
     {
         var zone = JoinedZones.All.First(z => z.Seams.Contains(seam));
+        if (zone.Cliffs) return Pass(zone, seam) is { } known && known.Across[3] > seam.From && known.Across[3] < seam.To ? known.Across[3] : null;
         float level = High(zone);
         (float Long, float Middle) best = (0, 0);
         float? start = null;
@@ -318,25 +383,38 @@ internal static class JoinedZoneChecks
         foreach (var part in zone.Parts)
         {
             // Those without a way or an area stand at their point in EverQuest's own numbers.
-            var own = ZonePopulation.Load(part.Code)!.Points.Where(p => p.RoamPathId == null && p.Point!.Group.Box == null && p.Point.Event == null).ToDictionary(p => p.SourcePoint!.Value);
-            var here = game.Content.Populated.Where(n => n.IsAlive && n.Def.SourcePoint is { } s && own.ContainsKey(s)).ToList();
-            var off = here.Where(n =>
+            // Greater Faydark's own list has no numbers for its points.
+            var own = ZonePopulation.Load(part.Code)?.Points.Where(p => p.RoamPathId == null && p.Point!.Group.Box == null && p.Point.Event == null).ToDictionary(p => p.SourcePoint!.Value) ?? [];
+            NpcDef? Home(SpawnedNpc n) => n.Def.OldZone == part.Code ? n.Def is { HasEqCoords: true, RoamPathId: null, EqX: not 0, Point: null or { Event: null, Group.Box: null } } ? n.Def : null : n.Def.OldZone == null && n.Def.SourcePoint is { } s ? own.GetValueOrDefault(s) : null;
+            var here = game.Content.Npcs.Where(n => n.IsAlive && Home(n) != null).ToList();
+            List<SpawnedNpc> Off() => here.Where(n =>
             {
-                var p = own[n.Def.SourcePoint!.Value];
-                var at = map.ToWorld(p.EqX + part.ShiftX, p.EqY + part.ShiftY, p.EqZ);
-                return !told.TryGetValue(n.Id, out var seen) || new Vector2(seen.X - at.X, seen.Z - at.Z).Length() > 1.5f;
+                var p = Home(n)!;
+                var at = map.ToWorld(p.EqX + part.ShiftX, p.EqY + part.ShiftY, p.EqZ + part.ShiftZ);
+                return !told.TryGetValue(n.Id, out var seen) || new Vector2(seen.X - at.X, seen.Z - at.Z).Length() > 2.5f; // Whoever would stand in a wall steps out of it.
             }).ToList();
+            // Some fight a neighbor for a while and go home again.
+            var off = Off();
+            for (int i = 0; i < 6 && off.Count > 0; i++)
+            {
+                foreach (var n in off) GD.Print($"  {n.Name} stands at {map.ToEq(new(n.WorldPosition.X, n.WorldPosition.Y, n.WorldPosition.Z))} instead of {Home(n)!.EqX + part.ShiftX:0} {Home(n)!.EqY + part.ShiftY:0}, second player {(told.TryGetValue(n.Id, out var t) ? map.ToEq(new(t.X, t.Y, t.Z)).ToString() : "nowhere")}, alive {n.IsAlive}");
+                await wait(8);
+                here.RemoveAll(n => !n.IsAlive);
+                off = Off();
+            }
             check(here.Count > 10 && off.Count == 0, $"{here.Count} standing creatures of {ZoneExits.OldNameOf(part.Code)} are for the second player where they belong, {off.Count} are not {string.Join(", ", off.Take(5).Select(n => n.Name))}");
         }
 
         // The road crosses the old border.
         var player = app.World.Player!;
         var crossed = zone.Seams.Select(s => (Seam: s, Across: zone.Code == "commonlands" ? -60 : Crossing(app.World!, map, s))).Where(s => s.Across != null).ToList();
+        GD.Print("  crossed at " + string.Join(", ", crossed.Select(s => $"{(s.Seam.AlongX ? "X" : "Y")} {s.Seam.At}: {s.Across:0}")));
         check(crossed.SelectMany(s => (int[])[s.Seam.First, s.Seam.Second]).Distinct().Count() == zone.Parts.Length, $"{crossed.Count} borders to walk over");
         foreach (var (seam, across) in crossed)
         {
         Godot.Vector3 Road(float along)
         {
+            if (Pass(zone, seam) is { } way) return OnPass(app.World!, map, seam, way, along);
             var at = seam.AlongX ? map.ToWorld(seam.At + along, across!.Value, 0) : map.ToWorld(across!.Value, seam.At + along, 0);
             return at with { Y = zone.Blend > 0 ? Top(app.World!, at, High(zone)) : app.World!.ClosestFloor(at.X, at.Z, -30, 60, float.NaN) };
         }
@@ -347,7 +425,7 @@ internal static class JoinedZoneChecks
         await wait(1.5);
         var other = game.OtherPlayers.Single();
         static Godot.Vector3 There(SpawnedNpc n) => new(n.WorldPosition.X, n.WorldPosition.Y, n.WorldPosition.Z);
-        check(player.GlobalPosition.DistanceTo(There(other)) is > 20 and < 30 && There(other).DistanceTo(Road(-40)) < 1, $"one stands in {ZoneExits.OldNameOf(above.Code)}, one in {ZoneExits.OldNameOf(below.Code)}, {player.GlobalPosition.DistanceTo(There(other)):0} m apart, and they see each other");
+        check(player.GlobalPosition.DistanceTo(There(other)) > 20 && player.GlobalPosition.DistanceTo(There(other)) < (zone.Cliffs ? 50 : 30) && There(other).DistanceTo(Road(-40)) < 1, $"one stands in {ZoneExits.OldNameOf(above.Code)}, one in {ZoneExits.OldNameOf(below.Code)}, {player.GlobalPosition.DistanceTo(There(other)):0} m apart, and they see each other");
         check(app.World.OldZoneAt(player.GlobalPosition) == above.Code && app.World.OldZoneAt(There(other)) == below.Code, "music and foraging know the old zones");
         float low = float.MaxValue, high = float.MinValue;
         for (float x = 40; x >= -40; x -= .5f)
@@ -400,6 +478,8 @@ internal static class JoinedZoneChecks
             var old = new Floors(cache, part.Code);
             var oldMap = EqZoneMapper.TryLoad(assets, part.Code, meta.UnitScale)!;
             var oldWaters = ZoneRegions.TryLoad(assets, part.Code, meta.UnitScale)!;
+            // How much higher the part lies now, in meters.
+            float lift = map.ToWorld(0, 0, part.ShiftZ).Y - map.ToWorld(0, 0, 0).Y;
             float worst = 0;
             int off = 0, none = 0, wet = 0;
             string worstAt = "", lifted = "";
@@ -408,9 +488,9 @@ internal static class JoinedZoneChecks
             var mine = places.Where(p => p.Part == part).ToList();
             foreach (var (_, what, at) in mine)
             {
-                Godot.Vector3 a = oldMap.ToWorld(at.X, at.Y, at.Z), b = map.ToWorld(at.X + part.ShiftX, at.Y + part.ShiftY, at.Z);
+                Godot.Vector3 a = oldMap.ToWorld(at.X, at.Y, at.Z), b = map.ToWorld(at.X + part.ShiftX, at.Y + part.ShiftY, at.Z + part.ShiftZ);
                 if (oldWaters.Contains(a) != waters.Contains(b)) wet++;
-                float before = old.Under(a), now = ground.Under(b);
+                float before = old.Under(a) + lift, now = ground.Under(b);
                 if (float.IsNaN(now) && zone.Blend > 0) now = ground.Under(b with { Y = b.Y + 4 });
                 if (float.IsNaN(before)) { none++; continue; }
                 float gap = float.IsNaN(now) ? 999 : MathF.Abs(before - now);
@@ -442,13 +522,13 @@ internal static class JoinedZoneChecks
                 {
                     var eq = oldMap.ToEq(new Godot.Vector3(x, 0, z));
                     if (zone.At(eq.X + part.ShiftX, eq.Y + part.ShiftY) != part || zone.Parts.Count(p => p.Lands.Any(l => l.Has(eq.X + part.ShiftX, eq.Y + part.ShiftY))) > 1) continue;
-                    float before = old.Under(new(x, 40, z));
+                    float before = old.Under(new(x, 40, z)) + lift;
                     if (float.IsNaN(before)) continue;
                     land++;
                     var here = map.ToWorld(eq.X + part.ShiftX, eq.Y + part.ShiftY, 0);
-                    float now = ground.Under(here with { Y = 40 });
+                    float now = ground.Under(here with { Y = 40 + lift });
                     // As high as the look begins, a hair decides whether the top of a mountain is seen.
-                    if (zone.Blend > 0 && (before > 38.5f || now > 38.5f)) continue;
+                    if (zone.Blend > 0 && (before > 38.5f + lift || now > 38.5f + lift)) continue;
                     float gap = float.IsNaN(now) ? 999 : MathF.Abs(before - now);
                     bool blended = Blended(eq.X + part.ShiftX, eq.Y + part.ShiftY);
                     if (blended && gap < 900) { blendedMost = MathF.Max(blendedMost, gap); gap = 0; }
@@ -456,7 +536,7 @@ internal static class JoinedZoneChecks
                     if (gap > .25f)
                         foreach (var (dx, dz) in ((float, float)[])[(.2f, 0), (-.2f, 0), (0, .2f), (0, -.2f)])
                         {
-                            float beside = ground.Under(here + new Godot.Vector3(dx, 40, dz)), was = old.Under(new(x + dx, 40, z + dz));
+                            float beside = ground.Under(here + new Godot.Vector3(dx, 40 + lift, dz)), was = old.Under(new(x + dx, 40, z + dz)) + lift;
                             if (!float.IsNaN(beside)) gap = MathF.Min(gap, MathF.Abs(before - beside));
                             if (!float.IsNaN(was) && !float.IsNaN(now)) gap = MathF.Min(gap, MathF.Abs(was - now));
                         }
@@ -464,7 +544,7 @@ internal static class JoinedZoneChecks
                     if (gap < 900) most = MathF.Max(most, gap);
                     foreach (float up in (float[])[-2f, 1f, 6f])
                     {
-                        Godot.Vector3 a = new(x, before + up, z), b = here with { Y = before + up };
+                        Godot.Vector3 a = new(x, before - lift + up, z), b = here with { Y = before + up };
                         if (oldWaters.Contains(a) != waters.Contains(b) && water++ < 5) GD.Print($"  water at {eq.X:0.0} {eq.Y:0.0} {a.Y / .3048f:0.0} of {part.Code}: {oldWaters.Contains(a)} before");
                         var (was, isNow) = (oldWaters.LineAt(a)?.Exit, waters.LineAt(b)?.Exit);
                         if (was != null) spots++;
@@ -486,7 +566,7 @@ internal static class JoinedZoneChecks
         foreach (var seam in zone.Seams)
         {
             float step = 0, from = 0;
-            int holes = 0, spots = 0;
+            int holes = 0, spots = 0, rock = 0;
             // Between two parts there is only something where both have ground.
             var pair = olds.Where(o => o.Part == zone.Parts[seam.First] || o.Part == zone.Parts[seam.Second]).ToList();
             float Old((ZonePart Part, Floors Floors, EqZoneMapper Map) o, float across, float along)
@@ -503,6 +583,12 @@ internal static class JoinedZoneChecks
             for (float along = Math.Max(seam.From, -14000); along <= Math.Min(seam.To, 16000); along += .7f)
             {
                 if (pair.Any(o => float.IsNaN(Old(o, 0, along)))) continue;
+                // Where one part lies much higher, a wall of rock closes the border, and only a ledge of up to half a meter is a way.
+                if (zone.Cliffs)
+                {
+                    var heights = Enumerable.Range(0, 13).Select(i => ground.Under(seam.AlongX ? map.ToWorld(seam.At - .6f + i * .1f, along, top) : map.ToWorld(along, seam.At - .6f + i * .1f, top))).Where(h => !float.IsNaN(h)).ToList();
+                    if (heights.Count > 0 && heights.Max() - heights.Min() > .5f) { rock++; continue; }
+                }
                 float last = float.NaN;
                 for (float across = -.6f; across <= .6f; across += .1f)
                 {
@@ -518,7 +604,7 @@ internal static class JoinedZoneChecks
                     spots++;
                 }
             }
-            check(holes == 0 && step < .15f, $"seam at {(seam.AlongX ? "X" : "Y")} {seam.At}: {spots} spots, {holes} holes {string.Join(" ", where)}, the largest step over 3 cm of way is {step * 100:0.0} cm at {from:0}");
+            check(holes == 0 && step < (zone.Cliffs ? .5f : .15f), $"seam at {(seam.AlongX ? "X" : "Y")} {seam.At}: {spots} spots, {holes} holes {string.Join(" ", where)},{(rock > 0 ? $" {rock} places with a wall of rock," : "")} the largest step over 3 cm of way is {step * 100:0.0} cm at {from:0}");
         }
     }
 
