@@ -16,9 +16,21 @@ nft -c -f hosting/nftables.conf; cp hosting/nftables.conf /etc/nftables.conf; nf
 systemctl daemon-reload
 systemctl enable -q nftables eq-shape eq-server.socket eq-server eq-backup.timer
 systemctl restart eq-shape; systemctl start eq-backup.timer
-systemctl stop eq-server; ln -sfn "builds/$version" current
-systemctl start eq-server.socket eq-server
-# The last three builds stay, for going back.
-ls -1dt builds/*/ | tail -n +4 | xargs -r rm -rf
-for _ in $(seq 60); do sleep 1; journalctl -u eq-server --since -70s -o cat | grep -q 'is open on UDP port' && { echo "Running $version"; exit 0; }; done
-echo "The server did not start:"; journalctl -u eq-server -n 40 -o cat; exit 1
+# Starts a build and waits until it is open.
+run() {
+  local since; since=$(date +%s)
+  systemctl stop eq-server.socket eq-server; ln -sfn "$1" current; systemctl reset-failed eq-server || true
+  systemctl start eq-server.socket eq-server
+  for _ in $(seq 90); do sleep 1; journalctl -u eq-server --since "@$since" -o cat | grep -q 'is open on UDP port' && return 0; done
+  return 1
+}
+before=$(readlink current || true)
+if run "builds/$version"; then
+  echo "Running $version"
+  # The last three builds stay, for going back.
+  ls -1dt builds/*/ | tail -n +4 | grep -v "/$version/" | xargs -r rm -rf
+  exit 0
+fi
+echo "$version did not start:"; journalctl -u eq-server -n 40 -o cat
+if [ -n "$before" ] && [ "$before" != "builds/$version" ]; then run "$before" && echo "Went back to $before"; fi
+exit 1
