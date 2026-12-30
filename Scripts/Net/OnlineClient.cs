@@ -128,6 +128,11 @@ internal sealed partial class OnlineClient : Node
     /// <summary>May enter Sunset Home and use what they hand out there. The server decides about the way in by itself.</summary>
     internal bool IsStaff => MayDebug || Rank is null or >= StaffRank.GameMaster;
     internal event Action? DebugChanged;
+    /// <summary>The host lets this account change the world's settings.</summary>
+    internal bool MaySetWorld { get; private set; }
+    internal event Action? SettingsChanged;
+    /// <param name="which">0 for the expansions, then the recovery rates in their order.</param>
+    internal void SetWorld(int which, int value) => Send(Msg.WorldSettings, w => { w.Write((byte)which); w.Write(value); });
     /// <summary>Of whoever takes what the server owes. Null on the way between two zones: the server sends it again on arrival.</summary>
     internal Till? Till = new();
     /// <summary>The message being handled is one that the server sends until it has arrived, so nobody may pass over it.</summary>
@@ -480,6 +485,10 @@ internal sealed partial class OnlineClient : Node
             case Msg.PutBack: PutBack?.Invoke(new Vector3(r.ReadFinite(), r.ReadFinite(), r.ReadFinite())); break;
             case Msg.Ledger: Reckoned?.Invoke(r.ReadInt32()); break;
             case Msg.Heard: GiftHeard?.Invoke(r.ReadInt32(), r.ReadBoolean()); break;
+            case Msg.WorldSettings:
+                MaySetWorld = r.ReadBoolean();
+                SettingsChanged?.Invoke();
+                break;
             case Msg.Debugging:
                 MayDebug = r.ReadBoolean();
                 DebugChanged?.Invoke();
