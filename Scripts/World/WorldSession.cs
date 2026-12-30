@@ -777,6 +777,7 @@ public sealed partial class WorldSession
                  $"mobs={Mobs.TotalMobs} near={Mobs.NearCount} far={Mobs.FarCount} " +
                  $"load={LoadSeconds.ToString("0.000", CultureInfo.InvariantCulture)}s " +
                  $"loadWork={LoadWorkSeconds.ToString("0.000", CultureInfo.InvariantCulture)}s " +
+                 $"shapes={BodyShape.ReadSoFar.Seconds.ToString("0.000", CultureInfo.InvariantCulture)}s/{BodyShape.ReadSoFar.Meshes} " +
                  $"cacheRead={CacheReadMs:0}ms meshBuild={MeshBuildMs:0}ms nearMob={NearMobLoadMs:0}ms " +
                  $"textures={TextureCount} fallback={TextureFallbackCount} nearCache={NearMobFromSceneCache} " +
                  $"player={(Player != null ? "on" : "off")} gameplay={(Gameplay != null ? "on" : "off")}");

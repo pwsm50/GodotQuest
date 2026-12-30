@@ -115,16 +115,21 @@ internal sealed class CullWatch
     {
         Aabb box;
         if (node.CustomAabb.Size != Vector3.Zero) box = node.CustomAabb;
-        else if (node is MeshInstance3D { Mesh: { } mesh } body && body.GetSkinReference() is { } skin) box = Bent(mesh, skin.GetSkeleton());
+        else if (node is MeshInstance3D { Mesh: { } mesh } body && body.GetSkinReference() is { } skin) box = Bent(mesh, skin, body);
         else if (node is CpuParticles3D { VisibilityAabb: var room } && room.Size != Vector3.Zero) box = room;
         else box = node.GetAabb();
         if (node.ExtraCullMargin > 0f) box = box.Grow(node.ExtraCullMargin);
         return node.GlobalTransform * box;
     }
 
-    private Aabb Bent(Mesh mesh, Rid skeleton)
+    /// <summary>Whether drawing has its own thread. Every question to the renderer then waits for that.</summary>
+    private static readonly bool Apart = !RenderingServer.IsOnRenderThread();
+
+    private Aabb Bent(Mesh mesh, SkinReference worn, MeshInstance3D body)
     {
         if (!_skins.TryGetValue(mesh, out var skin)) _skins[mesh] = skin = Read(mesh);
+        if (Apart && worn.GetSkin() is { } binds && body.GetNodeOrNull<Skeleton3D>(body.Skeleton) is { } bones) return Bent(skin, binds, bones);
+        var skeleton = worn.GetSkeleton();
         int count = RenderingServer.SkeletonGetBoneCount(skeleton);
         if (skin.Bones.Length == 0 || count == 0) return skin.Whole;
         Aabb? all = null;
@@ -132,6 +137,22 @@ internal sealed class CullWatch
         {
             if (bone >= count) continue;
             var there = RenderingServer.SkeletonBoneGetTransform(skeleton, bone) * box;
+            all = all?.Merge(there) ?? there;
+        }
+        return all ?? skin.Whole;
+    }
+
+    /// <summary>From the bones of the scene, which lack only the bend of a swing.</summary>
+    private static Aabb Bent((Aabb Whole, (int Bone, Aabb Box)[] Bones) skin, Skin binds, Skeleton3D bones)
+    {
+        Aabb? all = null;
+        int count = binds.GetBindCount();
+        foreach (var (bind, box) in skin.Bones)
+        {
+            if (bind >= count) continue;
+            int bone = binds.GetBindName(bind) is { IsEmpty: false } name ? bones.FindBone(name) : binds.GetBindBone(bind);
+            if (bone < 0) continue;
+            var there = bones.GetBoneGlobalPose(bone) * binds.GetBindPose(bind) * box;
             all = all?.Merge(there) ?? there;
         }
         return all ?? skin.Whole;

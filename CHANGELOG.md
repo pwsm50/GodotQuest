@@ -12,6 +12,7 @@
 - Creatures far away or out of view no longer cost what their skeletons did: 3 ms less for each frame in The Wilds of Faydwer and 5 ms less in The Cabilis Reach.
 - Zones with much water, such as The Cabilis Reach, run faster: the light in houses made the game go through every piece of water in every frame.
 - Zones load faster from the second time on: the shapes of creatures, needed for clicks, come from a file instead of back from the graphics card.
+- Creatures far from everybody cost less thought in every frame.
 
 ## Unreleased — The Desert of Ro
 
