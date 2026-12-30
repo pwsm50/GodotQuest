@@ -1,6 +1,6 @@
 # City guards, classic to Planes of Power
 
-[guards.md](guards.md) lists all 1,139 guards of 58 zones. How the game uses them: [reference](../../reference/guards.md).
+[guards.md](guards.md) lists all 1,152 guards of 58 zones. How the game uses them: [reference](../../reference/guards.md).
 
 ## Sources
 
@@ -26,7 +26,7 @@ The summer list was gathered on both sides of the patch, so it shows such guards
 - **After.** TAKP's numbers. They start with Kunark when the summer list shows the later level, else with Velious.
 - A difference of less than five levels is a guard's own spread and not a change.
 - **Corrections.** Where both lists agree on other hit points or a higher level than TAKP, they win. That is 37 guards, mostly in Greater Faydark and Ak'Anon.
-- **Who is a guard.** 571 more have a title the spawn data took for an ordinary townsperson: bashers, bouncers, McMarrins, troopers and crusaders, legionnaires, Taruun guardians, clockworks with a number and so on. Name, faction and place agree for them. The Gored and Gutted Guards of Thurgadin are bodies and stay out.
+- **Who is a guard.** 584 more have a title the spawn data took for an ordinary townsperson: bashers, bouncers, McMarrins, troopers and crusaders, legionnaires, Taruun guardians, clockworks with a number and so on. Name, faction and place agree for them. The Gored and Gutted Guards of Thurgadin are bodies and stay out.
 
 ## What is uncertain
 
