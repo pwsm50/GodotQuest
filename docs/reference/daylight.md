@@ -26,6 +26,7 @@ The engine's light of the sky knows no walls and is as bright in a tunnel as out
 - A shader that copies the screen gets the picture without the sheet. It includes `inside.gdshaderinc` and multiplies the copy by `inside_light(...)`, as water, ice, heat and the crystal orb do.
 - A solid surface that glows by itself sets `stencil_mode write, compare_always, 2;`, as lava does, or it is darkened. The value 1 belongs to small boats.
 - A lamp that is carried goes through `LightShadows.Carry`, a fixed one through `FireLights`. Any other lamp is not counted, and its light is dimmed by day inside.
+- Set a global shader parameter that is a picture only when it is another picture, never in every frame, and put new content into the same one. Each time Godot looks again at every piece in the zone whose shader reads it, seen or not. With 4,000 pieces of water this cost 7 ms in every frame.
 - Rain, storms, light and sounds go by this one test. Don't add another one for "inside".
 
 ## Checks

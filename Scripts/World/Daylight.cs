@@ -22,8 +22,7 @@ internal sealed partial class Daylight : Node3D
 
     private readonly ZoneWalls _walls;
     private readonly Func<bool> _aside;
-    private readonly List<ImageTexture3D> _old = new();
-    private Task<(DaylightGrid Grid, ImageTexture3D Picture)>? _next;
+    private Task<(DaylightGrid Grid, Godot.Collections.Array<Image> Slices)>? _next;
     private Task<Roofs?>? _roofing;
     private DaylightGrid? _grid;
     private ImageTexture3D? _picture;
@@ -33,6 +32,7 @@ internal sealed partial class Daylight : Node3D
     /// <summary>The one of the zone on screen. Null in zones that lie indoors as a whole, on a server and before a zone is there.</summary>
     internal static Daylight? Now => _shown;
     internal bool Ready => _ready >= 1f;
+    internal ImageTexture3D? PictureForTest => _picture;
     internal DaylightGrid? GridForTest => _grid;
     /// <summary>How many grids there have been.</summary>
     internal int Moves { get; private set; }
@@ -108,10 +108,10 @@ internal sealed partial class Daylight : Node3D
                 Hide();
                 return;
             }
-            // The one before is still being drawn.
-            if (_old.Count > 1) { _old[0].Dispose(); _old.RemoveAt(0); }
-            if (_picture != null) _old.Add(_picture);
-            (_grid, _picture) = done.Result;
+            (_grid, var slices) = done.Result;
+            // Always the same picture with something else in it, see Tell.
+            if (_picture == null) (_picture = new ImageTexture3D()).Create(Image.Format.Rg8, DaylightGrid.Wide, DaylightGrid.Wide, DaylightGrid.High, false, slices);
+            else _picture.Update(slices);
             Moves++;
             if (_shown == this) Tell();
         }
@@ -125,20 +125,23 @@ internal sealed partial class Daylight : Node3D
         var walls = _walls;
         _next = _grid == null ? EngineWork.Run(Make) : EngineWork.RunQuietly(Make);
 
-        (DaylightGrid, ImageTexture3D) Make()
+        (DaylightGrid, Godot.Collections.Array<Image>) Make()
         {
             var grid = new DaylightGrid(walls, from);
             EngineWork.StopIfClosing();
-            return (grid, grid.Picture());
+            return (grid, grid.Slices());
         }
     }
+
+    private static Texture? _pictureShown, _roofsShown;
 
     private void Tell()
     {
         if (_grid == null || _roofs == null) return;
-        RenderingServer.GlobalShaderParameterSet("day_tex", _picture!);
+        // Setting a picture makes Godot look again at every piece in the zone whose shader reads it, seen or not, which is all water.
+        if (_pictureShown != _picture) RenderingServer.GlobalShaderParameterSet("day_tex", _pictureShown = _picture!);
         RenderingServer.GlobalShaderParameterSet("day_from", _grid.From);
-        RenderingServer.GlobalShaderParameterSet("day_roofs", _roofs.Picture);
+        if (_roofsShown != _roofs.Picture) RenderingServer.GlobalShaderParameterSet("day_roofs", _roofsShown = _roofs.Picture);
         RenderingServer.GlobalShaderParameterSet("day_field", new Vector4(_roofs.Ground.Position.X, _roofs.Ground.Position.Y, _roofs.Ground.Size.X, _roofs.Ground.Size.Y));
         RenderingServer.GlobalShaderParameterSet("day_ready", _ready);
     }
