@@ -191,11 +191,18 @@ internal static class JoinedZoneChecks
             if (capture != null) { await capture($"joined-{world.ZoneCode}-{name}", .2); continue; }
             double work = 0;
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            for (int i = 0; i < 60; i++) { await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame); work += Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000 / 60; }
+            int count = DisplayServer.GetName() == "headless" ? 180 : 5;
+            for (int i = 0; i < count; i++) { await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame); work += Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000 / count; }
             GD.Print($"FRAME {world.ZoneCode} {name}: {Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame):0} draws, {Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame):0} triangles, "
-                + $"game's own work {work:0.00} ms, frame {watch.Elapsed.TotalMilliseconds / 60:0.0} ms, pictures and models {Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576:0} MB, {game.Content.Npcs.Count(n => n.IsAlive)} creatures");
+                + $"game's own work {work:0.00} ms, frame {watch.Elapsed.TotalMilliseconds / count:0.0} ms, pictures and models {Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576:0} MB, {game.Content.Npcs.Count(n => n.IsAlive)} creatures");
         }
         camera.QueueFree();
+        if (capture == null || world.ZoneCode != zone.Code) return;
+        world.CameraRig.Camera.MakeCurrent();
+        player.TeleportTo(At(seam, -40, .1f));
+        world.Hud.Show();
+        world.Hud.ToggleWorldMap();
+        await capture($"joined-{world.ZoneCode}-map", 3);
     }
 
     // ------------------------------------------------------------------------------------------------ on a server
