@@ -18,6 +18,8 @@ internal sealed class ConvertOptions
     public GroundRounding.Settings? Rounding { get; set; }
     public bool NoRounding { get; set; }
     public bool List { get; set; }
+    /// <summary>Only names the trees that hang in the air, in all zones.</summary>
+    public bool Hanging { get; set; }
     public bool Icons { get; set; }
     public bool LoadingArt { get; set; }
     public bool ClassArt { get; set; }
@@ -84,6 +86,17 @@ internal static class Program
             Console.Error.WriteLine($"Looked in {assetsRoot} (and world/world-manifest.json).");
             Console.Error.WriteLine("Run your EQ zone/world extractor first so manifest.json has a 'zones' entry with a glTF file.");
             return 1;
+        }
+
+        if (opts.Hanging)
+        {
+            float scale = ResolveUnitScale(index, opts.Scale, opts.Verbose);
+            foreach (var one in index.Zones.Values.Where(z => OutdoorZones.ClearsHangingTrees(z.Code) && File.Exists(z.FileFull)).OrderBy(z => z.Code, StringComparer.Ordinal))
+            {
+                var found = HangingTrees.TakeOut(GltfReader.Read(one.FileFull, DoubledObjects.ReadList(one.FileFull)), scale);
+                Console.WriteLine($"HANGING {one.Code} {found.Count}{(RestoredZones.IsOld(one.Code, one.FileFull) ? " (old files)" : "")}: {string.Join(", ", found.Take(12).Select(h => h.Model + " " + h.Place))}");
+            }
+            return 0;
         }
 
         EqZoneRef zone = SelectZone(index, opts.Zone);
@@ -256,6 +269,7 @@ internal static class Program
             string arg = args[i];
             if (arg is "-h" or "--help" or "/?") { opts.Help = true; continue; }
             if (arg == "--list") { opts.List = true; continue; }
+            if (arg == "--hanging") { opts.Hanging = true; continue; }
             if (arg == "--icons") { opts.Icons = true; continue; }
             if (arg == "--loading-art") { opts.LoadingArt = true; continue; }
             if (arg == "--spell-art") { opts.SpellArt = true; continue; }

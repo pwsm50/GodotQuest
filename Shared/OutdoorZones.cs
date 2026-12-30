@@ -35,6 +35,9 @@ public static class OutdoorZones
 
     public static bool HasRoundedGround(string zone) => Country.Contains(zone) && !Cities.Contains(zone) || Others.Contains(zone);
 
+    /// <summary>Where trees that hang in the air are left out. The Plane of Air is meant to float.</summary>
+    public static bool ClearsHangingTrees(string zone) => HasRoundedGround(zone) && !zone.Equals("poair", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>What zone.json has to say for the ground of a zone to be up to date.</summary>
     public static int GroundVersionOf(string zone) => HasRoundedGround(zone) ? GroundVersion : 0;
 }

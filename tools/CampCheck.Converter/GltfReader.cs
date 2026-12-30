@@ -292,7 +292,12 @@ internal static class GltfReader
             {
                 int meshIndex = meshProp.GetInt32();
                 // Per glTF, a skinned mesh's node/ancestor transform is ignored; skinning matrices position it.
-                ReadMesh(meshIndex, hasSkin ? Matrix4x4.Identity : world, output, _extras.Contains(nodeIndex) ? output.Doubled : output.Primitives);
+                var into = _extras.Contains(nodeIndex) ? output.Doubled : output.Primitives;
+                int before = into.Count;
+                ReadMesh(meshIndex, hasSkin ? Matrix4x4.Identity : world, output, into);
+                string? model = meshIndex >= 0 && meshIndex < _meshes.Count ? DoubledObjects.ModelName(GetString(_meshes[meshIndex], "name") ?? GetString(node, "name") ?? "") : null;
+                for (int i = before; i < into.Count; i++) (into[i].Node, into[i].Model, into[i].Place) = (nodeIndex, model, world.Translation);
+                if (into == output.Doubled) output.LeftOut.Add((model ?? "", world.Translation));
             }
             if (node.TryGetProperty("children", out var children) && children.ValueKind == JsonValueKind.Array)
             {
