@@ -97,7 +97,7 @@ public static class JoinedZones
             new("nro", 0f, 0f, new Land(MinY: -1447f)),
             new("oasis", 0f, -4432f, new Land(MinY: -5798f, MaxY: -1447f), new Land(MaxX: -841f, MinY: -6275f, MaxY: -5798f), new Land(MaxX: -941f, MinY: -6900f, MaxY: -6275f)),
             new("sro", 0f, -7879f, new Land(MinX: -841f, MinY: -6275f, MaxY: -5798f), new Land(MaxY: -6275f)),
-        ], 250f, true),
+        ], 250f),
         new("cabilisreach", "The Cabilis Reach",
         [
             new("fieldofbone", 0f, 0f, new Land(JungleSeam, WarsliksSeam, SwampSeam)),

@@ -154,12 +154,13 @@ internal static partial class BoatChecks
                 bool walked = await Walk(() => ships.Carrier == ship, side);
                 GD.Print($"BOATS note {name}: {(walked ? "can" : "CANNOT")} be boarded on foot from the pier ({(ship.Place.AffineInverse() * player.GlobalPosition) / world.Meta.UnitScale * 10f:0})");
                 // Paul: from the dock straight onto the top level of the barge.
-                if (zone == "oasis" && ship.Def.Model == "launch" && plank is [var deckEnd, .., var dockEnd])
+                bool oasis = stop.Name == "Oasis of Marr";
+                if (oasis && ship.Def.Model == "launch" && plank is [var deckEnd, .., var dockEnd])
                 {
                     float End(CollisionShape3D plank, float way) => (plank.Transform * new Vector3(0, 0, way * ((BoxShape3D)plank.Shape).Size.Z / 2)).Y;
                     Check(walked && MathF.Abs(End(deckEnd.Solid, -1) - End(dockEnd.Solid, 1)) < .25f, $"{name}: its top level is as high as the dock ({End(deckEnd.Solid, -1) - End(dockEnd.Solid, 1):0.00} m apart) and one walks onto it");
                 }
-                else if (zone == "oasis") Check(false, $"{name}: a gangplank leads to the dock");
+                else if (oasis) Check(false, $"{name}: a gangplank leads to the dock");
                 float rim = bridged && plank![0].Solid is { Shape: BoxShape3D { Size: var size } } first ? MathF.Abs((first.Transform * new Vector3(0, 0, -size.Z / 2)).Z) - .3f : 0f;
                 // Up to the foot of the plank, or closer to the rail where the cabin leaves less room.
                 foreach (float aside in new[] { rim, rim + 1.2f })

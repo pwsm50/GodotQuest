@@ -138,7 +138,7 @@ internal static partial class BoatChecks
 
     internal static async Task OnlineSmall(CampCheckApp app, OnlineClient friend, string character, PlayerLook look, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait)
     {
-        const string zone = "oasis";
+        const string zone = "desertofro";
         var heard = new Dictionary<byte, RowedBoat>();
         friend.Shared += (kind, r) => { if (kind == Msg.Rowed) foreach (var b in RowBook.Read(r).Boats) heard[b.Boat] = b; };
         await app.TravelAsync(app.World!, zone, null);

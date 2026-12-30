@@ -1059,15 +1059,15 @@ internal static class OnlineChecks
             Check(bank is { Busy: false, Stamp: 0 }, "the server opens the bank's shared places");
 
             // The host opens an expansion while they play.
-            Check(friend.Expansion == Expansions.Classic && !ZoneExits.IsOpen("oasis", "timorous"), "a new server has only the classic game open");
+            Check(friend.Expansion == Expansions.Classic && !ZoneExits.IsOpen("desertofro", "timorous"), "a new server has only the classic game open");
             Tell("expansions kunark");
             await Until(() => friend.Expansion == Expansions.Kunark && Expansions.Open == Expansions.Kunark, "word of the opened expansion", 10);
-            Check(ZoneExits.IsOpen("oasis", "timorous") && !ZoneExits.IsOpen("nro", "iceclad"), "the host opens Kunark for everybody at once, and nothing later");
+            Check(ZoneExits.IsOpen("desertofro", "timorous") && !ZoneExits.IsOpen("desertofro", "iceclad"), "the host opens Kunark for everybody at once, and nothing later");
             await Until(() => heard.Any(h => h.Contains("has opened The Ruins of Kunark")), "the line in the chat", 5);
             Check(ServerSaves().Contains("\"Expansions\": 1"), "and the server remembers it");
             Tell("expansions classic");
             await Until(() => Expansions.Open == Expansions.Classic, "word of the closed expansion", 10);
-            Check(!ZoneExits.IsOpen("oasis", "timorous"), "it can be closed again");
+            Check(!ZoneExits.IsOpen("desertofro", "timorous"), "it can be closed again");
 
             float longest = 0;
             var before = PlaceOf(game);
@@ -1986,7 +1986,7 @@ internal static class OnlineChecks
             r.ReadBoolean();
             for (int n = r.ReadUInt16(); n > 0; n--) { var c = CreatureState.Read(r); if (c.Alive) told[c.Id] = new(c.X, c.Y, c.Z); }
         };
-        foreach (string zone in new[] { "oasis", "butcher" })
+        foreach (string zone in new[] { "desertofro", "butcher" })
         {
             await app.TravelAsync(app.World!, zone, null);
             told.Clear();

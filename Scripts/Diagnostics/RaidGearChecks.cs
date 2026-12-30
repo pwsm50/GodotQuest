@@ -88,7 +88,7 @@ internal static class RaidGearChecks
         int kills = 3000, least = 99, most = 0, silkWrong = 0, legs = 0, hearts = 0, helpers = 0;
         for (int i = 0; i < kills; i++)
         {
-            var drops = LootTables.Roll("sro", npc, random).Drops;
+            var drops = LootTables.Roll("desertofro", npc, random).Drops;
             int pieces = 0, silk = 0;
             foreach (var drop in drops)
             {

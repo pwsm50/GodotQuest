@@ -1,4 +1,5 @@
 using System.Text.Json;
+using CampCheck.Shared;
 
 namespace CampCheck.Game.Content;
 
@@ -41,7 +42,19 @@ internal static class Sailings
     private static readonly Lazy<List<Boat>> Data = new(() =>
     {
         using var stream = typeof(Sailings).Assembly.GetManifestResourceStream("Boats.json") ?? throw new InvalidOperationException("Boats.json is not embedded");
-        return JsonSerializer.Deserialize<List<Boat>>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+        return JsonSerializer.Deserialize<List<Boat>>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!
+            .ConvertAll(b => b with { Legs = [.. b.Legs.Select(Now)] });
+
+        // A zone that has become a part of a joined one. Its harbor keeps the old name, because the whole zone says too little.
+        static BoatLeg Now(BoatLeg leg) => JoinedZones.Around(leg.Zone) is not { } joined ? leg : leg with
+        {
+            Zone = joined.Zone.Code, Z = leg.Z + joined.Part.ShiftZ, Points = [.. leg.Points.Select((v, i) => v + (i % 2 == 0 ? joined.Part.ShiftX : joined.Part.ShiftY))],
+            Stops = [.. leg.Stops.Select(s => s with
+            {
+                Name = s.Name ?? (s.Pier != null ? ZoneExits.OldNameOf(leg.Zone) : null),
+                Pier = s.Pier is { } p ? [p[0] + joined.Part.ShiftX, p[1] + joined.Part.ShiftY, p[2] + joined.Part.ShiftZ, .. p[3..]] : null,
+            })],
+        };
     });
 
     private static readonly Lazy<Dictionary<string, float[][]>> SmallData = new(() =>
@@ -52,8 +65,9 @@ internal static class Sailings
 
     internal static IReadOnlyList<Boat> All => Data.Value;
     /// <summary>Where the small boats of a zone lie that players steer themselves: x, y, z and heading.</summary>
-    internal static float[][] SmallBoats(string zone) => SmallData.Value.GetValueOrDefault(zone) ?? [];
-    internal static IEnumerable<string> SmallBoatZones => SmallData.Value.Keys;
+    internal static float[][] SmallBoats(string zone) => JoinedZones.Find(zone) is not { } joined ? SmallData.Value.GetValueOrDefault(zone) ?? []
+        : [.. joined.Parts.SelectMany(p => SmallBoats(p.Code).Select(b => (float[])[b[0] + p.ShiftX, b[1] + p.ShiftY, b[2] + p.ShiftZ, .. b[3..]]).Where(b => joined.At(b[0], b[1]) == p))];
+    internal static IEnumerable<string> SmallBoatZones => SmallData.Value.Keys.Select(JoinedZones.Now).Distinct();
     internal static Boat? Find(string name) => All.FirstOrDefault(b => b.Name == name);
 
     /// <summary>Norrath's clock in seconds.</summary>

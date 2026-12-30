@@ -1283,7 +1283,7 @@ public abstract partial class CampCheckApp : Node3D
             if (feel == "terrorantula")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-terrorantula", Guid.NewGuid().ToString("N"));
-                await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Warrior),opts.Zone ?? "sro",null,"Terrorantula");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Warrior),opts.Zone ?? "desertofro",null,"Terrorantula");
                 if (_session?.Gameplay is null) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 try { Leave(await TerrorantulaChecks.Run(this,_session) ? 0 : 1); }
