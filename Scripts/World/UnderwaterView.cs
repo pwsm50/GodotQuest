@@ -29,6 +29,10 @@ internal sealed partial class UnderwaterView : CanvasLayer
     internal bool InLava { get; private set; }
     internal bool InSlime { get; private set; }
     internal bool InSludge { get; private set; }
+    /// <summary>In the orb of Cazic-Thule, where EverQuest has slime but the water is clear.</summary>
+    internal bool InOrb { get; private set; }
+    private CrystalOrbNode? _orb;
+    private bool _orbSought;
 
     internal UnderwaterView(ZoneRegions water, ZoneSky sky, string zone, Func<Sea?> sea)
     {
@@ -62,7 +66,7 @@ internal sealed partial class UnderwaterView : CanvasLayer
     public override void _ExitTree()
     {
         if (Submerged) _sky.Surface();
-        Submerged = InLava = InSlime = InSludge = false;
+        Submerged = InLava = InSlime = InSludge = InOrb = false;
         _drip = 0f;
         if (_thinned > 0f) ThinLava(0f);
     }
@@ -76,8 +80,9 @@ internal sealed partial class UnderwaterView : CanvasLayer
         ThinLava(portrait > 0f && (_water.IsLava(subject) || _water.IsSludge(subject)) ? portrait : 0f);
 
         var eye = _sea()?.Calm(camera.GlobalPosition) ?? camera.GlobalPosition;
-        bool wet = _water.Contains(eye), sludge = wet && _water.IsSludge(eye), lava = wet && !sludge && _water.IsLava(eye), slime = wet && _water.IsSlime(eye);
-        if (wet != Submerged || lava != InLava || slime != InSlime || sludge != InSludge || wet && portrait != _portrait)
+        bool wet = _water.Contains(eye), sludge = wet && _water.IsSludge(eye), lava = wet && !sludge && _water.IsLava(eye), slime = wet && _water.IsSlime(eye), orb = slime && InsideOrb(eye);
+        slime &= !orb;
+        if (wet != Submerged || lava != InLava || slime != InSlime || orb != InOrb || sludge != InSludge || wet && portrait != _portrait)
         {
             // The murk switches at once: a fade would show clear water for a moment.
             _drip = InSludge && !wet && portrait == 0f ? 1f : 0f;
@@ -85,14 +90,16 @@ internal sealed partial class UnderwaterView : CanvasLayer
             InSludge = sludge;
             InLava = lava;
             InSlime = slime;
+            InOrb = orb;
             _portrait = portrait;
-            if (wet) _shader.SetShaderParameter("tint", sludge ? new Color(.90f, .88f, .60f) : lava ? new Color(1f, .80f, .64f) : slime ? new Color(.62f, .92f, .45f) : new Color(.62f, .88f, .95f));
+            if (wet) _shader.SetShaderParameter("tint", sludge ? new Color(.90f, .88f, .60f) : lava ? new Color(1f, .80f, .64f) : slime ? new Color(.62f, .92f, .45f) : orb ? new Color(.74f, 1f, .84f) : new Color(.62f, .88f, .95f));
             // Lava glows by itself. The rest gets darker with the hour, but one still sees a few strokes ahead.
             var light = Colors.White.Lerp(_sky.Look.Light, .75f);
             float Thick(float density, float clear = .02f) => Mathf.Lerp(density, MathF.Min(density, clear), portrait);
             if (sludge) _sky.Dive(Fog(_filth) * light, Thick(1f / SludgeSight, .012f));
             else if (lava) _sky.Dive(new Color(.85f, .20f, .03f).Lerp(new Color(.50f, .17f, .06f), portrait), Thick(1f / LavaSight, .009f));
             else if (slime) _sky.Dive(new Color(.13f, .24f, .05f) * light, Thick(.3f));
+            else if (orb) _sky.Dive(new Color(.07f, .27f, .15f), Thick(.012f));
             else if (wet) _sky.Dive(new Color(.09f, .34f, .40f) * light, Thick(.026f));
             else _sky.Surface();
         }
@@ -103,6 +110,12 @@ internal sealed partial class UnderwaterView : CanvasLayer
         _shader.SetShaderParameter("drip", _drip);
         _screen.Visible = _amount > 0f || _drip > 0f;
         _shader.SetShaderParameter("amount", _amount);
+    }
+
+    private bool InsideOrb(Vector3 eye)
+    {
+        if (!_orbSought) (_orb, _orbSought) = (GetParent().GetNodeOrNull<CrystalOrbNode>("Zone/CrystalOrb"), true);
+        return IsInstanceValid(_orb) && _orb!.Holds(eye);
     }
 
     private static Vector3 Screen(Vector3 light)

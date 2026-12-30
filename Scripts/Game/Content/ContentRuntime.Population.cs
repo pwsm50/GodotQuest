@@ -12,6 +12,8 @@ internal sealed record WorldProbe(
 {
     /// <summary>Like Surface, but no answer where it is not certain that it is the ground.</summary>
     public Func<float, float, float> Ground { get; init; } = Surface;
+    /// <summary>The ground above a place that lies under it, and NaN for every other place.</summary>
+    public Func<float, float, float, float> GroundOver { get; init; } = (_, _, _) => float.NaN;
     /// <summary>Like Floor, but also finds ground as steep as a church roof.</summary>
     public Func<float, float, float, float, float> Steep { get; init; } = (_, _, _, _) => float.NaN;
     /// <summary>The way from one place to another on a patrol, for a fish or for anything else. Null where nobody knows any.</summary>
@@ -784,6 +786,8 @@ public sealed partial class ContentRuntime
                 y = floor;
                 // Some low branches, rocks and roofs can be walked up from a slope. A roamer turns back there.
                 stop |= !stop && IsOnTop(npc, x, y, z) && !IsOnTop(npc);
+                // Bridges and hills are hollow, and their thin ends let a creature slip inside.
+                stop |= !stop && !float.IsNaN(_probe!.GroundOver(x, y, z)) && float.IsNaN(_probe.GroundOver(npc.WorldX, npc.WorldY, npc.WorldZ));
             }
             if (!stop)
             {

@@ -14,10 +14,20 @@
   "zones": {
     "dreadlands": { "raise": true },
     "overthere": { "raise": true },
+    "letalis": { "move": { "340105": { "at": [-616.6, -1162, -3.6], "floor": -8.6, "estimate": true, "why": "A Stonegrabber. The dump puts it on the bottom of the box, 100 m under the hills. This is the nearest stop of its own route." } } },
+    "maiden": { "move": {
+      "340690": { "at": [-928, 1382, -179.3], "floor": -184.4, "estimate": true, "why": "Listed inside a wall. The yard before it has the listed height, four meters on." },
+      "340691": { "at": [-928, 1353, -179.3], "floor": -184.4, "estimate": true, "why": "Like 340690." } } },
+    "paludal": { "move": {
+      "344346": { "at": [-242, -3711, 197], "floor": 192, "estimate": true, "why": "A mud burrower. The dump has it 180 m under the cave. This is the floor of the cave straight above." },
+      "344347": { "at": [-216, -3452, 213], "floor": 208, "estimate": true, "why": "Like 344346. Straight above is the slope of a wall, so it stands beside it." } } },
+    "mischiefplane": { "stops": { "30": { "8": [-113, 427, 74] } } },
+    "vexthal": { "stops": { "1": { "9": null } } },
     "burningwood": { "ranges": [ { "name": "burned", "why": "Paul's wish of 2026-12-29: half of the roaming hornets live in the burned forests of the southwest and roam all of them. The places are on ash ground. A choice for this game, not what the data says.",
       "box": [50, 2850, -2600, -800, 15, 38],
       "at": { "326220": [1489.0, -1987.9, -381.2], "326127": [270.1, -829.6, -381.9], "326092": [2310.9, -834.1, -323.2], "326167": [2562.2, -1903.4, -377.2], "326064": [1369.9, -1021.3, -375.3], "326187": [700.5, -1421.3, -375.3], "326207": [62.0, -1503.8, -381.5], "90011549": [962.4, -2303.0, -380.9], "326221": [835.2, -821.3, -381.2], "326168": [2003.3, -1787.9, -381.2], "326071": [1926.6, -1221.3, -385.1], "326192": [2469.9, -1462.5, -381.2], "326209": [1003.3, -1862.3, -381.2], "90011590": [1529.5, -1421.3, -380.8], "326222": [372.9, -1196.1, -381.2], "326169": [1769.9, -887.9, -375.4], "326080": [1803.3, -2121.3, -370.9], "326194": [1488.6, -2328.8, -367.3], "326210": [869.9, -1129.4, -381.2], "90011592": [2310.9, -1721.3, -381.2], "326223": [2705.1, -1637.0, -367.2], "326170": [1703.3, -1787.9, -377.3], "326130": [602.0, -997.5, -381.2], "326212": [1228.1, -2087.9, -381.2], "326224": [1669.9, -1129.4, -381.2], "326171": [1094.8, -821.3, -381.2], "326181": [303.3, -1462.5, -381.2], "326213": [2069.9, -2021.3, -381.2], "326225": [1299.0, -1862.3, -381.2], "326259": [603.3, -1221.3, -379.3] } } ] },
-    "sseru": { "move": { "352280": { "at": [272, -1102, 59.7], "floor": 56, "estimate": true, "why": "A Guardian of the Arx. The dump has height 3.9, under the city with no ground anywhere near. The street straight above is at 56, like that of the guards around." } } },
+    "sseru": { "move": { "352280": { "at": [272, -1102, 59.7], "floor": 56, "estimate": true, "why": "A Guardian of the Arx. The dump has height 3.9, under the city with no ground anywhere near. The street straight above is at 56, like that of the guards around." },
+      "352177": { "at": [-1424, -976, 59.7], "floor": 56, "estimate": true, "why": "Ilia Hightree. The dump has height -61, in the water under the city. The floor straight above is at 56, like that of Groal Ealdin beside it." } } },
     "hollowshade": { "note": "The war starts with every camp in its owner's hands. Its script says the same.", "boot": { "5": 0, "6": 0, "7": 0, "8": 0, "9": 0, "10": 0, "11": 0, "12": 0, "13": 0 } },
     "southkarana": { "share": {"takp:g223791":{"14139":11}}, "events": [
       {"on":"Shaman Lenrel","spawn":14124,"unique":1,"at":[[2038,-4821,20,0],[2050,-1545,0,0]]},

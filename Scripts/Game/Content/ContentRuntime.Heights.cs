@@ -34,6 +34,17 @@ public sealed partial class ContentRuntime
     private float HeightAt(SpawnedNpc npc, float x, float z, float from, float line, float reach, bool arriving = false)
     {
         if (Flies(npc) || _probe == null) return line;
+        float feet = FootingAt(npc, x, z, from, line, reach, arriving);
+        // Water goes on under the land, the box around the zone has a bottom, and a straight line leads through a hill. Nobody
+        // walks or swims down there.
+        float ground = _probe.GroundOver(x, float.IsNaN(feet) ? line : feet, z);
+        // But where there is nothing to stand on, nobody is lifted up a whole mountain for the few steps in which a line cuts through it.
+        if (float.IsNaN(ground) || float.IsNaN(feet) && ground > line + 25f) return feet;
+        return IsFish(npc) && !IsDeep(npc, x, ground, z) ? float.NaN : ground;
+    }
+
+    private float FootingAt(SpawnedNpc npc, float x, float z, float from, float line, float reach, bool arriving)
+    {
         bool fish = IsFish(npc);
         float y;
         // Someone on their feet beside or above water stays on them.
@@ -56,7 +67,7 @@ public sealed partial class ContentRuntime
         float Ground()
         {
             // Keep to the ground underfoot. Where there is none in reach, look around the line to the next waypoint.
-            float floor = _probe.Floor(x, z, arriving ? line : from, reach);
+            float floor = _probe!.Floor(x, z, arriving ? line : from, reach);
             if (float.IsNaN(floor)) floor = _probe.Steep(x, z, arriving ? line : from, reach);
             if (float.IsNaN(floor)) floor = _probe.Floor(x, z, line, 5f);
             // Outdoors, a hill too steep for that is climbed anyway. The height map also holds the surface of lakes.
@@ -232,13 +243,15 @@ public sealed partial class ContentRuntime
     }
 
     /// <summary>
-    /// For a loaded save: whether a place, in offsets, lies well outside the range of a roamer that always comes up inside it, or
-    /// far below everything listed for this creature, on the bottom of the box around the zone.
+    /// For a loaded save: whether a place, in offsets, lies under the ground, or well outside the range of a roamer that always
+    /// comes up inside it, or far below everything listed for this creature, on the bottom of the box around the zone.
     /// </summary>
     internal bool HasLeftRange(SpawnedNpc npc, float x, float y, float z)
     {
         const float over = 30f;
-        if (!_openCountry || npc.Def.Point is not { Event: null } point) return false;
+        if (npc.Def.Point is not { Event: null } point) return false;
+        if (!Flies(npc) && _probe != null && !float.IsNaN(_probe.GroundOver(OriginX + x, y, OriginZ + z))) return true;
+        if (!_openCountry) return false;
         if (npc.Route == null && point.Box is { } box)
         {
             bool Outside(float px, float pz) => px < MathF.Min(box.X1, box.X2) - over || px > MathF.Max(box.X1, box.X2) + over || pz < MathF.Min(box.Z1, box.Z2) - over || pz > MathF.Max(box.Z1, box.Z2) + over;

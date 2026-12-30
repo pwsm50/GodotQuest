@@ -101,8 +101,8 @@ internal sealed class Petition
 }
 
 /// <summary>A private tell that a player lets the staff read.</summary>
-/// <param name="LeftOut">How many tells with the same person before this one the player has kept to themselves.</param>
-public sealed record SharedTell(DateTime At, string With, bool Mine, string Text, int LeftOut);
+/// <param name="Newer">At the last one with somebody: how many more came before the player had confirmed.</param>
+public sealed record SharedTell(DateTime At, string With, bool Mine, string Text, int Newer);
 
 /// <summary>What the window of petitions shows.</summary>
 internal sealed record StaffView(StaffRank Rank, List<StaffView.Case> Cases, List<StaffView.Person> People, List<string> Log)

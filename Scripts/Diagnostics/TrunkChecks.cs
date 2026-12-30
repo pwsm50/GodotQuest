@@ -53,7 +53,7 @@ internal static class TrunkChecks
                         Vector3 at = new(n.WorldX, n.WorldY, n.WorldZ), up = Vector3.Up;
                         var trunk = world.TrunkAt(at)!.Value;
                         var free = Enumerable.Range(0, 16).Select(i => { var to = new Vector3(MathF.Cos(i * MathF.Tau / 16), 0, MathF.Sin(i * MathF.Tau / 16)); return Hits(world, at + up, at + up + to * (trunk.Radius * 2 + 2)) ? 'x' : '-'; });
-                        GD.Print($"TRUNKS      {n.Def.Name} at {at}, roams {n.Def.RoamRadius}, {trunk}, away {new Vector2(at.X, at.Z).DistanceTo(trunk.Middle):0.0}, ways out {new string([.. free])}, put {world.OutOfTrunk(at)}, floor {world.ClosestFloor(at.X, at.Z, at.Y, 3f, float.NaN)}");
+                        GD.Print($"TRUNKS      {n.Def.Name} at {at}, in water {n.Swimming}, {trunk}, away {new Vector2(at.X, at.Z).DistanceTo(trunk.Middle):0.0}, ways out {new string([.. free])}, put {world.OutOfTrunk(at)}, floor {world.ClosestFloor(at.X, at.Z, at.Y, 3f, float.NaN)}");
                     }
             }
             catch (Exception e) { GD.Print($"TRUNKS {zone} ISSUE {e}"); ok = false; }

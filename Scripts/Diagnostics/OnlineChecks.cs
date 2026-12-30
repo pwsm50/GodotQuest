@@ -186,9 +186,9 @@ internal static class OnlineChecks
             await Picture("2b-servers", .5);
             app.LoginPage!.FindChildren("*", "Button", true, false).OfType<Button>().First(b => b.Text == "Back").EmitSignal(BaseButton.SignalName.Pressed);
 
-            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "meteorite" or "falls" or "trunks")
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "meteorite" or "falls" or "trunks" or "sight" or "skylights")
             {
-                Tell("expansions kunark"); // the Burning Woods and Chardok are closed on a new server
+                Tell("expansions kunark"); // the Burning Woods, Chardok and the City of Mist are closed on a new server
                 await Until(() => friend.Expansion == Expansions.Kunark, "word of the opened expansion", 10);
             }
 
@@ -328,6 +328,13 @@ internal static class OnlineChecks
                 await Hornets(app, friend, there => friend.EnterAsync(guest.Id, there, look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)), Check, Until, Wait);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "underground")
+            {
+                Tell("expansions luclin");
+                await Until(() => Expansions.Open == Expansions.Luclin && friend.Expansion == Expansions.Luclin, "word of the opened expansion", 10);
+                await AboveGround(app, friend, there => friend.EnterAsync(guest.Id, there, look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)), Check, Until, Wait);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "ground")
             {
                 await OnRoundedGround(app, friend, there => friend.EnterAsync(guest.Id, there, look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)), Check, Until, Wait);
@@ -372,6 +379,12 @@ internal static class OnlineChecks
                     if (there == 0 && app.World?.Gameplay != null && !app.Entering) there = Time.GetTicksMsec();
                 }
                 Check(app.World?.Sky == sky && wrong == 0, $"and nothing changes on entering: {wrong} of {frames} frames differ");
+                if (sky.Mood.Hour is { } always)
+                {
+                    // The server's clock runs on, by day and by night, but the zone keeps its own hour.
+                    var own = SkyLook.Of(sky.Mood, always, sky.Falls).For(sky.Eyes);
+                    Check(sky.Look.Light.IsEqualApprox(own.Light) && sky.Look.Fog.IsEqualApprox(own.Fog), $"at {GameClock.Describe()} on the server it is {always:0} o'clock in {app.World!.ZoneCode}");
+                }
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "places")
@@ -408,9 +421,21 @@ internal static class OnlineChecks
                 Check(await TrunkChecks.Walk(game, app.World, null), "trunks stop a player on a server, and its creatures stand beside them");
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "temple")
+            {
+                Check(await TempleChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "the slime and the orb of Cazic-Thule work on a server");
+                Check(game.OtherPlayers.Any(), "with another player in the zone");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "meteorite")
             {
                 Check(await MeteoriteChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "the meteorite smolders on a server");
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "skylights")
+            {
+                Check(await SkylightChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "light falls through the skylights on a server, and pools have a bed");
+                Check(game.OtherPlayers.Any(), "with another player in the zone");
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "melody")
@@ -1776,6 +1801,34 @@ internal static class OnlineChecks
         int walked = near.Count(n => System.Numerics.Vector3.Distance(told[n.Key.Id], n.Value) > 2f);
         Check(near.Count > 0 && walked > near.Count / 2, $"{walked} of the {near.Count} near the first player have walked on for the second one too");
         Check(moved.Where(n => n.IsAlive).All(n => Inside(n, n.WorldPosition)), "all are still in the burned forests");
+    }
+
+    /// <summary>Where creatures used to walk or swim under the land, none of those that the server tells either player of does. Needs the real zones.</summary>
+    private static async Task AboveGround(CampCheckApp app, OnlineClient friend, Func<string, Task<string?>> enter, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait)
+    {
+        var told = new Dictionary<string, System.Numerics.Vector3>();
+        friend.Shared += (kind, r) =>
+        {
+            if (kind != Msg.Creatures) return;
+            r.BaseStream.Position = 1; // Another listener has read it already.
+            r.ReadBoolean();
+            for (int n = r.ReadUInt16(); n > 0; n--) { var c = CreatureState.Read(r); if (c.Alive) told[c.Id] = new(c.X, c.Y, c.Z); }
+        };
+        foreach (string zone in new[] { "twilight", "swampofnohope" })
+        {
+            await app.TravelAsync(app.World!, zone, null);
+            told.Clear();
+            Check(app.World!.ZoneCode == zone && await enter(zone) == null, "both come to " + zone);
+            var content = app.World.Gameplay!.Content;
+            await Until(() => app.World.Gameplay!.HasCreatures && told.Count > 0, "the creatures", 30);
+            await Wait(20);
+            var ids = content.Populated.ToDictionary(n => n.Id);
+            bool Under(SpawnedNpc n, System.Numerics.Vector3 at) => n.Def.Point!.Event == null && content.HasLeftRange(n, at.X - content.OriginX, at.Y, at.Z - content.OriginZ);
+            var low = ids.Values.Where(n => n.IsAlive && Under(n, n.WorldPosition)).ToList();
+            Check(ids.Values.Count(n => n.IsAlive) > 100 && low.Count == 0, $"{ids.Values.Count(n => n.IsAlive)} creatures are up in {zone}, {low.Count} of them under the land {string.Join(", ", low.Take(5).Select(n => n.Name))}");
+            int below = told.Count(t => ids.TryGetValue(t.Key, out var n) && Under(n, t.Value));
+            Check(told.Count > 100 && below == 0, $"the second player hears of {told.Count}, {below} of them under the land");
+        }
     }
 
     /// <summary>In two forests with solid treetops, nobody that the server tells either player of stands on one.</summary>

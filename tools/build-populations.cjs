@@ -182,6 +182,7 @@ for (const zone of [...research.classic, ...research.later].filter(wanted)) {
     if (events.length) out.events = events;
     if (RULES.repops[zone]) out.repop = RULES.repops[zone];
     moveSpawns(rules.ranges, out.groups, points);
+    moveSpawns.correct(rules, grids, points);
     if (rules.raise) raiseSpawns(points, grids, out.groups, mesh);
     // One creature, group or point to a line keeps later changes readable in a diff.
     const lines = o => '{\n' + Object.entries(o).map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',\n') + '\n}';
