@@ -22,7 +22,7 @@ void fragment() {
 	// The place on him moves with him: the noise is large enough that one does not see it slide.
 	float drift = noise(spot * 0.045 + vec3(0.0, TIME * 0.012, 0.0));
 	// Sea green, blue, violet, rose and back the same way, so no two neighbors mix to gray.
-	float hue = slant * 0.55 + noise(spot * 0.022 + 0.3) * 1.5 + spot.y * 0.04 + TIME * 0.01;
+	float hue = slant * 0.55 + noise(spot * 0.022 + 0.3) * 1.5 + spot.y * 0.04 + TIME * 0.03;
 	float at = (0.5 - 0.5 * cos(TAU * hue)) * 3.0;
 	vec3 pearl = mix(vec3(0.08, 0.80, 0.78), vec3(0.10, 0.38, 1.0), smoothstep(0.0, 1.1, at));
 	pearl = mix(pearl, vec3(0.45, 0.24, 1.0), smoothstep(0.9, 2.1, at));

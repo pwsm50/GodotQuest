@@ -50,7 +50,8 @@ void fragment() {
 	float off = length(heart_at.xz) / size;
 	float h = clamp(heart_at.y / tall + 0.5, 0.0, 1.0);
 	float flow = 0.45 + 1.1 * smoothstep(0.35, 0.75, noise(vec3(seed, h * 1.1 + TIME * 0.045, 0.5)));
-	float sink = pow(fract(TIME / 7.0 + h * 0.9 + seed), 5.0); // a pulse that runs down to the tip with each breath
+	float sink = fract(TIME / 7.0 + h * 0.9 + seed); // a pulse that runs down to the tip with each breath
+	sink = pow(sink, 5.0) * smoothstep(1.0, 0.86, sink);
 	float heart = exp(-off * off * 11.0) * (flow + 1.5 * sink);
 	float tip = smoothstep(0.35, 0.0, h);
 
