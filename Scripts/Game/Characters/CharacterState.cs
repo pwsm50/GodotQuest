@@ -876,9 +876,20 @@ public sealed partial class CharacterState
         GearChanged();
     }
 
+    /// <summary>Who first looted a mythical item in this world, and when, or null. The world has it on record, not the item, so it stays through every trade.</summary>
+    internal Func<string, (string Name, long Ms)?>? FirstLooted;
+
+    /// <summary>The light of the Sleeper's breastplate stays only with whoever has it, worn, carried or in the bank.</summary>
+    internal void KeepLight()
+    {
+        if (!IsPrismatic || Inventory.Has(Relic.Id)) return;
+        _effects.RemoveAll(e => e.IsPrismatic);
+        Recalculate();
+        NotifyChanged();
+    }
+
     private void GearChanged()
     {
-        if (IsPrismatic && !RaidGear.IsRelicWorn(GetEquippedItem(EquipSlot.Chest))) _effects.RemoveAll(e => e.IsPrismatic);
         SyncWornEffects();
         Recalculate();
         EquipmentChanged?.Invoke();

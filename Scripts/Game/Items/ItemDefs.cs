@@ -114,6 +114,8 @@ public sealed class ItemDef
     public bool IsMagic { get; set; }
     /// <summary>Merchants do not take it.</summary>
     public bool IsNoDrop { get; set; }
+    /// <summary>The rarest class of items. Its description says so and has a border that sparkles.</summary>
+    public bool IsMythical { get; set; }
     /// <summary>A character owns at most one, whether worn, carried or in the bank.</summary>
     public bool IsLore { get; set; }
     /// <summary>Gear of the game masters. Nobody else can wear or use it, and what is worn already gives them nothing.</summary>

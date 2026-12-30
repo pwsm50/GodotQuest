@@ -36,6 +36,8 @@ internal sealed partial class GameServer : Node
         /// <summary>The own test players who were in the group when this player last changed zones.</summary>
         internal (HashSet<string> Names, double Until)? Fellows;
         internal PlayerLook? Look;
+        /// <summary>Their game says that they are prismatic. <see cref="Look"/> only does when it can be true.</summary>
+        internal bool Shines;
         internal readonly Dictionary<byte, PetLook> Pets = [];
         internal PlayerMove? Move;
         internal bool Moved;
@@ -280,7 +282,7 @@ internal sealed partial class GameServer : Node
                 string? problem = character != guest.Character ? "That character is not in the world."
                     : _store.Keep(guest.Account!, character, text, at => WhyClosed(guest, guest.Zone, at), draft => stranger = WhyOther(guest, draft));
                 if (stranger != null) Suspect(guest, CheatKind.Character, CheatGrade.Certain, stranger, problem != null);
-                if (problem == null) Audit(guest, text);
+                if (problem == null) { Audit(guest, text); Reshine(guest); }
                 if (problem != null) Log($"A save of {Describe(guest)} was refused: {problem}");
                 Send(guest, Msg.Saved, w => { w.Write(number); w.Write(problem ?? ""); });
                 break;
@@ -310,7 +312,7 @@ internal sealed partial class GameServer : Node
                 var look = PlayerLook.Read(r);
                 if (guest.Look == null) break;
                 guest.Discord = look.Red;
-                guest.Look = Titled(guest.Character, look with { Name = guest.Look.Name, Prismatic = MayShine(look), Trades = _stalls.ContainsKey(guest.Id), Red = IsRed(look.Red, look.Level) });
+                guest.Look = Titled(guest.Character, look with { Name = guest.Look.Name, Prismatic = MayShine(guest, guest.Character, look), Trades = _stalls.ContainsKey(guest.Id), Red = IsRed(look.Red, look.Level) });
                 NoteMember(guest);
                 foreach (var other in Near(guest)) Show(other, guest);
                 if (_people.TryGetValue(guest.Id, out var person)) person.SetLevel(Math.Clamp((int)look.Level, 1, ClassicLeveling.LastLevel));
@@ -518,7 +520,7 @@ internal sealed partial class GameServer : Node
         guest.Underway = false;
         foreach (var other in _copies.Values) other.Coming.Remove(character);
         (guest.Discord, guest.Rivals, guest.KillingTold, guest.Condition) = (look.Red, [], null, null);
-        (guest.Character, guest.Zone, guest.Look, guest.Move, guest.Moved) = (character, zone, Titled(character, look with { Prismatic = MayShine(look), Trades = false, Red = IsRed(look.Red, look.Level) }), move, true);
+        (guest.Character, guest.Zone, guest.Look, guest.Move, guest.Moved) = (character, zone, Titled(character, look with { Prismatic = MayShine(guest, character, look), Trades = false, Red = IsRed(look.Red, look.Level) }), move, true);
         foreach (var other in Near(guest)) Show(other, guest);
         foreach (var other in InZone(guest).Where(g => Sees(guest, g))) Show(guest, other);
         foreach (var bot in _bots.Values.Where(b => b.Playing && b.Zone == zone)) Show(guest, bot);
