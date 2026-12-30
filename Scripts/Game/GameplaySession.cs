@@ -1037,6 +1037,7 @@ public partial class GameplaySession : Node
         DebugTools.AllAbilitiesChanged += SetAllAbilities;
         DebugTools.Give += GiveItem;
         DebugTools.Endow += GiveEffect;
+        DebugTools.EffectLevel = () => Character.Level;
         DebugTools.EndEffects += RemoveEffects;
         DebugTools.Look += item => ItemPanels.Open(new(Character, item, null, []));
         DebugTools.PickIcons += () =>

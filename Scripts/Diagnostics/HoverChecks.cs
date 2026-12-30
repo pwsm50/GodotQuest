@@ -184,7 +184,7 @@ internal static class HoverChecks
         bar.Restore([new HotbarSave { Slots = [ability.Id, "item:" + wand.Id, "pet:" + PetWindow.Orders[0].Order, "", "", "", "", "", "", "", "", ""] }], []);
         await Frames();
         string slotText = Text(bar.SlotButtonForTest(0));
-        Check(book != "" && book.Contains(ability.Description) && slotText == book && Over(bar.SlotButtonForTest(0))[0].FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == KeyBindings.Name(GameAction.Slot1)), $"{ability.Name} reads the same on the hotbar and in the book: {slotText.Replace('\n', '|')}");
+        Check(book != "" && book.Contains(AbilityCards.Does(who, ability)) && slotText == book && Over(bar.SlotButtonForTest(0))[0].FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == KeyBindings.Name(GameAction.Slot1)), $"{ability.Name} reads the same on the hotbar and in the book: {slotText.Replace('\n', '|')}");
         await capture("hover-hotbar");
         Check(Text(bar.SlotButtonForTest(1)).Contains($"{wand.Click.Charges - 2} of {wand.Click.Charges}"), "an item on the hotbar tells its charges");
         Check(Text(bar.SlotButtonForTest(2)).Contains("Pet order"), "a pet order too");

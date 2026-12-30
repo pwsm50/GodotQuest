@@ -4,6 +4,10 @@
 
 - Black wolves, young coyotes and other small wolves stand on the ground. They hung a hand's breadth above it in every zone.
 
+## Unreleased — Exact numbers in spell descriptions
+
+- Spells, songs and buffs say exactly what they do now, at your level and with the instrument in your hand, instead of a range such as "+5 to 17 strength". The numbers are no longer listed twice for songs.
+
 ## Unreleased — One body for every death
 
 - Whoever dies leaves one body on the ground. Before, the corpse fell a second time beside the player who already lay there, most visibly after being knocked out. Other players see one as well.

@@ -20,7 +20,7 @@ internal static class AbilityCards
     /// <summary>The numbers and the description, without the heading.</summary>
     internal static Card Fill(Card card, CharacterState who, AbilityDef a)
     {
-        int level = Math.Max(who.Level, a.Level);
+        int level = LevelOf(who, a);
         var facts = new List<(string, string)>();
         if (a.ManaCost > 0) facts.Add(("Mana", $"{a.ManaCost:0}"));
         facts.Add(("Cast", a.IsInstant ? "Instant" : Span(a.CastTimeSeconds)));
@@ -33,23 +33,11 @@ internal static class AbilityCards
         if (a.Spell != null && a.TargetsEnemy && a.Resist != ResistType.None) facts.Add(("Resist", a.Resist.ToString()));
         if (a.Spell != null)
         {
-            // The description has the numbers for every level, these are the player's.
-            // A song counts the instrument that the bard wears now.
-            float power = a.IsSong && who.Class == ClassId.Bard ? SkillDatabase.SongPower(a, who) : 1f;
-            if (a.DamageAt(level) > 0) facts.Add(("Damage", $"{MathF.Floor(a.DamageAt(level) * power + .01f):0}"));
-            if (a.IsSong && a.TargetsEnemy && a.LastingAt(level).HpPerTick is < 0 and var wound) facts.Add(("Damage / 6 s", $"{MathF.Floor(-wound * power + .01f):0}"));
-            if (a.HealAt(level) > 0) facts.Add(("Heals", $"{a.HealAt(level):0}"));
-            if (a.IsSong && SpellEffects.Build(a.Spell, level, level, !a.TargetsEnemy, new Random(1), (int)MathF.Round(power * 10f)) is { } sung)
-            {
-                if (sung.HpPerTick > 0) facts.Add(("Health / 6 s", $"+{sung.HpPerTick}"));
-                if (sung.RunSpeedPct > 0) facts.Add(("Run speed", $"+{sung.RunSpeedPct:0.#}%"));
-                if (sung.AcModifier != 0) facts.Add(("AC", $"{sung.AcModifier:+0;−0}"));
-                if (sung.AttackModifier != 0) facts.Add(("Attack", $"{sung.AttackModifier:+0;−0}"));
-                foreach (var (stat, by) in sung.StatModifiers.Where(s => s.Value != 0)) facts.Add((StatIds.Code(stat), $"{by:+0;−0}"));
-                foreach (var (code, by) in sung.ResistModifiers.Where(s => s.Value != 0)) facts.Add((code.Replace("SV_", "Resist ").ToLowerInvariant() is var name ? char.ToUpperInvariant(name[0]) + name[1..] : code, $"{by:+0;−0}"));
-                if (sung.DamageShield > 0) facts.Add(("Damage shield", $"{sung.DamageShield}"));
-                if (sung.Rune > 0) facts.Add(("Soaks up", $"{sung.Rune}"));
-            }
+            // Everything else that it does is in the description, with the same numbers.
+            int tenths = Tenths(who, a);
+            if (a.DamageAt(level) > 0 && !a.Spell.Effects.Any(e => e.IsRolled)) facts.Add(("Damage", $"{(int)a.DamageAt(level) * tenths / 10}"));
+            if (a.IsSong && a.TargetsEnemy && a.LastingAt(level).HpPerTick is < 0 and var wound) facts.Add(("Damage / 6 s", $"{-wound * tenths / 10}"));
+            if (a.HealAt(level) > 0) facts.Add(("Heals", $"{(int)a.HealAt(level) * tenths / 10}"));
         }
         else
         {
@@ -63,10 +51,26 @@ internal static class AbilityCards
             if (a.AcModifier != 0) facts.Add(("AC", $"{a.AcModifier:+0;−0}"));
             foreach (var (stat, by) in a.StatModifiers.Where(s => s.Value != 0)) facts.Add((StatIds.Code(stat), $"{by:+0;−0}"));
         }
-        card.Facts(facts).Text(a.Description, Folio.Green);
+        card.Facts(facts).Text(Does(who, a), Folio.Green);
         if (SpellReagents.Line(a) is { } reagents) card.Text(reagents, Folio.Gold);
         return card;
     }
+
+    /// <summary>
+    /// What it does for this player now: at their level, with the instrument in hand and the discipline that lasts. What they are
+    /// too low for has the numbers of the level that teaches it.
+    /// </summary>
+    internal static string Does(CharacterState who, AbilityDef a)
+    {
+        if (a.Spell == null) return a.Description;
+        int level = LevelOf(who, a);
+        return ClassSpells.Describe(a.Spell, level, level, Tenths(who, a), a.IsSong ? who.Alternate.Value(AaEffect.SongRunSpeed) : 0);
+    }
+
+    private static int LevelOf(CharacterState who, AbilityDef a) => Math.Max(CombatEngine.CasterLevel(who, a), a.Level);
+
+    private static int Tenths(CharacterState who, AbilityDef a) => !a.IsSong ? 10
+        : (int)MathF.Round(SkillDatabase.SongPower(a, who, who.ActiveEffects.Select(e => Discipline.Of(e.Id)).FirstOrDefault(d => d != null)?.SongPower ?? 0f) * 10f);
 
     internal static Card[] For(ActiveEffect effect, string icon, int tone, string? about, params string?[] notes)
     {
