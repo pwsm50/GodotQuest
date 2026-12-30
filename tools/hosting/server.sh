@@ -6,11 +6,13 @@ unset AWS_SESSION_TOKEN
 here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../.." && pwd)
 command -v aws >/dev/null || { t=$(mktemp -d); curl -fsS -o "$t/a.zip" https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip; unzip -q "$t/a.zip" -d "$t"; "$t/aws/install" >/dev/null; rm -rf "$t"; }
 bucket=eq-server-$(aws sts get-caller-identity --query Account --output text)
-machine() { aws ec2 describe-instances --filters Name=tag:Name,Values=eq-server Name=instance-state-name,Values=pending,running,stopping,stopped --query "Reservations[0].Instances[0].$1" --output text; }
+# Which server is meant: EQ_SERVER=beta server.sh status. Without it, the first one.
+which=${EQ_SERVER:-main}
+machine() { aws ec2 describe-instances --filters Name=tag:eq,Values=server Name=tag:eq-id,Values="$which" Name=instance-state-name,Values=pending,running,stopping,stopped --query "Reservations[0].Instances[0].$1" --output text; }
 
 # Runs shell commands on the machine as root and prints what they say.
 on() {
-  local id call state=""; id=$(machine InstanceId)
+  local id call state=""; id=$(machine InstanceId); [ "$id" != None ] || { echo "There is no server $which"; return 1; }
   call=$(aws ssm send-command --instance-ids "$id" --document-name AWS-RunShellScript --query Command.CommandId --output text \
     --parameters "$(python3 -c 'import base64,json,sys;print(json.dumps({"commands":["echo "+base64.b64encode(sys.argv[1].encode()).decode()+" | base64 -d | bash"],"executionTimeout":["900"]}))' "$1")")
   while :; do
@@ -23,6 +25,9 @@ on() {
 
 # Types a line into the server's window and prints the answer.
 say() { on "t=\$(date +%s); echo $(printf %q "$1") > /run/eq-console; sleep 2; journalctl -u eq-server --since @\$t -o cat"; }
+
+# The function that knows all servers. docs/reference/hosted-server.md
+fleet() { local out; out=$(mktemp); aws lambda invoke --function-name eq-servers --cli-binary-format raw-in-base64-out --payload "$1" "$out" >/dev/null; python3 -m json.tool "$out"; rm "$out"; }
 
 build() {
   local godot=${GODOT:-} data=~/.local/share/godot/export_templates/4.8.stable.mono work version
@@ -47,6 +52,9 @@ build() {
   printf '[application]\nrun/flush_stdout_on_print=true\n' > "$work/out/override.cfg"
   cp -r "$work/tools/hosting" "$work/out/hosting"; rm "$work/out/.gdignore"
   tar -cz -C "$work/out" . | aws s3 cp --only-show-errors - "s3://$bucket/builds/$version.tar.gz"
+  # What a new server begins with.
+  aws s3 cp --only-show-errors "s3://$bucket/builds/$version.tar.gz" "s3://$bucket/base/game.tar.gz"
+  printf %s "$version" | aws s3 cp --only-show-errors - "s3://$bucket/base/version"
   rm -rf "$work"; echo "$version"
 }
 
@@ -68,6 +76,16 @@ case "${1:-}" in
     say who; say load ;;
   start) aws ec2 start-instances --instance-ids "$(machine InstanceId)" --query 'StartingInstances[].CurrentState.Name' --output text ;;
   stop) on 'systemctl stop eq-server' || true; aws ec2 stop-instances --instance-ids "$(machine InstanceId)" --query 'StoppingInstances[].CurrentState.Name' --output text ;;
+  servers) fleet '{"verb": "list"}' ;;
+  create) fleet "$(python3 -c 'import json,sys; print(json.dumps(dict(zip(("verb","id","name","from"),sys.argv[1:]))))' create "${2:?short name}" "${3:?name}" "${4:-}")" ;;
+  remove) fleet "$(python3 -c 'import json,sys; print(json.dumps(dict(verb="remove",id=sys.argv[1],confirm=sys.argv[2])))' "${2:?short name}" "${3:?the short name once more}")" ;;
+  resize)
+    type=${2:?machine type, such as m7i-flex.large}; id=$(machine InstanceId); before=$(machine InstanceType)
+    on 'systemctl stop eq-server.socket eq-server'
+    aws ec2 stop-instances --instance-ids "$id" >/dev/null; aws ec2 wait instance-stopped --instance-ids "$id"
+    aws ec2 modify-instance-attribute --instance-id "$id" --instance-type "Value=$type" || echo "Amazon refused, it stays $before"
+    aws ec2 start-instances --instance-ids "$id" >/dev/null || { aws ec2 modify-instance-attribute --instance-id "$id" --instance-type "Value=$before"; aws ec2 start-instances --instance-ids "$id" >/dev/null; echo "$type did not start, back to $before"; }
+    aws ec2 wait instance-running --instance-ids "$id"; machine InstanceType; fleet '{"verb": "recount"}' ;;
   backup) on '/usr/local/sbin/eq-control hourly' ;;
-  *) echo "server.sh deploy [--now] | status | say \"<server command>\" | on \"<shell command>\" | backup | start | stop"; exit 1 ;;
+  *) echo "server.sh deploy [--now] | status | say \"<server command>\" | on \"<shell command>\" | backup | start | stop | resize <type> | servers | create <short name> <name> [<backup of a removed one>] | remove <short name> <short name>"; echo "EQ_SERVER=<short name> before it picks another server than main."; exit 1 ;;
 esac
