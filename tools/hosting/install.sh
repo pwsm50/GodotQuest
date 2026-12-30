@@ -17,8 +17,8 @@ rm -rf hosting; cp -r "builds/$version/hosting" hosting; chmod 755 hosting/*.sh
 # What the control panel and the hourly backup run. The panel's own updates never bring a new one.
 install -m 755 hosting/eq-control.py /usr/local/sbin/eq-control
 cp $(ls hosting/*.service hosting/*.socket hosting/*.timer | grep -v eq-login) /etc/systemd/system/
-# The firewall has rules for the login's user, also where no login runs.
-id eq-login >/dev/null 2>&1 || useradd --system --user-group --home-dir /srv/eq-login --shell /usr/sbin/nologin eq-login
+# The firewall names this user, so it has to exist everywhere, also where no login runs.
+id -u eq-login >/dev/null 2>&1 || useradd --system --home-dir /srv/eq-login --shell /usr/sbin/nologin eq-login
 # Rules that do not parse stop everything here, and the running server stays as it is.
 nft -c -f hosting/nftables.conf; cp hosting/nftables.conf /etc/nftables.conf; nft -f /etc/nftables.conf
 systemctl daemon-reload

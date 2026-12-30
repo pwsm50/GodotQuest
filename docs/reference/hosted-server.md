@@ -59,7 +59,7 @@ Each server has its own machine, address, characters, world and backups. The acc
 
 | Threat | What stops it |
 | --- | --- |
-| Somebody logs in to the machine | There is no way in from the internet: SSH is off, and only the game's UDP port is open. Commands arrive through Amazon's own signed service |
+| Somebody logs in to the machine | There is no way in from the internet: SSH is off, and only the UDP ports of the game (27960) and of the shared login (27950) are open. Commands arrive through Amazon's own signed service |
 | A break-in through the game | The game's user cannot reach the internet, the machine's keys or other files (`nftables.conf`, `eq-server.service`) |
 | A flood of packets | One address may send 1,500 packets a second and start 120 connections a minute. The game has [limits of its own](server-attacks.md) |
 | A flood that costs money | Only outgoing traffic costs anything. It is capped at 20 Mbit/s, and the machine turns itself off above 5 GB in an hour or 25 GB in a day |
