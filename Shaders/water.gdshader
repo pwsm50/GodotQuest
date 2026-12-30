@@ -11,6 +11,8 @@ uniform sampler2D ripple_a : hint_normal, repeat_enable, filter_linear_mipmap_an
 uniform sampler2D ripple_b : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D foam_tex : repeat_enable, filter_linear_mipmap;
 global uniform vec3 zone_light;
+global uniform vec3 zone_fog;
+#include "res://Shaders/banks.gdshaderinc"
 global uniform float water_mirror; // 1 shows the shore and whoever stands there on the water, a setting of the player
 uniform vec3 deep_color : source_color = vec3(0.02, 0.13, 0.17);
 uniform vec3 absorption = vec3(0.42, 0.16, 0.12);
@@ -293,6 +295,13 @@ void fragment() {
 		EMISSION *= 1.0 - film;
 		ROUGHNESS = mix(ROUGHNESS, 0.55, film);
 		SPECULAR *= mix(0.3, 0.12, film); // slime lies under roofs, where the sun or moon must not gleam on it
+	}
+	if (banks > 0) {
+		vec3 eye = INV_VIEW_MATRIX[3].xyz, way = world - eye;
+		float left_over = past_banks(eye, normalize(way), length(way), 0.5);
+		ALBEDO *= left_over;
+		EMISSION = mix(zone_fog, EMISSION, left_over);
+		SPECULAR *= left_over;
 	}
 	METALLIC = 0.0;
 	// Fade the last few centimetres so the shoreline has no hard cut.

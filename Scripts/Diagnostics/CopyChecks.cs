@@ -22,6 +22,10 @@ internal static class CopyChecks
         return RaidGates.All.Where(g => (only.Length == 0 || only.Contains(g.Key)) && CacheLayout.IsCacheCurrent(world.CacheRoot, g.Zone) && CacheLayout.IsCacheCurrent(world.CacheRoot, g.Out.Zone));
     }
 
+    /// <summary>A prepared zone that has nothing to do with the entrance.</summary>
+    private static string Elsewhere(WorldSession world, RaidGate gate) =>
+        ((string[])["skyfire", "burningdread", "desertofro", "commonlands"]).First(z => z != gate.Zone && z != gate.Out.Zone && CacheLayout.IsCacheCurrent(world.CacheRoot, z));
+
     private static IEnumerable<SpawnedNpc> Bosses(GameplaySession game, RaidGate gate) => game.Content.Npcs.Where(n => gate.Bosses.Contains(n.Def.NpcTypeId));
     private static Vector3 At(SpawnedNpc npc) => new(npc.WorldX, npc.WorldY, npc.WorldZ);
 
@@ -188,7 +192,7 @@ internal static class CopyChecks
 
             // Half an hour later.
             foreach (string file in Directory.GetFiles(WorldSave.DirectoryPath, place + ".json*")) File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddMinutes(-31));
-            await app.TravelAsync(app.World!, gate.Zone == "skyfire" ? "burningdread" : "skyfire", null);
+            await app.TravelAsync(app.World!, Elsewhere(app.World!, gate), null);
             await Wait(1);
             Check(File.Exists(Path.Combine(WorldSave.DirectoryPath, place + ".json")), "a copy that nobody has been in for half an hour is kept, because the player is locked to it");
             await Outside();
@@ -205,7 +209,7 @@ internal static class CopyChecks
                 File.WriteAllText(file, System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(file), "\"KeptUntilMs\":\\d+", "\"KeptUntilMs\":1"));
                 File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddMinutes(-31));
             }
-            await app.TravelAsync(app.World!, gate.Zone == "skyfire" ? "burningdread" : "skyfire", null);
+            await app.TravelAsync(app.World!, Elsewhere(app.World!, gate), null);
             await Wait(1);
             Check(!File.Exists(Path.Combine(WorldSave.DirectoryPath, place + ".json")), "after the lockout it is gone");
             Check(Game().Graves.All.Any() && Game().Graves.All.All(c => !ZoneCopy.Is(c.Zone)), "its corpses are outside");

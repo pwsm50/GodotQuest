@@ -1,6 +1,6 @@
 # Joined zones
 
-Two or more of EverQuest's zones as one, without a zone line between them. Two have replaced their old zones: **The Commonlands** (`commonlands`), made of West and East Commonlands, and **The Desert of Ro** (`desertofro`), made of North Ro, the Oasis of Marr and South Ro.
+Two or more of EverQuest's zones as one, without a zone line between them. Four have replaced their old zones: **The Commonlands** (`commonlands`), made of West and East Commonlands, **The Desert of Ro** (`desertofro`), made of North Ro, the Oasis of Marr and South Ro, **The Burning Dreadlands** (`burningdread`), made of the Burning Woods and the Dreadlands, and **The Overthere Frontier** (`overthefrontier`), made of the Frontier Mountains and The Overthere.
 
 The old zones are no places any more. Their codes, such as `commons` or `oasis`, are only the names of the files that the joined zone is made of: every zone line, ship, spell and quest leads to the joined zone, and no list names the old ones.
 
@@ -24,7 +24,7 @@ A row with `Trial: true` stands beside its old zones. Nothing leads to it but de
 | `desertofro` The Desert of Ro (final) | North Ro, Oasis, South Ro | Y -1447; Y -5798 to -6900 in steps, because only the Oasis has the sea |
 | `cabilisreach` The Cabilis Reach | Field of Bone, Warsliks Woods, Emerald Jungle, Swamp of No Hope | X 4916, X -1594, Y -4140 |
 | `burningdread` The Burning Dreadlands (final) | Burning Woods, Dreadlands | Y -4484 |
-| `overthefrontier` The Overthere Frontier | Frontier Mountains, The Overthere | Y 6026 |
+| `overthefrontier` The Overthere Frontier (final) | Frontier Mountains, The Overthere | Y 6026 |
 | `faydwer` The Wilds of Faydwer | Greater Faydark, Butcherblock, Lesser Faydark, Steamfont | passes at X 2620, Y -2650 and X -2161; open ground from X 3140 to 4062 at Y -2800; rock elsewhere |
 
 - **Lands.** Each part owns one or more rectangles (`Land`). Where two overlap, the first part in the list wins. The borders (`Seams`) follow from the rectangles.
@@ -35,8 +35,9 @@ A row with `Trial: true` stands beside its old zones. Nothing leads to it but de
 - **Greater Faydark's creatures** come from a list of its own with names instead of numbers. In a joined zone they carry `NpcDef.OldZone`, and Greater Faydark has to be the first part.
 - **Unseen walls.** EverQuest closes each zone with tall unseen walls, which would stand in the middle of the joined land. `ZoneFence.cs` finds the land inside each part's walls and leaves out the pieces that have such land of any part on both sides. The outer walls stay. `FENCE_MAP=<file>.pgm` draws what it found.
 - **Ships, small boats and ladders** come to a joined zone once it is final (`Sailings.cs`, `Ladder.cs`), at the old places. While a zone is on trial they stay in the old ones.
-- **Light and weather.** Each part keeps its own light, fog, sky, dark treetops, and kind and amount of weather (`ZoneSky.Areas.cs`). What is on screen is that of the place the camera is at, mixed over 60 m on both sides of a border. So Greater and Lesser Faydark are dark, Butcherblock and Steamfont are not. All parts throw the same dice for rain and storms, so a storm comes over all of the zone together, as a blizzard in the Dreadlands and a thunderstorm in the Burning Woods. Weather set by hand counts everywhere. Nothing is sent, as in any zone.
+- **Light and weather.** Each part keeps its own light, fog, sky, dark treetops, and kind and amount of weather (`ZoneSky.Areas.cs`). What is on screen is that of the place the camera is at, mixed over 60 m on both sides of a border. So Greater and Lesser Faydark are dimmed by day, Butcherblock and Steamfont are not. All parts throw the same dice for rain and storms, so a storm comes over all of the zone together, as a blizzard in the Dreadlands and a thunderstorm in the Burning Woods. Weather set by hand counts everywhere. Nothing is sent, as in any zone.
 - **Fog over a sea.** `SeaFog` hides the backs of cliffs that no player was meant to see. In `cabilisreach` the seas of three zones are one, and from the islands at Y 3500 one would see across them. The fog is by the place of the camera, thickens over 450 units on the way from the coast, lets a quarter through at 130 m and less than a hundredth at 500 m, and covers the sky too. Each player's own game draws it.
+- **Banks of fog.** `FogBanks` fill the empty gaps between two zones, where the land behind ends in the air: on both sides of the Field of Bone's sea in `cabilisreach`. They stand at a place of the world, thickest in the middle and thin at the sides, so one sees them from any distance and doesn't get into them, whatever the camera does (`ZoneSky.Banks.cs`, `banks.gdshader`). They have the color of the zone's fog at each hour. The sheet covers what is solid, and water includes `banks.gdshaderinc` and adds them by itself. Other see-through things in front stay clear, and those behind would shine through. Nothing is sent. `faydwer` and `desertofro` were tried and have none: trees hide the edges of the one, and the rocks at the end of the other's sea look whole without it. The others need none.
 - **Creatures** of the Oasis whose routes cross the border walk on South Ro's ground there, up to 3.4 m higher or lower than before.
 - **Trees of Kunark.** The parts are read from EverQuest again first where that is due (`ZoneRestorer`), as for a single zone.
 
@@ -113,6 +114,6 @@ They need the real files of all parts and converted zones. The converter still t
 - `CAMP_CHECK_JOINED_ONLY=walk:<zone>` finds ways on foot between spawn points on both sides of each border. Teleporting across does not notice an unseen wall. Warsliks Woods and Emerald Jungle have no direct pass to the Swamp of No Hope, so it finds none there.
 - `CAMP_CHECK_ONLINE_ONLY=joined:<zone>` with `--zone <zone>` (`--zone gfaydark` for `faydwer`): two players on a server, one on each side of each old border.
 - `CAMP_CHECK_JOINED_ONLY=pictures:<zone>` takes pictures of the border, `frames:<zone>` measures frames at the same places, in the joined zone or an old one.
-- `CAMP_CHECK_JOINED_ONLY=pictures:<zone>` with `CAMP_CHECK_JOINED_VIEWS=opening` (`faydwer`) or `sea` (`cabilisreach`): pictures of these places only.
+- `CAMP_CHECK_JOINED_ONLY=pictures:<zone>` with `CAMP_CHECK_JOINED_VIEWS=opening` (`faydwer`) or `sea` (`cabilisreach`): pictures of these places only. `fog` takes the banks of fog with and without them.
 - `CAMP_CHECK_JOINED_ONLY=light:<zone>`: light, fog, treetops and weather of each part against the old zone, and how fast they change at the borders. With a display also pictures.
 - The usual ones with `commonlands`: `CAMP_CHECK_PATHS`, `CAMP_CHECK_HEIGHTS`, `CAMP_CHECK_ZONEWALK_ONLY`, `CAMP_CHECK_BESTIARY_ONLY`.

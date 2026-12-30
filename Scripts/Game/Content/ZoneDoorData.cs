@@ -8,7 +8,11 @@ namespace CampCheck.Game.Content;
 internal enum DoorKind { Door, Lever, Lift, Teleporter, Trap, Spinner, Scenery, Hidden }
 
 /// <summary>Where a clicked object takes the player, in EverQuest server coordinates.</summary>
-internal sealed record DoorDestination(string Zone, float X, float Y, float Z, float Heading);
+internal sealed record DoorDestination(string Zone, float X, float Y, float Z, float Heading)
+{
+    /// <summary>The same place in the joined zone, if the old one has become a part of it.</summary>
+    internal DoorDestination Now() => JoinedZones.Around(Zone) is { } now ? new(now.Zone.Code, X + now.Part.ShiftX, Y + now.Part.ShiftY, Z + now.Part.ShiftZ, Heading) : this;
+}
 
 /// <summary>
 /// An object that EverQuest's server places in a zone: a door, lever, lift, teleporter or scenery.
@@ -49,7 +53,7 @@ internal static class ZoneDoorData
             return [.. joined.Parts.SelectMany(p => Load(p.Code).Select(d => d with { Id = joined.Number(p, d.Id), Trigger = joined.Number(p, d.Trigger), X = d.X + p.ShiftX, Y = d.Y + p.ShiftY, Z = d.Z + p.ShiftZ })
                 .Where(d => joined.At(d.X, d.Y) == p))];
         using var stream = typeof(ZoneDoorData).Assembly.GetManifestResourceStream($"Doors.{zone}.json");
-        return stream == null ? [] : JsonSerializer.Deserialize<DoorDef[]>(stream, Format)!;
+        return stream == null ? [] : [.. JsonSerializer.Deserialize<DoorDef[]>(stream, Format)!.Select(d => d.To == null ? d : d with { To = d.To.Now() })];
     }
 
     internal static IEnumerable<string> Zones => typeof(ZoneDoorData).Assembly.GetManifestResourceNames()

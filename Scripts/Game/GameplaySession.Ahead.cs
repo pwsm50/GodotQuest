@@ -25,7 +25,8 @@ public partial class GameplaySession
             string next = ship.Def.After(ship.Leg).Zone;
             return Goes(next) ? (new SpellDestination(next, 0f, 0f, 0f, 0f, Deck: AboardNow), 0f) : null;
         }
-        if (_inPortal is { } portal) return Goes(portal.To.To) ? (portal.To.From(0, 0, 0, 0), 0f) : null;
+        // Whoever only runs through the circle does not want to go there.
+        if (_inPortal is { } portal && Time.GetTicksMsec() / 1000.0 - _portalSince > PortalMeantSeconds) return Goes(portal.To.To) ? (portal.To.From(0, 0, 0, 0), 0f) : null;
         Vector3 at = player.GlobalPosition + Vector3.Up * .8f;
         (SpellDestination, float)? best = null;
         if (_world.Regions is { } regions && regions.LineNear(at, reach, exit => Goes(exit.To)) is var (exit, meters))

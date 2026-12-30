@@ -49,6 +49,9 @@ internal readonly record struct SkyLook
     /// <summary>1 in full daylight, 0 at night.</summary>
     internal static float Day(float hour) => Between(Dawn - 1f, Dawn + 1.2f, hour) * (1f - Between(Dusk - 1.2f, Dusk + 1f, hour));
 
+    /// <summary>1 at the middle of the day, 0 at night. Mornings are not brighter than noon, so it follows the light of the day.</summary>
+    internal static float Dim(float hour) => Day(hour) * Mathf.Lerp(.7f, 1f, Mathf.Sin(Mathf.Clamp((hour - Dawn) / (Dusk - Dawn), 0f, 1f) * Mathf.Pi));
+
     private static Vector3 Arc(float part, float highest)
     {
         float up = Mathf.Sin(part * Mathf.Pi) * Mathf.DegToRad(highest), round = Mathf.Lerp(-1.75f, 1.75f, part);
@@ -94,7 +97,7 @@ internal readonly record struct SkyLook
         Color Dull(Color c, float much) => c.Lerp(new Color(Gray(c), Gray(c), Gray(c) * 1.06f), much) is var g ? Times(g, 1f - .38f * gloom) : c;
         (top, horizon, haze) = (Dull(top.Lerp(horizon, .5f * gloom), .8f * gloom), Dull(horizon, .8f * gloom), Dull(haze, .7f * gloom));
         // A dark zone loses less of its light at night, when there is little left to lose.
-        float light = Mathf.Lerp(Mathf.Lerp(1f, mood.Light, mood.DarkNight), mood.Light, day);
+        float light = Mathf.Lerp(Mathf.Lerp(1f, mood.Light, mood.DarkNight), mood.Light, day) * (1f - mood.NoonDim * Dim(hour));
         (top, horizon, haze) = (Times(top, light), Times(horizon, light), Times(haze, light));
 
         // A great storm hides most of the land, but not what is near: something at 60 meters keeps two thirds of its colors.

@@ -1,7 +1,17 @@
 # EverQuest changelog
 
-## Unreleased — The Burning Dreadlands
+## Unreleased — Portals one can see
 
+- Violet lights rise in the circles of the wizard spires that lead to the Nexus, and in those that lead back, brighter the longer you wait. They show only while the way is open.
+- Running through such a circle no longer begins to load the Nexus. That starts after two seconds in it.
+
+## Unreleased — Clear air in the Faydarks
+
+- Greater and Lesser Faydark have no thick or dark fog any more. The sky and its light are dimmed instead: by half at midday, less in the morning and evening, not at all at night.
+
+## Unreleased — The Burning Dreadlands and The Overthere Frontier
+
+- The Frontier Mountains and The Overthere are one zone, The Overthere Frontier. Travel spells, quests, zone lines and the portal in the Plane of Knowledge lead there.
 - Burning Woods and the Dreadlands are one zone, The Burning Dreadlands. Travel spells, quests, zone lines, the spires and Gorenaire's private hunting ground lead there. See [joined zones](docs/reference/joined-zones.md).
 - The meteorite smolders in the joined zone too. On trial it was only the painted dome.
 
@@ -45,10 +55,10 @@
 
 ## Unreleased — More joined zones to try out
 
-- The Cabilis Reach (Field of Bone, Warsliks Woods, Emerald Jungle, Swamp of No Hope), The Overthere Frontier (Frontier Mountains, The Overthere) and The Wilds of Faydwer (Greater Faydark, Butcherblock, Lesser Faydark, Steamfont) can be walked through without zone lines.
+- The Cabilis Reach (Field of Bone, Warsliks Woods, Emerald Jungle, Swamp of No Hope) and The Wilds of Faydwer (Greater Faydark, Butcherblock, Lesser Faydark, Steamfont) can be walked through without zone lines.
 - In The Wilds of Faydwer the wall between Butcherblock and Lesser Faydark is gone. About 270 meters of open ground lead straight across, past the tower.
 - The orc runner is in Butcherblock only. He starts by the first tree at the Greater Faydark line and runs to the docks and back west. The extra one in Greater Faydark is gone.
-- Heavy fog lies over the sea of The Cabilis Reach, so that the backs of far cliffs can't be seen from the islands.
+- Heavy fog lies over the sea of The Cabilis Reach, so that the backs of far cliffs can't be seen from the islands. Thicker banks stand right before the cut-off edges of the Emerald Jungle and Warsliks Woods.
 - They are on trial: only debug mode's list of zones leads to them, and the old zones stay as they are. No ships sail to them yet.
 - Each old zone in a joined one keeps its own light, fog, sky and weather, which change softly at the border. Only Greater and Lesser Faydark are dark in The Wilds of Faydwer. See [joined zones](docs/reference/joined-zones.md).
 

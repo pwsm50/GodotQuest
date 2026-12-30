@@ -29,7 +29,7 @@ internal static class SkyChecks
 
         var missing = ZoneExits.Zones.Where(z => !ZoneMood.Zones.Contains(Shared.JoinedZones.Like(z))).ToArray();
         Check(missing.Length == 0, $"every zone has a sky {string.Join(' ', missing)}");
-        Check(ZoneMood.Of("unrest").Hour == 0 && ZoneMood.Of("fearplane") is { Hour: 0, Sky: 5 } && ZoneMood.Of("gfaydark").Light < 1, "Unrest and Fear are always night, Greater Faydark is darker");
+        Check(ZoneMood.Of("unrest").Hour == 0 && ZoneMood.Of("fearplane") is { Hour: 0, Sky: 5 } && ZoneMood.Of("gfaydark").NoonDim > 0, "Unrest and Fear are always night, Greater Faydark is darker");
         var mist = ZoneMood.Of("citymist");
         // By day too. Eyes that see in the dark help, but do not make a day of it.
         float Glare(string zone, float hour, NightSight eyes) => SkyLook.Of(ZoneMood.Of(zone), ZoneMood.Of(zone).Hour ?? hour, default).For(eyes) is var l ? (l.Ambient.R * .3f + l.Ambient.G * .59f + l.Ambient.B * .11f) * l.AmbientEnergy : 0;
@@ -79,12 +79,22 @@ internal static class SkyChecks
         Check(slope.Lowest == 0 && slope.At(40, 40) == 0 && slope.At(390, 390) == 0, "a platform and a floor far below are not taken for the ground");
         var hill = LowGround.Of([new(0, 0, 0), new(400, 80, 0), new(0, 0, 400), new(400, 80, 0), new(400, 80, 400), new(0, 0, 400)])!;
         Check(Mathf.Abs(hill.At(200, 200) - 40) < 8 && hill.At(380, 200) > 60, $"it climbs with a hill, {hill.At(200, 200):F0} m halfway up");
-        foreach (string zone in new[] { "tox", "kithicor", "feerrott", "lfaydark", "nektulos", "gfaydark" })
+        foreach (string zone in new[] { "tox", "kithicor", "feerrott", "nektulos" })
         {
             var mood = ZoneMood.Of(zone);
             Check(mood.Canopy is { Sun: < .5f } crowns && crowns.Closed > crowns.From && SkyLook.Of(mood, 13, default).ShineEnergy < .5f * SkyLook.Of(mood with { Canopy = null }, 13, default).ShineEnergy, $"{zone}: its crowns keep out the sun");
         }
-        Check(ZoneMood.Of("gfaydark").Canopy!.Value.From > 60 && ZoneMood.Of("qeytoqrg").Canopy == null, "Kelethin lies below the dark air, and open land has none");
+        Check(ZoneMood.Of("qeytoqrg").Canopy == null, "open land has none");
+        // The two Faydarks are dimmed on a curve instead, and never fogged.
+        foreach (string zone in new[] { "gfaydark", "lfaydark" })
+        {
+            var mood = ZoneMood.Of(zone);
+            float Left(float hour) => SkyLook.Of(mood, hour, default).Light.G / SkyLook.Of(mood with { NoonDim = 0f }, hour, default).Light.G;
+            Check(mood.Canopy == null && SkyLook.Of(mood, 13, default).FogDensity <= SkyLook.Of(ZoneMood.Of("steamfont"), 13, default).FogDensity && Left(13) < .55f && Left(0) == 1f && Left(7) > Left(10) && Left(19) > Left(16),
+                $"{zone}: no thick fog, light left at 0, 6, 7, 10, 13, 16, 19 and 22 o'clock: {string.Join(" ", new[] { 0f, 6, 7, 10, 13, 16, 19, 22 }.Select(h => Left(h).ToString("P0")))}");
+            float last = 0f;
+            for (float hour = 5f; hour <= 13f; hour += .1f) { float now = SkyLook.Of(mood, hour, default).Light.G; if (now < last - .012f) Check(false, $"{zone}: it gets darker in the morning, at {hour:0.0}"); last = now; }
+        }
 
         // No jump anywhere in a day: the light must not change by more than an eye notices in a few seconds.
         foreach (string zone in new[] { "qeytoqrg", "gfaydark", "fearplane", "nro" })

@@ -32,7 +32,7 @@ internal static class SkyDraft
         motes.SetShaderParameter("tall", Tall * .8f);
         node.AddChild(new MeshInstance3D
         {
-            Name = "Motes", Mesh = Specks(motes), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            Name = "Motes", Mesh = Specks(motes, Motes), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             CustomAabb = new Aabb(new Vector3(-reach * 1.5f, 0f, -reach * 1.5f), new Vector3(reach * 3f, Tall, reach * 3f)),
         });
         node.AddChild(new OmniLight3D
@@ -44,14 +44,14 @@ internal static class SkyDraft
     }
 
     /// <summary>Quads without a place of their own. The shader moves them, so nothing has to be sent each frame.</summary>
-    private static ArrayMesh Specks(Material material)
+    internal static ArrayMesh Specks(Material material, int count)
     {
         var dice = new Random(4);
-        var points = new Vector3[Motes * 4];
-        var uvs = new Vector2[Motes * 4];
-        var own = new float[Motes * 16];
-        var indices = new int[Motes * 6];
-        for (int i = 0; i < Motes; i++)
+        var points = new Vector3[count * 4];
+        var uvs = new Vector2[count * 4];
+        var own = new float[count * 16];
+        var indices = new int[count * 6];
+        for (int i = 0; i < count; i++)
         {
             float a = dice.NextSingle(), b = dice.NextSingle(), c = dice.NextSingle(), d = dice.NextSingle();
             for (int k = 0; k < 4; k++)
