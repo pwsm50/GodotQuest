@@ -1,0 +1,11 @@
+[Unit]
+Description=Commands for the EverQuest server
+
+[Socket]
+ListenFIFO=/run/eq-console
+SocketMode=0600
+SocketUser=root
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target
