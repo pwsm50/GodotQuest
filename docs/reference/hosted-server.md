@@ -50,6 +50,7 @@ Each server has its own machine, address, characters, world and backups. The acc
 - It allows three servers at most, and only small machines. Those limits are in the function and in its role.
 - A new server starts with the build of the last `server.sh deploy` and is ready after some minutes. With the key of a kept backup it continues a removed one.
 - Removing closes the game, makes a last backup, checks it, and only then deletes the machine and its address. The backup stays in `removed/` without an end date. If it fails, the server stays.
+- The machine with the label `eq-login` has the [shared login](login-server.md) and cannot be removed. Whoever moves the login moves the label too.
 
 | State of a server | A month |
 | --- | --- |
