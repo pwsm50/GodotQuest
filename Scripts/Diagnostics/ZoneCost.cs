@@ -1,0 +1,107 @@
+using CampCheck.Game;
+using CampCheck.UI;
+using CampCheck.World;
+using Godot;
+
+namespace CampCheck.Diagnostics;
+
+/// <summary>
+/// What a frame in a zone is spent on: CAMP_CHECK_FEEL_ONLY=zonecost with --zone, a display, --disable-vsync and CAMP_CHECK_OFFSCREEN=full.
+/// At the places of CAMP_CHECK_WALLS_LOC or CAMP_CHECK_WALLS_AT, or else where the player arrives, it looks four ways, once as in play
+/// and once without each of the larger things. CAMP_CHECK_BLOCK_METERS cuts the zone into other blocks.
+/// </summary>
+internal static partial class ZoneCost
+{
+    private sealed partial class Phase : Node
+    {
+        internal string Name_ = "";
+        public override void _Process(double delta) => Pace.Lap(Name_);
+        public override void _PhysicsProcess(double delta) => Pace.Lap(Name_);
+    }
+
+    internal static async Task Measure(GameplaySession game, WorldSession world, Action<bool, string> check)
+    {
+        async Task Frame() => await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+        async Task Wait(double ms) { ulong begun = Time.GetTicksMsec(); do await Frame(); while (Time.GetTicksMsec() - begun < ms); }
+        var (player, root) = (world.Player!, game.GetTree().Root);
+        (player.InputEnabled, game.Character.DebugUnkillable) = (false, true);
+        DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
+        Engine.MaxFps = 0;
+        var rid = root.GetViewportRid();
+        RenderingServer.ViewportSetMeasureRenderTime(rid, true);
+        WallCulling.On = false;
+        var env = world.Sky.AirForTest;
+        bool sun = world.Sun.ShadowEnabled;
+        var ways = new (string Name, Action Off, Action Back)[]
+        {
+            ("as in play", () => { }, () => { }),
+            ("without sun shadows", () => world.Sun.ShadowEnabled = false, () => world.Sun.ShadowEnabled = sun),
+            ("without the zone", () => world.Zone!.Visible = false, () => world.Zone!.Visible = true),
+            ("without creatures", () => game.Actors!.Visible = false, () => game.Actors!.Visible = true),
+            ("without creatures and their work", () => (game.Actors!.Visible, game.Actors.ProcessMode) = (false, Node.ProcessModeEnum.Disabled), () => (game.Actors!.Visible, game.Actors.ProcessMode) = (true, Node.ProcessModeEnum.Inherit)),
+            ("at half the resolution", () => root.Scaling3DScale = .5f, () => root.Scaling3DScale = 1f),
+        };
+        GD.Print($"COST {world.ZoneCode}: preset {GraphicsPreset.Of(game.Settings)?.Name}, {root.Size}, scale {root.Scaling3DScale}, blocks of {ZoneRenderer.BlockMeters} m, {world.Zone!.BlockCount} blocks, {world.Zone.DrawCount} surfaces, {world.Zone.Triangles} triangles, {game.Content.Npcs.Count(n => n.IsAlive)} creatures, sun shadows {sun} to {world.Sun.DirectionalShadowMaxDistance} m, {root.GetTree().GetNodeCount()} nodes");
+        // Children of the root, the app, the world and the session, in the order in which they are processed.
+        foreach (var (node, name) in new[] { (root as Node, "root"), (world.WorldRoot, "world"), (game, "session") })
+            foreach (var child in node.GetChildren()) child.AddChild(new Phase { Name_ = $"{name}: {child.Name}" });
+        var late = new Phase { Name_ = "nodes: last", ProcessPriority = 100000 };
+        var early = new Phase { Name_ = "after drawing, physics and deferred work", ProcessPriority = -100000 };
+        game.AddChild(late);
+        game.AddChild(early);
+        void Before() => Pace.Lap("deferred work before drawing");
+        void After() => Pace.Lap("drawing");
+        RenderingServer.Singleton.FramePreDraw += Before;
+        RenderingServer.Singleton.FramePostDraw += After;
+
+        var spots = WallGain.Named(world);
+        if (spots.Count == 0) spots.Add(player.GlobalPosition);
+        var all = ways.Select(_ => new List<double[]>()).ToArray();
+        var work = new Dictionary<string, (double Sum, double Most)>();
+        int counted = 0;
+        foreach (var spot in spots)
+        {
+            float floor = world.ClosestFloor(spot.X, spot.Z, spot.Y, 1e5f, spot.Y);
+            player.TeleportTo(new Vector3(spot.X, floor + .05f, spot.Z));
+            await Wait(2500);
+            for (int turn = 0; turn < 4; turn++)
+            {
+                world.CameraRig.AddYaw(Mathf.Tau / 4);
+                var seen = ways.Select(_ => new List<double[]>()).ToArray();
+                for (int round = 0; round < 3; round++)
+                    for (int w = 0; w < ways.Length; w++)
+                    {
+                        ways[w].Off();
+                        await Wait(250);
+                        if (w == 0) Pace.Sums = work;
+                        for (int i = 0; i < 40; i++)
+                        {
+                            world.CameraRig.AddYaw(i % 2 == 0 ? .002f : -.002f);
+                            ulong start = Time.GetTicksUsec();
+                            await Frame();
+                            seen[w].Add([(Time.GetTicksUsec() - start) * .001, Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000,
+                                RenderingServer.ViewportGetMeasuredRenderTimeCpu(rid) + RenderingServer.GetFrameSetupTimeCpu(), RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid),
+                                Seen(RenderingServer.ViewportRenderInfoType.Visible, RenderingServer.ViewportRenderInfo.DrawCallsInFrame), Seen(RenderingServer.ViewportRenderInfoType.Visible, RenderingServer.ViewportRenderInfo.PrimitivesInFrame),
+                                Seen(RenderingServer.ViewportRenderInfoType.Shadow, RenderingServer.ViewportRenderInfo.DrawCallsInFrame), Seen(RenderingServer.ViewportRenderInfoType.Shadow, RenderingServer.ViewportRenderInfo.PrimitivesInFrame)]);
+                            if (w == 0) counted++;
+                        }
+                        Pace.Sums = null;
+                        ways[w].Back();
+                    }
+                for (int w = 0; w < ways.Length; w++) all[w].Add(Enumerable.Range(0, 8).Select(k => seen[w].Select(t => t[k]).Order().ElementAt(seen[w].Count / 2)).ToArray());
+                GD.Print($"COST view {turn} of {spot}: frame {all[0][^1][0]:0.00}, processor drawing {all[0][^1][2]:0.00}, graphics card {all[0][^1][3]:0.00} ms");
+            }
+        }
+        RenderingServer.Singleton.FramePreDraw -= Before;
+        RenderingServer.Singleton.FramePostDraw -= After;
+        for (int w = 0; w < ways.Length; w++)
+        {
+            double Of(int k) => all[w].Average(t => t[k]);
+            GD.Print($"COST {ways[w].Name,-34} frame {Of(0):0.00}, worst view {all[w].Max(t => t[0]):0.00}, game {Of(1):0.00}, processor drawing {Of(2):0.00}, graphics card {Of(3):0.00} ms; {Of(4):0} draw calls, {Of(5) / 1000:0}k triangles; shadows {Of(6):0} draw calls, {Of(7) / 1000:0}k triangles");
+        }
+        foreach (var (name, (sum, most)) in work.OrderByDescending(p => p.Value.Sum).Take(28)) GD.Print($"COST work {sum / counted,7:0.000} ms a frame, at most {most,7:0.00}: {name}");
+        check(all[0].Count > 0, "measured");
+
+        double Seen(RenderingServer.ViewportRenderInfoType type, RenderingServer.ViewportRenderInfo what) => RenderingServer.ViewportGetRenderInfo(rid, type, what);
+    }
+}

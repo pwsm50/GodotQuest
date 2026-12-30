@@ -62,11 +62,23 @@ internal static partial class Pace
         if (Report) foreach (var child in node.GetChildren()) child.AddChild(new Probe());
     }
 
+    /// <summary>Set by the checks: what all laps of a name took together, and the longest of them.</summary>
+    internal static Dictionary<string, (double Sum, double Most)>? Sums;
+
     private static ulong _lap;
 
     /// <summary>Main thread only: prints what came since the last lap, if it took long.</summary>
     internal static void Lap(string name)
     {
+        if (Sums is { } sums)
+        {
+            double ms = (Time.GetTicksUsec() - _lap) / 1000.0;
+            var (sum, most) = sums.GetValueOrDefault(name);
+            // The first lap began before anybody counted.
+            if (sums.Count > 0 || ms < 100) sums[name] = (sum + ms, Math.Max(most, ms));
+            _lap = Time.GetTicksUsec();
+            return;
+        }
         if (!Report) return;
         ulong took = Time.GetTicksUsec() - _lap;
         if (took > 1500) Mark($"{name} took {took / 1000.0:0.0} ms");
