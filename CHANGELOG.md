@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — The pink plate in Cazic-Thule
+
+- The flat pink octagon under the bone fountain of the Temple of Cazic-Thule is gone. It was a stand-in picture in EverQuest's own files for something see-through, and did nothing. So is a blue strip reading TRANSPARENT on a floor in the Tower of Frozen Shadow. See [stand-in pictures](docs/reference/cutout-textures.md#stand-in-pictures).
+
 ## Unreleased — Trees stand where they belong
 
 - In 29 zones, most of them in Kunark and Velious, trees stood too high or too low and their branches beside the trunk, because our first reading of EverQuest's files was wrong. In the Swamp of No Hope about 3,000 hung in the air. Each of these zones is read again by itself on your next visit, which takes some seconds more, once. Thousands of missing plants come back with it. See [trees taken apart](docs/reference/eq-extractor.md#trees-taken-apart).
