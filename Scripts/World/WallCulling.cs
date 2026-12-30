@@ -23,6 +23,13 @@ internal sealed partial class WallCulling : Node3D
     private const float Patience = .3f;
     /// <summary>How many triangles a leaf holds, and how many a view looks at in any case.</summary>
     private const int LeafTriangles = 64, Least = 300;
+    /// <summary>
+    /// How many triangles of the walls that covered something in the view before each band draws first. As many in every view,
+    /// however busy the computer is, or what they hide would come and go.
+    /// </summary>
+    private static readonly int Known = int.TryParse(OS.GetEnvironment("CAMP_CHECK_WALLS_KNOWN"), out int known) ? known : 1000;
+    /// <summary>A leaf that has covered nothing in so many views is no longer among the first.</summary>
+    private const int IdleViews = 12;
     /// <summary>After this long the walls left over wait for the next frame, if the camera then still stands. Fewer walls leave out less, never too much.</summary>
     private const double MostMilliseconds = .3;
     /// <summary>The checks try another limit.</summary>
@@ -108,7 +115,7 @@ internal sealed partial class WallCulling : Node3D
     });
 
     /// <summary>Whether walls are in front of all of this box, in the picture that is about to be drawn.</summary>
-    internal bool Hides(Aabb box) => Works && _view.Hides(box);
+    internal bool Hides(Aabb box) => Works && !OnlySearchForTest && _view.Hides(box);
 
     public override void _Process(double delta)
     {
@@ -345,7 +352,14 @@ internal sealed partial class WallCulling : Node3D
             _arranged = at.Origin;
             _arranging = EngineWork.Run(() => Arrange(at.Origin));
         }
-        foreach (var band in _view.Bands) (band.Next, band.Done) = (0, false);
+        // Where the camera looks somewhere else, the most promising walls come first again. Otherwise the search goes on where it was.
+        bool elsewhere = at.Origin.DistanceSquaredTo(_begun.Origin) > 9f || at.Basis.Z.Dot(_begun.Basis.Z) < .99f || !Remember;
+        if (elsewhere) _begun = at;
+        foreach (var band in _view.Bands)
+        {
+            if (elsewhere || band.Next >= _order.Length) band.Next = 0;
+            (band.Left, band.Done, band.Begun) = (_order.Length, false, false);
+        }
         Parallel.For(0, _view.Bands.Length, _work ??= Fill);
         int looked = _view.Bands.Max(b => b.Looked), leaves = _view.Bands.Max(b => b.Leaves);
         Cost = (0, looked, leaves);
@@ -362,15 +376,21 @@ internal sealed partial class WallCulling : Node3D
         for (int i = 0; i < _leaves.Length; i++)
         {
             var box = _leaves[i].Box;
-            float distance = eye.DistanceSquaredTo(eye.Clamp(box.Position, box.End));
-            if (distance > ReachMeters * ReachMeters) continue;
-            // The middle too, or a large leaf around the camera would always come first.
-            (sizes[n], order[n++]) = (-_leaves[i].Area / (1f + distance + eye.DistanceSquaredTo(box.GetCenter()) * .25f), i);
+            if (eye.DistanceSquaredTo(eye.Clamp(box.Position, box.End)) > ReachMeters * ReachMeters) continue;
+(sizes[n], order[n++]) = (-Weight(_leaves[i], eye), i);
         }
         Array.Sort(sizes, order, 0, n);
         return order[..n];
     }
 
+    /// <summary>How much of the view a leaf may fill.</summary>
+    private static float Weight(in Leaf leaf, Vector3 eye)
+        // The middle too, or a large leaf around the camera would always come first.
+        => leaf.Area / (1f + eye.DistanceSquaredTo(eye.Clamp(leaf.Box.Position, leaf.Box.End)) + eye.DistanceSquaredTo(leaf.Box.GetCenter()) * .25f);
+
+    /// <summary>For the checks: whether the walls that covered something in the last view come first.</summary>
+    internal static bool Remember { get; set; } = OS.GetEnvironment("CAMP_CHECK_WALLS_REMEMBER") != "off";
+    private Transform3D _begun;
     private long _start;
     private double _limit;
     private Action<int>? _work;
@@ -379,19 +399,62 @@ internal sealed partial class WallCulling : Node3D
     {
         var band = _view.Bands[number];
         (band.Looked, band.Leaves) = (0, 0);
-        while (band.Next < _order.Length)
+        if (!band.Begun) Again(band);
+        int least = band.Looked + (Remember ? Least / 3 : Least);
+        while (band.Left > 0)
         {
             // Most leaves are beside the view and quickly passed. Looking at the clock takes about as long as that.
-            if (band.Looked >= Least && (band.Next & 7) == 0 && Stopwatch.GetElapsedTime(_start).TotalMilliseconds > _limit) return;
-            ref var leaf = ref _leaves[_order[band.Next++]];
+            if (band.Looked >= least && (band.Left & 7) == 0 && Stopwatch.GetElapsedTime(_start).TotalMilliseconds > _limit) return;
+            if (band.Next >= _order.Length) band.Next = 0;
+            int which = _order[band.Next++];
+            band.Left--;
+            if (Remember && band.IsUseful[which]) continue;
+            ref var leaf = ref _leaves[which];
             // Here and not for all of them before: a large zone has tens of thousands, and time is up long before the last.
-            if (!CullWatch.Touches(_planes, leaf.Box)) continue;
-            if (band.Skips(leaf.Box)) continue;
-            for (int i = leaf.First; i < leaf.First + leaf.Count; i++) { ref var w = ref _walls[i]; band.Add(w.A, w.B, w.C, w.Both); }
-            band.Looked += leaf.Count;
-            band.Leaves++;
+            if (!CullWatch.Touches(_planes, leaf.Box) || band.Skips(leaf.Box)) continue;
+            int gain = Draw(band, leaf);
+            if (gain == 0 || !Remember) continue;
+            band.IsUseful[which] = true;
+            band.Useful.Add((which, gain / (float)leaf.Count, 0));
         }
         band.Done = true;
+    }
+
+    /// <summary>
+    /// The walls that covered something in the view before most likely do so again. They are drawn anew, so they never cover
+    /// more than they do now.
+    /// </summary>
+    private void Again(WallView.Band band)
+    {
+        band.Begun = true;
+        if (band.IsUseful.Length != _leaves.Length) { band.IsUseful = new bool[_leaves.Length]; band.Useful.Clear(); }
+        if (!Remember) return;
+        var known = band.Useful;
+        known.Sort(static (a, b) => b.Weight.CompareTo(a.Weight));
+        int kept = 0;
+        for (int i = 0; i < known.Count; i++)
+        {
+            var (which, weight, idle) = known[i];
+            ref var leaf = ref _leaves[which];
+            if (band.Looked < Known)
+            {
+                bool covers = CullWatch.Touches(_planes, leaf.Box) && !band.Skips(leaf.Box) && Draw(band, leaf) > 0;
+                idle = covers ? 0 : idle + 1;
+                weight = covers ? band.Gain / (float)leaf.Count : weight * .7f;
+            }
+            if (idle < IdleViews) known[kept++] = (which, weight, idle);
+            else band.IsUseful[which] = false;
+        }
+        known.RemoveRange(kept, known.Count - kept);
+    }
+
+    private int Draw(WallView.Band band, in Leaf leaf)
+    {
+        band.Gain = 0;
+        for (int i = leaf.First; i < leaf.First + leaf.Count; i++) { ref var w = ref _walls[i]; band.Add(w.A, w.B, w.C, w.Both); }
+        band.Looked += leaf.Count;
+        band.Leaves++;
+        return band.Gain;
     }
 
     /// <summary>Whether the picture shows nothing of a part.</summary>

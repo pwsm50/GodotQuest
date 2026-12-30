@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 using Godot;
 using Vector3 = Godot.Vector3;
 
@@ -63,9 +64,17 @@ internal sealed class WallView
     {
         private readonly Vector3[] _corners = new Vector3[8], _flat = new Vector3[8];
         private readonly (float Top, float Bottom, double Lean, double At)[] _sides = new (float, float, double, double)[8];
-        private readonly int[] _left = new int[Side], _right = new int[Side];
-        internal int Looked, Leaves, Next;
+        internal int Looked, Leaves;
+        /// <summary>Which leaf of the order is next, and how many this view hasn't been through yet.</summary>
+        internal int Next, Left;
         internal bool Done;
+        /// <summary>How much of the picture has been covered, or covered by something nearer, since somebody set it to 0.</summary>
+        internal int Gain;
+        /// <summary>The leaves that covered something lately, with how much of the picture each triangle covered, and for how many views each has not.</summary>
+        internal readonly List<(int Leaf, float Weight, int Idle)> Useful = new();
+        internal bool[] IsUseful = [];
+        /// <summary>The useful ones have been drawn in this view.</summary>
+        internal bool Begun;
 
         /// <summary>Whether these rows show nothing of a box.</summary>
         internal bool Skips(Aabb box) => view.Extent(box, out var on) && (on.Bottom <= from * Side || on.Top >= to * Side || on.Right <= 0f || on.Left >= view._wide || view.Behind(on.Left, on.Right, on.Top, on.Bottom, on.Near, from, to));
@@ -75,6 +84,10 @@ internal sealed class WallView
         {
             if (!bothSides && (a - c).Cross(a - b).Dot(view._eye - a) <= 0f) return;
             (a, b, c) = (view.See(a), view.See(b), view.See(c));
+            // All of it above, below or beside these rows, told without dividing.
+            float up = view._high * .5f - from * Side, down = view._high * .5f - to * Side, wide = view._wide * .5f, zoom = view._zoom;
+            if (a.Y * zoom >= a.Z * up && b.Y * zoom >= b.Z * up && c.Y * zoom >= c.Z * up || a.Y * zoom <= a.Z * down && b.Y * zoom <= b.Z * down && c.Y * zoom <= c.Z * down
+                || a.X * zoom >= a.Z * wide && b.X * zoom >= b.Z * wide && c.X * zoom >= c.Z * wide || a.X * zoom <= a.Z * -wide && b.X * zoom <= b.Z * -wide && c.X * zoom <= c.Z * -wide) return;
             int n = 0;
             if (a.Z >= view._near && b.Z >= view._near && c.Z >= view._near) (_corners[0], _corners[1], _corners[2], n) = (a, b, c, 3);
             else if (a.Z < view._near && b.Z < view._near && c.Z < view._near) return;
@@ -141,57 +154,92 @@ internal sealed class WallView
 
             int top = Math.Max(from * Side, (int)MathF.Ceiling(MathF.Max(low, -1f) - .5f)), bottom = Math.Min(to * Side - 1, (int)MathF.Ceiling(MathF.Min(high, view._high + 1f) - .5f) - 1);
             if (top > bottom) return;
+            var eight = Vector256.Create(.5, 1.5, 2.5, 3.5);
             for (int row = top / Side; row <= bottom / Side; row++)
             {
-                int first = row * Side, least = int.MaxValue, most = -1, allFrom = 0, allTo = view._wide;
-                for (int r = 0; r < Side; r++)
+                // Where the wall begins and ends in each of the eight rows of points, all of them at once.
+                int first = row * Side;
+                Vector256<double> upper = eight + Vector256.Create((double)first), lower = upper + Vector256.Create(4.0);
+                Vector256<double> begin0 = Vector256.Create((double)Most), begin1 = begin0, end0 = -begin0, end1 = end0;
+                for (int i = 0; i < sides; i++)
                 {
-                    int y = first + r;
-                    float begin = Most, end = -Most, at = y + .5f;
-                    if (y >= top && y <= bottom)
-                        for (int i = 0; i < sides; i++)
-                        {
-                            ref var side = ref _sides[i];
-                            if (at < side.Top || at >= side.Bottom) continue;
-                            float x = (float)(side.At + at * side.Lean);
-                            begin = MathF.Min(begin, x);
-                            end = MathF.Max(end, x);
-                        }
-                    int a = begin >= view._wide ? view._wide : Math.Max(0, (int)MathF.Ceiling(MathF.Max(begin, -1f) - .5f - Seam));
-                    int b = end <= 0f ? 0 : Math.Min(view._wide, (int)MathF.Floor(MathF.Min(end, view._wide + 1f) - .5f + Seam) + 1);
-                    if (b <= a) (a, b) = (0, 0);
-                    else (least, most) = (Math.Min(least, a), Math.Max(most, b));
-                    (_left[r], _right[r]) = (a, b);
-                    (allFrom, allTo) = (Math.Max(allFrom, a), Math.Min(allTo, b));
+                    ref var side = ref _sides[i];
+                    Vector256<double> over = Vector256.Create((double)side.Top), under = Vector256.Create((double)side.Bottom), lean = Vector256.Create(side.Lean), from0 = Vector256.Create(side.At);
+                    Vector256<double> in0 = Vector256.GreaterThanOrEqual(upper, over) & Vector256.LessThan(upper, under), in1 = Vector256.GreaterThanOrEqual(lower, over) & Vector256.LessThan(lower, under);
+                    Vector256<double> x0 = from0 + upper * lean, x1 = from0 + lower * lean;
+                    (begin0, begin1) = (Vector256.ConditionalSelect(in0, Vector256.Min(begin0, x0), begin0), Vector256.ConditionalSelect(in1, Vector256.Min(begin1, x1), begin1));
+                    (end0, end1) = (Vector256.ConditionalSelect(in0, Vector256.Max(end0, x0), end0), Vector256.ConditionalSelect(in1, Vector256.Max(end1, x1), end1));
                 }
-                if (most < 0) continue;
+                var a = Whole(Vector256.Ceiling(Vector256.Max(begin0, Vector256.Create(-1.0)) - Vector256.Create(.5 + Seam)), Vector256.Ceiling(Vector256.Max(begin1, Vector256.Create(-1.0)) - Vector256.Create(.5 + Seam)));
+                var b = Whole(Vector256.Floor(end0 + Vector256.Create(.5 + Seam)), Vector256.Floor(end1 + Vector256.Create(.5 + Seam)));
+                var some = Vector128.GreaterThan(b, a);
+                if (some == Vector128<short>.Zero) continue;
+                int least = Lowest(Vector128.ConditionalSelect(some, a, Vector128.Create(short.MaxValue)));
+                (a, b) = (a & some, b & some);
+                int most = -Lowest(-b), allFrom = -Lowest(-a), allTo = Lowest(b);
                 float line = start + first * alongY;
-                for (int t = least / Side, until = (most - 1) / Side; t <= until; t++)
+                int base0 = row * view._across, t = least / Side, last = (most - 1) / Side, whole = Math.Min(last + 1, (allFrom + Side - 1) / Side), edge = Math.Max(whole, allTo / Side);
+                for (; t < whole; t++) Points(t);
+                for (; t + Vector256<float>.Count <= edge; t += Vector256<float>.Count)
                 {
-                    float far = MathF.Max(deep, line + t * Side * alongX);
-                    int tile = row * view._across + t;
-                    if (far <= view._covered[tile]) continue;
-                    int west = t * Side, east = west + Side;
-                    if (allFrom <= west && allTo >= east) { Cover(tile, far); continue; }
-                    ulong points = 0;
-                    for (int r = 0; r < Side; r++)
-                    {
-                        int a = Math.Max(0, _left[r] - west), b = Math.Min(Side, _right[r] - west);
-                        if (b > a) points |= (ulong)((1 << b) - (1 << a)) << r * Side;
-                    }
-                    if (points == 0) continue;
-                    if (points == ulong.MaxValue) { Cover(tile, far); continue; }
-                    (view._part[tile], view._points[tile]) = view._points[tile] == 0 ? (far, points) : (MathF.Min(view._part[tile], far), view._points[tile] | points);
-                    if (view._points[tile] == ulong.MaxValue) Cover(tile, view._part[tile]);
+                    // As far away as in the loop below.
+                    ref float covered = ref view._covered[base0 + t];
+                    var far = Vector256.Max(Vector256.Create(deep), Vector256.Create(line) + (Vector256.Create((float)t) + Vector256.Create(0f, 1f, 2f, 3f, 4f, 5f, 6f, 7f)) * Vector256.Create(Side * alongX));
+                    var now = Vector256.LoadUnsafe(ref covered);
+                    uint nearer = Vector256.GreaterThan(far, now).ExtractMostSignificantBits();
+                    if (nearer == 0) continue;
+                    Vector256.Max(far, now).StoreUnsafe(ref covered);
+                    Gain += BitOperations.PopCount(nearer);
                 }
+                for (; t < edge; t++) if (Far(t) is var one && one > view._covered[base0 + t]) { view._covered[base0 + t] = one; Gain++; }
+                for (; t <= last; t++) Points(t);
+
+                float Far(int at) => MathF.Max(deep, line + at * (Side * alongX));
+
+                void Points(int at)
+                {
+                    float far = Far(at);
+                    int tile = base0 + at;
+                    if (far <= view._covered[tile]) return;
+                    var west = Vector128.Create((short)(at * Side));
+                    // Of each row the points up to the end, without those before the beginning.
+                    ulong points = (UpTo(b - west) & ~UpTo(a - west)).AsUInt64().ToScalar();
+                    if (points == 0) return;
+                    ulong known = view._points[tile];
+                    // What is farther than the cover adds nothing.
+                    if (view._part[tile] <= view._covered[tile]) known = 0;
+                    if ((points & ~known) != 0) Gain++;
+                    if (known != 0) (far, points) = (MathF.Min(view._part[tile], far), points | known);
+                    if (points == ulong.MaxValue) (view._covered[tile], view._points[tile]) = (far, 0);
+                    else (view._part[tile], view._points[tile]) = (far, points);
+                }
+            }
+
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            Vector128<short> Whole(Vector256<double> upper, Vector256<double> lower)
+            {
+                Vector256<double> none = Vector256<double>.Zero, all = Vector256.Create((double)view._wide);
+                var both = Vector256.Narrow(Vector256.Min(Vector256.Max(upper, none), all), Vector256.Min(Vector256.Max(lower, none), all));
+                var whole = Vector256.ConvertToInt32(both);
+                return Vector128.Narrow(whole.GetLower(), whole.GetUpper());
             }
         }
 
-        private void Cover(int tile, float far)
+        private static readonly Vector128<byte> FirstPoints = Vector128.Create(0, 1, 3, 7, 15, 31, 63, 127, 255, 0, 0, 0, 0, 0, 0, 0);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static Vector128<byte> UpTo(Vector128<short> end)
         {
-            if (far > view._covered[tile]) view._covered[tile] = far;
-            // What is farther than this adds nothing.
-            if (view._points[tile] == ulong.MaxValue || view._part[tile] <= view._covered[tile]) view._points[tile] = 0;
+            end = Vector128.Min(Vector128.Max(end, Vector128<short>.Zero), Vector128.Create((short)Side));
+            return Vector128.Shuffle(FirstPoints, Vector128.Narrow(end.AsUInt16(), end.AsUInt16()));
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static int Lowest(Vector128<short> all)
+        {
+            all = Vector128.Min(all, Vector128.Shuffle(all, Vector128.Create(4, 5, 6, 7, 0, 1, 2, 3)));
+            all = Vector128.Min(all, Vector128.Shuffle(all, Vector128.Create(2, 3, 0, 1, 6, 7, 4, 5)));
+            return Math.Min(all[0], all[1]);
         }
     }
 
