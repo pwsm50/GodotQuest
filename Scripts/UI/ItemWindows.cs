@@ -79,6 +79,7 @@ internal sealed partial class ItemWindow : CanvasLayer
         _kept = new KeptChoices("item", Refresh).Flag("compare", () => _compares, v => _compares = v);
         _kept.Read();
         Refresh();
+        if (sight.Item.IsMythical) _frame.AddChild(new MythicalBorder());
         // Three beside each other with room for the comparison, in three rows, and further ones a little beside those.
         int at = number - 1, again = at / 9 % 4;
         var start = new Vector2(.28f + at % 3 * .24f + again * .03f, .08f + at / 3 % 3 * .28f + again * .04f);
@@ -141,7 +142,7 @@ internal sealed partial class ItemWindow : CanvasLayer
     {
         var (stack, worn, use) = Find();
         var who = _sight.Who;
-        string now = string.Join('|', [$"{who.Level} {GameIcons.Version} {_compares} {worn} {use != null} {stack?.Used} {stack?.Count}",
+        string now = string.Join('|', [$"{who.Level} {GameIcons.Version} {_compares} {worn} {use != null} {stack?.Used} {stack?.Count} {ItemCards.Looted(who, _sight.Item)}",
             .. stack?.Contents().Select(s => $"{s.Id} {s.Count}") ?? [], .. who.EquippedItemIds.OrderBy(e => e.Key).Select(e => $"{e.Key} {e.Value}")]);
         if (now == _shown) return;
         _shown = now;

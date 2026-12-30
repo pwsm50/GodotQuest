@@ -26,6 +26,9 @@ public partial class GameplaySession
     private void BeginRelic()
     {
         Loot.Claims += () => _claimed = true;
+        Character.FirstLooted = id => !Relic.Is(id) ? null
+            : Online is { RelicGone: true } net ? (net.RelicWinner, net.RelicTaken)
+            : Online == null && _relic is { Taken: true } book ? (book.Called, book.TakenMs) : null;
         if (Online != null || IsServer || _opts.SelfTest && CharacterSave.TestFolder == null) return;
         _relic = Relic.Open(WorldSave.DirectoryPath, null, out _);
         var roll = Loot.Roll;

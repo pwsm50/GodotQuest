@@ -188,7 +188,7 @@ internal static class RelicChecks
         Lay(second);
         await Until(() => Game().Loot.Free.Any(c => c.Id == second.Id), "a second corpse", 10);
         await Wait(1);
-        Check(given == 0 && Has() == 1 && friend.RelicGone && Game().Loot.Free.All(c => c.Drops.All(d => d.Id != It)), "the other, who killed him, comes too late");
+        Check(given == 0 && Has() == 1 && friend.RelicGone && friend.RelicWinner == Game().Character.Name && ItemCards.Looted(Game().Character, ItemDatabase.Get(It)!).StartsWith($"First looted by {friend.RelicWinner} on ") && Game().Loot.Free.All(c => c.Drops.All(d => d.Id != It)), "the other, who killed him, comes too late");
         gone = friend.RelicGone;
 
         string own = Directory.GetFiles(Path.Combine(files, "characters"), "*.json").First(f => File.ReadAllText(f).Contains("Firsty"));

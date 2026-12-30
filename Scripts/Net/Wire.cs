@@ -15,7 +15,7 @@ internal enum Msg : byte
     // Other players.
     // The last says that a player is behind the loading screen, on the way to another zone.
     Move = 20, Moves, Appeared, Gone, Gesture, Reach, Landed, Underway,
-    /// <summary>A player reaches for the one breastplate that a server ever has, and from the server whether somebody has it. See Items.Relic.</summary>
+    /// <summary>A player reaches for the one breastplate that a server ever has, and from the server when somebody first took it, or 0, and their name. See Items.Relic.</summary>
     Relic = 28,
     // Talk.
     Chat = 30, Who,
