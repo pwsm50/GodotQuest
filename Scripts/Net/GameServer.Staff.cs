@@ -325,6 +325,7 @@ internal sealed partial class GameServer
             case "revive": Revive(by, person, say); break;
             case "corpse": SummonCorpses(by!, person, say); break;
             case "restore": GiveBack(by, person, rest, say); break;
+            case "fought": CountIn(by, person, say); break;
         }
 
         void Punish(string what, string text, string more = "")
@@ -510,7 +511,7 @@ internal sealed partial class GameServer
         if (ItemSearch.Catalog.Resolve(what) is not { } found) { say($"There is no single item called {what}."); return; }
         var item = found.Entry.Item;
         if (DroppedItems.NumberOf(item.Id) is not { } number) { say($"{item.Name} cannot be given."); return; }
-        if (Relic.Is(item.Id)) { say($"There is only one {item.Name} on this server, and nobody can give away another."); return; }
+        if (Relic.Is(item.Id)) { GiveMythical(by, person, item, say); return; }
         if (item.IsStaffOnly && !IsStaff(person.Account, person.Character)) { say($"{item.Name} is for game masters only, and {person.Name} is none."); return; }
         int count = Math.Clamp(found.Count, 1, MostGiven);
         byte[] deed = Wire.Pack(Msg.Deed, w => { w.Write((byte)Deed.Give); w.Write(number); w.Write(count); w.Write(0); });

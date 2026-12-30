@@ -31,10 +31,10 @@ internal sealed partial class GameServer
     private void OpenDkp()
     {
         foreach (var guild in _store.Guilds)
-            foreach (var lot in _store.DkpOf(guild).Lots.Where(l => l.Sold != "").ToList())
+            // Mythical items have a note of their own, see OpenRelic.
+            foreach (var lot in _store.DkpOf(guild).Lots.Where(l => l.Sold != "" || Relic.Is(l.Item) && _relic.Taken(Relic.NumberOf(l.Item))).ToList())
             {
-                if (Relic.Is(lot.Item)) { if (_relic.Winner == lot.Sold && !_relic.Given) { _store.Owe(lot.Sold, RelicDeed()); _relic.NoteGiven(); } }
-                else if (_store.NextDue(lot.Sold) <= lot.Due) _store.Owe(lot.Sold, Won(lot));
+                if (lot.Sold != "" && _store.NextDue(lot.Sold) <= lot.Due) _store.Owe(lot.Sold, Won(lot));
                 _store.DkpOf(guild).Lots.Remove(lot);
                 _store.SaveDkp(guild);
             }
@@ -105,7 +105,7 @@ internal sealed partial class GameServer
     private static string Note(DkpBook book, Guest guest) { book.Names[guest.Character] = guest.Look!.Name; return guest.Character; }
 
     /// <summary>See <see cref="SharedZone.Auction"/>.</summary>
-    private List<InventoryItem>? Auction(string zone, SpawnedNpc npc, IReadOnlyCollection<ushort> shares, ushort looter, LootRoll left, bool relic)
+    private List<InventoryItem>? Auction(string zone, SpawnedNpc npc, IReadOnlyCollection<ushort> shares, ushort looter, LootRoll left, IReadOnlyList<int> mythical, IReadOnlyCollection<ushort> fought)
     {
         if (!_people.TryGetValue(looter, out var person) || !InRaid(person) || RosterOf(person) is not { } parties || GuildOfRaid(parties) is not { } guild) return null;
         var book = _store.DkpOf(guild);
@@ -124,21 +124,27 @@ internal sealed partial class GameServer
         if (!bids || !boss && book.Rules.Scope == DkpScope.Bosses) return null;
         // Nobody would ever see the oldest ones again.
         if (book.Lots.Count >= DkpBook.MostLots) return null;
-        bool Worthy(InventoryItem i) => boss || book.Rules.Scope == DkpScope.Everything || ItemDatabase.Get(i.Id) is { } item && (item.IsMagic || item.IsLore || item.IsNoDrop || item.IsMythical);
+        bool Worthy(InventoryItem i) => boss || book.Rules.Scope == DkpScope.Everything || ItemDatabase.Get(i.Id) is { } item && (item.IsMagic || item.IsLore || item.IsNoDrop);
         var things = left.Drops.Where(d => !Relic.Is(d.Id)).ToList();
         var sold = things.Where(Worthy).ToList();
-        if (relic && !_relic.Taken) sold.Add(new InventoryItem { Id = Relic.Id!, Count = 1 });
+        if (sold.Count == 0 && mythical.All(_relic.Taken)) return null;
+        // Only those who took part in the fight can have what is mythical. The staff can add somebody, see CountIn.
+        var worthy = all;
+        if (Slain(npc, zone, fought, 0, mythical, "").Items is { Count: > 0 } rare && _relic.Kills[^1].Fought is { Count: > 0 } them)
+        {
+            worthy = all.Where(them.ContainsKey).ToList();
+            if (worthy.Count == 0) { foreach (var (character, name) in them) book.Names[character] = name; worthy = [.. them.Keys]; }
+            sold.AddRange(rare.Select(DroppedItems.FindId).OfType<string>().Select(i => new InventoryItem { Id = i, Count = 1 }));
+        }
         if (sold.Count == 0) return null;
 
         var body = Remains.Of(ZoneCopy.CodeOf(zone), npc);
         var page = PageOf(guild, parties, zone);
-        var fought = raiders.Where(g => shares.Contains(g.Id)).Select(g => g.Character).ToList();
         foreach (var thing in sold)
             book.Lots.Add(new DkpLot
             {
                 Id = book.NewId, Raid = page.Id, Item = thing.Id, Count = Math.Max(1, thing.Count), From = npc.Name, Zone = zone, At = Today, Body = body,
-                // Only who fought for a mythical item can have it.
-                People = ItemDatabase.Get(thing.Id)?.IsMythical == true ? [.. fought] : [.. all],
+                People = Relic.Is(thing.Id) ? [.. worthy] : [.. all],
                 EndsMs = book.Rules.Starts ? NowMs + book.Rules.Seconds * 1000L : 0,
             });
         DkpChanged(guild);
@@ -455,7 +461,7 @@ internal sealed partial class GameServer
     private string? ActOnLot(Guild guild, DkpBook book, GuildMember me, DkpAct act, string text, BinaryReader r)
     {
         int id = r.ReadInt32(), number = r.ReadInt32();
-        if (act == DkpAct.ReleaseUnwanted) return Release(guild, book, book.Lots.Where(l => l.Closed && l.Sold == "" && l.Bids.Count == 0 && ItemDatabase.Get(l.Item)?.IsMythical != true).ToList());
+        if (act == DkpAct.ReleaseUnwanted) return Release(guild, book, book.Lots.Where(l => l.Closed && l.Sold == "" && l.Bids.Count == 0 && !Relic.Is(l.Item)).ToList());
         if (book.Lots.Find(l => l.Id == id && l.Sold == "") is not { } lot) return "That item is gone.";
         switch (act)
         {
@@ -471,7 +477,7 @@ internal sealed partial class GameServer
                 if (!lot.Closed) CloseLots(guild, [lot]);
                 return null;
             case DkpAct.Release:
-                if (ItemDatabase.Get(lot.Item)?.IsMythical == true) return "Only somebody who fought for it can have that. Choose one of them.";
+                if (Relic.Is(lot.Item)) return "Only somebody who fought for it can have that. Choose one of them.";
                 return Release(guild, book, [lot]);
         }
         // Whoever decides says who gets it, whatever the bids were.
@@ -485,15 +491,11 @@ internal sealed partial class GameServer
         if (!_store.Knows(winner)) return $"{name} no longer exists.";
         var item = ItemDatabase.Get(lot.Item);
         if (item?.IsLore == true && _store.HasOne(winner, lot.Item, Won(lot))) return $"{name} has one already, and can only have one.";
+        // That one is written down by itself, and on its way when this comes back. Then the price follows.
         bool relic = Relic.Is(lot.Item);
-        if (relic && !_relic.Take(winner, name))
-        {
-            book.Lots.Remove(lot);
-            DkpChanged(guild);
-            return $"{_relic.Called} has the {item?.Name} already. There is only one.";
-        }
+        if (relic && !LootMythical(winner, name, Relic.NumberOf(lot.Item))) return "The server could not write that down. Nothing was given. Tell the host.";
         // On the disk before anything is given, so that it is neither lost nor there twice.
-        (lot.Sold, lot.Due) = (winner, _store.NextDue(winner));
+        if (!relic) (lot.Sold, lot.Due) = (winner, _store.NextDue(winner));
         var entry = new DkpEntry { Kind = DkpKind.Item, Raid = lot.Raid, Title = item?.Name ?? lot.Item, Place = lot.From, Item = lot.Item, Count = lot.Count, Winner = winner, Shares = member ? new() { [winner] = -number } : [] };
         if (!Enter(guild, book, me, entry) && !relic)
         {
@@ -501,8 +503,7 @@ internal sealed partial class GameServer
             (lot.Sold, lot.Due) = ("", 0);
             return "The server could not write that down. Nothing was given. Tell the host.";
         }
-        Deliver(winner, relic ? RelicDeed() : Won(lot));
-        if (relic) RelicTaken(name);
+        if (!relic) Deliver(winner, Won(lot));
         book.Lots.Remove(lot);
         DkpChanged(guild);
         var hears = lot.People.Select(GuestPlaying).OfType<Guest>().Union(Present(guild)).ToList();
@@ -510,6 +511,30 @@ internal sealed partial class GameServer
         Tell(hears.Where(g => book.Rules.Open || g.Character == winner || KeepsDkp(guild, g.Character)), $"{news} for {Points(number)}.");
         if (!book.Rules.Open) Tell(hears.Where(g => g.Character != winner && !KeepsDkp(guild, g.Character)), news + ".");
         return null;
+    }
+
+    /// <summary>Somebody has it, so nobody can bid for it any more.</summary>
+    private void DropLots(int mythical)
+    {
+        foreach (var guild in _store.Guilds)
+            if (_store.DkpOf(guild).Lots.RemoveAll(l => Relic.Is(l.Item) && Relic.NumberOf(l.Item) == mythical) > 0) DkpChanged(guild);
+    }
+
+    /// <summary>The staff say that they took part, so they may have what of that kill is up for bids. False if nothing is.</summary>
+    private bool AddToLots(Relic.Kill kill, string character, string name)
+    {
+        bool any = false;
+        foreach (var guild in _store.Guilds)
+        {
+            var book = _store.DkpOf(guild);
+            var lots = book.Lots.Where(l => l.Sold == "" && Relic.Is(l.Item) && kill.Items.Contains(Relic.NumberOf(l.Item))).ToList();
+            if (lots.Count == 0) continue;
+            foreach (var lot in lots.Where(l => !l.People.Contains(character))) lot.People.Add(character);
+            book.Names[character] = name;
+            DkpChanged(guild);
+            any = true;
+        }
+        return any;
     }
 
     /// <summary>What the server owes somebody, whether they are here or not.</summary>

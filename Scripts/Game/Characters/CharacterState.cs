@@ -882,7 +882,7 @@ public sealed partial class CharacterState
     /// <summary>The light of the Sleeper's breastplate stays only with whoever has it, worn, carried or in the bank.</summary>
     internal void KeepLight()
     {
-        if (!IsPrismatic || Inventory.Has(Relic.Id)) return;
+        if (!IsPrismatic || Inventory.Has(DroppedItems.FindId(Relic.Number))) return;
         _effects.RemoveAll(e => e.IsPrismatic);
         Recalculate();
         NotifyChanged();

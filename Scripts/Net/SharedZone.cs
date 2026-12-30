@@ -73,6 +73,7 @@ internal sealed partial class SharedZone : IZoneEar
     {
         (_space, _world, _game, _send) = (space, world, game, send);
         game.Ear = this;
+        game.Foretold += (stir, omen) => All(Msg.Omen, w => { w.Write(stir); w.Write((byte)omen); });
         _doors = new DoorBook(ZoneDoorData.Load(world.ZoneCode));
         _doors.Changed += (id, open) => All(Msg.Doors, w => WriteDoors(w, [(id, open, 0f)]));
         _rowed.Changed += (boat, but) => All(Msg.Rowed, w => RowBook.Write(w, false, [_rowed.At(boat)]), but: but);
@@ -101,25 +102,11 @@ internal sealed partial class SharedZone : IZoneEar
     internal Action<ushort, SpawnedNpc, ActiveEffect> JudgeEffect = (_, _, _) => { };
     /// <summary>Somebody has honestly come by something: a creature's experience and loot, goods of a merchant, a stolen purse.</summary>
     internal Action<SpawnedNpc, IReadOnlyCollection<ushort>, ushort, IReadOnlyList<int>, LootRoll> Credit = (_, _, _, _, _) => { };
-    /// <summary>The one breastplate of the server: lets a player take it off a corpse, and whether they may. docs/reference/sleepers-tomb.md.</summary>
-    internal Func<ushort, bool> OfferRelic = _ => false, IsOfferedRelic = _ => false;
     /// <summary>
     /// A raid that bids for its loot: takes what a creature leaves and returns what of it lies there for everybody. Null when the loot is somebody's as usual.
-    /// Gets who took part, whose loot it would be, all of it, and whether the one breastplate is with it. docs/reference/dkp.md.
+    /// Gets who shares the kill, whose loot it would be, all of it, what is mythical by number, and who took part in the fight. docs/reference/dkp.md.
     /// </summary>
-    internal Func<SpawnedNpc, IReadOnlyCollection<ushort>, ushort, LootRoll, bool, List<InventoryItem>?> Auction = (_, _, _, _, _) => null;
-    internal bool HasRelic => _game.Dropped.Values.Any(d => Relic.Is(d.What?.Id) || d.What?.Contents().Any(i => Relic.Is(i.Id)) == true);
-
-    /// <summary>Somebody has it.</summary>
-    internal void StripRelic()
-    {
-        foreach (var corpse in _game.FreeCorpses.Values.Where(Relic.Strip).ToList())
-        {
-            _game.Changed = true;
-            if (corpse.Drops.Count == 0 && corpse.Copper == 0) Bury(corpse.Id);
-        }
-    }
-
+    internal Func<SpawnedNpc, IReadOnlyCollection<ushort>, ushort, LootRoll, IReadOnlyList<int>, IReadOnlyCollection<ushort>, List<InventoryItem>?> Auction = (_, _, _, _, _, _) => null;
     internal Action<ushort, string, int> Bought = (_, _, _) => { };
     internal Action<ushort, int, string> Stole = (_, _, _) => { };
 
@@ -349,11 +336,12 @@ internal sealed partial class SharedZone : IZoneEar
                 bool melee = r.ReadBoolean(), pet = r.ReadBoolean(), jolts = r.ReadBoolean();
                 string source = r.ReadSource();
                 if (amount > 0 && (amount = Judge(id, npc, mob.Hp, fighter.At, amount, melee, pet)) == 0) break;
+                TakesPart(id, npc);
                 _striking = true;
                 engine.Struck(mob, amount, melee, pet, jolts, source);
                 _striking = false;
                 break;
-            case Msg.Anger: engine.Angered(mob, Math.Clamp(r.ReadFinite(), -100_000, 100_000), r.ReadBoolean()); break;
+            case Msg.Anger: TakesPart(id, npc); engine.Angered(mob, Math.Clamp(r.ReadFinite(), -100_000, 100_000), r.ReadBoolean()); break;
             case Msg.Taunt: engine.Taunted(mob, r.ReadBoolean()); break;
             case Msg.Evade: engine.Evaded(mob, Math.Clamp(r.ReadFinite(), 0, 100_000)); break;
             case Msg.Forget:
@@ -431,6 +419,7 @@ internal sealed partial class SharedZone : IZoneEar
         _doors.Tick(dt);
         _rowed.Tick(dt, boat => _aboard.ContainsValue(GameplaySession.NumberOfSmall(boat)));
         _age += delta;
+        if ((_watchIn -= delta) <= 0) { _watchIn = 1; WatchFights(); }
         _tellIn -= delta;
         if (_tellIn > 0) return;
         _tellIn = TellSeconds;
@@ -578,12 +567,12 @@ internal sealed partial class SharedZone : IZoneEar
             if (_game.FreeCorpses.ContainsKey(name) || _bodies.TryGetValue(name, out var known) && known.Owner != id) return;
             if (body.Free)
             {
-                if (body.What.Drops.Any(d => Relic.Is(d.Id)) && !IsOfferedRelic(id)) Relic.Strip(body.What);
+                if (Relic.LiesOn(body.What)) Relic.Strip(body.What, item => !LetsGo(id, item, name));
                 _bodies.Remove(name);
                 _game.FreeCorpses[name] = body.What;
                 _game.Changed = true;
                 // The oldest rot away.
-                if (_game.FreeCorpses.Count > MostBodies) Bury(_game.FreeCorpses.Keys.First());
+                if (_game.FreeCorpses.Count > MostBodies && _game.FreeCorpses.FirstOrDefault(c => !Relic.LiesOn(c.Value)).Key is { } oldest) Bury(oldest);
                 All(Msg.Bodies, w => WriteBodies(w, [body]));
                 return;
             }
@@ -602,7 +591,19 @@ internal sealed partial class SharedZone : IZoneEar
         else if (_game.FreeCorpses.Remove(wanted, out var what))
         {
             _game.Changed = true;
-            if (what.Drops.Any(d => Relic.Is(d.Id)) && !OfferRelic(id)) Relic.Strip(what);
+            if (Relic.LiesOn(what) && WhyNotLoot(id, wanted) is { } no)
+            {
+                // The rest is theirs. What they may not have stays behind for the others.
+                Send(id, Msg.Told, w => { w.Write((byte)ChatKind.System); w.Write(no); });
+                var mythical = what.Drops.Where(d => Relic.Is(d.Id)).ToList();
+                what.Drops.RemoveAll(mythical.Contains);
+                var kept = what.Bare();
+                (kept.Id, kept.Drops) = (what.Drops.Count == 0 && what.Copper == 0 ? wanted : Guid.NewGuid().ToString("N"), mythical);
+                _game.FreeCorpses[kept.Id] = kept;
+                if (kept.Id == wanted) return;
+                Moved(wanted, kept.Id);
+                All(Msg.Bodies, w => WriteBodies(w, [FreeBody(kept)]));
+            }
             Send(id, Msg.Granted, FreeBody(what).Write);
             var shown = new SharedBody { What = what.Bare() };
             _bodies[wanted] = (id, shown);
@@ -761,11 +762,26 @@ internal sealed partial class SharedZone : IZoneEar
         ushort most = Looter(damage, _here);
         var extra = _game.QuestLootOf(npc);
         var left = _game.LeftOn(npc);
-        bool relic = most != 0 && _game.HoldsRelic(npc);
-        var free = most == 0 ? null : Auction(npc, shares, most, new(left.Copper, [.. left.Drops, .. extra.Select(DroppedItems.FindId).OfType<string>().Select(i => new InventoryItem { Id = i })]), relic);
-        if (free != null) (most, extra, relic) = (0, [], false);
+        var mythical = _game.MythicalOf(npc);
+        ushort[] fought = [.. _fought.GetValueOrDefault(npc.Id)?.Who ?? [], .. damage.Keys];
+        var free = most == 0 ? null : Auction(npc, shares, most, new(left.Copper, [.. left.Drops, .. extra.Select(DroppedItems.FindId).OfType<string>().Select(i => new InventoryItem { Id = i })]), mythical, fought);
+        if (free != null) (most, extra, mythical) = (0, [], []);
         Credit(npc, shares, most, extra, left);
-        if (relic && OfferRelic(most)) extra = [.. extra, Relic.Number];
+        if (mythical.Count > 0)
+        {
+            var remains = Remains.Of(Zone, npc);
+            var (items, holds) = Slain(npc, fought, most, mythical, remains.Id);
+            if (holds) extra = [.. extra, .. items];
+            else if (items.Count > 0)
+            {
+                // Whoever gets the rest had no part in the fight, or nobody is left here. So these lie there for those who had.
+                remains.Drops = items.Select(DroppedItems.FindId).OfType<string>().Select(i => new InventoryItem { Id = i }).ToList();
+                _game.FreeCorpses[remains.Id] = remains;
+                _game.Changed = true;
+                All(Msg.Bodies, w => WriteBodies(w, [FreeBody(remains)]));
+            }
+        }
+        _fought.Remove(npc.Id);
         foreach (ushort id in _here)
             Send(id, Msg.Died, w =>
             {

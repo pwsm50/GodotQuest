@@ -27,7 +27,7 @@ One more card for each worn piece that the item would replace: both rings, both 
 
 ## Mythical items
 
-The rarest class of items (Paul, 2026-12-29). The word `Mythical` in an item's `flags` in `RaidGear.json` makes one (`ItemDef.IsMythical`). So far there is one, the [Breastplate of the Sleeper](sleepers-breastplate.md).
+The rarest class of items (Paul, 2026-12-29). The word `Mythical` in an item's `flags` in `RaidGear.json` makes one (`ItemDef.IsMythical`). So far there is one, the [Breastplate of the Sleeper](sleepers-breastplate.md). Only those who took part in the kill [may loot them](mythical-items.md).
 
 - The description and the window say **Mythical** in bold purple right under the name. The color stays in every theme.
 - Their border sparkles: `MythicalBorder.cs`, `mythical_border.gdshader`. In a window it goes around the whole window.

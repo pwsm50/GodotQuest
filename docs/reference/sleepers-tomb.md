@@ -4,18 +4,31 @@ What it looks like is [further down](#the-magic). First what happens there.
 
 ## The awakening
 
-Code: `Awakening.cs`, `GameplaySession.Awakening.cs`, `Quests/sleeper/encounters/Sleeper.lua`, `Quests/skyshrine/Kerafyrm.lua`.
+Code: `Awakening.cs`, `GameplaySession.Awakening.cs`, `GameplaySession.Omens.cs`, `GameServer.Omens.cs`, `OmenOverlay.cs`, `Quests/sleeper/encounters/Sleeper.lua`, `Quests/skyshrine/Kerafyrm.lua`.
 
-1. 25 seconds after the last of the four warders has died, the Sleeper always wakes, as Kerafyrm. The sphere breaks.
+1. When the last of the four warders has died, the Sleeper stirs, and [omens](#the-omens) begin. Half an hour later he always wakes, as Kerafyrm. The sphere breaks.
 2. In the open world this happens once. The warders and their loot never come back, and nobody lies down in his place.
 3. He kills whatever stands between him and the way out, creatures and players. When he is out, dragons in other zones feel it.
 4. Ten minutes later he comes to Skyshrine and kills his way through it. Afterwards it stays empty for 24 hours. If the tomb goes to sleep because nobody is there, he gets out by himself.
 5. Whoever kills him on the way ends it there.
 
 - What the world knows is in `awakening.json` beside the saved zones. It is real time, also while the game is closed.
-- A private copy has an awakening of its own. A new copy starts with everybody asleep, whatever has happened in the open world, and he does not go to Skyshrine from there. Coming back into the same copy finds it as it was left.
+- A private copy has an awakening of its own, six minutes after the fourth warder. A new copy starts with everybody asleep, whatever has happened in the open world, and he does not go to Skyshrine from there. Coming back into the same copy finds it as it was left.
 - On a server the server decides all of it. The games see creatures, as always.
 - Debug mode in a private world: `/repop` in the tomb or in Skyshrine makes it as if it had never happened.
+
+## The omens
+
+Paul, 2026-12-29: everybody in the world should see that something is coming and where, half an hour ahead and about every five minutes, so that they can gather and watch. Epic and dire, but never saying outright what it is.
+
+- Seven of them (`Awakening.Omens`): the first when the fourth warder dies, then one every five minutes, the last when he wakes. They name the Eastern Wastes and Skyshrine, never him.
+- They come large over the screen of everybody who is logged in, in any zone, for 14 seconds, and stand in the chat as well. Frost creeps in from the edges, further each time, with a slow far thunder. They take no clicks and leave the middle of the screen clear. Nothing flashes.
+- Whoever logs in meanwhile sees the latest one.
+- **Server:** counts (`GameServer.Omens.cs`), whether anybody is in the tomb or not, and sends the number of the omen to everybody (`Msg.Omen`). If nobody is in the tomb when the time comes, whoever enters in the next five minutes still sees him wake. After that he has got out by himself.
+- **Private world:** the player's game counts, in every zone.
+- **Private copy:** six minutes with one omen a minute, only for those in it (Paul, to be able to test it). If everybody leaves for so long that the copy goes to sleep, the six minutes begin anew.
+- While he stirs, the warders do not come back. When it began is in `awakening.json`. If the server or the game was closed for more than two minutes, that time does not count.
+- `CAMPCHECK_STIRS_SECONDS` makes the half hour shorter for checks on a server, and a copy's time is always a fifth of it.
 
 ## The fight
 
@@ -35,16 +48,16 @@ How often test raids of 24 win is in [raid tuning](raid-tuning.md#kerafyrm).
 
 ## The one breastplate
 
-Kerafyrm drops the [Breastplate of the Sleeper](sleepers-breastplate.md) (item 90020). A world has a single one, ever. Code: `Relic.cs`, `GameplaySession.Relic.cs`, `GameServer.Relic.cs`.
+Kerafyrm drops the [Breastplate of the Sleeper](sleepers-breastplate.md) (item 90020). A world has a single one, ever, and only those who took part in the kill [may loot it](mythical-items.md). Code: `Relic.cs`, `GameplaySession.Relic.cs`, `GameServer.Relic.cs`.
 
 - It counts when somebody loots it, not when it drops. Until then every Kerafyrm who dies leaves one, in the open world and in private copies. If it rots, the next one drops it again. If two lie there at once, the first who takes one has it, and the other vanishes.
 - It is Magic and Lore, never No Drop. It can be traded, sold to other players, dropped and lost. If it is destroyed, it is gone.
-- **Server:** games only ask for it. The server notes who has it in `relic.json` before it gives anything, sends it like everything else that it [owes](duplication.md), and tells everybody who has it and since when, for the [description](tooltips.md#mythical-items). It answers only somebody on whose corpse one lay.
+- **Server:** games only ask for it. The server notes who has it in `relic.json` before it gives anything, sends it like everything else that it [owes](duplication.md), and tells everybody who has it and since when, for the [description](tooltips.md#mythical-items).
 - A second note lies outside the server's folder, in `once/<world>.json` of the server's user folder. After an old backup has been put back, the server looks through its characters, zones and debts. If nobody has it, it goes to the same player again.
 - When the host undoes a character, it is neither doubled nor lost.
-- Neither game masters nor the debug tools can give one on a server.
+- The debug tools can't give one on a server. A game master can only give the one of a kill, to somebody who took part.
 - **Private world:** the same note, beside the saved zones. `/repop` does not clear it.
-- Checks: `CAMP_CHECK_FEEL_ONLY=relic` alone, with the awakening, the sphere and a private copy; `CAMP_CHECK_ONLINE_ONLY=relic` with two players, a killed server and an old backup. Both with `--self-test --zone sleeper` and the real zone. `CAMP_CHECK_BATTLES_ONLY=sleeper` and `skyshrine` play his way out and the rampage, with `:server` on a server and `:help` with somebody who kills him.
+- Checks: `CAMP_CHECK_FEEL_ONLY=relic` alone, with the awakening, the sphere and a private copy; `CAMP_CHECK_ONLINE_ONLY=relic` with two players, a killed server and an old backup, and with `CAMP_CHECK_RELIC=omens` for the omens in two zones, a killed server and a private copy. Both with `--self-test --zone sleeper` and the real zone. `CAMP_CHECK_BATTLES_ONLY=sleeper` and `skyshrine` play his way out and the rampage, with `:server` on a server and `:help` with somebody who kills him.
 
 ## The magic
 

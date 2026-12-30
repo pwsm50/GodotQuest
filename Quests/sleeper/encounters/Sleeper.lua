@@ -1,6 +1,5 @@
 local CONTROLLER_TYPE = 128134; -- StaticShoutOne
 local SLEEPER_TYPE = 128094; -- #The_Sleeper
-local WARDER_TYPES = { 128090, 128091, 128092, 128093 };
 local GRID = {
 	-1487.00, -2149.00, -1049.80,
 	-1489.00, -2017.00, -990.30,
@@ -63,7 +62,7 @@ function ControllerSignal(e)
 			eq.debug("Sleeper NPC is missing; aborting");
 			return;
 		end
-		-- He always wakes, once in a world. GameplaySession.Awakening.cs has the rest: whom he attacks, the other zones, and Skyshrine.
+		-- He always wakes, once in a world. GameplaySession.Awakening.cs has the rest: when, whom he attacks, the other zones, and Skyshrine.
 		local kerafyrm = eq.spawn2(SLEEPER_TYPE, 0, 0, sleeper:GetX(), sleeper:GetY(), sleeper:GetZ(), sleeper:GetHeading(), "Kerafyrm"):CastToNPC();
 		sleeper:Depop();
 		kerafyrm:SetSpecialAbility(24, 0); -- will not aggro
@@ -93,20 +92,6 @@ function ControllerSignal(e)
 	end
 end
 
-function WarderDeath(e)
-	for _, id in ipairs(WARDER_TYPES) do
-		if ( eq.get_entity_list():IsMobSpawnedByNpcTypeID(id) ) then
-			return;
-		end
-	end
-	eq.debug("all warders slain");
-	eq.signal(CONTROLLER_TYPE, 1, 25000);
-end
-
 function event_encounter_load(e)
-	for _, id in ipairs(WARDER_TYPES) do
-		eq.register_npc_event("Sleeper", Event.death_complete, id, WarderDeath);
-	end
-	
 	eq.register_npc_event("Sleeper", Event.signal, CONTROLLER_TYPE, ControllerSignal);
 end

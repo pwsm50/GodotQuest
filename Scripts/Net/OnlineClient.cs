@@ -107,11 +107,10 @@ internal sealed partial class OnlineClient : Node
     internal RecoveryRates Recovery { get; private set; } = new();
     internal event Action<RecoveryRates>? RecoveryChanged;
     internal event Action<int>? Unlocked;
-    /// <summary>Somebody has the one breastplate of this server, so none that still lies on a corpse counts.</summary>
-    internal bool RelicGone => RelicTaken > 0;
-    /// <summary>When and by whom, as the server has noted it.</summary>
-    internal long RelicTaken { get; private set; }
-    internal string RelicWinner { get; private set; } = "";
+    /// <summary>Omens that the player has not seen yet.</summary>
+    internal Queue<(long Stir, int Omen)> Omens { get; } = new();
+    /// <summary>Who first looted each mythical item of this server, and when, in milliseconds since 1970. None that still lies on a corpse counts.</summary>
+    internal Dictionary<int, (string Name, long Ms)> Looted { get; } = [];
     /// <summary>The host lets this account use the debug tools.</summary>
     internal bool MayDebug { get; private set; }
     /// <summary>What the character is among the game masters. Null until the server says so, which it does right after they enter a zone.</summary>
@@ -394,7 +393,11 @@ internal sealed partial class OnlineClient : Node
                 Recovery = RecoveryRates.Read(r);
                 RecoveryChanged?.Invoke(Recovery);
                 break;
-            case Msg.Relic: (RelicTaken, RelicWinner) = (r.ReadInt64(), r.ReadShort()); break;
+            case Msg.Omen: Omens.Enqueue((r.ReadInt64(), r.ReadByte())); break;
+            case Msg.Relic:
+                Looted.Clear();
+                for (int n = r.ReadUInt16(); n > 0; n--) { int item = r.ReadInt32(); long at = r.ReadInt64(); Looted[item] = (r.ReadString(), at); }
+                break;
             case Msg.Unlocked:
                 Expansion = r.ReadByte();
                 Unlocked?.Invoke(Expansion);

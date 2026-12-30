@@ -186,7 +186,8 @@ internal static class DkpChecks
         Check(true, "whoever decides may choose somebody else and another price, and the item is in their bags");
 
         // What nobody wants is there for everybody.
-        foreach (var lot in lots.Skip(2)) Press(game.LootPanel.BidPartForTest(lot.Id, "Close"));
+        // Rows out of view have no buttons, so these are closed without them.
+        foreach (var lot in lots.Skip(2)) Ask(game.Online!, DkpAct.Close, "", Two(lot.Id, 0));
         if (lots.Count > 2)
         {
             await Until(() => game.LootPanel.LotsForTest[0].All.All(l => l.LeftMs == 0), "the end of the others", 5);
@@ -265,7 +266,7 @@ internal static class DkpChecks
 
         // The server stops after it wrote down who gets it, and before it has sent it.
         int due = JsonNode.Parse(File.ReadAllText(ledger))!["Last"]!.GetValue<int>();
-        string own = Path.GetFileNameWithoutExtension(Directory.GetFiles(Path.Combine(files, "characters"), "*.json").First(f => File.ReadAllText(f).Contains("Firsty"))), lore = ItemDatabase.All.First(i => i.IsLore && !i.IsMythical && !Relic.Is(i.Id)).Id;
+        string relic = DroppedItems.FindId(Relic.Number)!, own = Path.GetFileNameWithoutExtension(Directory.GetFiles(Path.Combine(files, "characters"), "*.json").First(f => File.ReadAllText(f).Contains("Firsty"))), lore = ItemDatabase.All.First(i => i.IsLore && !i.IsMythical && !Relic.Is(i.Id)).Id;
         string book = Path.Combine(files, $"dkp-{guildName}.json");
         await restart(() =>
         {
@@ -273,7 +274,7 @@ internal static class DkpChecks
             var lot = stored["Lots"]!.AsArray().First(l => l!["Id"]!.GetValue<int>() == waiting.Id)!;
             (lot["Sold"], lot["Due"]) = (friendId, due + 1);
             // Two of an item that a player may have once, and the one breastplate.
-            foreach (var (id, item) in new[] { (9001, lore), (9002, lore), (9003, Relic.Id!) })
+            foreach (var (id, item) in new[] { (9001, lore), (9002, lore), (9003, relic) })
             {
                 var more = lot.DeepClone();
                 (more["Id"], more["Item"], more["Sold"], more["Due"], more["Closed"], more["Bids"]) = (id, item, "", 0, true, new JsonObject());
@@ -302,8 +303,8 @@ internal static class DkpChecks
         await Until(() => Dues() == last + 1, "the item for a player who is away", 5);
         Check(Own(lore) == 1, "nobody gets a second Lore item, and a winner who has left finds it later");
         Give(9003, "Firsty");
-        await Until(() => Own(Relic.Id!) == 1 && game.Online!.RelicGone, "the Sleeper's breastplate", 10);
-        Check(game.Online!.RelicWinner == "Firsty", "the one breastplate can be won too, and counts as given");
+        await Until(() => Own(relic) == 1 && game.Online!.Looted.ContainsKey(Relic.Number), "the Sleeper's breastplate", 10);
+        Check(game.Online!.Looted[Relic.Number].Name == "Firsty", "the one breastplate can be won too, and counts as given");
         await Until(() => !File.ReadAllText(book).Contains("\"Id\":900"), "the empty list", 5);
     }
 }

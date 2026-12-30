@@ -12,7 +12,7 @@ A guild on a server gives points (DKP) to those who raid, and its loot goes to w
 
 - A bid can be changed or taken back until the clock ends. Nobody can bid more than they have, and nobody can bid on a Lore item they own.
 - Raiders outside the guild cannot bid, but can be given an item.
-- Mythical items only go to those who took part in the kill.
+- [Mythical items](mythical-items.md) only go to those who took part in the kill, and cannot be released. A game master can count somebody in who lost the connection (`gmfought`), also while the raid bids.
 
 **The final say.** When the clock ends, or with "Close bidding", bids are cut off and the highest bidder is filled in with their bid as the price. Nothing is given before somebody presses Confirm. They can choose another raider or price first, add 30 seconds, let everybody bid again, or release the item for everybody. "Release unwanted" does that with all items nobody bid on. The item goes straight into the winner's bags, also after they left the zone or logged out.
 
@@ -33,6 +33,7 @@ Not in a private world: there are no guilds there.
 - `Scripts/Net/Dkp.cs`: the book (`DkpBook`), the rules and what games get to see. `GameServer.Dkp.cs`: every wish is checked there (`ActOnDkp`). The buttons a game hides are only a courtesy.
 - One file per guild, `dkp-<guild>.json`, with rules, trackers, raids, entries, the items still up for bids and the kills. A balance is never stored: it is the sum of the entries.
 - `SharedZone.Auction` gets the loot of a kill before it belongs to anybody. `Deliver` sends it through the ledger ([duplication](duplication.md)). Who gets an item is written with the number of their ledger (`DkpLot.Sold`, `Due`) before it is sent, so `OpenDkp` can tell after a crash whether it was.
+- Mythical items keep the records of `GameServer.Relic.cs`: `Auction` notes the kill with `Slain`, and confirming goes through `LootMythical`.
 - Windows: `LootWindow.Bids.cs`, `DkpWindow.cs`, `GuildWindow.Dkp.cs`. The game's side: `GameplaySession.Dkp.cs`.
 - One raid is one page in the book, across all zones. A raid that forms within three hours of the last entry continues that page, unless it belongs to another raid that is still together.
-- Check: `CAMP_CHECK_ONLINE_ONLY=dkp` with `--self-test --zone permafrost`, about a minute: three players, one evening from the first award to a killed server.
+- Check: `CAMP_CHECK_ONLINE_ONLY=dkp` with `--self-test --zone permafrost`, about a minute: three players, one evening from the first award to a killed server. `CAMP_CHECK_RELIC=dkp` with `CAMP_CHECK_ONLINE_ONLY=relic --zone sleeper` bids for the Sleeper's breastplate.

@@ -47,6 +47,7 @@ A muted player can still petition, and can write tells to staff who are not hidd
 | `/gmzone zone` | Senior Guide | Goes to a zone that is open on the server |
 | `/ban name reason`, `/unban name` | GM | For good |
 | `/gmgive name item` | GM | Gives back a lost item. Not to your own account |
+| `/gmfought name` | GM | Lets somebody loot the [mythical item](mythical-items.md) of the last kill, for example because they had lost the connection. Not your own account |
 | `/repop` | GM | Brings the zone's dead creatures back |
 | `/gmlog` | GM | What the staff has done |
 | `/reports` | GM | Decides about [reports of cheating](anti-cheat.md) |

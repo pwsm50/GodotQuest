@@ -202,6 +202,7 @@ internal partial class ChatUI
         "/ban"=>"staff · name [reason] · for good",
         "/unban"=>"staff · name",
         "/gmgive"=>"staff · name item [how many] · replace what was lost",
+        "/gmfought"=>"staff · name · they took part in the last kill and may loot what is mythical",
         "/gmlog"=>"staff · [lines] · what the staff has done",
         "/release"=>"do not wait for a resurrection",
         _ when char.IsDigit(cmd[1])=>"hotbar slot · with a message: chat channel",
