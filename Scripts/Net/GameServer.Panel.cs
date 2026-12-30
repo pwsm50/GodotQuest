@@ -59,6 +59,7 @@ internal sealed partial class GameServer
         {
             name = _store.Settings.Name,
             greeting = _store.Settings.Greeting,
+            common = IsCommon,
             port = _store.Settings.Port,
             protocol = Wire.Protocol,
             up = (int)Now,

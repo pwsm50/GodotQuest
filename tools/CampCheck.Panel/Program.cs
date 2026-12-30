@@ -80,6 +80,7 @@ app.MapPost("/api/self", async http =>
 app.MapPost("/api/do/{verb}", async (HttpContext http, string verb) => await Json(http, await desk.DoAsync(Shown(http), verb, await BodyAsync(http), http.RequestAborted)));
 app.MapPost("/api/power", async http => { await desk.SwitchAsync(Shown(http), (await BodyAsync(http))?.GetValue<bool>() == true); await Json(http, true); });
 app.MapPost("/api/key", async http => { var body = await BodyAsync(http); await desk.UseKeyAsync(body?["id"]?.GetValue<string>() ?? "", body?["secret"]?.GetValue<string>() ?? ""); await Json(http, true); });
+app.MapPost("/api/login", async http => await Json(http, new { said = await desk.LoginAsync((await BodyAsync(http))?["line"]?.GetValue<string>() ?? "") }));
 app.MapPost("/api/choose", async http => { desk.Choose((await BodyAsync(http))?.GetValue<string>() ?? ""); await Json(http, true); });
 app.MapPost("/api/fleet", async http => { await desk.FleetAsync(await BodyAsync(http), http.RequestAborted); await Json(http, true); });
 app.MapPost("/api/forget", async http => { desk.ForgetKey(); await Json(http, true); });

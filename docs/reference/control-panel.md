@@ -17,7 +17,7 @@ The key stays on that computer (`%APPDATA%\CampCheck\panel-key.bin`), readable o
 | Server | Start, restart, close, restart or turn off the machine, a message to everybody, the greeting, the server's name, how busy it is, whether it needs a [bigger machine](#when-it-needs-a-bigger-machine), the credit left at Amazon |
 | Players | Who is online. Write to them, heal, call back to the corpse, give back an item, make a game master, mute, freeze, send away, suspend, ban, history and notes |
 | Player history | How many played over the last day, week, month, quarter or year, how many different people, and at which hours |
-| Accounts | Everybody with their characters. New password, debug tools, and the same measures |
+| Accounts | Everybody, with their characters on the shown server. New passwords and bans for all servers, debug tools, and the same measures for this server |
 | World settings | [Expansions](expansions.md), server password, recovery, [player killing](player-killing.md), private raids, zones, weather |
 | Petitions and GMs, Cheating | As on the server's [settings page](../hosting.md) |
 | Backups | Back up now, go back to a backup with the whole world or one character, reset the world |
@@ -62,6 +62,10 @@ With more than one server, the name at the top of the panel becomes a list. Ever
 | Close | The game saves and ends, the machine stays on | The same |
 | Turn the machine off | The machine turns off too | About $6 a month for disk and address |
 | Remove for good | A last backup is kept, then machine, disk and address are deleted | Nothing |
+
+**Who sees a server.** All servers says for each one whether everybody sees it in the game's list or only chosen accounts, and changes both. The list belongs to the [common login](login-server.md), which `login` in `eq-control.py` reaches on the machine that has it. While the panel is open, it keeps that list as the servers are: a new server comes in, hidden at first, a new name or address goes along, and a removed server goes. An entry that is not one of these servers, such as one at somebody's home, is left alone. "Ban from all servers" also sends the player away wherever they play.
+
+The machine with the login cannot be removed, and before it is turned off the panel says that nobody can log in anywhere.
 
 New and removed servers come from the function `eq-servers` at Amazon ([hosted server](hosted-server.md)). It keeps the limits itself: three servers, one size, and no removal without a last backup. So a stolen panel key cannot rent more than that. Where the function does not answer, the panel still runs the servers that there are. Each server's backups go to `backups/<id>/`.
 

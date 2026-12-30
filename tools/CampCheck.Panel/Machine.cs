@@ -199,7 +199,7 @@ internal sealed class NearbyFleet(string script, string uploads) : Fleet
     private readonly List<JsonObject> _servers = [Entry(First, "EverQuest", "on"), Entry("beta", "Beta", "off")];
     private readonly List<JsonObject> _removed = [];
 
-    private static JsonObject Entry(string id, string name, string state) => new() { ["id"] = id, ["name"] = name, ["state"] = state, ["type"] = "t3.small", ["monthlyOn"] = 20.8, ["monthlyOff"] = 5.6 };
+    private static JsonObject Entry(string id, string name, string state) => new() { ["id"] = id, ["name"] = name, ["state"] = state, ["type"] = "t3.small", ["address"] = "10.0.0." + (id == First ? 1 : 1 + id.Length), ["monthlyOn"] = 20.8, ["monthlyOff"] = 5.6 };
 
     internal override Task<JsonObject> ListAsync(CancellationToken stop)
     {

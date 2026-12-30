@@ -232,8 +232,8 @@ function serverPage() {
   const off = now.power === 'stopped';
   const restart = async () => { const a = await ask({ title: 'Restart the server', text: 'Everything is saved first. Players have to log in again.', fields: [waits, reason], go: 'Restart' }); if (a) order('restart', timed(a)); };
   const stop = async () => { const a = await ask({ title: 'Close the server', text: 'Everything is saved first. Nobody can play until you start it again. The machine stays on and costs the same.', fields: [waits, reason], go: 'Close it', danger: true }); if (a) order('stop', timed(a)); };
-  const reboot = async () => { const a = await ask({ title: 'Restart the whole machine', text: 'Only needed when the server does not behave after an ordinary restart. It takes a minute or two.', fields: [waits, reason], go: 'Restart the machine', danger: true }); if (a) order('reboot', timed(a)); };
-  const turnOff = async () => { if (await ask({ title: 'Turn the machine off', text: (on ? 'The server saves and closes. ' : '') + 'Nobody can play until you turn it on again, and nothing is lost. ' + offCost(), go: 'Turn it off', danger: true })) attempt(async () => { await call('api/power', false); say('The machine is turning off.'); }); };
+  const reboot = async () => { const a = await ask({ title: 'Restart the whole machine', text: 'Only needed when the server does not behave after an ordinary restart. It takes a minute or two. ' + loginNote(), fields: [waits, reason], go: 'Restart the machine', danger: true }); if (a) order('reboot', timed(a)); };
+  const turnOff = async () => { if (await ask({ title: 'Turn the machine off', text: (on ? 'The server saves and closes. ' : '') + loginNote() + 'Nobody can play until you turn it on again, and nothing is lost. ' + offCost(), go: 'Turn it off', danger: true })) attempt(async () => { await call('api/power', false); say('The machine is turning off.'); }); };
   const box = el('div', {}, el('h2', { textContent: 'Server' }));
   if (off || now.power === 'stopping' || now.power === 'pending') {
     box.append(el('p', { textContent: off ? 'The machine is off. ' + offCost() : now.power === 'pending' ? 'The machine is starting. The server opens by itself in a minute or two.' : 'The machine is turning off.' }));
@@ -425,27 +425,40 @@ function historyPage() {
 }
 
 let wanted = '';
+/** The common login's list with what the shown server knows about each account. Without a login the server has the accounts itself. */
 function accountsPage() {
-  const box = el('div', {}, el('h2', { textContent: 'Accounts' }));
-  if (!open()) { box.append(el('p', { textContent: closedNote() })); return box; }
-  const all = panel().accounts, table = el('table');
+  const box = el('div', {}, el('h2', { textContent: 'Accounts' })), login = now.login, here = open() ? panel().accounts : [], common = login && !(open() && panel().common === false);
+  if (!common && !open()) { box.append(el('p', { textContent: closedNote() })); return box; }
+  const lower = t => t.toLowerCase(), byName = new Map(here.map(a => [lower(a.name), a]));
+  const all = common ? [...login.accounts.map(a => ({ characters: [], ...byName.get(lower(a.name)), name: a.name, known: byName.has(lower(a.name)), out: a.banned, outWhy: a.reason })), ...here.filter(a => !login.accounts.some(b => lower(b.name) === lower(a.name))).map(a => ({ ...a, known: true, lost: true }))]
+    : here.map(a => ({ ...a, known: true }));
+  const table = el('table'), several = servers().length > 1;
   const fill = () => {
-    const word = wanted.toLowerCase(), some = all.filter(a => !word || a.name.toLowerCase().includes(word) || a.characters.some(c => c.name.toLowerCase().includes(word)));
+    const word = lower(wanted), some = all.filter(a => !word || lower(a.name).includes(word) || a.characters.some(c => lower(c.name).includes(word)));
     table.replaceChildren(...some.map(a => {
-      const p = person(a.name, a.name, a);
-      const password = async () => { const n = await ask({ title: 'New password for ' + a.name, text: 'Tell it to the player. They can change it above their characters.', fields: [{ name: 'text', label: 'Password, at least 8 characters', need: true, most: 100 }], go: 'Set' }); if (n) run(`password ${a.name} ${n.text}`); };
-      const debug = async () => { if (a.debug || await ask({ title: 'Debug tools for ' + a.name, text: 'They can then give themselves anything and go everywhere.', go: 'Allow', danger: true })) run('debug ' + a.name); };
-      return el('tr', {}, el('td', { style: 'width:32%' }, el('b', { textContent: a.name }), a.online && el('span', { className: 'mark', textContent: 'online' }), a.debug && el('span', { className: 'mark', textContent: 'debug tools' }), a.banned && el('span', { className: 'mark bad', textContent: 'banned' }), a.suspended && el('span', { className: 'mark bad', textContent: 'suspended' }), a.muted && el('span', { className: 'mark bad', textContent: 'muted' }),
-        (a.banned && a.reason || a.suspended) && el('br'), (a.banned && a.reason || a.suspended) && el('small', { textContent: a.banned ? a.reason : `until ${when(a.suspended)}${a.why ? ': ' + a.why : ''}` })),
-        el('td', {}, a.characters.length ? el('span', {}, ...a.characters.map(c => el('div', {}, c.name + ' ', el('small', { textContent: `level ${c.level} ${c.job}, ${c.zone}` })))) : el('small', { textContent: 'No characters' })),
-        el('td', { className: 'end' }, menu('Actions', [['New password', password], p.message, p.mute, p.history, p.note, [a.debug ? 'Take the debug tools back' : 'Allow the debug tools', debug], a.online && p.kick, p.suspend, p.ban])));
+      const p = person(a.name, a.name, a), does = common && !a.lost ? atLogin : run;
+      const password = async () => { const n = await ask({ title: 'New password for ' + a.name, text: `Tell it to the player. They can change it themselves afterwards.${common ? ' It counts for all servers.' : ''}`, fields: [{ name: 'text', label: 'Password, at least 8 characters', need: true, most: 100 }], go: 'Set' }); if (n) does(`password ${a.name} ${n.text}`); };
+      const debug = async () => { if (a.debug || await ask({ title: 'Debug tools for ' + a.name, text: 'They can then give themselves anything and go everywhere on this server.', go: 'Allow', danger: true })) run('debug ' + a.name); };
+      const everywhere = async () => { if (a.out) return atLogin('unban ' + a.name); const n = await ask({ title: `Ban ${a.name} from all servers`, text: 'For good, until you lift it. Whoever is playing is sent away.', fields: [{ name: 'why', label: 'Why (they read this)', most: 200 }], go: 'Ban everywhere', danger: true }); if (n) atLogin(`ban ${a.name} ${n.why}`.trim()); };
+      const banHere = common ? [a.banned ? 'Lift the ban on this server' : 'Ban from this server', p.ban[1], p.ban[2]] : p.ban, small = a.out ? a.outWhy : a.banned ? a.reason : a.suspended ? `until ${when(a.suspended)}${a.why ? ': ' + a.why : ''}` : '';
+      return el('tr', {}, el('td', { style: 'width:32%' }, el('b', { textContent: a.name }), a.online && el('span', { className: 'mark', textContent: 'online' }), a.debug && el('span', { className: 'mark', textContent: 'debug tools' }), a.out && el('span', { className: 'mark bad', textContent: 'banned everywhere' }), a.banned && el('span', { className: 'mark bad', textContent: common ? 'banned here' : 'banned' }), a.suspended && el('span', { className: 'mark bad', textContent: 'suspended' }), a.muted && el('span', { className: 'mark bad', textContent: 'muted' }),
+        small && el('br'), small && el('small', { textContent: small })),
+        el('td', {}, a.characters.length ? el('span', {}, ...a.characters.map(c => el('div', {}, c.name + ' ', el('small', { textContent: `level ${c.level} ${c.job}, ${c.zone}` })))) : el('small', { textContent: !open() ? '–' : common ? 'No characters here' : 'No characters' })),
+        el('td', { className: 'end' }, menu('Actions', [!a.lost && ['New password', password], ...(a.known && open() ? [p.message, p.mute, p.history, p.note, [a.debug ? 'Take the debug tools back' : 'Allow the debug tools', debug], a.online && p.kick, p.suspend, banHere] : []), common && !a.lost && [a.out ? 'Lift the ban from all servers' : 'Ban from all servers', everywhere, true]])));
     }));
   };
   const search = el('input', { className: 'wide', placeholder: 'Find an account or a character', value: wanted });
   search.addEventListener('input', () => { wanted = search.value; fill(); });
   fill();
-  box.append(el('p', { textContent: `${all.length} accounts. Mute, suspend and ban count for all characters of an account.` }), el('div', { className: 'row' }, search), table);
+  box.append(el('p', { textContent: common ? `${all.length} account${all.length === 1 ? '' : 's'} for all servers. Passwords and "Ban from all servers" count everywhere. Characters and everything else are about ${several ? nameOf(servers().find(s => s.id === now.server) || { id: now.server }) : 'this server'}.${open() ? '' : ' It is closed, so they are not shown.'}` : `${all.length} accounts. Mute, suspend and ban count for all characters of an account.` }), el('div', { className: 'row' }, search), table);
   return box;
+}
+/** Runs a command of the common login. */
+async function atLogin(line) {
+  const answer = await attempt(() => call('api/login', { line }));
+  if (!answer) return null;
+  say((answer.said || '').trim().split('\n')[0] || 'Done.');
+  return answer.said;
 }
 
 function hostPage(part) {
@@ -565,6 +578,9 @@ const servers = () => now.servers && now.servers.servers || [];
 const nameOf = s => s.id === now.server && panel() ? panel().name : s.name || s.id;
 const states = { on: 'On', off: 'Off', starting: 'Starting', stopping: 'Turning off', creating: 'Being made', removing: 'Being removed', failed: 'Failed' };
 const dollars = n => '$' + Number(n).toFixed(0);
+/** One machine has the login of all servers. */
+const loginHome = () => (servers().find(s => s.login) || { id: 'main' }).id;
+const loginNote = () => now.login && now.server === loginHome() ? 'Nobody can log in to any server while this machine is off. ' : '';
 function offCost() {
   const mine = servers().find(s => s.id === now.server);
   return `Its disk and address still cost ${mine && mine.monthlyOff != null ? 'about ' + dollars(mine.monthlyOff) : 'a few dollars'} a month.`;
@@ -584,27 +600,46 @@ function serversPage() {
   const cost = now.servers && now.servers.newMonthlyOn != null && { on: now.servers.newMonthlyOn, off: now.servers.newMonthlyOff }, left = now.credit && now.credit.left != null ? ` The credit at Amazon is ${dollars(now.credit.left)}, and all servers share it.` : '';
   const make = async from => {
     const a = await ask({ title: from ? `Bring back ${from.name || from.id}` : 'New server', go: from ? 'Bring it back' : 'Make the server',
-      text: `${from ? 'It comes back with its last backup.' : 'A new, empty world with characters of its own.'} It takes some minutes${cost ? ` and costs about ${dollars(cost.on)} a month while it is on` : ''}.${left}`,
-      fields: [{ name: 'name', label: 'Name that players see', hint: 'EverQuest Beta', value: from ? from.name : '', most: 31, need: true }] });
+      text: `${from ? 'It comes back with its last backup.' : 'A new, empty world with characters of its own.' + (now.login ? ' Players do not see it until you show it to them.' : '')} It takes some minutes${cost ? ` and costs about ${dollars(cost.on)} a month while it is on` : ''}.${left}`,
+      fields: [{ name: 'name', label: 'Name that players see', hint: 'EverQuest Beta', value: from ? from.name : '', most: 40, need: true }] });
     if (!a) return;
-    if (!/^[A-Za-z0-9][A-Za-z0-9 -]*$/.test(a.name)) return say('The name may have letters, digits, spaces and hyphens.', 'bad');
     let id = short(a.name);
     if (id.length < 2) return say('The name needs at least two letters.', 'bad');
     for (let n = 2; all.some(s => s.id === id) ; n++) id = short(a.name).slice(0, 13).replace(/-+$/, '') + '-' + n;
     attempt(async () => { await call('api/fleet', { verb: 'create', id, name: a.name, ...(from ? { from: from.key } : {}) }); say(`${a.name} is being made.`); });
   };
+  const listed = s => now.login && now.login.servers.find(l => l.id === s.id);
+  const who = s => {
+    const box = $('ask');
+    const show = () => {
+      const l = listed(s) || { seenBy: [] }, has = n => l.seenBy.some(x => x.toLowerCase() === n.toLowerCase()), others = now.login ? now.login.accounts.map(a => a.name).filter(n => !has(n)).sort() : [];
+      const pick = el('select', {}, ...others.map(value => el('option', { value, textContent: value })));
+      const change = line => async () => { box.querySelectorAll('button').forEach(b => b.disabled = true); await atLogin(line()); await refresh(); if (box.open) show(); };
+      box.replaceChildren(el('h3', { textContent: `Who may see ${nameOf(s)}` }), el('p', { textContent: l.hidden ? 'Only these accounts see it in the list and get in.' : 'It is not hidden, so everybody sees it. This list counts once it is hidden.' }),
+        l.seenBy.length ? el('table', {}, ...l.seenBy.map(n => el('tr', {}, el('td', {}, el('b', { textContent: n })), el('td', { className: 'end' }, btn('Take off', change(() => `forget ${s.id} ${n}`), 'plain'))))) : el('p', { textContent: 'Nobody yet.' }),
+        others.length ? el('div', { className: 'row', style: 'justify-content:flex-start' }, pick, btn('Add', change(() => `allow ${s.id} ${pick.value}`))) : el('p', { textContent: l.seenBy.length ? 'All accounts are on it.' : 'There are no accounts yet. Players make them when they first log in.' }), el('div', { className: 'row' }, btn('Close', () => box.close(), 'plain')));
+    };
+    show(); box.onclose = null; box.showModal();
+  };
+  const hide = async s => {
+    const l = listed(s);
+    if (l.hidden) { if (await ask({ title: `Show ${nameOf(s)} to everybody`, text: 'Every account sees it in the list and can play there.', go: 'Show it' })) atLogin(`hidden ${s.id} off`); return; }
+    if (await ask({ title: `Hide ${nameOf(s)}`, text: `Only accounts that you choose see it in the list and can log in there. ${l.seenBy.length ? `That is ${l.seenBy.join(', ')} now.` : 'You have not chosen any yet, so nobody gets in, not even you.'} Whoever is playing there now can stay until they leave.`, go: 'Hide it' })) { if (await atLogin(`hidden ${s.id} on`) !== null && !l.seenBy.length) { await refresh(); who(s); } }
+  };
   const remove = async s => {
+    if (s.id === loginHome() && now.login) return tellAll('This server cannot be removed yet', 'Everybody logs in through its machine, also to your other servers. Ask Claude to move the login to another machine first.');
     if (await ask({ title: `Remove ${nameOf(s)} for good`, danger: true, go: 'Remove it', word: s.id.toUpperCase(),
       text: 'A last backup is made and kept first. Then the machine, its disk and its address are deleted, and it costs nothing any more. A server that is brought back from that backup gets a new address.' }))
       attempt(async () => { await call('api/fleet', { verb: 'remove', id: s.id, confirm: s.id }); say(`${nameOf(s)} is being removed.`); });
   };
   const box = el('div', {}, el('h2', { textContent: 'All servers' }), el('p', { textContent: 'Each server is a world of its own, with its own characters, settings and backups.' }));
   const steady = s => s.state === 'on' || s.state === 'off';
-  box.append(el('table', {}, el('tr', {}, ...['Server', 'Machine', 'Cost a month', ''].map(textContent => el('th', { textContent }))), ...all.map(s => el('tr', {},
+  box.append(el('table', {}, el('tr', {}, ...['Server', 'Machine', ...(now.login ? ['Players see it'] : []), 'Cost a month', ''].map(textContent => el('th', { textContent }))), ...all.map(s => el('tr', {},
     el('td', {}, el('b', { textContent: nameOf(s) }), s.id === now.server && el('span', { className: 'mark', textContent: 'shown now' }), el('br'), el('small', { textContent: s.id })),
     el('td', {}, states[s.state] || s.state, s.text && el('br'), s.text && el('small', { textContent: s.text })),
+    now.login && el('td', {}, ...(l => !l ? [el('small', { textContent: 'Not in the list yet' })] : l.hidden ? ['Hidden', el('br'), el('small', { textContent: l.seenBy.length ? 'seen by ' + (l.seenBy.length > 3 ? l.seenBy.length + ' accounts' : l.seenBy.join(', ')) : 'nobody chosen' })] : ['Everybody'])(listed(s))),
     el('td', { textContent: s.monthlyOn == null ? '–' : dollars(s.state === 'off' ? s.monthlyOff : s.monthlyOn) }),
-    el('td', { className: 'end' }, s.id !== now.server && steady(s) && btn('Show', () => choose(s.id), 'plain'), ' ', can && (steady(s) || s.state === 'failed') && menu('More', [['Remove for good', () => remove(s), true]]))))));
+    el('td', { className: 'end' }, s.id !== now.server && steady(s) && btn('Open here', () => choose(s.id), 'plain'), ' ', (listed(s) || can && (steady(s) || s.state === 'failed')) && menu('More', [listed(s) && [listed(s).hidden ? 'Show to everybody' : 'Hide from the list', () => hide(s)], listed(s) && ['Who may see it', () => who(s)], can && (steady(s) || s.state === 'failed') && ['Remove for good', () => remove(s), true]]))))));
   if (can) {
     const full = most && all.length >= most;
     box.append(el('div', { className: 'row', style: 'margin-top:16px' }, btn('New server', () => make()), full && el('span', { className: 'dim', textContent: `There can be ${most} at most.` })));
@@ -650,7 +685,7 @@ function draw() {
   banner();
   // The page is only drawn again when what it shows has changed, and never under somebody's hands.
   const page = !now.key ? 'key' : tab, host = ['world', 'help', 'cheats', 'console'].includes(tab);
-  const shown = JSON.stringify([page, !!open(), now.server, tab === 'servers' && now.servers, now.power, busy(), !host && [now.credit, look && [look.service, look.version, look.builds, tab === 'backups' && look.backups, tab === 'server' && [look.machine, p && [p.players.length, p.name, p.greeting, p.zones.length, Math.floor(p.up / 60)]], tab === 'players' && p && p.players, tab === 'accounts' && p && p.accounts, tab === 'history' && [days, pastAt, Math.floor(Date.now() / 300000)]]], tab === 'updates' && now.build]);
+  const shown = JSON.stringify([page, !!open(), now.server, tab === 'servers' && now.servers, (tab === 'servers' || tab === 'accounts') && now.login && [now.login.servers, now.login.accounts], !!now.login, now.power, busy(), !host && [now.credit, look && [look.service, look.version, look.builds, tab === 'backups' && look.backups, tab === 'server' && [look.machine, p && [p.players.length, p.name, p.greeting, p.zones.length, Math.floor(p.up / 60)]], tab === 'players' && p && p.players, tab === 'accounts' && p && p.accounts, tab === 'history' && [days, pastAt, Math.floor(Date.now() / 300000)]]], tab === 'updates' && now.build]);
   if (shown === drawn) return;
   const box = $('page'), typing = box.contains(document.activeElement) && ['INPUT', 'SELECT'].includes(document.activeElement.tagName) || box.querySelector('.menu > div');
   if (typing && drawn && JSON.parse(drawn)[0] === page && !!open() === JSON.parse(drawn)[1]) return;
