@@ -34,6 +34,10 @@ internal sealed record EffectDef(string Id, string Name, AbilityDef? Ability, Mo
         }
     }
 
+    /// <summary>What it does with the strength that Make gives it at this level.</summary>
+    internal string DoesAt(int level)
+        => Spell == null ? Does : Math.Max(level, Classes.Values.DefaultIfEmpty(1).Min()) is var at ? ClassSpells.Describe(Spell, at, at) : "";
+
     /// <summary>The effect as it lands on a player of this level, or null when nothing of the spell lasts. A spell learned later has the strength of its first level.</summary>
     internal ActiveEffect? Make(int level, Random rng)
     {

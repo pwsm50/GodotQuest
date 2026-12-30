@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Exact numbers in spell descriptions
+
+- Spells, songs and buffs say exactly what they do now, at your level and with the instrument in your hand, instead of a range such as "+5 to 17 strength". The numbers are no longer listed twice for songs.
+
 ## Unreleased — One account for all servers
 
 - The game begins with the login. Then comes one list of servers, **Play**, and the characters of that server. **This Computer** leads to the private world without a login.

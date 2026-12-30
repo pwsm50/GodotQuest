@@ -130,7 +130,7 @@ internal static class ClassSpells
             HpPerTick = lasting?.HpPerTick ?? 0, ManaPerTick = lasting?.ManaPerTick ?? 0, RunSpeedPct = lasting?.RunSpeedPct ?? 0f, HastePct = lasting?.HastePct ?? 0f,
             ExtraHastePct = lasting?.ExtraHastePct ?? 0f, SlowPct = lasting?.SlowPct ?? 0f, AcModifier = lasting?.AcModifier ?? 0, StatModifiers = lasting?.StatModifiers ?? new(), ResistModifiers = lasting?.ResistModifiers ?? new(),
             Flags = flags, PetTemplateId = spell.PetType == "" || spell.Has(CombatEngine.Swarm) ? "" : PetPrefix + spell.PetType, Resist = spell.Resist, IsDebuff = !spell.IsBeneficial || spell.Has(18, 30, 63, 86),
-            Description = Describe(spell, level, top),
+            Description = Describe(spell, level, level),
         };
     }
 
@@ -144,14 +144,23 @@ internal static class ClassSpells
         return sum > 0 ? (0, sum) : (-sum, spell.IsLifetap ? -sum : 0);
     }
 
-    /// <summary>What the spell does, from one caster's level to another.</summary>
-    internal static string Describe(MobSpell spell, int from, int to)
+    /// <summary>What the spell does. For the player give one level, so that every number is exact. Two levels are for creatures of several levels.</summary>
+    /// <param name="tenths">What the bard's instrument makes of a song, in tenths.</param>
+    /// <param name="faster">Percent of running that the singer's own abilities add to a running song.</param>
+    internal static string Describe(MobSpell spell, int from, int to, int tenths = 10, int faster = 0)
     {
         bool lasts = spell.DurationFormula != 0;
         var parts = new List<string>();
         foreach (MobSpellEffect fx in spell.Effects)
         {
-            int low = fx.Value(from, new Random(1)), high = fx.Value(to, new Random(1));
+            int At(int level, bool most)
+            {
+                // The only real range: this strength is rolled anew with every cast.
+                int value = fx.IsRolled ? Math.Sign(fx.Base) * (most ? Math.Abs(fx.Max) : Math.Abs(fx.Base) + 1) : fx.Value(level, new Random(1));
+                if (SpellEffects.InstrumentsReach(fx.Kind)) value = value * tenths / 10;
+                return fx.Kind != 3 ? value : value < 0 ? Math.Max(-SpellEffects.MostSnare, value) : value + faster;
+            }
+            int low = At(from, false), high = At(to, true);
             string Span(Func<int, int> of) { int a = of(low), b = of(high); return a == b ? $"{a}" : $"{a} to {b}"; }
             string size = Span(Math.Abs), sign = high >= 0 ? "+" : "−", more = high >= 0 ? "more" : "less";
             string? part = fx.Kind switch

@@ -128,7 +128,7 @@ internal partial class EffectStrip : Panel, ILook
             var ability = AbilityDatabase.ForEffect(e.Id);
             var (symbol,tone) = GameIcons.Effect(e.Id) is {} own ? (own,0) : ability != null ? SpellBookUI.Symbol(ability) : (e.IsDebuff ? "bolt" : "shield",e.IsDebuff ? 2 : 6);
             var row = At(_items,new Control { MouseFilter=MouseFilterEnum.Pass },x,y,_names ? rowWidth : cell-3,cell-3);
-            HoverCard.Attach(row,()=>AbilityCards.For(e,symbol,tone,ability?.Description,_debuff==false && !e.IsPermanent ? "Double-click to remove" : null));
+            HoverCard.Attach(row,()=>AbilityCards.For(e,symbol,tone,ability is { Spell: null } ? ability.Description : null,_debuff==false && !e.IsPermanent ? "Double-click to remove" : null));
             if (_debuff == false && !e.IsPermanent)
             {
                 row.GuiInput += input =>

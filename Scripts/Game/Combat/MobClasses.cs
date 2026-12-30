@@ -45,6 +45,9 @@ public readonly record struct MobSpellEffect(int Kind, int Base, int Max, int Fo
     /// <summary>The highest level of creature that a stun, charm, fear or sleep works on. Nothing above level 52 can be frightened.</summary>
     public int LevelLimit => Kind switch { 21 => Max > 0 ? Max : 55, 23 => Max > 0 ? Math.Min(Max, 52) : 52, _ => Max > 0 ? Max : int.MaxValue };
 
+    /// <summary>Its strength is rolled between two numbers with every cast. All other effects have one exact strength at each level.</summary>
+    public bool IsRolled => Formula == 123 && !HasLevelLimit;
+
     public int Value(int level, Random rng)
     {
         if (HasLevelLimit || Formula is 0 or 100 or SpellEffects.Growing) return Base;

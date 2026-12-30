@@ -30,6 +30,7 @@ internal static class ClassSpellChecks
         Scrolls();
         Expansions.Set(before);
         Healing();
+        ExactWords();
         Harming();
         Stacking();
         Places();
@@ -77,6 +78,35 @@ internal static class ClassSpellChecks
         GD.Print($"SPELLS info {fromMerchants} of the scrolls above level 20 are on a merchant's own list");
         Check(sold > 500, $"{sold} scrolls above level 20 for guild merchants");
         Check(MerchantSpellCatalog.TryBuyScroll(cleric, "cleric_complete_healing", out int price) && price > 0 && cleric.Inventory.AllIds().Contains(Game.Items.Scrolls.For(AbilityDatabase.Get("cleric_complete_healing")!).Id), $"Complete Healing can be bought at level 39 for {price} copper");
+    }
+
+    /// <summary>The description has one number for each effect, the one that the cast then gives, at every level and with an instrument.</summary>
+    private static void ExactWords()
+    {
+        var ranges = new List<string>();
+        foreach (var kind in AbilityDatabase.All.Where(a => a.Spell != null).GroupBy(a => a.ClassName))
+        {
+            // Sacrifice names the levels of its victims, which is no strength.
+            foreach (int level in new[] { 1, 23, 50 })
+            {
+                var (who, _) = Caster(Enum.TryParse(kind.Key, true, out ClassId cls) ? cls : ClassId.Warrior, level);
+                ranges.AddRange(kind.Where(a => !a.Spell!.Effects.Any(e => e.IsRolled || e.Kind == CombatEngine.Sacrifice) && System.Text.RegularExpressions.Regex.IsMatch(UI.AbilityCards.Does(who, a), @"\d%? to \d")).Select(a => $"{a.Name}: {UI.AbilityCards.Does(who, a)}"));
+            }
+        }
+        Check(ranges.Count == 0, $"no spell gives the player a range: [{string.Join(" | ", ranges.Take(5))}]");
+        AbilityDef song = AbilityDatabase.All.First(a => a.IsSong && a.Spell?.Id == 700);
+        foreach (int level in new[] { 1, 10, 50 })
+            foreach (string? tool in new[] { null, "Drum" })
+            {
+                var (bard, engine) = Caster(ClassId.Bard, level);
+                foreach (EquipSlot slot in Enum.GetValues<EquipSlot>()) bard.Unequip(slot);
+                if (tool != null) bard.Equip(ItemDatabase.All.First(i => i.Name.Contains(tool) && i.Tune is { Tenths: 20, Kind: 26 }).Id);
+                string words = UI.AbilityCards.Does(bard, song);
+                Cast(engine, song.Id);
+                var got = bard.ActiveEffects.FirstOrDefault(e => e.Id == "song:" + song.Id);
+                string real = got == null ? "nothing" : $"+{got.AcModifier} armor, +{got.StatModifiers[StatId.Strength]} strength, +{got.StatModifiers[StatId.Dexterity]} dexterity.";
+                Check(words == real, $"{song.Name} at level {level} with {tool ?? "the voice alone"} says \"{words}\" and gives \"{real}\"");
+            }
     }
 
     /// <summary>A caster who knows everything of the class and never runs dry or fizzles.</summary>
