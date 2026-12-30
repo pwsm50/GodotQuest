@@ -17,6 +17,7 @@ internal sealed class BodyShape
     /// <summary>Reads the mesh back from the graphics card. Slow, so do it while loading.</summary>
     internal static BodyShape Read(Mesh mesh)
     {
+        long start = System.Diagnostics.Stopwatch.GetTimestamp();
         var shape = new BodyShape();
         for (int i = 0; i < mesh.GetSurfaceCount(); i++)
         {
@@ -29,8 +30,13 @@ internal sealed class BodyShape
             shape.Surfaces.Add(new(at, corners.VariantType == Variant.Type.Nil ? Enumerable.Range(0, at.Length).ToArray() : corners.AsInt32Array(),
                 moves ? bones.AsInt32Array() : [], moves ? weights.AsFloat32Array() : []));
         }
+        Interlocked.Increment(ref _read);
+        Interlocked.Add(ref _ticks, System.Diagnostics.Stopwatch.GetTimestamp() - start);
         return shape;
     }
+    private static long _read, _ticks;
+    /// <summary>How many meshes were read back so far, and how long that took in all threads together.</summary>
+    internal static (long Meshes, double Seconds) ReadSoFar => (_read, _ticks / (double)System.Diagnostics.Stopwatch.Frequency);
 
     /// <summary>Where the surface's points are drawn right now, in the part's own space. The next call reuses the array.</summary>
     internal ReadOnlySpan<Vector3> Posed(MeshInstance3D part, in Surface surface)
