@@ -49,6 +49,31 @@ internal static class PassageChecks
                 Check(!float.IsNaN(floor), $"the circle to {portal.Name} has a floor");
                 sights.Add(("circle to " + portal.Name, at, null, 22f));
             }
+        // The lights in the circles: only while the way is open, and brighter for whoever waits. A second is enough, ten would lead away.
+        if (PortalCircles.In(zone).ToArray() is { Length: > 0 } circles && world.Places is { } places)
+        {
+            var nodes = world.Zone.GetNodeOrNull<Node3D>(PortalCircles.Name);
+            Check(nodes?.GetChildCount() == circles.Length, $"{nodes?.GetChildCount() ?? 0} of {circles.Length} circles have their lights");
+            for (int i = 0; i < circles.Length && nodes != null; i++)
+            {
+                var node = nodes.GetChild<Node3D>(i);
+                float Glow() => node.GetChild<OmniLight3D>(2).LightEnergy;
+                player.TeleportTo(node.GlobalPosition + Vector3.Right * 40f + Vector3.Up * 30f);
+                await tree.ToSignal(tree.CreateTimer(.6), SceneTreeTimer.SignalName.Timeout);
+                bool open = node.Visible;
+                float calm = Glow();
+                Expansions.Set(0);
+                await tree.ToSignal(tree.CreateTimer(.4), SceneTreeTimer.SignalName.Timeout);
+                bool closed = !node.Visible || Math.Max(ZoneExits.Era(zone), 0) >= ZoneExits.Era(circles[i].To.To);
+                Expansions.Set(Expansions.PlanesOfPower);
+                player.TeleportTo(node.GlobalPosition + Vector3.Up * .3f);
+                await tree.ToSignal(tree.CreateTimer(1), SceneTreeTimer.SignalName.Timeout);
+                Check(open && closed && Glow() > calm, $"the circle to {circles[i].Name}: shown {open}, gone while its expansion is closed {closed}, light {calm:0.00}, {Glow():0.00} after a second in it");
+                player.TeleportTo(node.GlobalPosition + Vector3.Right * 40f + Vector3.Up * 30f);
+                await tree.ToSignal(tree.CreateTimer(.2), SceneTreeTimer.SignalName.Timeout);
+            }
+            player.TeleportTo(home);
+        }
         var missing = game.Doors?.Missing.ToList() ?? [];
         Check(missing.Count == 0, $"{game.Doors?.All.Count ?? 0} objects have their model{string.Concat(missing.Select(m => ", not " + m))}");
         foreach (var door in game.Doors?.All.Where(d => d.Def.Kind == DoorKind.Teleporter && d.Def.From > 0) ?? [])

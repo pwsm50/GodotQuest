@@ -135,7 +135,7 @@ public partial class GameplaySession
         return true;
     }
 
-    private const double PortalSeconds = 10;
+    private const double PortalSeconds = 10, PortalMeantSeconds = 2;
     private (Portal Def, Vector3 At, float Reach, float Down, float Up)[]? _portals;
     private Portal? _inPortal;
     private double _portalSince;
@@ -155,6 +155,7 @@ public partial class GameplaySession
         Portal? inside = null;
         foreach (var (def, at, reach, down, up) in _portals)
             if (new Vector2(at.X - feet.X, at.Z - feet.Z).Length() <= reach && feet.Y > at.Y - down && feet.Y < at.Y + up) inside = def;
+        ShowPortals();
         if (inside == null) { (_inPortal, _portalArmed) = (null, true); return false; }
         if (!_portalArmed || !Character.IsAlive || !ZoneExits.IsOpen(inside.Zone, inside.To.To)) return false;
         double now = Time.GetTicksMsec() / 1000.0;
@@ -168,6 +169,15 @@ public partial class GameplaySession
         if (!inside.AtOnce && now - _portalSince < PortalSeconds) return false;
         (_inPortal, _portalArmed) = (null, false);
         return Travel(inside.To.From(0, 0, 0, 0), onFoot: true);
+    }
+
+    private double _portalsShown;
+    private void ShowPortals()
+    {
+        double now = Time.GetTicksMsec() / 1000.0;
+        if (_portals!.Length == 0 || IsServer || now - _portalsShown < .1) return;
+        _portalsShown = now;
+        PortalCircles.Show(_world.Zone, _world.ZoneCode, _inPortal, (float)Math.Clamp((now - _portalSince) / PortalSeconds, 0, 1));
     }
 
     /// <summary>EverQuest headings count 512 to a circle, 0 along the server's y and 128 along its x.</summary>

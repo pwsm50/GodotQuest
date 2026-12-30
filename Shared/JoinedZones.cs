@@ -25,6 +25,16 @@ public sealed record ZoneSeam(int First, int Second, bool AlongX, float At, floa
 /// <param name="Density">How much of the view it takes away per meter.</param>
 public sealed record SeaFog(float Edge, float Density, params Land[] Lands);
 
+/// <summary>
+/// Thick fog at one place, where the cut-off edge of an old zone would show. It fills a gap between two zones that nobody can walk
+/// into, and never land that belongs to players. All in the joined zone's coordinates and EverQuest's units.
+/// </summary>
+/// <param name="Top">Its upper end. It thins out slowly on the way up to that.</param>
+/// <param name="Soft">How far from its sides, on X, it is at its thickest.</param>
+/// <param name="Ends">The same from its two ends on Y.</param>
+/// <param name="Density">How much of the view it takes away per meter there.</param>
+public sealed record FogBank(Land Land, float Top, float Soft, float Ends, float Density);
+
 /// <summary>Several of EverQuest's zones without the zone lines between them.</summary>
 /// <param name="Blend">How far from a border the ground of both sides is raised or lowered so that it meets there, in EverQuest's units. 0 when it is the same anyway.</param>
 /// <param name="Trial">It stands beside the old zones, which stay as they are, and only debug mode's list of zones leads to it.</param>
@@ -36,6 +46,7 @@ public sealed record JoinedZone(string Code, string Name, ZonePart[] Parts, floa
     /// <summary>How high the ground is at the border there.</summary>
     public float OpeningHeight { get; init; }
     public SeaFog? SeaFog { get; init; }
+    public FogBank[] FogBanks { get; init; } = [];
 
     /// <summary>Which of the original zones a place in the joined zone belongs to. Where lands overlap, it is the first.</summary>
     public ZonePart At(float x, float y)
@@ -120,6 +131,13 @@ public static class JoinedZones
             // The three seas in the north are one here. From the islands at Y 3500 the backs of the cliffs of Warsliks Wood would show,
             // 550 meters away, and the walls around the Emerald Jungle.
             SeaFog = new(450f, .0105f, new Land(-1500f, 4700f, 3000f), new Land(MinX: 4700f, MinY: 4000f)),
+            // The empty gaps on both sides of the Field of Bone's sea. Behind them the Emerald Jungle and Warsliks Wood end in the air.
+            FogBanks =
+            [
+                new(new Land(-2130f, -1200f, -1000f, 6800f), 640f, 300f, 1800f, .045f),
+                new(new Land(3880f, 4800f, 1700f, 5600f), 600f, 200f, 800f, .055f),
+                new(new Land(4640f, 5460f, 3000f, 5600f), 600f, 200f, 800f, .055f),
+            ],
         },
         new("burningdread", "The Burning Dreadlands",
         [
@@ -130,7 +148,7 @@ public static class JoinedZones
         [
             new("frontiermtns", 0f, 0f, new Land(MaxY: 6026f)),
             new("overthere", 0f, 12038.88f, new Land(MinY: 6026f)),
-        ], 100f, true),
+        ], 100f),
         // Each border runs through the middle of a pass that both zones have. Butcherblock's southeast corner would lie on Lesser
         // Faydark, so it ends there, and a corner of Steamfont gives way to Greater Faydark.
         new("faydwer", "The Wilds of Faydwer",

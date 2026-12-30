@@ -8,6 +8,7 @@ Every way out of a zone uses EverQuest's own places. The full tables, up to and 
 - Each volume either names its destination or has a number that `ZoneLines.json` looks up.
 - A line can keep one of your coordinates. Along a wide border you arrive at the point where you crossed.
 - You face the way EverQuest says, or keep facing the way you were going.
+- **Circles** one waits in for ten seconds, such as the spires to the Nexus and the platforms back, show violet specks of light that rise from their edge, brighter the longer you wait (`PortalCircles.cs`). They are there only while the way is open. Each player's game draws its own, and nothing is sent. `CAMP_CHECK_PASSAGES=faydwer` checks them.
 - The front of your body counts too, so a jump against a portal on a high sill is enough. The one to the Plane of Fear has [ramps](fear-portal.md), so nobody has to jump there.
 - After arriving, lines do nothing until you have stood clear of all of them. This keeps you from being sent straight back.
 - Some lines stay in the same zone, such as the teleporters in Erudin, Felwithe and Paineel.
@@ -17,7 +18,7 @@ Every way out of a zone uses EverQuest's own places. The full tables, up to and 
 
 ## Loading ahead
 
-`CampCheckApp.Ahead.cs` looks four times a second for the closest way into another zone (`GameplaySession.WayNear`): zone lines, doors and stones to click, the spires while you wait in them, and the ship you are on during its last 45 seconds in this zone.
+`CampCheckApp.Ahead.cs` looks four times a second for the closest way into another zone (`GameplaySession.WayNear`): zone lines, doors and stones to click, the spires once you have waited in them for 2 seconds, and the ship you are on during its last 45 seconds in this zone.
 
 1. **Within ten seconds of running**, 56 m without spells, but at least 30 m and at most 100 m (`AheadMeters`), the zone loads as behind a [wormhole](wormhole.md), in a 3D world of its own: first its surroundings, then all of it, then creatures and windows (`WorldSession.FillAheadAsync`). None of the last two is in the scene yet. In between, `DrawAheadAsync` draws the zone in a picture of 64 pixels that nobody sees, a bit further each time, so that the graphics card is ready for the crossing. After an update the card needs up to three seconds for the very first such picture, so the first loading screen draws an empty one (`EffectShaders.DrawSmallAsync`). A zone nobody has visited is converted first, at low priority.
 2. **Crossing** (`StepOverAsync`) saves, swaps the two zones and puts the windows and the creatures within 40 m into the scene in one long frame. Creatures further away follow in the next frames, 2 ms in each (`ContentWorldRenderer.Follow`). The new zone goes on with the old one's sky in its own colors (`ZoneSky.Follow`), because the first picture of a new sky takes long. Quest scripts begin in the third frame (`Settled`), the old zone is taken apart from the seventh, and the memory clean-up waits 0.6 s (`ShortPauses.Hold`). The screen shows the last picture of the old zone until then. Autorun goes on. Closed windows wait: they follow in the next second, about 60 nodes in each frame, and all at once when a key or button is pressed (`GameplaySession.AddWindow`). If something is still missing, it loads behind the loading screen, without sparing the frames.

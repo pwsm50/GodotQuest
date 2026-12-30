@@ -28,6 +28,8 @@ internal sealed record ZoneMood
     public float Light { get; init; } = 1f;
     /// <summary>How much of a darker <see cref="Light"/> also counts at night, from 0 to 1. Most dark zones lose less then, to stay easy to play.</summary>
     public float DarkNight { get; init; } = .4f;
+    /// <summary>How much of its light it loses at midday. Less toward morning and evening, and nothing at night. Its air stays as clear as elsewhere.</summary>
+    public float NoonDim { get; init; }
     /// <summary>How much of the fog's own color still glows at night, from 0 to 1.</summary>
     public float Glow { get; init; }
     public Chance[] Rain { get; init; } = [];
@@ -96,12 +98,11 @@ internal sealed record ZoneMood
 
     // Paul, 2026-12-29: heavy, dark fog at the tops of the giant trees, so that they seem to block out the sun almost completely.
     // Measured in the zones: the crowns of the first group are 95 to 135 meters up. Those of the second go from 20 to 70.
-    // Greater Faydark's reach 135, but Kelethin with its people at up to 60 has to stay clear.
+    // Paul, 2026-12-30: not in Greater and Lesser Faydark, where the fog was too much.
     private static Crowns? Roof(string zone) => zone switch
     {
         "tox" or "kithicor" or "feerrott" => new(34f, 74f, .25f),
-        "lfaydark" or "nektulos" => new(24f, 54f, .25f),
-        "gfaydark" => new(66f, 100f, .25f),
+        "nektulos" => new(24f, 54f, .25f),
         _ => null,
     };
 
@@ -113,10 +114,11 @@ internal sealed record ZoneMood
         // It rains red in Fear. EverQuest lets it rain there for a minute at most, so the lengths are made up.
         "fearplane" => mood with { Hour = Midnight, Glow = .42f, RainColor = (.62f, .03f, .02f), Rain = [new(30, 3), new(30, 2), new(30, 4), new(30, 3)] },
         "unrest" => mood with { Hour = Midnight, Glow = .5f },
-        "gfaydark" => mood with { Light = .55f },
+        // Paul, 2026-12-30: no fog for that in the two Faydarks, only a sky that is dimmed on a curve, a lot at midday and not at all at night. So they have
+        // the open sky and the clear air of Butcherblock next to them.
+        "gfaydark" or "lfaydark" => mood with { NoonDim = .5f, Sky = 1, FogMeters = 305f },
         // In the same spirit: the vampires' castle, and the other forests that EverQuest wraps in dark fog.
         "mistmoore" => mood with { Hour = Midnight, Glow = .4f },
-        "lfaydark" => mood with { Light = .75f },
         "nektulos" or "kithicor" => mood with { Light = .6f },
         // Bright yellow and green air under crowns that let no sun in would look wrong.
         "tox" or "feerrott" => mood with { Light = .6f },

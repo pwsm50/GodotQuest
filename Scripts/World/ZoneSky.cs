@@ -137,7 +137,7 @@ internal sealed partial class ZoneSky : Node3D
     }
 
     /// <summary>Something laid over the whole picture, other than the sky itself.</summary>
-    internal static bool IsSheet(Node node) => node.GetParent() is ZoneSky sky && (node == sky._crownSheet || node == sky._raySheet);
+    internal static bool IsSheet(Node node) => node.GetParent() is ZoneSky sky && (node == sky._crownSheet || node == sky._bankSheet || node == sky._raySheet);
 
     private static MeshInstance3D Everywhere(MeshInstance3D node)
     {
@@ -151,6 +151,7 @@ internal sealed partial class ZoneSky : Node3D
     {
         (_faces, _seen, _roof, _cover, _pools) = (faces, seen, null, null, zone?.Pools ?? []);
         Crown(zone);
+        Gather(zone);
         _day?.QueueFree();
         _day = zone == null || Mood.Indoors ? null : new Daylight(zone.Walls, () => _aside);
         if (_day != null) AddChild(_day);
@@ -290,6 +291,7 @@ internal sealed partial class ZoneSky : Node3D
         _env.FogDensity = _murk?.Density ?? Thickness(look);
         _env.FogSkyAffect = _murk != null ? 1f : look.FogSky;
         Darken(look);
+        Thicken(look);
         if (_aside) return;
         var haze = look.Fog.SrgbToLinear() * _env.FogLightEnergy;
         RenderingServer.GlobalShaderParameterSet("zone_fog", new Vector3(haze.R, haze.G, haze.B));

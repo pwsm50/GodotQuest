@@ -5,6 +5,9 @@ render_mode unshaded, blend_premul_alpha, cull_front, depth_test_disabled, depth
 // the water to 1 where it is lost in the sky. Bands of pale light wind upwards around an almost empty middle.
 #include "res://Shaders/smoke.gdshaderinc"
 
+uniform vec3 tint = vec3(1.0);
+uniform float dense = 1.0;
+
 varying flat vec3 eye;
 varying flat vec3 size;
 varying vec3 spot;
@@ -50,11 +53,11 @@ void fragment() {
 		// Neither end has an edge: it gathers over the water and is lost long before the top.
 		float ends = smoothstep(0.0, 0.3, p.y) * smoothstep(1.0, 0.3, p.y);
 		float strand = smoothstep(0.42, 0.95, band * 0.72 + fine * 0.42);
-		float thick = (strand * 0.85 + 0.03) * shell * ends;
+		float thick = (strand * 0.85 + 0.03) * shell * ends * dense;
 		vec3 hue = mix(vec3(0.42, 0.66, 1.0), vec3(0.88, 0.97, 1.0), smoothstep(0.35, 0.9, fine + strand * 0.35));
 		float stop = exp(-thick * dl * 1.05);
 		// It has a little light of its own, so it is seen at night as well.
-		light += clear * (1.0 - stop) * hue * (0.12 + 0.95 * zone_light);
+		light += clear * (1.0 - stop) * hue * tint * (0.12 * dense + 0.95 * zone_light);
 		clear *= stop;
 		if (clear < 0.05) break;
 	}

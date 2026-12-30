@@ -216,6 +216,7 @@ public sealed partial class WorldSession
         orb.Hang(session.Zone);
         wards.Hang(session.Zone);
         SkyDraft.Hang(session.Zone, session.ZoneCode, assetsRoot, meta.UnitScale);
+        PortalCircles.Hang(session.Zone, session.ZoneCode, assetsRoot, meta.UnitScale);
         EngineWork.StopIfClosing();
         session.Fire.Solve();
         session.Smoke.Solve();
@@ -386,6 +387,7 @@ public sealed partial class WorldSession
                 orb.Hang(zone);
                 wards.Hang(zone);
                 SkyDraft.Hang(zone, ZoneCode, AssetsRoot, Meta.UnitScale);
+                PortalCircles.Hang(zone, ZoneCode, AssetsRoot, Meta.UnitScale);
                 Pace.Mark("zone made");
                 fire.ReadEmitters(AssetsRoot, ZoneCode, Meta.UnitScale);
                 fire.Solve();

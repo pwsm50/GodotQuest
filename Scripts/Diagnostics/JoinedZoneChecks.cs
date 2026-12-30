@@ -127,7 +127,7 @@ internal static class JoinedZoneChecks
         check(!ZoneExits.Zones.Any(Old) && !ZonePopulation.Codes.Any(Old) && !MobCatalog.Catalog.Mobs.Any(m => Old(m.Zone)), "the old zones are in no list");
         var ways = ZoneExits.Zones.SelectMany(z => ZoneExits.Of(z).Values.Select(e => e.To)).Concat(ZoneExits.Portals.Select(p => p.To.To)).Concat(ZoneExits.Spells.Select(s => s.At?.To))
             .Concat(ZoneDoorData.Zones.SelectMany(ZoneDoorData.Load).Select(d => d.To?.Zone)).Concat(AbilityDatabase.All.Select(a => a.Destination?.Zone)).OfType<string>().ToList();
-        check(!ways.Any(Old) && ways.Contains(zone.Code), $"{ways.Count} ways, {ways.Count(w => w == zone.Code)} lead to {zone.Name} and {ways.Count(Old)} to the old zones");
+        check(!ways.Any(Old) && ways.Contains(zone.Code), $"{ways.Count} ways, {ways.Count(w => w == zone.Code)} lead to {zone.Name} and {ways.Count(Old)} to the old zones {string.Join(" ", ways.Where(Old).Distinct())}");
         foreach (var part in zone.Parts)
         {
             string id = Guid.NewGuid().ToString("N");
@@ -277,6 +277,11 @@ internal static class JoinedZoneChecks
             float step = 0, before = 0, inland = zone.Parts.Max(p => ZoneSky.AtSea(fog, In(p.ShiftX, p.ShiftY)));
             for (float y = 2000; y < 3600; y += 23) { float now = ZoneSky.AtSea(fog, In(2728, y)); step = MathF.Max(step, now - before); before = now; }
             Check(before == 1 && step < .1f && inland == 0, $"it closes in by at most {step:P0} in a second of running, and there is none on land");
+        }
+        if (zone.FogBanks.Length > 0)
+        {
+            int covered = game.Content.Npcs.Count(n => zone.FogBanks.Any(b => b.Land.Has(n.WorldZ / .3048f, -n.WorldX / .3048f)));
+            Check(covered == 0 && world.WorldRoot.FindChild("Banks", true, false) != null, $"{zone.FogBanks.Length} banks of fog before cut-off edges, {covered} creatures in them");
         }
         // Weather: what is set by hand counts everywhere, and by itself it comes and goes together.
         Weather.Force(zone.Code, Falling.Rain, 3);
@@ -516,7 +521,15 @@ internal static class JoinedZoneChecks
             RenderingServer.RenderLoopEnabled = false;
             await tree.ToSignal(tree.CreateTimer(2.5), SceneTreeTimer.SignalName.Timeout);
             RenderingServer.RenderLoopEnabled = true;
-            if (capture != null) { await capture($"joined-{world.ZoneCode}-{name}", .2); continue; }
+            if (capture != null)
+            {
+                await capture($"joined-{world.ZoneCode}-{name}", .2);
+                if (!name.StartsWith("fog")) continue;
+                world.Sky.BanksForTest = false;
+                await capture($"joined-{world.ZoneCode}-{name}-without", .2);
+                world.Sky.BanksForTest = true;
+                continue;
+            }
             double work = 0;
             var watch = System.Diagnostics.Stopwatch.StartNew();
             int count = DisplayServer.GetName() == "headless" ? 180 : 5;
@@ -542,6 +555,13 @@ internal static class JoinedZoneChecks
         ("faydwer", "opening-along", 4040, -2840, 12, 3200, -2820),
         ("faydwer", "opening-high", 3480, -3060, 30, 3550, -2750),
         ("faydwer", "opening-west", 2960, -2920, 9, 3000, -2800),
+        // The light of the Faydarks, and of Butcherblock to compare.
+        ("faydwer", "wood-greater", 1500, 700, 3, 3000, 700),
+        ("faydwer", "wood-greater-night", 1500, 700, 3, 3000, 700),
+        ("faydwer", "wood-lesser", 1000, -3700, 3, 1000, -2400),
+        ("faydwer", "wood-lesser-steamfont", -900, -4600, 3, -2500, -4600),
+        ("faydwer", "wood-lesser-night", 1000, -3700, 3, 1000, -2400),
+        ("faydwer", "wood-butcher", 5500, -1700, 3, 7000, -1700),
         // The sea of Field of Bone, from the island of the tangrin and from the shore.
         ("cabilisreach", "sea-west", 2728, 3518, 2, 4900, 3518),
         ("cabilisreach", "sea-night", 2728, 3518, 2, 4900, 3518),
@@ -549,6 +569,13 @@ internal static class JoinedZoneChecks
         ("cabilisreach", "sea-north", 2728, 3518, 2, 2700, 4600),
         ("cabilisreach", "sea-east", 2728, 3518, 2, -1500, 3518),
         ("cabilisreach", "sea-south", 2728, 3518, 2, 2728, 2400),
+        // The cut-off edges, each with and without the banks of fog before them.
+        ("cabilisreach", "fog-jungle", -880, 2853, 5, -2400, 2853),
+        ("cabilisreach", "fog-jungle-night", -880, 2853, 5, -2400, 2853),
+        ("cabilisreach", "fog-corner", -500, 3600, 26.5f, -2400, 3000),
+        ("cabilisreach", "fog-warsliks", 3400, 3100, 26.5f, 5400, 3300),
+        ("cabilisreach", "fog-inside", -2700, 2600, 3, -1500, 2600),
+        ("cabilisreach", "fog-shore", 900, 2150, 4, -1500, 3000),
     ];
 
     /// <summary>About how high the land at the borders lies, in meters. Two passes in Kunark are up in the mountains.</summary>
