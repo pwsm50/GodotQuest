@@ -107,7 +107,9 @@ internal sealed class BodyShape
         => Enumerable.Range(0, mesh.GetSurfaceCount()).Where(i => mesh is not ArrayMesh made || made.SurfaceGetPrimitiveType(i) == Mesh.PrimitiveType.Triangles);
 
     /// <summary>Reads the mesh back from the graphics card. Slow, so do it while loading.</summary>
-    internal static BodyShape Read(Mesh mesh)
+    internal static BodyShape Read(Mesh mesh) => Pace.Share("read back", () => ReadBack(mesh));
+
+    private static BodyShape ReadBack(Mesh mesh)
     {
         long start = System.Diagnostics.Stopwatch.GetTimestamp();
         var shape = new BodyShape();

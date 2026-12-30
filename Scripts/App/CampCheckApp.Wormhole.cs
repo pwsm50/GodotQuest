@@ -192,7 +192,7 @@ public abstract partial class CampCheckApp
             next.Whole = true;
             PortTimed($"{port.Zone}, whole zone", clock);
             ShowDestination();
-            if (!next.Ahead || AheadStage < 3) return;
+            if (AheadStage < 3) return;
             next.Stamp = StampOf(next.Zone);
             await world.FillAheadAsync(this, opts, gear);
             next.Filled = true;
@@ -274,6 +274,8 @@ public abstract partial class CampCheckApp
                 return;
             }
             _changingZone = true;
+            // In the tunnel a slower picture is hardly seen, but every second of waiting is.
+            Pace.Waiting = true;
             var clock = Stopwatch.StartNew();
             if (_online != null) _online.Till = null;
             var snapshot = Worn(old);
@@ -325,6 +327,7 @@ public abstract partial class CampCheckApp
             while (!filling.IsCompleted) { entrance?.Step((float)GetProcessDeltaTime()); await Frame(); }
             await filling;
             PortTimed($"creatures and panels, longest part {world.LongestPartMs:0} ms", clock);
+            Pace.Waiting = false;
             player.SetPhysicsProcess(true);
             var way = hole.GoOut();
             for (double t = 0; !way.IsCompleted || !entrance!.Settled || t < 1; await Frame())
@@ -388,6 +391,7 @@ public abstract partial class CampCheckApp
         }
         finally
         {
+            Pace.Waiting = false;
             (_passing, _changingZone, _still) = (false, false, false);
         }
     }

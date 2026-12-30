@@ -362,14 +362,14 @@ public partial class ContentWorldRenderer : Node3D
             AvatarAnimState.Cast, AvatarAnimState.Damage, AvatarAnimState.Death, AvatarAnimState.Sit, AvatarAnimState.Swim,
         };
 
-        foreach (AnimationPlayer player in NearMobTemplate.FindAll<AnimationPlayer>(instance))
+        foreach (var (number, player) in NearMobTemplate.FindAll<AnimationPlayer>(instance).Index())
         {
             var actorPlayer = new ActorPlayer { Player = player };
             // Clips leave out whatever equals the rest pose, so blend those bones to rest instead of leaving them behind.
             player.Deterministic = true;
             foreach (AvatarAnimState state in actorStates)
             {
-                string? stateClip = NearMobTemplate.PickClip(player, state, out _);
+                string? stateClip = template.ClipFor(number, player, state);
                 if (stateClip == null) continue;
                 // Do not map a non-idle state onto the idle clip (the model has no clip for that state).
                 if (state != AvatarAnimState.Idle && actorPlayer.Clips.TryGetValue(AvatarAnimState.Idle, out string? idleClip) && stateClip == idleClip) continue;

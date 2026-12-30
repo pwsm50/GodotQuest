@@ -379,8 +379,9 @@ public sealed class NearMobTemplate
         var copy = Copy();
         dress(copy);
         foreach (var part in FindAll<Node>(copy)) if (part != copy && part.Owner == null) part.Owner = copy;
-        var result = new NearMobTemplate { Template = copy, SourcePath = SourcePath };
-        result.Inspect();
+        // The movements are shared, and were set up with this model.
+        var result = new NearMobTemplate { Template = copy, SourcePath = SourcePath, Animations = Animations, AnimationName = AnimationName, _clips = _clips };
+        result.Measure();
         return result;
     }
 
@@ -427,15 +428,26 @@ public sealed class NearMobTemplate
         }
         Animations = allAnimations.ToArray();
         AnimationName = ChooseClip(Animations, AvatarAnimState.Idle);
-        MeshInstanceCount = FindAll<MeshInstance3D>(Template).Count();
-        SkeletonCount = FindAll<Skeleton3D>(Template).Count();
-        MeasureRestBounds();
+        Measure();
 
         foreach (AnimationPlayer player in FindAll<AnimationPlayer>(Template))
         {
             ConfigureClips(player);
             if (PickClip(player, AvatarAnimState.Fall, out _) is { } fall) EvenLoop(player.GetAnimation(fall));
         }
+    }
+
+    private System.Collections.Concurrent.ConcurrentDictionary<(int Player, AvatarAnimState State), string?> _clips = new();
+
+    /// <summary>The clip for a state, looked up once for all copies of this model. Asking every clip for its length takes milliseconds.</summary>
+    /// <param name="number">Which of the model's players this is.</param>
+    internal string? ClipFor(int number, AnimationPlayer player, AvatarAnimState state) => _clips.GetOrAdd((number, state), _ => PickClip(player, state, out double _));
+
+    private void Measure()
+    {
+        MeshInstanceCount = FindAll<MeshInstance3D>(Template).Count();
+        SkeletonCount = FindAll<Skeleton3D>(Template).Count();
+        MeasureRestBounds();
     }
 
     private void MeasureRestBounds()
