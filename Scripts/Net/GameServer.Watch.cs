@@ -428,8 +428,8 @@ internal sealed partial class GameServer
                 // A save that is being looked at right now belongs to the old story.
                 _records.Remove(one.CharacterId);
                 _vaults.Remove(account.Name);
-                bool hadRelic = _store.RelicIsWith(one.CharacterId);
-                if (_store.Restore(account, one.CharacterId, BeforeRestore(one.CharacterId, text)) is { } problem) return problem;
+                var hadRelic = MythicalOf(one.CharacterId);
+                if (_store.Restore(account, one.CharacterId, BeforeRestore(text, hadRelic)) is { } problem) return problem;
                 AfterRestore(one.CharacterId, hadRelic);
                 Book.Close(one, "character put back" + who);
                 answer = $"{one.Character} is as before {one.First:yyyy-MM-dd HH:mm} UTC. Everything since then is gone, also what was earned honestly. What they have given to others since is still there.";

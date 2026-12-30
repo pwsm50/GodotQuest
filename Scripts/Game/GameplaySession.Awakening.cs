@@ -7,14 +7,14 @@ using Godot;
 
 namespace CampCheck;
 
-// The Sleeper wakes when his fourth warder dies, once in a world. He kills his way out of the tomb, comes to Skyshrine and empties it, and is
+// The Sleeper stirs when his fourth warder dies and wakes half an hour later, once in a world. Omens tell everybody, see GameplaySession.Omens.cs. He kills his way out of the tomb, comes to Skyshrine and empties it, and is
 // gone. Whoever runs the zone does this: the server, or the game of somebody who plays alone. Everybody else sees creatures come and go.
 // docs/reference/sleepers-tomb.md.
 public partial class GameplaySession
 {
     /// <summary>What he does to other creatures, against what he does to players, and what part of their blows he feels.</summary>
     private const int AwakeBlows = 7, AwakeShrugs = 25;
-    private const float WakeSeconds = 25f, HuntMeters = 32f, HuntHeight = 14f, GivesUpSeconds = 20f, CalmSeconds = 30f;
+    private const float AgainSeconds = 30f, HuntMeters = 32f, HuntHeight = 14f, GivesUpSeconds = 20f, CalmSeconds = 30f;
     /// <summary>So long he hunts whatever lives beside his way. After that he only goes on.</summary>
     private const float TombHuntSeconds = 20 * 60, ShrineHuntSeconds = 50 * 60;
     /// <summary>In a copy: he is awake, and he has got away.</summary>
@@ -44,6 +44,7 @@ public partial class GameplaySession
             if (!_passed.Contains(PassedAway) && !Fallen.Contains(Awakening.Sleeper)) Quests!.Later(() => WakeSleeper(again: true));
         }
         else if (InTomb && _awakening.WokeMs > 0) RemoveBosses([.. Awakening.Warders, Awakening.Sleeper]);
+        else if (InTomb && _awakening.IsStirring) RemoveBosses(Awakening.Warders);
         else if (_world.ZoneCode == Awakening.Shrine && InOpenWorld && IsShrineDead) Desert();
     }
 
@@ -94,11 +95,23 @@ public partial class GameplaySession
         }
         bool woken = _world.Copy != null ? _passed.Contains(PassedAwake) : _awakening.WokeMs > 0;
         bool sleeps = Content.Npcs.Any(n => n.IsAlive && n.Def.NpcTypeId == Awakening.Sleeper);
-        if (woken || !sleeps || Content.Npcs.Any(n => n.IsAlive && Awakening.Warders.Contains(n.Def.NpcTypeId))) { _wakeIn = -1f; return; }
-        if (_wakeIn < 0f) { _wakeIn = WakeSeconds; return; }
-        if ((_wakeIn -= dt) > 0f) return;
-        _wakeIn = -1f;
-        WakeSleeper(again: false);
+        // In the open world he may have got away while nobody was here.
+        if (woken) { if (sleeps && _world.Copy == null) RemoveSleepers(); return; }
+        bool stirs = _world.Copy != null ? _stirMs > 0 : _awakening.IsStirring;
+        if (!stirs)
+        {
+            if (!sleeps || Content.Npcs.Any(n => n.IsAlive && Awakening.Warders.Contains(n.Def.NpcTypeId))) return;
+            // From now on nothing holds it up, and no warder comes back.
+            foreach (int warder in Awakening.Warders) Content.Barred.Add(warder);
+            if (_world.Copy != null) _stirMs = Awakening.Now;
+            else _awakening.Stir(Awakening.Now);
+            WorldChanged?.Invoke();
+        }
+        long since = Awakening.Now - (_world.Copy != null ? _stirMs : _awakening.StirMs);
+        if (_world.Copy != null && Awakening.OmenAt(since, Awakening.StirsInCopyMs) is >= 0 and var omen) Foretell(_stirMs, omen);
+        if (since < (_world.Copy != null ? Awakening.StirsInCopyMs : Awakening.StirsMs) || (_wakeIn -= dt) > 0f) return;
+        _wakeIn = AgainSeconds;
+        WakeSleeper(again: !sleeps);
     }
 
     /// <summary>His script has just brought him. It is written down in the same moment, so that nobody finds an empty bed after leaving right then.</summary>
@@ -262,7 +275,7 @@ public partial class GameplaySession
     {
         if (!_questsRun || !InTomb && _world.ZoneCode != Awakening.Shrine) return;
         if (AwakeSleeper is { } he) { EndPursuit(he); _questWorld.Remove(he, false); }
-        (_awake, _wakeIn, _comesIn, Content.Deserted) = (null, -1f, -1f, false);
+        (_awake, _wakeIn, _comesIn, _stirMs, Content.Deserted) = (null, -1f, -1f, 0, false);
         _notWorthIt.Clear();
         Content.Barred.ExceptWith([.. Awakening.Warders, Awakening.Sleeper]);
         if (_world.Copy == null) _awakening.Clear();

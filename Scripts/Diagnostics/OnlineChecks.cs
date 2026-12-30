@@ -70,6 +70,7 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "copies" or "raids") start.Environment["CAMPCHECK_COPY_SECONDS"] = "12";
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "storms") start.Environment["CAMPCHECK_CLOCK_AHEAD"] = StormChecks.UntilStorm("gfaydark", "butcher").ToString(System.Globalization.CultureInfo.InvariantCulture);
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "raids") start.Environment["CAMPCHECK_VISIT_SECONDS"] = OS.GetEnvironment("CAMP_CHECK_COPIES") != "" ? "9999" : RaidGroupChecks.VisitSeconds.ToString();
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "relic") start.Environment["CAMPCHECK_STIRS_SECONDS"] = OS.GetEnvironment("CAMP_CHECK_RELIC") == "omens" ? "150" : "30";
             server = Process.Start(start)!;
             void Hear(object _, DataReceivedEventArgs line)
             {
@@ -515,7 +516,13 @@ internal static class OnlineChecks
                     await between();
                     await StartServer();
                 }
-                await RelicChecks.Online(app, friend, files, at => Now(at, AvatarAnimState.Idle), Restart, Check, Until, Wait);
+                async Task<OnlineClient> Again()
+                {
+                    friend = await OnlineClient.LogInAsync(app, form with { Create = false });
+                    if (await friend.EnterAsync(guest.Id, "sleeper", look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)) is { } no) throw new InvalidOperationException(no);
+                    return friend;
+                }
+                await RelicChecks.Online(app, friend, files, Again, Tell, at => Now(at, AvatarAnimState.Idle), Restart, Check, Until, Wait);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "tomb")

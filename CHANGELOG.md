@@ -13,8 +13,8 @@
 
 ## Unreleased — The Sleeper awakens
 
-- When the last of the four warders dies, the Sleeper always wakes. The sphere breaks, Kerafyrm kills his way out of the tomb and goes on to Skyshrine, which stays empty for a day. In the open world this happens once, and the warders never come back.
-- A private copy of the tomb starts with everybody asleep each time.
+- When the last of the four warders dies, omens come over everybody's screen for half an hour, one every five minutes, wherever they are. Then the Sleeper always wakes. The sphere breaks, Kerafyrm kills his way out of the tomb and goes on to Skyshrine, which stays empty for a day. In the open world this happens once, and the warders never come back.
+- A private copy of the tomb starts with everybody asleep each time. There it takes six minutes, with an omen every minute for those inside.
 - Kerafyrm is a raid fight for 24 players in the best gear, with attacks that must be answered in the right way. More players don't make it easier, and every death heals him.
 - He drops the Breastplate of the Sleeper. Only one can ever be looted in a world, and it can be traded. See [the Sleeper's Tomb](docs/reference/sleepers-tomb.md).
 
@@ -22,12 +22,14 @@
 
 - A black breastplate with cracks of light in every color, one for each server. Used from the bags or while worn, it turns its owner prismatic for 20 minutes: a film of color over the whole body, sunshine through ice crystals in the air, footprints of frost, and Kerafyrm's shadow in place of their own. Everybody nearby sees it.
 - It is the first Mythical item. Those say so in purple under their name, have a sparkling border, and tell who first looted them, on what day and at what time.
+- Only players who took part in the kill can loot a Mythical item, also those who died in the fight. Whoever lost the connection asks a game master. See [the rules](docs/reference/mythical-items.md).
 - It can be traded and sold to other players. No merchant takes it. See [its page](docs/reference/sleepers-breastplate.md).
 
 ## Unreleased — Four more joined zones to try out
 
 - The Cabilis Reach (Field of Bone, Warsliks Woods, Emerald Jungle, Swamp of No Hope), The Burning Dreadlands (Burning Woods, Dreadlands), The Overthere Frontier (Frontier Mountains, The Overthere) and The Wilds of Faydwer (Greater Faydark, Butcherblock, Lesser Faydark, Steamfont) can be walked through without zone lines.
-- In The Wilds of Faydwer the wall between Butcherblock and Lesser Faydark is gone. About 270 meters of open ground lead straight across, past the tower. The orc runner runs on from Greater Faydark into Butcherblock and back.
+- In The Wilds of Faydwer the wall between Butcherblock and Lesser Faydark is gone. About 270 meters of open ground lead straight across, past the tower.
+- The orc runner is in Butcherblock only. He starts by the first tree at the Greater Faydark line and runs to the docks and back west. The extra one in Greater Faydark is gone.
 - Heavy fog lies over the sea of The Cabilis Reach, so that the backs of far cliffs can't be seen from the islands.
 - They are on trial: only debug mode's list of zones leads to them, and the old zones stay as they are. No ships sail to them yet.
 - Each old zone in a joined one keeps its own light, fog, sky and weather, which change softly at the border. Only Greater and Lesser Faydark are dark in The Wilds of Faydwer. See [joined zones](docs/reference/joined-zones.md).

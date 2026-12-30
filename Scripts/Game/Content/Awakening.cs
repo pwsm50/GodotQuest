@@ -24,8 +24,36 @@ internal static class Awakening
     /// <summary>He is out of the tomb that long after nobody was left to see him in there.</summary>
     internal const long UnseenMs = 5 * 60_000;
 
+    /// <summary>He stirs that long after the fourth warder has died, in the open world and in a private copy. Checks on a server make it shorter.</summary>
+    internal static readonly long StirsMs = long.TryParse(OS.GetEnvironment("CAMPCHECK_STIRS_SECONDS"), out long seconds) ? seconds * 1000 : 30 * 60_000;
+    internal static readonly long StirsInCopyMs = StirsMs / 5;
+    /// <summary>A world that was closed for longer than this goes on where it was, so nobody misses him.</summary>
+    private const long PauseMs = 2 * 60_000, NoteMs = 30_000;
+
+    /// <summary>
+    /// What everybody sees while he stirs, spread evenly over that time. The first comes when the fourth warder dies, the last when he wakes.
+    /// They tell where to look, but never his name or what is coming.
+    /// </summary>
+    internal static readonly string[] Omens =
+    [
+        "Somewhere beneath the ice of Velious, a sound that has not been heard for an age falls silent.",
+        "In the Eastern Wastes the snow has stopped falling. It hangs in the air, and it waits.",
+        "Across Norrath the dragons lift their heads. All of them look toward the Eastern Wastes.",
+        "The ground of Velious trembles, slow and even, like the beating of a heart.",
+        "Cracks of colored light run through the ice of the Eastern Wastes. No fire will stay lit beside them.",
+        "In Skyshrine the elders have ceased to speak. Some debts are older than their halls.",
+        "The ice breaks. Every color there is burns in the sky over the Eastern Wastes, and every shadow points to Skyshrine.",
+    ];
+
+    /// <summary>Which omen it is time for, or -1 before the first and some minutes after the last.</summary>
+    internal static int OmenAt(long since, long whole) => since < 0 || since >= whole + UnseenMs ? -1 : (int)Math.Min(since * (Omens.Length - 1) / whole, Omens.Length - 1);
+
     internal sealed class Book
     {
+        /// <summary>When the fourth warder died.</summary>
+        public long StirMs { get; set; }
+        /// <summary>When the world last looked while he stirs.</summary>
+        public long TickedMs { get; set; }
         public long WokeMs { get; set; }
         /// <summary>When the tomb was last awake with him in it.</summary>
         public long SeenMs { get; set; }
@@ -39,6 +67,30 @@ internal static class Awakening
         /// <summary>When he comes to Skyshrine, or 0 while that is open.</summary>
         internal long DueMs(long now) => WokeMs == 0 || OverMs > 0 ? 0 : LeftMs > 0 ? LeftMs + WayMs : now - SeenMs > UnseenMs ? SeenMs + UnseenMs + WayMs : 0;
         internal string Folder = "";
+        private long _noted;
+
+        internal bool IsStirring => StirMs > 0 && WokeMs == 0;
+
+        internal void Stir(long now)
+        {
+            (StirMs, TickedMs) = (now, now);
+            Keep();
+        }
+
+        /// <summary>For the world as a whole, wherever its players are. Returns the omen that it is time for, or -1.</summary>
+        internal int Tick(long now)
+        {
+            if (StirMs == 0) return -1;
+            if (WokeMs == 0)
+            {
+                if (now - TickedMs > PauseMs) { StirMs += now - TickedMs; _noted = 0; }
+                TickedMs = now;
+                if (now - _noted >= NoteMs) { _noted = now; Keep(); }
+                // Nobody was in the tomb to see it.
+                if (now >= StirMs + StirsMs + UnseenMs) { WokeMs = SeenMs = StirMs + StirsMs; Keep(); }
+            }
+            return OmenAt(now - StirMs, StirsMs);
+        }
 
         /// <summary>On the disk before anything follows from it.</summary>
         internal void Keep()
@@ -48,7 +100,7 @@ internal static class Awakening
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.PushError($"EverQuest: cannot note the awakening of the Sleeper: {ex.Message}"); }
         }
 
-        internal void Clear() { (WokeMs, SeenMs, LeftMs, RampageMs, OverMs, Slain) = (0, 0, 0, 0, 0, false); Keep(); }
+        internal void Clear() { (StirMs, TickedMs, WokeMs, SeenMs, LeftMs, RampageMs, OverMs, Slain) = (0, 0, 0, 0, 0, 0, 0, false); Keep(); }
     }
 
     private static readonly Dictionary<string, Book> Books = new();

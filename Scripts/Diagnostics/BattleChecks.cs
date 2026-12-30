@@ -157,8 +157,13 @@ internal static class BattleChecks
     {
         int before = f.Alive;
         foreach (int warder in Awakening.Warders) if (f.One(warder) is { } one) slay(one); else f.Check(false, $"warder {warder} is not there");
-        f.Pass(15);
+        f.Pass(5);
+        f.Check(f.Book.IsStirring, "nothing begins with the fourth warder's death");
+        f.Pass(Awakening.StirsMs / 1000 - 15);
         f.Check(f.Kerafyrm == null && f.One(Awakening.Sleeper) != null, "he wakes too early");
+        f.Due();
+        f.Pass(1);
+        f.Check(f.All(Awakening.Warders).Count == 0, "a warder came back while he stirs");
         if (!f.Until(() => f.Kerafyrm != null, 25)) { f.Check(false, "he does not wake"); return; }
         f.Pass(2);
         f.Check(f.All(Awakening.Sleeper).Count == 1, $"{f.All(Awakening.Sleeper).Count} of him");

@@ -14,9 +14,8 @@ public static partial class ClassicZoneContentDatabase
     {
         using var stream = typeof(ClassicZoneContentDatabase).Assembly.GetManifestResourceStream("Gfaydark.population.json")!;
         var rows = JsonSerializer.Deserialize<List<FaySpawn>>(stream, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
-        // P99 camp, then a local quest compatibility spawn on the Butcherblock approach.
+        // P99 camp. The orc runner is Butcherblock's: Dill Fireshine sends players there for his pouch.
         rows.Add(new(0,"orc arsonist","orc","Mob",5,6,80,2,12,30,360,[2271,1958,-.75f,0]));
-        rows.Add(new(-1,"orc runner","orc","Mob",5,6,80,2,12,30,360,[2420,-1550,-6.2f,0]));
         var bindings = new Dictionary<int,string> {
             [9411]="druid_gm",[9412]="ranger_gm",[9415]="rogue_gm",[9416]="bard_gm",[9417]="warrior_gm",
             [9398]="bard_scrolls",[9401]="ranger_scrolls",[9404]="druid_scrolls",[9496]="rogue_scrolls",

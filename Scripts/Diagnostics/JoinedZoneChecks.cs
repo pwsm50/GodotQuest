@@ -86,7 +86,7 @@ internal static class JoinedZoneChecks
         {
             var before = list.Npcs.Where(n => list.Scripted?.Points.Contains(n) != true).ToList();
             var now = whole.Npcs.Where(n => n.OldZone == faydark.Code && whole.Scripted?.Points.Contains(n) != true).ToList();
-            Check(now.Count > 100 && before.Count == now.Count && before.Zip(now).All(n => n.First.Name == n.Second.Name && n.First.EqX == n.Second.EqX && n.First.EqY == n.Second.EqY && n.First.EqZ == n.Second.EqZ && (n.First.RoamPathId == n.Second.RoamPathId || n.First.Id.EndsWith(ZonePopulation.OrcRunner))),
+            Check(now.Count > 100 && before.Count == now.Count && before.Zip(now).All(n => n.First.Name == n.Second.Name && n.First.EqX == n.Second.EqX && n.First.EqY == n.Second.EqY && n.First.EqZ == n.Second.EqZ && n.First.RoamPathId == n.Second.RoamPathId),
                 $"{before.Count} creatures of the own list of {ZoneExits.OldNameOf(faydark.Code)}, {now.Count} here");
             Check(now.All(n => n.RoamPathId == null || whole.RoamPaths.Any(r => r.Id == n.RoamPathId)), "and their routes");
             int bare = before.Zip(now).Count(n => LootTables.Find(faydark.Code, n.First) != LootTables.Find(code, n.Second) || MerchantStock.For(faydark.Code, n.First).Count != MerchantStock.For(code, n.Second).Count);
@@ -365,15 +365,74 @@ internal static class JoinedZoneChecks
             if (went < tried) wrong++;
             GD.Print($"JOINED {(went == tried ? "ok  " : "FAIL")} straight through the opening: {went} of {tried}{why}");
         }
-        // Greater Faydark's runner goes on into Butcherblock.
-        if (ZonePopulation.Merge(code, "", null)!.RoamPaths.Find(r => r.Id == code + "_" + ZonePopulation.OrcRunner) is { } run)
-        {
-            var stops = run.Points.Select(p => map.ToWorld(p.EqWaypoint![0], p.EqWaypoint[1], p.EqWaypoint[2])).ToList();
-            var bad = stops.Zip(stops.Skip(1)).Select((leg, i) => (I: i, Way: paths.Chase(leg.First, leg.Second, false))).Where(l => !l.Way.Arrives).ToList();
-            if (bad.Count > 0) wrong++;
-            GD.Print($"JOINED {(bad.Count == 0 ? "ok  " : "FAIL")} the orc runner's way with {stops.Count} stops{string.Concat(bad.Select(b => $"; from {b.I}: {b.Way.Why}"))}");
-        }
         GD.Print($"JOINED walk through {code}: {wrong} issues");
+        return wrong == 0;
+    }
+
+    /// <summary>
+    /// Follows Butcherblock's orc runner all the way, past the docks, until he is gone and his point fills again.
+    /// CAMP_CHECK_JOINED_ONLY=runner:butcher or runner:faydwer
+    /// </summary>
+    internal static async Task<bool> Runner(GameplaySession game, WorldSession world)
+    {
+        int wrong = 0;
+        void Check(bool ok, string what) { if (!ok) wrong++; GD.Print($"JOINED {(ok ? "ok  " : "FAIL")} {what}"); }
+        var part = JoinedZones.Find(world.ZoneCode)?.Part("butcher");
+        var (shiftX, shiftY) = (part?.ShiftX ?? 0, part?.ShiftY ?? 0);
+        var content = game.Content;
+        bool IsRunner(SpawnedNpc n) => n.Name == "orc runner";
+        // Everywhere else in the zone nobody of that name may come up.
+        var points = content.Npcs.Where(n => IsRunner(n) || n.Def.Point?.Group.Entries.Any(e => e.Type != 0 && n.Def.Point.Zone.Types[e.Type].Name == "orc runner") == true).ToList();
+        Check(points.Count == 1, $"{points.Count} place where the orc runner comes up");
+        var runner = points[0];
+        for (int i = 0; i < 400 && !(runner.IsAlive && IsRunner(runner)); i++)
+        {
+            if (runner.IsAlive) content.Vanish(runner);
+            runner.RespawnTimer = 0;
+            content.Tick(.05f);
+        }
+        Check(runner.IsAlive && IsRunner(runner), $"he comes up, with {string.Join(", ", runner.Def.Point!.Group.Entries.Select(e => $"{runner.Def.Point.Zone.Types[e.Type].Name} {e.Weight}"))}");
+        // His script tells him to run.
+        await world.WorldRoot.ToSignal(world.WorldRoot.GetTree().CreateTimer(1), SceneTreeTimer.SignalName.Timeout);
+        int last = -1, reached = 0;
+        float time = 0, still = 0, longest = 0, off = 0, docks = float.MaxValue, docksAt = 0, run = 0;
+        void Arrived(SpawnedNpc n, int stop) { if (n == runner) { last = stop; reached++; } }
+        content.Arrived += Arrived;
+        var old = runner.WorldPosition;
+        (float X, float Y) Eq(System.Numerics.Vector3 at) => (at.Z / .3048f - shiftX, -at.X / .3048f - shiftY);
+        int stops = runner.Route!.Points.Count;
+        var way = runner.Route;
+        while (runner.IsAlive && IsRunner(runner) && time < 3600)
+        {
+            content.Viewer = runner.WorldPosition;
+            content.Tick(.25f);
+            time += .25f;
+            var now = runner.WorldPosition;
+            if (!runner.IsAlive) break;
+            float went = System.Numerics.Vector3.Distance(now, old);
+            run += went;
+            still = went < .05f ? still + .25f : 0;
+            longest = MathF.Max(longest, still);
+            // Steep slopes are no floors, but he runs over some hills.
+            float floor = world.ClosestFloor(now.X, now.Z, now.Y, 60, float.NaN), hill = world.Map.SampleHeight(now.X, now.Z, float.NaN);
+            if (float.IsFinite(hill) && !(MathF.Abs(floor - now.Y) <= MathF.Abs(hill - now.Y))) floor = hill;
+            var (x, y) = Eq(now);
+            if (float.IsFinite(floor)) off = MathF.Max(off, MathF.Abs(floor - now.Y));
+            // Where the road ends at the docks.
+            float away = new Vector2(x - 2116, y - 1350).Length() * .3048f;
+            if (away < docks) (docks, docksAt) = (away, time);
+            old = now;
+        }
+        content.Arrived -= Arrived;
+        var (endX, endY) = Eq(old);
+        Check(docks < 15, $"he comes within {docks:0} m of the docks, {docksAt / 60:0.0} minutes after the start");
+        Check(last == way.Points.Count - 1 && reached >= stops - 1, $"{reached} of {stops} stops, the last one was {last}, at X {endX:0}, Y {endY:0} of Butcherblock");
+        // Near the docks and on the way north his stops lead over steep hills, and he cuts through a corner of them.
+        Check(longest < 45 && off < 16, $"{run:0} m in {time / 60:0.0} minutes, {run / time:0.0} m/s, stood still for {longest:0} s at most, up to {off:0.0} m above or below the ground");
+        for (float wait = 0; wait < 400 && !runner.IsAlive; wait += .5f) content.Tick(.5f);
+        var (backX, backY) = Eq(runner.WorldPosition);
+        Check(runner.IsAlive && MathF.Abs(backX + 2838) < 20 && MathF.Abs(backY + 971) < 20, $"then {runner.Name} stands at the start, X {backX:0}, Y {backY:0}");
+        GD.Print($"JOINED the orc runner in {world.ZoneCode}: {wrong} issues");
         return wrong == 0;
     }
 
