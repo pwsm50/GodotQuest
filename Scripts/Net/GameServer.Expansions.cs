@@ -88,14 +88,18 @@ internal sealed partial class GameServer
     /// <summary>Gives a player the debug tools or takes them away.</summary>
     private void LetDebug(string name)
     {
+        // With "on" or "off" a second click on an old page changes nothing.
+        bool? wish = null;
+        if (name.Split(' ', StringSplitOptions.RemoveEmptyEntries) is [var who, var how] && how.ToLowerInvariant() is "on" or "off") (name, wish) = (who, how.Equals("on", StringComparison.OrdinalIgnoreCase));
         if (name == "")
         {
             foreach (var a in _store.Accounts.Where(a => a.Debug)) Print($"  {a.Name}");
-            Print("Use: debug <account or character>. It gives them the debug tools, or takes them away again.");
+            Print("Use: debug <account or character> [on or off]. It gives them the debug tools, or takes them away again.");
             return;
         }
         var account = _guests.Values.FirstOrDefault(g => g.Look?.Name.Equals(name, StringComparison.OrdinalIgnoreCase) == true)?.Account ?? _store.Owner(name);
         if (account == null) { Print("There is nobody of that name."); return; }
+        if (wish == account.Debug) { Print($"{account.Name} {(account.Debug ? "already has" : "does not have")} the debug tools."); return; }
         // Their last save may be older than what they have just given themselves.
         if (account.Debug) foreach (var guest in _guests.Values.Where(g => g.Account == account && g.Playing)) _store.MarkGifted(account, guest.Character, true);
         _store.LetDebug(account, !account.Debug);
