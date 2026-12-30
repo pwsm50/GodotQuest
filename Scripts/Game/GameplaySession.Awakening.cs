@@ -12,9 +12,9 @@ namespace CampCheck;
 // docs/reference/sleepers-tomb.md.
 public partial class GameplaySession
 {
-    /// <summary>What he does to other creatures, against what he does to players.</summary>
-    private const int AwakeBlows = 25;
-    private const float WakeSeconds = 25f, HuntMeters = 32f, HuntHeight = 14f, GivesUpSeconds = 20f;
+    /// <summary>What he does to other creatures, against what he does to players, and what part of their blows he feels.</summary>
+    private const int AwakeBlows = 7, AwakeShrugs = 25;
+    private const float WakeSeconds = 25f, HuntMeters = 32f, HuntHeight = 14f, GivesUpSeconds = 20f, CalmSeconds = 30f;
     /// <summary>So long he hunts whatever lives beside his way. After that he only goes on.</summary>
     private const float TombHuntSeconds = 20 * 60, ShrineHuntSeconds = 50 * 60;
     /// <summary>In a copy: he is awake, and he has got away.</summary>
@@ -22,7 +22,7 @@ public partial class GameplaySession
 
     private Awakening.Book _awakening = new();
     private SpawnedNpc? _awake;
-    private float _awakeCheck, _awakeAge, _awakeNote, _wakeIn = -1f, _comesIn = -1f;
+    private float _awakeCheck, _awakeCalm, _awakeAge, _awakeNote, _wakeIn = -1f, _comesIn = -1f;
     private readonly Dictionary<string, float> _notWorthIt = new();
     private long _heardAwake, _warnedFor;
     private bool _warnedLate;
@@ -215,7 +215,11 @@ public partial class GameplaySession
     /// <summary>The nearest creature that he can see is next. Players come first, see <see cref="TryAggro"/>.</summary>
     private void Hunt(SpawnedNpc he, float dt)
     {
-        if (MobOf(he) is not { IsAlive: true } mob || mob.Aggroed) return;
+        if (MobOf(he) is not { IsAlive: true } mob) return;
+        _awakeCalm = mob.Aggroed ? 0f : _awakeCalm + dt;
+        // A raid that has fallen begins anew.
+        if (_awakeCalm >= CalmSeconds && mob.Hp < mob.MaxHp) { mob.Hp = he.CurrentHp = mob.MaxHp; mob.PlayerDamage = 0; }
+        if (mob.Aggroed) return;
         var at = At(he);
         if (_pursuits.GetValueOrDefault(he.Id) is { Foe: { IsAlive: true } foe })
         {
@@ -259,4 +263,8 @@ public partial class GameplaySession
         if (_world.Copy == null) _awakening.Clear();
         _heardAwake = 0;
     }
+}
+public partial class GameplaySession
+{
+    internal string AwakeStateForTest => _awake is not { } he ? "" : MobOf(he) is not { } m ? "no mob" : $"hp {m.Hp}/{m.MaxHp} aggro {m.Aggroed} busy {he.Busy} casts {m.Casting?.Name} {m.CastRemaining} controlled {m.IsControlled} moves {m.CanMove} foe {_pursuits.GetValueOrDefault(he.Id)?.Foe?.Name} away {(_pursuits.GetValueOrDefault(he.Id)?.Foe is { } f ? At(he).DistanceTo(At(f)) : -1)} fleeing {m.Fleeing} age {_awakeAge}";
 }

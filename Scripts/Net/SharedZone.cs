@@ -110,6 +110,9 @@ internal sealed partial class SharedZone : IZoneEar
     /// <summary>Whether the staff keeps a player apart: hidden or frozen. Creatures leave them alone.</summary>
     internal Func<ushort, bool> IsApart = _ => false;
 
+    /// <summary>A player has died here, by the word of their game.</summary>
+    internal void Fell(ushort id) { if (_game.Fighters.TryGetValue(id, out var fighter)) fighter.Engine.FeedBosses(); }
+
     internal void StandApart(ushort id)
     {
         if (_game.Fighters.TryGetValue(id, out var fighter)) fighter.Engine.GoAway(fighter.Lies || IsApart(id));

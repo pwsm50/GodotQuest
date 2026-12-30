@@ -433,6 +433,7 @@ public sealed partial class CombatEngine
     /// <summary>A creature's harmful spell reaches the player, who may still resist it.</summary>
     private bool LandOnFoe(CombatMob mob, MobSpell spell, int resistAdjust)
     {
+        if (spell.SafeMeters > 0f && DistanceToPlayer(mob) <= spell.SafeMeters) return false;
         if (_player.IsInvulnerable) { Message?.Invoke($"The {spell.Name} spell cannot reach you."); return false; }
         if (spell.Has(SpellEffects.Screech) && _player.ActiveEffects.Any(e => e.StopsScreech)) { Message?.Invoke($"The {spell.Name} does nothing to you."); return false; }
         if (ActiveDiscipline is { StopsSpells: true } && !spell.IsBeneficial)
@@ -530,6 +531,7 @@ public sealed partial class CombatEngine
             else if (fx.Kind == 15 && spell.DurationFormula == 0 && value < 0) _player.SpendMana(Math.Min(_player.Mana, -value));
             else if (fx.Kind == 27) DispelPlayer(value);
         }
+        if (spell.HealthPercentAtOnce > 0) damage = Math.Max(1, _player.MaxHp * spell.HealthPercentAtOnce / (spell.IsAroundCaster && Holds(mob) ? 200 : 100));
         ThrowPlayer(mob, spell);
         ActiveEffect? lasting = SpellEffects.Build(spell, mob.Level, _player.Level, onPlayer: true, _rng);
         if (lasting is { IsFear: true } && ActiveDiscipline is { StopsFear: true })

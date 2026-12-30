@@ -291,9 +291,12 @@ internal sealed partial class GameServer : Node
                 if (Strays(guest, move) || !Believes(guest, move)) break;
                 // It was overtaken on the way. Without this the player would jump back for a moment.
                 if (guest.Move is { } known && unchecked(known.Time - move.Time) is > 0 and < 5000) break;
+                bool fell = move.Health == 0 && guest.Move is { Health: > 0 };
                 guest.Move = move;
                 guest.Moved = true;
-                if (_zones.TryGetValue(guest.Zone, out var there)) there.Move(guest.Id, guest.Move.Value);
+                _zones.TryGetValue(guest.Zone, out var there);
+                there?.Move(guest.Id, guest.Move.Value);
+                if (fell) there?.Fell(guest.Id);
                 break;
             case Msg.Gesture:
                 byte gesture = r.ReadByte();

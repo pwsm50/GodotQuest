@@ -49,7 +49,7 @@ public partial class GameplaySession
         // Away from home a script's places and helpers do not exist, so there it only talks and trades.
         // Nagafen and Vox send away whoever is too strong, and that only their scripts know.
         bool OnlyTalks(SpawnedNpc npc, string happening) => npc.Def.HomeZone is { } home && home != _world.ZoneCode || raised.Contains(npc.Def.NpcTypeId)
-            || RaidMobs.Find(npc.Def.NpcTypeId) is { } boss && !(boss.PicksFights && happening is ("spawn" or "enter" or "combat" or "timer"));
+            || RaidMobs.Find(npc.Def.NpcTypeId) is { TypeId: not RaidMobs.Sleeper } boss && !(boss.PicksFights && happening is ("spawn" or "enter" or "combat" or "timer"));
         bool Ignored(SpawnedNpc npc) => DataZone(npc.Def) == _world.ZoneCode && speakers.Contains(npc.Def.NpcTypeId);
         Quests = new QuestEngine(_questWorld) { OnlyTalks = OnlyTalks, Ignored = Ignored };
         _questTrial = new QuestEngine(_questStage, rehearses: true) { OnlyTalks = OnlyTalks, Ignored = Ignored };

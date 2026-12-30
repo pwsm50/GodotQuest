@@ -27,6 +27,10 @@ internal static class RaidTuning
         /// <summary>Whose drops the raid wears, because they had to die on the way here: creature types, or a zone for all of its bosses. Empty for a raid
         /// to begin with, in good gear from ordinary creatures.</summary>
         public string[] After { get; init; } = [];
+        /// <summary>The expansion whose level and gear the raid has, for a boss that is stronger than its zone. 0 for the zone's.</summary>
+        public int Era { get; init; }
+        /// <summary>The best gear there is, instead of what lies on the way.</summary>
+        public bool Best { get; init; }
         /// <summary>As in EverQuest.</summary>
         public Strength Eq { get; init; } = new(1, 1, 1);
         /// <summary>As in this game, or null for the same.</summary>

@@ -51,6 +51,9 @@ public partial class GameplaySession
         public Band Band=null!;
         public int Place;
         public float Think,Talk,Roam,Revive;
+        /// <summary>The spell they last heard coming, and whether they missed it.</summary>
+        public MobSpell? Heard;
+        public bool Asleep;
         public int LastLine=-1;
         public bool SingsForBattle;
         /// <summary>Their usual weapons, while they hold others against a creature that feels nothing else, and that creature.</summary>

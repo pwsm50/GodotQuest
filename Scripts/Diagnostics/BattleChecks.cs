@@ -22,6 +22,7 @@ internal static class BattleChecks
     {
         private readonly Dictionary<int, int> _fallen = new();
         private readonly HashSet<SpawnedNpc> _watched = [];
+        internal GameplaySession Game => game;
         internal QuestEngine Engine => game.Quests!;
         internal double Clock { get; private set; }
         /// <summary>Something the players do, looked at once a second.</summary>
@@ -200,7 +201,7 @@ internal static class BattleChecks
             if (helped && f.Clock - came > 120 && f.Kerafyrm is { } foe) slay(foe);
             if (f.Clock - told < 300 || f.Kerafyrm is not { } he) return;
             told = f.Clock;
-            GD.Print($"BATTLE   {(f.Clock - came) / 60:0} min: stop {he.PathIndex}, {before - f.Alive} dead, {f.Engine.World.PlaceOf(he)}");
+            GD.Print($"BATTLE   {(f.Clock - came) / 60:0} min: stop {he.PathIndex}, {before - f.Alive} dead, {f.Engine.World.PlaceOf(he)} {f.Game.AwakeStateForTest}");
         };
         bool gone = f.Until(() => f.Kerafyrm == null, 7200);
         f.Help = null;
