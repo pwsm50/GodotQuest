@@ -261,8 +261,7 @@ internal sealed partial class BestiaryWindow : CanvasLayer, ILook
     internal static CatalogMob? Lookup(NpcDef def, string zone)
     {
         var all = MobCatalog.Catalog;
-        // A joined zone is not in the book, but the zones it is made of are.
-        zone = JoinedContent.HomeOf(def.HomeZone ?? zone, def.NpcTypeId);
+        zone = def.HomeZone ?? zone;
         return (def.SummonedAs is { } key ? all.ByKey(key) : null)
             ?? (def.NpcTypeId > 0 && all.ByType(zone, def.NpcTypeId) is { } known && Plain(known.Name) == Plain(def.Name) ? known : null)
             ?? all.ByKey($"{zone}/{def.Name}") ?? all.Mobs.FirstOrDefault(m => m.Zone == zone && Plain(m.Name) == Plain(def.Name));
@@ -326,11 +325,6 @@ internal sealed partial class BestiaryWindow : CanvasLayer, ILook
         _zone.Clear();
         _zone.AddItem("All zones");
         _zone.SetItemMetadata(0, "");
-        if (JoinedZones.Find(_game.Zone()) is { } joined)
-        {
-            _zone.AddItem(joined.Name);
-            _zone.SetItemMetadata(1, joined.Code);
-        }
         foreach (var group in MobCatalog.Catalog.Mobs.Select(m => m.Zone).Distinct().GroupBy(ZoneExits.Era).OrderBy(g => g.Key))
         {
             if (era >= 0 && group.Key != era) continue;
@@ -394,7 +388,7 @@ internal sealed partial class BestiaryWindow : CanvasLayer, ILook
             string text = Plain(mob.Name + " " + mob.ZoneName);
             return Array.TrueForAll(words, text.Contains);
         }
-        var found = MobCatalog.Catalog.Mobs.Where(m => (zone == "" || JoinedZones.Holds(zone, m.Zone)) && (era < 0 || ZoneExits.Era(m.Zone) == era) && m.MaxLevel >= from && m.Level <= to
+        var found = MobCatalog.Catalog.Mobs.Where(m => (zone == "" || m.Zone == zone) && (era < 0 || ZoneExits.Era(m.Zone) == era) && m.MaxLevel >= from && m.Level <= to
             && (cls < 0 || (int)Book.Of(m).Class == cls) && Book.Fits(m, sort) && Found(m));
         Func<CatalogMob, string> name = m => m.Name.StartsWith("a ", StringComparison.OrdinalIgnoreCase) ? m.Name[2..] : m.Name.StartsWith("an ", StringComparison.OrdinalIgnoreCase) ? m.Name[3..] : m.Name;
         var order = StringComparer.OrdinalIgnoreCase;

@@ -1,4 +1,5 @@
 using System.Numerics;
+using CampCheck.Game;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
@@ -31,7 +32,7 @@ internal static class JoinedZoneChecks
         foreach (var part in zone.Parts)
         {
             var own = ZonePopulation.Load(part.Code)!;
-            string name = ZoneExits.NameOf(part.Code);
+            string name = ZoneExits.OldNameOf(part.Code);
             types += own.Types.Count; points += own.Points.Count; routes += own.Routes.Count; ground += own.Ground.Count; events += own.Events.Count; conditions += own.Conditions.Count;
             Check(own.Types.Keys.All(all.Types.ContainsKey) && own.Types.Keys.All(t => JoinedContent.HomeOf(code, t) == part.Code), $"{own.Types.Count} creatures of {name}");
 
@@ -78,6 +79,8 @@ internal static class JoinedZoneChecks
         Check(all.Types.Count == types && all.Points.Count == points && all.Routes.Count == routes && all.Ground.Count == ground && all.Events.Count == events && all.Conditions.Count == conditions,
             $"in all {all.Types.Count} creatures, {all.Points.Count} points, {all.Routes.Count} routes, {all.Events.Count} events, {all.Ground.Count} items on the ground");
 
+        Switched(zone, Check);
+
         if (zone.Parts.Select(p => p.Code).Append(code).All(z => CacheLayout.IsCacheCurrent(cache, z))) Ground(zone, cache, assets, places, Check);
         else GD.Print("JOINED the ground was not compared, because not all of the zones are prepared");
         GD.Print($"JOINED {code}: {wrong} issues");
@@ -91,6 +94,32 @@ internal static class JoinedZoneChecks
                 Near(p.Second.EqWaypoint![0], p.First.EqWaypoint![0] + part.ShiftX) && Near(p.Second.EqWaypoint[1], p.First.EqWaypoint[1] + part.ShiftY) && p.Second.EqWaypoint[2] == p.First.EqWaypoint[2] && p.Second.WaitSeconds == p.First.WaitSeconds);
         }
         static bool SameBox(float[]? a, float[]? b, ZonePart part) => a == null || b == null ? a == b : Near(b[0], a[0] + part.ShiftX) && Near(b[1], a[1] + part.ShiftX) && Near(b[2], a[2] + part.ShiftY) && Near(b[3], a[3] + part.ShiftY);
+    }
+
+    /// <summary>Nothing leads to the old zones any more, and a character from before stands at the same spot.</summary>
+    private static void Switched(JoinedZone zone, Action<bool, string> check)
+    {
+        bool Old(string? to) => to != null && JoinedZones.Around(to) != null;
+        check(!ZoneExits.Zones.Any(Old) && !ZonePopulation.Codes.Any(Old) && !MobCatalog.Catalog.Mobs.Any(m => Old(m.Zone)), "the old zones are in no list");
+        var ways = ZoneExits.Zones.SelectMany(z => ZoneExits.Of(z).Values.Select(e => e.To)).Concat(ZoneExits.Portals.Select(p => p.To.To)).Concat(ZoneExits.Spells.Select(s => s.At?.To))
+            .Concat(ZoneDoorData.Zones.SelectMany(ZoneDoorData.Load).Select(d => d.To?.Zone)).Concat(AbilityDatabase.All.Select(a => a.Destination?.Zone)).OfType<string>().ToList();
+        check(!ways.Any(Old) && ways.Contains(zone.Code), $"{ways.Count} ways, {ways.Count(w => w == zone.Code)} lead to {zone.Name} and {ways.Count(Old)} to the old zones");
+        foreach (var part in zone.Parts)
+        {
+            string id = Guid.NewGuid().ToString("N");
+            var save = new CharacterSave
+            {
+                Id = id, Level = 5, Zone = part.Code, Location = [10, 5, 300, 1], Draft = new() { Name = "Old" }, Corpses = [new() { Zone = part.Code, X = 10, Z = 300 }],
+                ZoneLoot = new() { [part.Code] = [new() { X = 10, Z = 300 }] }, QuestRecord = new() { Bind = new(part.Code, 984, -33, 3, 0) },
+            };
+            save.QuestRecord.Notes.Add(new() { Id = part.Code + "|1|x", ZoneName = "old" });
+            string text = System.Text.Json.JsonSerializer.Serialize(save);
+            var now = CharacterSave.Parse(text, id);
+            float x = 10 - part.ShiftY * .3048f, z = 300 + part.ShiftX * .3048f;
+            check(now.Zone == zone.Code && Near(now.Location[0], x) && Near(now.Location[2], z) && now.Corpses![0].Zone == zone.Code && Near(now.Corpses[0].Z, z) && !now.ZoneLoot.ContainsKey(part.Code)
+                && Near(now.ZoneLoot[zone.Code][0].Z, z) && now.QuestRecord!.Bind == new SpellDestination(zone.Code, 984 + part.ShiftX, -33 + part.ShiftY, 3, 0) && now.QuestRecord.Notes[0].Id == zone.Code + "|1|x"
+                && CharacterSave.Parse(System.Text.Json.JsonSerializer.Serialize(now), id).Location[2] == now.Location[2], $"a character saved in {ZoneExits.OldNameOf(part.Code)} moves with bind point, corpse and notes to {z:0.0}, once");
+        }
     }
 
     private static bool Near(float a, float b) => MathF.Abs(a - b) < .01f;
@@ -237,7 +266,7 @@ internal static class JoinedZoneChecks
                 var at = map.ToWorld(p.EqX + part.ShiftX, p.EqY + part.ShiftY, p.EqZ);
                 return !told.TryGetValue(n.Id, out var seen) || new Vector2(seen.X - at.X, seen.Z - at.Z).Length() > 1.5f;
             }).ToList();
-            check(here.Count > 10 && off.Count == 0, $"{here.Count} standing creatures of {ZoneExits.NameOf(part.Code)} are for the second player where they belong, {off.Count} are not {string.Join(", ", off.Take(5).Select(n => n.Name))}");
+            check(here.Count > 10 && off.Count == 0, $"{here.Count} standing creatures of {ZoneExits.OldNameOf(part.Code)} are for the second player where they belong, {off.Count} are not {string.Join(", ", off.Take(5).Select(n => n.Name))}");
         }
 
         // The road crosses the old border.
@@ -277,6 +306,11 @@ internal static class JoinedZoneChecks
         check(now == before, $"the way to North Ro ends at the same place as from the old zone: {now}");
         await app.TravelAsync(app.World, "nro", now);
         check(app.World!.ZoneCode == "nro", "and the player gets there");
+        if (ZoneExits.Of("nro").Values.FirstOrDefault(e => e.To == zone.Code) is not { } back) { check(false, "a way back"); return; }
+        var arrival = back.From(0, 0, 0, 0);
+        await app.TravelAsync(app.World, back.To, arrival);
+        var arrived = app.World!.Places!.ToEq(app.World.Player!.GlobalPosition);
+        check(app.World.ZoneCode == zone.Code && new Vector2(arrived.X - arrival.X, arrived.Y - arrival.Y).Length() < 5, $"and back to {arrived.X:0} {arrived.Y:0} {arrived.Z:0}, at the end of the tunnel");
     }
 
     // ------------------------------------------------------------------------------------------------ the ground
@@ -289,7 +323,7 @@ internal static class JoinedZoneChecks
         var waters = ZoneRegions.TryLoad(assets, zone.Code, meta.UnitScale)!;
         foreach (var part in zone.Parts)
         {
-            string name = ZoneExits.NameOf(part.Code);
+            string name = ZoneExits.OldNameOf(part.Code);
             var old = new Floors(cache, part.Code);
             var oldMap = EqZoneMapper.TryLoad(assets, part.Code, meta.UnitScale)!;
             var oldWaters = ZoneRegions.TryLoad(assets, part.Code, meta.UnitScale)!;
@@ -333,7 +367,7 @@ internal static class JoinedZoneChecks
                         if (oldWaters.Contains(a) != waters.Contains(b)) water++;
                         var (was, isNow) = (oldWaters.LineAt(a)?.Exit, waters.LineAt(b)?.Exit);
                         if (was != null) spots++;
-                        if (was != null && zone.Part(was.To) != null) { if (isNow != null) lines++; continue; }
+                        if (was != null && was.To == zone.Code) { if (isNow != null) lines++; continue; }
                         if ((was == null) != (isNow == null)) { lines++; continue; }
                         if (was == null) continue;
                         SpellDestination p = was.From(eq.X, eq.Y, 0, 0), q = isNow!.From(eq.X + part.ShiftX, eq.Y + part.ShiftY, 0, 0);

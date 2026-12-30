@@ -129,9 +129,9 @@ internal static partial class WormholeChecks
             var order = game.Parties.Own!.Members.Select(m => m.Name).ToList();
             var ward = new ActiveEffect { Id = "travel_ward", Name = "Ward", Source = "Spell", AcModifier = 5, DurationSeconds = 3000, RemainingSeconds = 2000 };
             all[0].State.AddEffect(ward);
-            foreach (string zone in new[] { "butcher", "commons" })
+            foreach (string zone in new[] { "butcher", "commonlands" })
             {
-                if (zone == "commons") await Ready();
+                if (zone == "commonlands") await Ready();
                 var spell = Circle(zone);
                 var here = Game().TestPlayers.Select(b => b.State).ToList();
                 foreach (var state in here) state.SpendMana(state.Mana);
@@ -301,7 +301,7 @@ internal static partial class WormholeChecks
         {
             var player = app.World!.Player!;
             var spot = player.GlobalPosition;
-            var spell = To("commons");
+            var spell = To("commonlands");
             Check(Cast(spell), $"{spell.Name} is being cast for {Game().Combat.CastTotal:0.0} s");
             await Wait(.1);
             Check(app.Hole != null, "the wormhole opens with the cast");
@@ -337,7 +337,7 @@ internal static partial class WormholeChecks
             await Until(() => app.Passing, 30);
             Check(app.Passing, "the player goes through");
             Game().Travel(away); // ignored on the way
-            Check(await Until(() => !app.Passing, 60) && app.World!.ZoneCode == "commons", $"in {app.World?.ZoneCode}");
+            Check(await Until(() => !app.Passing, 60) && app.World!.ZoneCode == "commonlands", $"in {app.World?.ZoneCode}");
             var there = app.World!.Landing(spell.Destination!)!.Value.At;
             Check(app.World.Player!.GlobalPosition.DistanceTo(there) < 1.5f, $"{app.World.Player.GlobalPosition.DistanceTo(there):0.00} m from the landing");
             Check(Game().Character.Level == 50 && Game().Character.Inventory.AllIds().Count() == bags, "level and bags came along");

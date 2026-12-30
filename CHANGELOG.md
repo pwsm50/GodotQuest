@@ -8,6 +8,18 @@
 - The crystals over the four warders shine in each dragon's color, and go dark when their dragon dies.
 - Servers don't change. See [the Sleeper's Tomb](docs/reference/sleepers-tomb.md).
 
+## Unreleased — The dead come back while you are away
+
+- In a private world the timers of killed creatures stood still while nobody was in the zone. City guards take almost 11 minutes, so a city could stay without them for days of short visits. The timers now go on while you are elsewhere or the game is closed, as they already did on servers. Raid bosses count in real time too.
+- Private copies are unchanged: nothing comes back there.
+
+## Unreleased — The Commonlands
+
+- East and West Commonlands are one zone now, The Commonlands, without a zone line between them. The ground, the road and the walls run on where the border was. Creatures, merchants, quests, doors, waters and music stand where they always stood.
+- The old two are gone. Every zone line, travel spell and quest leads to The Commonlands, and characters who logged out in one of the old zones stand at the same spot of the new one.
+- `/loc` also gives the numbers of the old zone, as guides have them. See [joined zones](docs/reference/joined-zones.md).
+- Servers and games have to be updated together. A server on a computer without EverQuest needs `server-files.cmd` once more for the new zone.
+
 ## Unreleased — Streams run downhill
 
 - The stream in Firiona Vie was a flat, dark sheet above eye level, and below it so clear that its bed looked dry. It runs downhill now: ripples and streaks follow its bends, it gets fast and white where it is steep, breaks at rocks and banks, and sprays where it falls.
@@ -37,13 +49,6 @@
 - The ice blocks in the Dreadlands and the blue walls of its caves are the same ice. The picture on the walls no longer repeats.
 - The frozen lake of the Dreadlands is smooth ice with long cracks, and snow drifts onto it from the shore instead of ending in a hard edge.
 - Only the look changed. No zone has to be prepared again. See [dense ice](docs/reference/crystal-ice.md).
-
-## Unreleased — The Commonlands, a trial
-
-- East and West Commonlands as one zone, without a zone line between them. The ground, the road and the walls run on where the border was. Creatures, merchants, quests, doors, waters and music stand where they always stood.
-- It is a zone of its own beside the old two, which are unchanged. To see it, enable debug mode and port to The Commonlands. The first visit prepares it from the EverQuest files on the computer.
-- `/loc` there also gives the numbers of the old zone, as guides have them. See [joined zones](docs/reference/joined-zones.md).
-- Servers and games have to be updated together. A server on a computer without EverQuest needs `server-files.cmd` once more for the new zone.
 
 ## Unreleased — The slime and the orb of Cazic-Thule
 

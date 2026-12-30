@@ -2130,7 +2130,7 @@ internal static class OnlineChecks
         Check(true, "a heal on them goes to their game");
 
         // A spell that takes the whole group elsewhere, first the friend's, then the player's.
-        var way = AbilityDatabase.All.First(a => a.HasFlag("travel") && a.TargetType == AbilityTarget.Group && a.Destination is { Zone: "commons" or "ecommons" or "northkarana" or "nro" });
+        var way = AbilityDatabase.All.First(a => a.HasFlag("travel") && a.TargetType == AbilityTarget.Group && a.Destination is { Zone: "commonlands" or "northkarana" or "nro" });
         var ports = new List<string>();
         game.PortOpened += port => ports.Add($"open {port.Zone} {port.Seconds:0}");
         game.PortClosed += () => ports.Add("closed");
@@ -2795,7 +2795,7 @@ internal static class OnlineChecks
         foreach (var one in own.Take(2)) Ask(one.Name);
         await Until(() => game.Parties.Own?.Members.Count == 4, "two of the test players in it", 10);
         own[0].AddEffect(new ActiveEffect { Id = "travel_ward", Name = "Ward", Source = "Spell", AcModifier = 5, DurationSeconds = 3000 });
-        string from = app.World.ZoneCode, to = from == "butcher" ? "commons" : "butcher";
+        string from = app.World.ZoneCode, to = from == "butcher" ? "commonlands" : "butcher";
         var circle = AbilityDatabase.ForClass("DRUID").First(a => a is { TargetType: AbilityTarget.Group, Destination: { } place } && a.HasFlag("travel") && place.Zone == to);
         ushort me = app.Online!.Id;
         var gone = ids.ToDictionary();

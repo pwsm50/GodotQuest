@@ -17,6 +17,7 @@ internal static class ZoneNames
     internal static string Of(string code)
     {
         if (ZoneCopy.GateOf(code) is { } gate) return gate.Name + " (private)";
+        code = JoinedZones.Now(code);
         string authored = ClassicZoneContentDatabase.ZoneDisplayName(code);
         if (authored != code) return authored;
         if (_names == null)

@@ -130,7 +130,7 @@ internal static class PopulationChecks
                 other.OffsetX += 5;
                 game.RestoreWorld(folder.FullName, "test");
                 var after = (other.WorldPosition, other.Def.OccupantType, other.PathIndex, victim.RespawnTimer);
-                if (before.OccupantType != after.OccupantType || before.PathIndex != after.PathIndex || before.RespawnTimer != after.RespawnTimer || System.Numerics.Vector3.Distance(before.WorldPosition, after.WorldPosition) > .01f) errors.Add($"Save {before} came back as {after}");
+                if (before.OccupantType != after.OccupantType || before.PathIndex != after.PathIndex || MathF.Abs(before.RespawnTimer - after.RespawnTimer) > 5f || System.Numerics.Vector3.Distance(before.WorldPosition, after.WorldPosition) > .01f) errors.Add($"Save {before} came back as {after}");
             }
             finally { folder.Delete(true); }
         }

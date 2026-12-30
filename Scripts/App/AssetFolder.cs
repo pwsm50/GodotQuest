@@ -111,7 +111,7 @@ internal static class AssetFolder
             {
                 has.Clear(); missing.Clear();
                 var archives = installs.SelectMany(i => Directory.EnumerateFiles(i, "*.s3d")).Select(f => Path.GetFileNameWithoutExtension(f)!).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                var known = UI.ZoneNames.Codes.Where(z => JoinedZones.Find(z) == null).ToList();
+                var known = UI.ZoneNames.Codes.SelectMany(z => JoinedZones.Find(z)?.Parts.Select(p => p.Code) ?? [z]).ToList();
                 int zones = known.Count(archives.Contains);
                 has.Add($"{zones} zones");
                 if (zones < known.Count) missing.Add($"{known.Count - zones} zones of other expansions");
