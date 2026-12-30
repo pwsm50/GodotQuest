@@ -27,6 +27,8 @@ internal static class TwinLeaves
         private readonly List<(int Leaf, int Next)> _entries = new(leaves.Count * 2);
         private int _sizes;
 
+        internal (Vector3 At, Vector3 Way) this[int id] => (leaves[id].A, leaves[id].Way);
+
         internal void Add(int id)
         {
             var leaf = leaves[id];
@@ -44,7 +46,9 @@ internal static class TwinLeaves
         }
 
         /// <summary>Whether a leaf that faces the other way shows the same spot of the picture close to this place.</summary>
-        internal bool Backs(Vector3 at, Vector3 way, Vector2 uv)
+        internal bool Backs(Vector3 at, Vector3 way, Vector2 uv) => Find(at, way, uv) >= 0;
+
+        internal int Find(Vector3 at, Vector3 way, Vector2 uv)
         {
             float cell = Smallest;
             for (int size = 0; size < _sizes; size++, cell *= 2)
@@ -56,10 +60,10 @@ internal static class TwinLeaves
                     if (Mathf.Abs((at - other.A).Dot(other.Way)) > Gap || other.Way.Dot(way) > Opposite) continue;
                     var w = Weights(other, at);
                     // A little past the edge counts, because the two sheets are not always of quite the same size.
-                    if (Mathf.Min(w.X, Mathf.Min(w.Y, w.Z)) >= -.05f && Uv(other, w).DistanceTo(uv) <= Picture) return true;
+                    if (Mathf.Min(w.X, Mathf.Min(w.Y, w.Z)) >= -.05f && Uv(other, w).DistanceTo(uv) <= Picture) return _entries[entry].Leaf;
                 }
             }
-            return false;
+            return -1;
         }
 
         private static int At(float x, float cell) => Mathf.FloorToInt(x / cell);
@@ -76,28 +80,65 @@ internal static class TwinLeaves
         var kinds = cells.SelectMany(c => c).Where(s => s.Sway.Length > 0 && s.Uvs.Length > 0 && cutout(s.MaterialId)).GroupBy(s => s.MaterialId).Select(g => g.ToList()).ToList();
         Parallel.ForEach(kinds, surfaces =>
         {
-            var up = new List<Leaf>();
-            var places = new Places(up);
+            var (up, down) = (new List<Leaf>(), new List<Leaf>());
+            var (places, backs) = (new Places(up), new Places(down));
             foreach (var s in surfaces)
                 for (int i = 0; i + 2 < s.Indices.Length; i += 3)
                 {
-                    if (Of(s, i) is not { } leaf || !Up(leaf.Way)) continue;
-                    up.Add(leaf);
-                    places.Add(up.Count - 1);
+                    if (Of(s, i) is not { } leaf) continue;
+                    var (side, there) = Up(leaf.Way) ? (up, places) : (down, backs);
+                    side.Add(leaf);
+                    there.Add(side.Count - 1);
                 }
+            var middle = Middle(up, backs);
             Parallel.ForEach(surfaces, s =>
             {
                 var left = new List<int>(s.Indices.Length);
                 for (int i = 0; i + 2 < s.Indices.Length; i += 3)
                     if (Of(s, i) is not { } leaf || Up(leaf.Way) || !Samples.All(w => places.Backs(w.X * leaf.A + w.Y * leaf.B + w.Z * leaf.C, leaf.Way, Uv(leaf, w))))
                         left.AddRange([s.Indices[i], s.Indices[i + 1], s.Indices[i + 2]]);
-                if (left.Count == s.Indices.Length) return;
                 Interlocked.Add(ref dropped, (s.Indices.Length - left.Count) / 3);
-                Keep(s, left);
+                if (left.Count < s.Indices.Length) Keep(s, left);
+                foreach (ref var point in MemoryMarshal.Cast<float, Vector3>(s.Positions.AsSpan())) if (middle.TryGetValue(point, out var to)) point = to;
             });
         });
         foreach (var surfaces in cells) surfaces.RemoveAll(s => s.Indices.Length == 0);
         return dropped;
+    }
+
+    /// <summary>
+    /// Where the corners of the sheets that stay go: halfway to their backs. Sheets of a pine that meet at an edge do so between
+    /// the two layers, and each layer alone leaves a slit there.
+    /// </summary>
+    private static Dictionary<Vector3, Vector3> Middle(List<Leaf> up, Places backs)
+    {
+        var moves = new Vector3[up.Count * 3];
+        Parallel.For(0, up.Count, n =>
+        {
+            var leaf = up[n];
+            for (int c = 0; c < 3; c++)
+            {
+                // Just inside the corner, because the back may be a little smaller.
+                var w = new Vector3(c == 0 ? .9f : .05f, c == 1 ? .9f : .05f, c == 2 ? .9f : .05f);
+                if (backs.Find(w.X * leaf.A + w.Y * leaf.B + w.Z * leaf.C, leaf.Way, Uv(leaf, w)) is >= 0 and var back)
+                {
+                    var (at, way) = backs[back];
+                    var corner = c == 0 ? leaf.A : c == 1 ? leaf.B : leaf.C;
+                    float far = (at - corner).Dot(way) / 2;
+                    // At a flat angle the other plane can be anywhere past its own edge.
+                    if (Mathf.Abs(far) <= Gap / 2) moves[n * 3 + c] = way * far;
+                }
+            }
+        });
+        // The same corner of several sheets goes to one place, or they would come apart.
+        var sums = new Dictionary<Vector3, (Vector3 Sum, int Count)>();
+        for (int n = 0; n < up.Count; n++)
+            for (int c = 0; c < 3; c++)
+            {
+                ref var sum = ref CollectionsMarshal.GetValueRefOrAddDefault(sums, c == 0 ? up[n].A : c == 1 ? up[n].B : up[n].C, out _);
+                sum = (sum.Sum + moves[n * 3 + c], sum.Count + 1);
+            }
+        return sums.Where(p => p.Value.Sum != Vector3.Zero).ToDictionary(p => p.Key, p => p.Key + p.Value.Sum / p.Value.Count);
     }
 
     /// <summary>Leaves only these triangles in the surface, and the corners that they use.</summary>

@@ -58,6 +58,21 @@ internal static class SwayChecks
         Vector3 gap = new(0, -.1f, 0), far = new(0, -.6f, 0);
         Check(Left(Sheet(default, false, 0), Sheet(default, true, 0)) == 2 && Left(Sheet(default, false, 0), Sheet(gap, true, 1)) == 2 && Left(Sheet(gap, false, 0), Sheet(default, true, 1)) == 2,
             "of two leaves back to back one is left, also when they are cut differently and lie apart");
+        // A ridge of two slopes, each with its back underneath. Only halfway between front and back do the two meet.
+        var slopes = new List<CampCheck.Shared.MeshSurfaceData>();
+        foreach (float side in new[] { -1f, 1f })
+            foreach (float layer in new[] { .1f, -.1f })
+            {
+                Vector3 way = new Vector3(side * .6f, .8f, 0) * layer, down = new Vector3(side * .8f, -.6f, 0) * 3;
+                Vector3[] four = [way, way + Vector3.Back * 2, way + down + Vector3.Back * 2, way + down];
+                int[] order = [0, 1, 2, 0, 2, 3];
+                if (layer > 0 != ((four[1] - four[0]).Cross(four[2] - four[0]).Y > 0)) Array.Reverse(order);
+                slopes.Add(new() { MaterialId = 1, Indices = order, Sway = new float[8], Normals = new float[12], Uvs = [0, 0, 1, 0, 1, 1, 0, 1], Positions = [.. four.SelectMany(p => new[] { p.X, p.Y, p.Z })] });
+            }
+        List<CampCheck.Shared.MeshSurfaceData>[] ridge = [slopes];
+        TwinLeaves.Drop(ridge, _ => true);
+        var edge = ridge[0].Select(s => MemoryMarshal.Cast<float, Vector3>(s.Positions.AsSpan()).ToArray().MinBy(p => p.LengthSquared())).ToArray();
+        Check(edge.Length == 2 && edge.All(p => p.Length() < .002f), $"the sheets that stay lie in the middle and still meet ({string.Join(" and ", edge)})");
         Check(Left(Sheet(default, false, 0)) == 2 && Left(Sheet(default, true, 0)) == 2 && Left(Sheet(default, false, 0), Sheet(gap, false, 0)) == 4 && Left(Sheet(default, false, 0), Sheet(far, true, 0)) == 4
             && Left(Sheet(default, false, 0), Sheet(gap, true, 0, .4f)) == 4 && Left(Sheet(default, false, 0, 0, .5f), Sheet(gap, true, 0)) == 4,
             "single leaves stay, and so do those that face the same way, lie farther apart, show something else or stick out");
@@ -200,11 +215,14 @@ internal static class SwayChecks
         {
             SwayingTrees.ForTest = (0f, 100);
             await Wait(1);
+            // The plain material turns the light around on the back of a leaf, so it only looks alike where EverQuest's own backs were kept.
+            bool twice = OS.GetEnvironment("CAMP_CHECK_LEAVES") == "twice";
+            bool Compared(Material? m) => twice || (SwayingTrees.PlainForTest(m) as BaseMaterial3D)?.Transparency == BaseMaterial3D.TransparencyEnum.Disabled;
             // Clouds and creatures move on, so each picture is compared with the one just before it, after the same work.
             async Task<Image> With(bool plain)
             {
                 foreach (var block in blocks)
-                    for (int i = 0; i < block.Mesh.GetSurfaceCount(); i++) block.SetSurfaceOverrideMaterial(i, plain ? SwayingTrees.PlainForTest(block.Mesh.SurfaceGetMaterial(i)) : null);
+                    for (int i = 0; i < block.Mesh.GetSurfaceCount(); i++) block.SetSurfaceOverrideMaterial(i, plain && Compared(block.Mesh.SurfaceGetMaterial(i)) ? SwayingTrees.PlainForTest(block.Mesh.SurfaceGetMaterial(i)) : null);
                 return await Picture();
             }
             (await With(true)).Dispose();
