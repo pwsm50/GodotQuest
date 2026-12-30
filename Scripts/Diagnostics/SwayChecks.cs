@@ -73,6 +73,21 @@ internal static class SwayChecks
         TwinLeaves.Drop(ridge, _ => true);
         var edge = ridge[0].Select(s => MemoryMarshal.Cast<float, Vector3>(s.Positions.AsSpan()).ToArray().MinBy(p => p.LengthSquared())).ToArray();
         Check(edge.Length == 2 && edge.All(p => p.Length() < .002f), $"the sheets that stay lie in the middle and still meet ({string.Join(" and ", edge)})");
+        // The four wings of a pine. At the trunk the front of each touches the back of the next.
+        var wings = new List<CampCheck.Shared.MeshSurfaceData>();
+        for (int wing = 0; wing < 4; wing++)
+            foreach (int side in new[] { -1, 1 })
+            {
+                var turn = new Basis(Vector3.Up, wing * MathF.PI / 2);
+                Vector3[] four = [new(.12f, 5, side * .12f), new(3, 5, side * .12f), new(3, 0, side * .12f), new(.12f, 0, side * .12f)];
+                int[] order = side > 0 ? [0, 1, 2, 0, 2, 3] : [2, 1, 0, 3, 2, 0];
+                // As in the files: what stands in one place has the same numbers.
+                wings.Add(new() { MaterialId = 1, Indices = order, Sway = new float[8], Normals = new float[12], Uvs = [0, 0, 1, 0, 1, 1, 0, 1], Positions = [.. four.Select(p => (turn * p).Snapped(.001f)).SelectMany(p => new[] { p.X, p.Y, p.Z })] });
+            }
+        List<CampCheck.Shared.MeshSurfaceData>[] pine = [wings];
+        TwinLeaves.Drop(pine, _ => true);
+        var inner = pine[0].SelectMany(s => MemoryMarshal.Cast<float, Vector3>(s.Positions.AsSpan()).ToArray().Where(p => new Vector2(p.X, p.Z).Length() < 1)).ToArray();
+        Check(pine[0].Count == 4 && inner.Length == 8 && inner.All(p => new Vector2(p.X, p.Z).Length() < .002f), $"the wings of a pine meet at its trunk ({pine[0].Count} left, {inner.Max(p => new Vector2(p.X, p.Z).Length()):0.000} m from it)");
         Check(Left(Sheet(default, false, 0)) == 2 && Left(Sheet(default, true, 0)) == 2 && Left(Sheet(default, false, 0), Sheet(gap, false, 0)) == 4 && Left(Sheet(default, false, 0), Sheet(far, true, 0)) == 4
             && Left(Sheet(default, false, 0), Sheet(gap, true, 0, .4f)) == 4 && Left(Sheet(default, false, 0, 0, .5f), Sheet(gap, true, 0)) == 4,
             "single leaves stay, and so do those that face the same way, lie farther apart, show something else or stick out");

@@ -13,9 +13,15 @@ internal static class TwinLeaves
 {
     /// <summary>The widest gap in EverQuest's trees is .3 m. The picture may differ by a twelfth, because the two are not cut quite alike.</summary>
     private const float Gap = .35f, Picture = .08f, Opposite = -.7f, Smallest = 2f;
+    /// <summary>The widest group of corners that meets in one point.</summary>
+    private const float Widest = .7f;
     private static readonly Vector3[] Samples = [new(1 / 3f, 1 / 3f, 1 / 3f), new(.8f, .1f, .1f), new(.1f, .8f, .1f), new(.1f, .1f, .8f)];
 
-    private readonly record struct Leaf(Vector3 A, Vector3 B, Vector3 C, Vector3 Way, Vector2 Ua, Vector2 Ub, Vector2 Uc);
+    private readonly record struct Leaf(Vector3 A, Vector3 B, Vector3 C, Vector3 Way, Vector2 Ua, Vector2 Ub, Vector2 Uc)
+    {
+        internal Vector3 this[int corner] => corner == 0 ? A : corner == 1 ? B : C;
+        internal Vector2 Uv(int corner) => corner == 0 ? Ua : corner == 1 ? Ub : Uc;
+    }
 
     /// <summary>
     /// The leaves that face up, by place. Each is noted in the cells of a grid that fits its size, so a sheet of a pine, 60 m long,
@@ -27,7 +33,7 @@ internal static class TwinLeaves
         private readonly List<(int Leaf, int Next)> _entries = new(leaves.Count * 2);
         private int _sizes;
 
-        internal (Vector3 At, Vector3 Way) this[int id] => (leaves[id].A, leaves[id].Way);
+        internal Leaf this[int id] => leaves[id];
 
         internal void Add(int id)
         {
@@ -107,38 +113,76 @@ internal static class TwinLeaves
     }
 
     /// <summary>
-    /// Where the corners of the sheets that stay go: halfway to their backs. Sheets of a pine that meet at an edge do so between
-    /// the two layers, and each layer alone leaves a slit there.
+    /// Where the corners of the sheets that stay go. A corner and that of its back are linked, and so is all that stands in the same
+    /// place, also of sheets that are dropped. Each such group meets in its middle: around the trunk of a pine the front of one wing
+    /// touches the back of the next, and only all of them together leave no slit. Where a back is cut differently, the corner goes
+    /// halfway to it.
     /// </summary>
     private static Dictionary<Vector3, Vector3> Middle(List<Leaf> up, Places backs)
     {
-        var moves = new Vector3[up.Count * 3];
+        var moves = new (Vector3 Way, Vector3 Twin)[up.Count * 3];
         Parallel.For(0, up.Count, n =>
         {
             var leaf = up[n];
             for (int c = 0; c < 3; c++)
             {
+                moves[n * 3 + c].Twin = leaf[c];
                 // Just inside the corner, because the back may be a little smaller.
                 var w = new Vector3(c == 0 ? .9f : .05f, c == 1 ? .9f : .05f, c == 2 ? .9f : .05f);
-                if (backs.Find(w.X * leaf.A + w.Y * leaf.B + w.Z * leaf.C, leaf.Way, Uv(leaf, w)) is >= 0 and var back)
-                {
-                    var (at, way) = backs[back];
-                    var corner = c == 0 ? leaf.A : c == 1 ? leaf.B : leaf.C;
-                    float far = (at - corner).Dot(way) / 2;
-                    // At a flat angle the other plane can be anywhere past its own edge.
-                    if (Mathf.Abs(far) <= Gap / 2) moves[n * 3 + c] = way * far;
-                }
+                int found = backs.Find(w.X * leaf.A + w.Y * leaf.B + w.Z * leaf.C, leaf.Way, Uv(leaf, w));
+                if (found < 0) continue;
+                var back = backs[found];
+                float far = (back.A - leaf[c]).Dot(back.Way) / 2;
+                // At a flat angle the other plane can be anywhere past its own edge.
+                if (Mathf.Abs(far) <= Gap / 2) moves[n * 3 + c].Way = back.Way * far;
+                float nearest = Picture;
+                for (int k = 0; k < 3; k++)
+                    if (back[k].DistanceTo(leaf[c]) <= Widest && back.Uv(k).DistanceTo(leaf.Uv(c)) is var off && off <= nearest) (nearest, moves[n * 3 + c].Twin) = (off, back[k]);
             }
         });
-        // The same corner of several sheets goes to one place, or they would come apart.
-        var sums = new Dictionary<Vector3, (Vector3 Sum, int Count)>();
-        for (int n = 0; n < up.Count; n++)
-            for (int c = 0; c < 3; c++)
-            {
-                ref var sum = ref CollectionsMarshal.GetValueRefOrAddDefault(sums, c == 0 ? up[n].A : c == 1 ? up[n].B : up[n].C, out _);
-                sum = (sum.Sum + moves[n * 3 + c], sum.Count + 1);
-            }
-        return sums.Where(p => p.Value.Sum != Vector3.Zero).ToDictionary(p => p.Key, p => p.Key + p.Value.Sum / p.Value.Count);
+
+        var ids = new Dictionary<Vector3, int>();
+        var (places, group) = (new List<Vector3>(), new List<int>());
+        int Id(Vector3 at)
+        {
+            ref int id = ref CollectionsMarshal.GetValueRefOrAddDefault(ids, at, out bool known);
+            if (!known) { id = places.Count; places.Add(at); group.Add(id); }
+            return id;
+        }
+        int Root(int i) { while (group[i] != i) i = group[i] = group[group[i]]; return i; }
+        var own = new int[moves.Length];
+        for (int m = 0; m < moves.Length; m++)
+        {
+            own[m] = Id(up[m / 3][m % 3]);
+            int one = Root(own[m]), two = Root(Id(moves[m].Twin));
+            group[two] = one;
+        }
+        var ways = new (Vector3 Sum, int Count)[places.Count];
+        for (int m = 0; m < moves.Length; m++) ways[own[m]] = (ways[own[m]].Sum + moves[m].Way, ways[own[m]].Count + 1);
+        var boxes = new (Aabb Box, Vector3 Sum, int Count)[places.Count];
+        for (int i = 0; i < places.Count; i++)
+        {
+            ref var box = ref boxes[Root(i)];
+            box = (box.Count == 0 ? new Aabb(places[i], Vector3.Zero) : box.Box.Expand(places[i]), box.Sum + (places[i] - places[Root(i)]), box.Count + 1);
+        }
+        // A small leaf must not shrink to a point or a line.
+        var flat = new bool[places.Count];
+        for (int m = 0; m < moves.Length; m += 3)
+        {
+            var (a, b, c) = (Root(own[m]), Root(own[m + 1]), Root(own[m + 2]));
+            if (a == b || a == c) flat[a] = true;
+            if (b == c) flat[b] = true;
+        }
+        var middle = new Dictionary<Vector3, Vector3>();
+        for (int i = 0; i < places.Count; i++)
+        {
+            if (ways[i].Count == 0) continue;
+            var (box, sum, count) = boxes[Root(i)];
+            // A long chain of leaves would pull the tree together.
+            var to = count > 1 && !flat[Root(i)] && box.GetLongestAxisSize() <= Widest ? places[Root(i)] + sum / count : places[i] + ways[i].Sum / ways[i].Count;
+            if (to != places[i]) middle[places[i]] = to;
+        }
+        return middle;
     }
 
     /// <summary>Leaves only these triangles in the surface, and the corners that they use.</summary>
