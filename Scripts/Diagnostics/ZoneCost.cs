@@ -32,6 +32,13 @@ internal static partial class ZoneCost
         WallCulling.On = false;
         var env = world.Sky.AirForTest;
         bool sun = world.Sun.ShadowEnabled;
+        // CAMP_CHECK_COST_WATER=4000: so many pieces of water below the zone, as large zones with a coast have them.
+        if (int.TryParse(OS.GetEnvironment("CAMP_CHECK_COST_WATER"), out int waters))
+        {
+            var look = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/water.gdshader") };
+            var sheet = new QuadMesh { Size = Vector2.One * 60f, Material = look };
+            for (int i = 0; i < waters; i++) world.Zone!.AddChild(new MeshInstance3D { Mesh = sheet, Position = new Vector3(i % 64 * 64f - 2000f, -400f, i / 64 * 64f - 2000f) });
+        }
         var ways = new List<(string Name, Action Off, Action Back)>
         {
             ("as in play", () => { }, () => { }),
