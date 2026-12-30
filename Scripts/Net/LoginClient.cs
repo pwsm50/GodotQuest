@@ -72,6 +72,14 @@ internal sealed partial class LoginClient : Node
         return true;
     });
 
+    /// <summary>For the host: whether the login of login.json can be reached from here. Leaves nothing behind but one wrong try.</summary>
+    internal static async Task<string> ProbeAsync(Node parent)
+    {
+        try { await SignInAsync(parent, "NobodyAtAll", Guid.NewGuid().ToString("N"), false); }
+        catch (OnlineException ex) { return ex.Message.Contains("not right") ? "The login answers, and knows its business." : ex.Message; }
+        return "That name should not exist.";
+    }
+
     /// <summary>Asks for the list of servers again.</summary>
     internal static Task RefreshAsync(Node parent) => AskAsync(parent, async login => { await login.Return(); return true; });
 
@@ -125,6 +133,7 @@ internal sealed partial class LoginClient : Node
     private async Task<string> GreetAsync(LoginPlace place)
     {
         var (name, port) = KnownServer.Split(place.Address)!.Value;
+        if (!place.Address.Contains(':')) port = LoginServer.DefaultPort;
         string address = await Task.Run(() => OnlineClient.Resolve(name, ask: true)) ?? throw new OnlineException(Silent);
         if (!IsInsideTree()) throw new OnlineException(Silent);
         var certificate = new X509Certificate();

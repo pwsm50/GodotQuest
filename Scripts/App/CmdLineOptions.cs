@@ -29,6 +29,7 @@ public sealed class CmdLineOptions
     /// <summary>Run as the server for online play, without a window. docs/reference/online.md.</summary>
     public bool Server { get; set; }
     public bool LoginServer { get; set; }
+    public bool LoginCheck { get; set; }
     public string? ServerData { get; set; }
     public int? Port { get; set; }
     /// <summary>Gather the zones for a server in this folder and quit.</summary>
@@ -88,6 +89,7 @@ public sealed class CmdLineOptions
                 case "assets": o.Assets = TakeValue(); break;
                 case "server": o.Server = true; break;
                 case "login-server": o.LoginServer = true; break;
+                case "login-check": o.LoginCheck = true; break;
                 case "server-data": o.ServerData = Require("server-data", TakeValue()); break;
                 case "server-files": o.ServerFiles = Require("server-files", TakeValue()); break;
                 case "prepare": o.Prepare = Require("prepare", TakeValue()); break;
@@ -134,6 +136,7 @@ K UI edit mode, X sit, Z crouch, Escape menu (Options sliders + Copy Diagnostics
   --server               Run as the server for online play. Use it with Godot's own --headless.
   --server-data <dir>    Where the server keeps accounts and characters (default: "server" in the save folder).
   --login-server         Run as the login for several servers. Takes --server-data and --port too.
+  --login-check          Ask the login server of login.json for an answer, say what came back, and quit.
   --server-files <dir>   Gather the converted zones that a server on another computer needs, then quit.
   --prepare <dir;dir>    Read these EverQuest installations into the asset folder without a window, then quit.
   --prepare-only <a,b>   With --prepare: only these archives, for a try.

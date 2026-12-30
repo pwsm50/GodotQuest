@@ -165,6 +165,13 @@ public abstract partial class CampCheckApp : Node3D
         // Godot registers the text field inside a SpinBox when the first one is made, and warns if that is on another thread.
         // The windows of the game are built on one.
         new SpinBox().Free();
+        if (opts.LoginCheck)
+        {
+            string answer = await Net.LoginClient.ProbeAsync(this);
+            GD.Print(answer);
+            Leave(answer.StartsWith("The login answers") ? 0 : 1);
+            return;
+        }
         if (opts.LoginServer)
         {
             Net.LoginServer.Start(this, opts, Leave);

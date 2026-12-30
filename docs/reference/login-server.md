@@ -52,6 +52,8 @@ A hidden server is on nobody's list and gets no tickets for the others. Somebody
 - If the machine is off, nobody can log in to any server that uses this login.
 - For the control panel: `127.0.0.1:27951` has `/panel` and `/command` as the page of a game server does.
 
+- `login.json` for the games holds `Address` (the port may be missing) and `Certificate`, the text of `server.crt`. `eq-server --headless -- --login-check` with `CAMP_CHECK_LOGIN_FILE=<that file>` says whether it answers.
+
 ## Backups and moving
 
 The login makes a zip of everything it has each hour and keeps 72 in `data/backups`. `eq-login-backup.timer` copies the newest to `backups/login/` in the private storage, where it stays 30 days, and to `login/latest.zip`, which stays for good.
