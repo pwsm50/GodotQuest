@@ -62,6 +62,7 @@ public partial class MainMenuScreen : CanvasLayer
         else
         {
             _root.AddChild(_titlePage = Select = new CharacterSelectPage(_saves, ShowCreation, () => QuitRequested?.Invoke(), () => OnlineRequested?.Invoke(), () => FilesRequested?.Invoke(), () => ExpansionsRequested?.Invoke(), () => DeleteRequested?.Invoke(_saves[Select!.Index]), () => PasswordRequested?.Invoke(), server));
+            _settings = (Button)Select.FindChild("Expansions", true, false);
             Select.Selected += index => CharacterSelected?.Invoke(_saves[index]);
             Select.EnterPressed += () =>
             {
@@ -92,9 +93,25 @@ public partial class MainMenuScreen : CanvasLayer
         if (_server != null) Txt(page, _server, 0, 306, 900, 44, 25, "d9b468", align: Center, bold: true);
         Btn(page, "Create Character", 230, 362, 440, 82, ShowCreation, true, 30);
         Btn(page, "Change Server", 120, 462, 210, 60, () => OnlineRequested?.Invoke(), size: 24);
-        Btn(page, "World Settings", 570, 462, 210, 60, () => ExpansionsRequested?.Invoke(), size: 24).Name = "Expansions";
+        _settings = Btn(page, "World Settings", 570, 462, 210, 60, () => ExpansionsRequested?.Invoke(), size: 24);
+        _settings.Name = "Expansions";
         Btn(page, "Game Files", 345, 462, 210, 60, () => FilesRequested?.Invoke(), size: 24).Name = "GameFiles";
         return page;
+    }
+
+    private Button? _settings;
+
+    /// <summary>World Settings are for the private world, and on a server for those whom the host lets change them.</summary>
+    internal bool OffersSettings
+    {
+        get => _settings!.Visible;
+        set
+        {
+            if (_settings!.Visible == value) return;
+            _settings.Visible = value;
+            // The other two of the first page stay in the middle.
+            if (Select == null) foreach (var other in _titlePage.GetChildren().OfType<Button>().Where(b => b.Position.Y == _settings.Position.Y && b != _settings)) other.Position += new Vector2(value ? -112 : 112, 0);
+        }
     }
 
     /// <summary>Character select shows the world behind it, and character creation always does.</summary>

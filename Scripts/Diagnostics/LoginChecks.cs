@@ -57,6 +57,8 @@ internal static class LoginChecks
         List<Label> Labels() => app.LoginPage!.FindChild("Servers", true, false).FindChildren("*", "Label", true, false).OfType<Label>().ToList();
         List<string> Texts() => Labels().Select(l => l.Text).ToList();
         void Press(string text) => app.LoginPage!.FindChildren("*", "Button", true, false).OfType<Button>().First(b => b.Text == text && b.Visible).EmitSignal(BaseButton.SignalName.Pressed);
+        Button Button(string name) => (Button)app.LoginPage!.FindChild(name, true, false);
+        LineEdit Field(string hint) => app.LoginPage!.FindChildren("*", "LineEdit", true, false).OfType<LineEdit>().First(e => e.PlaceholderText.StartsWith(hint));
         void Click(string name) => Labels().First(l => l.Text == name).GetParent<Button>().EmitSignal(BaseButton.SignalName.Pressed);
         async Task Reopen()
         {
@@ -74,7 +76,69 @@ internal static class LoginChecks
         {
             var before = app.Online;
             Click(name);
+            Button("Play").EmitSignal(BaseButton.SignalName.Pressed);
             await until(() => app.Online != null && app.Online != before && app.LoginPage == null || app.LoginPage is { Status: not ("Connecting…" or "") }, what, 30);
+        }
+
+        // The settings of the world belong to the host, until they let somebody change them.
+        async Task Rights()
+        {
+            check(!app.Menu!.OffersSettings, "on a server nobody sees World Settings who has not been given that");
+            int before = Game.Content.Expansions.Open, other = before == 0 ? 1 : 0;
+            app.Online!.SetWorld(0, other);
+            app.Online.SetWorld(1, 5000);
+            await app.ToSignal(app.GetTree().CreateTimer(1), SceneTreeTimer.SignalName.Timeout);
+            check(Game.Content.Expansions.Open == before && Game.Content.RecoveryRates.Current.Health != 5000, "a changed game that asks anyway changes nothing");
+            tell($"worldsettings {account} on");
+            await until(() => app.Menu!.OffersSettings, "the button for whom the host lets", 10);
+            app.Menu!.FindChild("Expansions", true, false).EmitSignal(BaseButton.SignalName.Pressed);
+            await picture("login-settings", .5);
+            ((Button)app.Menu.FindChild($"Expansion{Math.Max(before, other)}", true, false)).EmitSignal(BaseButton.SignalName.Pressed);
+            await until(() => Game.Content.Expansions.Open != before, "the change on the server", 10);
+            check(true, "whoever has the right changes the server's settings from the game");
+            app.Online.SetWorld(0, before);
+            await until(() => Game.Content.Expansions.Open == before, "the change back", 10);
+            tell($"worldsettings {account} off");
+            await until(() => !app.Menu!.OffersSettings && app.Menu.FindChild("ExpansionsPage", true, false) == null, "the end of the right", 10);
+            check(true, "without the right the button and the page go at once");
+        }
+
+        // The first page of the game, and a computer that remembers the player.
+        async Task Front()
+        {
+            app.OpenLogin();
+            await until(() => app.LoginPage != null, "the list", 5);
+            Press("Log Out");
+            await until(() => app.AtFront && app.LoginPage != null && app.Online == null, "the first page", 30);
+            check(app.Menu == null && LoginSession.Current == null && !File.Exists(Path.Combine(KnownServer.Folder, KeptLogin.FileName)), "logging out leads to the first page, and nobody is remembered who did not ask for it");
+            var remember = (CheckBox)app.LoginPage!.FindChild("RememberMe", true, false);
+            remember.ButtonPressed = true;
+            await LogIn(account, password);
+            await until(() => Texts().Contains("0 playing"), "the list", 15);
+            string saved = Path.Combine(KnownServer.Folder, KeptLogin.FileName);
+            check(File.Exists(saved) && !Read(saved).Contains(password) && KeptLogin.Read()?.Key == LoginSession.Current!.Key, "a remembered login is kept without the password");
+            await picture("login-front-list", .5);
+            Press("Log Out");
+            check(Field("3 to 20").Text == account && Field("At least 8").Text != "" && remember.ButtonPressed, "the next time the name and password are filled in");
+            await picture("login-front", .5);
+            app.LoginPage.Submit(false);
+            await until(() => LoginSession.Current != null || app.LoginPage.Status is not ("Connecting…" or ""), "the remembered login", 20);
+            check(LoginSession.Current?.Account == account, "Log In is enough then " + app.LoginPage.Status);
+            await until(() => Texts().Contains(Mine), "the list", 15);
+            await GoTo(Mine, "the way from the first page to the server");
+            await until(() => app.Menu != null && !app.AtFront, "the characters on the server", 60);
+            check(app.Online?.Server.Name == Mine && LoginPlace.Read() != null, "Play leads from the first page to the characters of the server");
+            // Whoever is not remembered any more has nothing left on the disk.
+            app.OpenLogin();
+            Press("Log Out");
+            await until(() => app.AtFront && app.LoginPage != null, "the first page", 30);
+            ((CheckBox)app.LoginPage!.FindChild("RememberMe", true, false)).ButtonPressed = false;
+            app.LoginPage.Submit(false);
+            await until(() => LoginSession.Current != null, "the login", 20);
+            await until(() => !File.Exists(saved) && Texts().Contains(Mine), "the forgotten login", 10);
+            check(KeptLogin.Read() == null, "without the mark the computer forgets it");
+            await GoTo(Mine, "the server");
+            await until(() => app.Menu != null && !app.AtFront, "the characters on the server", 60);
         }
 
         int loginPort = Free(), secondPort = Free(), newPort = Free();
@@ -107,8 +171,13 @@ internal static class LoginChecks
             File.Delete(Path.Combine(KnownServer.Folder, "online.json"));
 
             app.OpenLogin();
-            check(!Texts().Any(t => t is Mine or "Before" or Other or "Secret") && Texts().Contains("This computer"), "before the login no server is named, and the private world is there: " + string.Join(", ", Texts()));
+            check(!Labels().Any(l => l.IsVisibleInTree()) && Button("ThisComputer").IsVisibleInTree() && Button("AnotherServer").IsVisibleInTree() && Field("3 to 20").IsVisibleInTree() && !Button("Play").IsVisibleInTree(), "the login comes first, without a list, and the private world is there");
             await picture("login-1", .5);
+            Button("AnotherServer").EmitSignal(BaseButton.SignalName.Pressed);
+            check(Field("Name or number").IsVisibleInTree(), "an address can still be typed");
+            await picture("login-other", .5);
+            Press("Back");
+            check(!Field("Name or number").IsVisibleInTree() && app.LoginPage != null, "and from there it goes back to the login");
             await LogIn(account, "not the password");
             check(LoginSession.Current == null && app.LoginPage!.Status.Contains("not right"), "a wrong password is refused: " + app.LoginPage!.Status);
             await LogIn(account, password);
@@ -119,10 +188,12 @@ internal static class LoginChecks
             check((await Problem(LoginClient.TicketAsync(app, secondCertificate))).Contains("cannot get into"), "nor does the login give a ticket for that one");
 
             await GoTo(Mine, "the way to the first server");
-            check(app.Online is { } on && on.Server.Name == Mine && on.Server.Account == account && on.Server.Common, "a click leads to the server, without another password " + app.LoginPage?.Status);
+            check(app.Online is { } on && on.Server.Name == Mine && on.Server.Account == account && on.Server.Common, "Play leads to the server, without another password " + app.LoginPage?.Status);
             string firstWorld = app.Online?.World ?? "";
             check(!Read(Path.Combine(KnownServer.Folder, "online.json")).Contains(LoginSession.Current!.Key), "the key of the login is not written anywhere");
             await until(() => app.Menu != null && app.LoginPage == null, "the characters on the server", 60);
+            await Rights();
+            await Front();
 
             login.Tell($"allow beta {account}");
             await until(() => login.After("beta: Secret")?.Contains(account) == true, "the permission", 5);
