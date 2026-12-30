@@ -84,7 +84,7 @@ Do this on the computer that has the project.
    - **Files that are ready for this game.** These are used at once.
 
    The window lists what it found and what is missing. EverQuest Legends has the zones up to Kunark. Velious, Luclin and the Planes of Power come from the older client. **Game Files** on the first screen changes the folder later.
-3. The login page opens with the server filled in. Choose an account name and a password, and press **Create Account**. Without a server in the setup, press **Change Server** and enter the address. If the host has set a server password, the page asks for it.
+3. The login page opens with the server filled in. Choose an account name and a password, and press **Create Account**. Without a server in the setup, press **Change Server**, then **Another Server**, and enter the address. If the host has set a server password, the page asks for it.
 4. Make a character and enter the world. It lives on this server only.
 
 At home, a router may not let you use your own outside address. Then use the address that `ipconfig` shows on the server computer, such as `192.168.1.20`.
@@ -128,6 +128,7 @@ Type these in the server window:
 | `setup` | Stops the server, asks the four questions again and starts it |
 | `greeting Welcome`, `greeting off` | What everybody reads who comes online |
 | `servername name` | Another name for the server |
+| `servers`, `servers add address`, `servers remove address`, `servers off` | Which servers games offer after they have been here, see [the list of servers](reference/online.md#the-list-of-servers) |
 | `backup` | Makes a backup now |
 | `ban name reason` | Sends a player away for good. The name of the account or of a character; the reason may be left out |
 | `block address`, `unblock address` | Lets nothing from an internet address in, or lets it in again. `block` alone lists them. The log shows the address of every failed login |

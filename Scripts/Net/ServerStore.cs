@@ -35,6 +35,8 @@ internal sealed class ServerSettings
     public int Cheating { get; set; } = 2;
     /// <summary>Accounts that hear of reports about cheating in the game and can decide about them.</summary>
     public List<string> Watchers { get; set; } = [];
+    /// <summary>Addresses of the servers that games offer after they have been here, or none to leave them as they are. The host's command "servers".</summary>
+    public List<string> Servers { get; set; } = [];
     /// <summary>Internet addresses that get no answer at all. The host's command "block".</summary>
     public List<string> Blocked { get; set; } = [];
     /// <summary>A name of duckdns.org that follows the address of this home, and the password for it.</summary>

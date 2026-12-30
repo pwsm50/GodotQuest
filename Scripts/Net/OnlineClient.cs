@@ -41,6 +41,13 @@ internal sealed class KnownServer
         WorldSave.Store(Folder, "online", JsonSerializer.Serialize(all));
     }
 
+    internal void Forget()
+    {
+        var all = Read();
+        all.RemoveAll(s => s.Where.Equals(Where, StringComparison.OrdinalIgnoreCase));
+        WorldSave.Store(Folder, "online", JsonSerializer.Serialize(all));
+    }
+
     /// <summary>Splits "name:port". The port may be missing.</summary>
     internal static (string Address, int Port)? Split(string where)
     {
@@ -179,7 +186,9 @@ internal sealed partial class OnlineClient : Node
     }
 
     /// <summary>Where the zones of this server are remembered, apart from single player.</summary>
-    internal string ZoneFolder => Path.Combine(KnownServer.Folder, "online", string.Concat(Server.Where.Select(c => char.IsLetterOrDigit(c) || c is '.' or '-' ? c : '_')), "zones");
+    internal string ZoneFolder => ZonesOf(Server);
+
+    private static string ZonesOf(KnownServer server) => Path.Combine(KnownServer.Folder, "online", string.Concat(server.Where.Select(c => char.IsLetterOrDigit(c) || c is '.' or '-' ? c : '_')), "zones");
 
     // ------------------------------------------------------------------------------------------------ connecting
 
@@ -206,12 +215,33 @@ internal sealed partial class OnlineClient : Node
             client.Send(Msg.Login, w => { w.Write(form.Account); w.Write(form.Password); w.Write(form.Create ? form.JoinPassword : ""); w.Write(form.Create); });
             client.ReadLogin(await answer);
             server.Remember();
+            MoveFrom(server);
             return client;
         }
         catch
         {
             client.Close();
             throw;
+        }
+    }
+
+    /// <summary>Forgets where this server was before, when the list of servers has it somewhere else now.</summary>
+    private static void MoveFrom(KnownServer server)
+    {
+        if (!ServerList.Has(server.Where)) return;
+        foreach (var old in KnownServer.Read().Where(s => s.Certificate == server.Certificate && s.Where != server.Where && !ServerList.Has(s.Where)))
+        {
+            try
+            {
+                string from = ZonesOf(old), to = ZonesOf(server);
+                if (Directory.Exists(from) && !Directory.Exists(to))
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+                    Directory.Move(from, to);
+                }
+                old.Forget();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.PushWarning("What was seen on the server at its old address stays there: " + ex.Message); }
         }
     }
 
@@ -245,7 +275,7 @@ internal sealed partial class OnlineClient : Node
         }
         else options = TlsOptions.ClientUnsafe();
         if (_host.DtlsClientSetup(Wire.CertificateName, options) != Error.Ok) throw new OnlineException("The connection could not be encrypted.");
-        _trouble = "The server does not answer. Check the address, and that the server is running.";
+        _trouble = "The server does not answer. It may be turned off.";
         var welcome = Await(Msg.Welcome);
         _peer = _host.ConnectToHost(address, Server.Port, Wire.Channels);
         if (_peer == null) throw new OnlineException(_trouble);
@@ -254,7 +284,13 @@ internal sealed partial class OnlineClient : Node
         int protocol = r.ReadInt32();
         Server.Name = r.ReadShort(200);
         string sent = r.ReadString();
-        if (protocol == Wire.Protocol) (Players, Locked) = (r.ReadInt32(), r.ReadBoolean());
+        ServerList.Remember(Server.Where, Server.Name);
+        if (protocol == Wire.Protocol)
+        {
+            (Players, Locked) = (r.ReadInt32(), r.ReadBoolean());
+            // Whoever has not proved to be that server could send players anywhere.
+            if (trusted) ServerList.Learn(Server.Where, ServerList.ReadFrom(r));
+        }
         else
             throw new OnlineException(protocol > Wire.Protocol ? "This game is older than the server. " + (EqTools.Packaged ? "Ask the host for the newest zip." : "Close it and start it with play.cmd to update.")
                 : "The server is older than this game. " + (EqTools.Packaged ? "The host has to update it with the newest zip." : "It has to be restarted with server.cmd to update."), final: true);
@@ -316,7 +352,8 @@ internal sealed partial class OnlineClient : Node
 
     private void Pump()
     {
-        if (_closed) return;
+        // While a name is being looked up there is no connection yet that could be served.
+        if (_closed || _peer == null) return;
         SendSaves();
         for (int i = 0; i < 1000 && !_closed; i++)
         {

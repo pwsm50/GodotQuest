@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Servers by name
+
+- The login page offers servers by name, with how many play there. No address is shown or typed. **Another Server** still takes an address.
+- A server's name in the list is what its host calls it, in the control panel or with `servername`.
+- Servers that are reached by a name such as `my-name.duckdns.org` answer again. Only numbers worked before.
+
 ## Unreleased — A server that holds against attacks
 
 - A gate now stands in front of every server. It ignores whatever does not begin like the game, keeps strangers apart from players, and drops what is too much.

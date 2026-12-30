@@ -7,10 +7,18 @@ namespace CampCheck.UI;
 /// <summary>The window in front of the menu where the player picks a server and logs in.</summary>
 internal sealed partial class OnlinePage : Control
 {
-    private const int W = 980, H = 970, Shown = 3;
+    private const int W = 980, H = 970, FieldsAt = 482;
     private readonly LineEdit _address, _account, _password, _join;
     private readonly Label _status;
-    private readonly Label _joinName;
+    /// <summary>The names of the fields and the fields, from top to bottom. The hidden ones leave no gap.</summary>
+    private readonly List<(Label Name, LineEdit Edit)> _fields = [];
+    private readonly VBoxContainer _rows;
+    private readonly KnownServer? _current;
+    /// <summary>What each server has answered while the page was open.</summary>
+    private readonly Dictionary<string, (string State, string Account)> _answers = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _asked = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>The chosen server, or empty while the player types an address.</summary>
+    private string _chosen = "";
     private readonly Button _login, _create, _back;
     /// <summary>Another server than before answers at the address, and the player has been told.</summary>
     private bool _another;
@@ -33,35 +41,15 @@ internal sealed partial class OnlinePage : Control
         Btn(box, "Anti-Cheat Measures", W - 400, 40, 340, 60, ShowMeasures, size: 25).Name = "AntiCheat";
         Rule(box, 60, 116, W - 120);
 
-        var known = KnownServer.Read();
-        int y = 140;
-        Label Entry(string name, string about, bool here, Action press)
-        {
-            var row = Btn(box, "", 60, y, W - 120, 56, press);
-            Txt(row, name, 24, 0, 420, 56, 25, here ? Gold : White, bold: true);
-            var says = Txt(row, here ? about + "   ·   here now" : about, 380, 0, 456, 56, 21, Muted, align: Right);
-            y += 64;
-            return says;
-        }
-        Entry("This computer", "Your private world", current == null, () => PrivateChosen?.Invoke());
-        var handed = HandedServer.Read();
-        if (handed != null && known.Any(s => s.Where.Equals(handed.Where, StringComparison.OrdinalIgnoreCase))) handed = null;
-        if (handed != null) Entry(handed.Name, "New", false, () => Take(handed));
-        foreach (var server in known.Take(handed != null ? Shown - 1 : Shown))
-        {
-            bool here = current != null && server.Where == current.Where;
-            var says = Entry(server.Name, $"{server.Account}   ·   …", here, () => Fill(server));
-            Ready += () => _ = CountAsync(server, says, here ? "   ·   here now" : "");
-        }
-        y += 14;
-        Label title;
+        _current = current;
+        Scroll(box, 60, 140, W - 120, 5 * RowHeight + 4 * 8, out _rows).Name = "Servers";
         LineEdit Field(string name, string hint, bool secret = false)
         {
-            title = Txt(box, name, 60, y, 260, 58, 25, "d8d0c0");
-            var edit = At(box, new LineEdit { PlaceholderText = hint, Secret = secret, MaxLength = 100 }, 320, y, W - 380, 58);
+            var title = Txt(box, name, 60, FieldsAt, 260, 58, 25, "d8d0c0");
+            var edit = At(box, new LineEdit { PlaceholderText = hint, Secret = secret, MaxLength = 100 }, 320, FieldsAt, W - 380, 58);
             Folio.Field(edit, 25);
             edit.TextSubmitted += _ => Submit(false);
-            y += 72;
+            _fields.Add((title, edit));
             return edit;
         }
         _address = Field("Server address", "Name or number of the server");
@@ -69,9 +57,8 @@ internal sealed partial class OnlinePage : Control
         _password = Field("Password", "At least 8 characters", secret: true);
         _address.TextChanged += _ => Doubt(false);
         _join = Field("Server password", "From the host, only for a new account");
-        _joinName = title;
         AskJoinPassword(false);
-        _status = Txt(box, notice, 60, y + 2, W - 120, 84, 23, "e8cf97", align: Center, wrap: true);
+        _status = Txt(box, notice, 60, H - 204, W - 120, 80, 23, "e8cf97", align: Center, wrap: true);
         _login = Btn(box, "Log In", 60, H - 116, 330, 72, () => Submit(false), true, 28);
         _create = Btn(box, "Create Account", 410, H - 116, 300, 72, () => Submit(true), size: 25);
         _back = Btn(box, "Back", W - 250, H - 116, 190, 72, () => Closed?.Invoke(), size: 25);
@@ -81,12 +68,52 @@ internal sealed partial class OnlinePage : Control
             box.Position = (Size - box.Size * box.Scale) / 2;
         }
         Resized += Arrange;
-        if (handed != null)
+        var known = KnownServer.Read();
+        var handed = HandedServer.Read();
+        if (handed != null && known.Any(s => s.Where.Equals(handed.Where, StringComparison.OrdinalIgnoreCase))) handed = null;
+        if (handed != null) Choose(handed.Where, handed.JoinPassword);
+        else Choose(known.FirstOrDefault()?.Where ?? ServerList.Read().FirstOrDefault() ?? "");
+        if (known.Count == 0 && _chosen != "" && notice == "") Report("Welcome! Choose an account name and a password, then press Create Account.");
+    }
+
+    private const int RowHeight = 56;
+
+    /// <summary>The list: this computer, the servers of the game, those that the player has added, and a way to add one.</summary>
+    private void ShowServers()
+    {
+        Clear(_rows);
+        void Entry(string name, string about, bool chosen, Action press)
         {
-            Take(handed);
-            if (notice == "") Report("Welcome! Choose an account name and a password, then press Create Account.");
+            var row = Btn(_rows, "", 0, 0, W - 120, RowHeight, press);
+            row.CustomMinimumSize = new Vector2(W - 120, RowHeight);
+            Mark(row, chosen);
+            Txt(row, name, 24, 0, 420, RowHeight, 25, chosen ? Gold : White, bold: true);
+            Txt(row, about, 444, 0, 392, RowHeight, 21, Muted, align: Right);
         }
-        else if (known.Count > 0) Fill(known[0]);
+        Entry("This computer", "Your private world" + (_current == null ? "   ·   here now" : ""), false, () => PrivateChosen?.Invoke());
+        var known = KnownServer.Read();
+        var offered = ServerList.Read();
+        var all = offered.Concat(known.Select(s => s.Where)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        foreach (string where in all)
+        {
+            string name = ServerList.NameOf(where);
+            // Two of the same name can only be told apart by where they are.
+            if (all.Any(w => w != where && ServerList.NameOf(w) == name)) name += $" ({where})";
+            var (state, account) = _answers.GetValueOrDefault(where, ("…", ""));
+            if (Account(where) is { Length: > 0 } own) account = own;
+            string about = string.Join("   ·   ", new[] { account, state, _current?.Where == where ? "here now" : "" }.Where(t => t != ""));
+            Entry(name, about, where.Equals(_chosen, StringComparison.OrdinalIgnoreCase), () => Choose(where));
+        }
+        Entry("Another Server", "", _chosen == "", () => Choose(""));
+    }
+
+    private static string Account(string where) => KnownServer.Read().Find(s => s.Where.Equals(where, StringComparison.OrdinalIgnoreCase))?.Account ?? "";
+
+    /// <summary>Asks every server in the list once who plays there.</summary>
+    private void AskServers()
+    {
+        foreach (string where in ServerList.Read().Concat(KnownServer.Read().Select(s => s.Where)))
+            if (_asked.Add(where)) _ = AskAsync(where);
     }
 
     /// <summary>Everything that is checked and kept, for everybody to read before they log in.</summary>
@@ -97,50 +124,73 @@ internal sealed partial class OnlinePage : Control
         AddChild(page);
     }
 
-    /// <summary>What the row of a known server says: how many play there, or that nobody answers.</summary>
-    private async Task CountAsync(KnownServer server, Label says, string more)
+    private async Task AskAsync(string where)
     {
-        string state;
+        if (KnownServer.Split(where) is not { } place) return;
+        var known = KnownServer.Read();
+        var server = known.Find(s => s.Where.Equals(where, StringComparison.OrdinalIgnoreCase)) ?? new KnownServer { Address = place.Address, Port = place.Port };
+        string state, account = "";
         try
         {
-            state = $"{await OnlineClient.AskAsync(this, server)} playing";
+            var (players, certificate) = await OnlineClient.LookAsync(this, server);
+            state = $"{players} playing";
+            // The same server as before at another address: the player still has an account there.
+            account = known.Find(s => s.Certificate == certificate)?.Account ?? "";
         }
         catch (OnlineException ex) { state = ex.Final ? "Another version" : "Offline"; }
-        if (IsInstanceValid(says)) says.Text = $"{server.Account}   ·   {state}{more}";
+        if (!IsInstanceValid(this) || !IsInsideTree()) return;
+        _answers[where] = (state, account);
+        if (_chosen == where && _account.Text == "") _account.Text = account;
+        // It may have passed on where other servers are.
+        ShowServers();
+        AskServers();
     }
 
-    /// <summary>The server that came with the game.</summary>
-    private void Take(HandedServer server)
+    /// <param name="where">The server, or empty for one whose address the player types.</param>
+    private void Choose(string where, string joinPassword = "")
     {
-        (_address.Text, _account.Text, _password.Text, _join.Text) = (server.Where, "", "", server.JoinPassword);
-        AskJoinPassword(server.JoinPassword != "");
+        _chosen = where;
+        string account = where == "" ? "" : Account(where) is { Length: > 0 } own ? own : _answers.GetValueOrDefault(where, ("", "")).Item2;
+        (_address.Text, _account.Text, _password.Text, _join.Text) = (where, account, "", joinPassword);
+        AskJoinPassword(joinPassword != "");
         Doubt(false);
-        if (IsInsideTree()) _account.GrabFocus();
+        ShowServers();
+        if (IsInsideTree()) Begin();
     }
+
+    /// <summary>The first field that is still empty.</summary>
+    private void Begin() => (_address.Text == "" ? _address : _account.Text == "" ? _account : _password).GrabFocus();
 
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        (_address.Text == "" ? _address : _account.Text == "" ? _account : _password).GrabFocus();
-    }
-
-    private void Fill(KnownServer server)
-    {
-        (_address.Text, _account.Text, _password.Text, _join.Text) = (server.Where, server.Account, "", "");
-        AskJoinPassword(false);
-        Doubt(false);
-        if (IsInsideTree()) _password.GrabFocus();
+        Begin();
+        AskServers();
     }
 
     internal void Use(string address, string account, string password, string joinPassword)
     {
+        bool asks = AsksJoinPassword;
+        Choose(ServerList.Has(address) || KnownServer.Read().Any(s => s.Where == address) ? address : "");
         (_address.Text, _account.Text, _password.Text, _join.Text) = (address, account, password, joinPassword);
-        Doubt(false);
+        AskJoinPassword(asks);
     }
 
     internal bool AsksJoinPassword => _join.Visible;
 
-    private void AskJoinPassword(bool ask) => _join.Visible = _joinName.Visible = ask;
+    private void AskJoinPassword(bool ask)
+    {
+        _join.Visible = ask;
+        _address.Visible = _chosen == "";
+        int y = FieldsAt;
+        foreach (var (name, edit) in _fields)
+        {
+            name.Visible = edit.Visible;
+            if (!edit.Visible) continue;
+            (name.Position, edit.Position) = (new(name.Position.X, y), new(edit.Position.X, y));
+            y += 68;
+        }
+    }
 
     private void Doubt(bool another)
     {

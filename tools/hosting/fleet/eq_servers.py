@@ -211,8 +211,8 @@ def remove(id, confirm):
         raise Problem("The server is still busy. Wait a moment.")
     if server["state"] in ("off", "starting", "stopping"):
         raise Problem("Turn the machine on first, so that a last backup can be made.")
-    # One that was never finished has nothing to keep.
-    never = server["state"] == "failed" and (read(f"status/{id}.json") or {}).get("text", "").startswith("Setting it up") or "make it again" in server["text"]
+    # One that was never finished may have nothing to keep.
+    never = server["state"] == "failed" and ("Setting it up" in server["text"] or "make it again" in server["text"])
     report(id, server["machine"], "removing")
     later(go_on="remove", id=id, name=server["name"], machine=server["machine"], empty=never)
     return dict(id=id, text="The server makes its last backup and is then removed.")
@@ -221,8 +221,15 @@ def remove(id, confirm):
 def finish_remove(id, name, machine, empty):
     key = f"{id}-{now():%Y%m%d%H%M%S}"
     try:
-        if not empty:
+        kept = True
+        try:
             last_backup(key, machine)
+        except (Problem, ClientError):
+            # Only a server whose setup never ended may go without one. It is tried there too, in case somebody repaired it.
+            if not empty:
+                raise
+            kept = False
+        if kept:
             write("removed/index.json", (read("removed/index.json") or []) + [dict(key=key, id=id, name=name, when=now().isoformat())])
         give_up(id, machine)
     except Exception as error:
