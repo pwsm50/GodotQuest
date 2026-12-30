@@ -6,7 +6,7 @@ Godot only skips what lies outside of the camera's view. The game also skips wha
 
 - `WallView` draws the nearest opaque walls of the zone into a small depth picture on the processor, in tiles of 8 by 8 pixels of a picture half the size of the window. A tile only counts as covered when the walls cover all of it, and keeps their farthest depth. A box is hidden when every tile that it touches is covered by something nearer than the box.
 - `WallCulling` does this in every frame after the camera has moved, so nothing comes late through a door or around a corner. A thing is shown at once and left out only after it was hidden for 0.3 s.
-- The zone's blocks of 512 m stay whole while all of a block is in view. When some of it is hidden, smaller parts of 64 m, or 128 m in large zones, take its place. They are cut from the zone's present files 1.5 s after it appears, so no zone has to be prepared again.
+- The zone's blocks of 512 m stay whole while all of a block is in view. When some of it is hidden, smaller parts of 64 m, or 128 m in large zones, take its place. A block in parts becomes whole again only after that has been better for half a second, because each change costs time. The parts are cut from the zone's present files 1.5 s after it appears, so no zone has to be prepared again.
 - What is hidden is asked about in every frame, what is drawn only in every sixth. So nothing appears late, and most frames cost little.
 - Creatures are asked for with all that belongs to them, the name too. The target is never left out. Who is hidden also holds still, unless their shadow could be seen (see [graphics](graphics.md)).
 - Shadows stay: what is hidden goes to `WallCulling.HiddenLayer`, which the camera leaves out and lights do not.

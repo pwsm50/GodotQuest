@@ -13,7 +13,7 @@ namespace CampCheck.Diagnostics;
 internal static class WallGain
 {
     internal const int Wide = 960, High = 402;
-    private static readonly string[] Ways = ["without", "with, camera at rest", "with, camera in motion", "the same, at most 0.1 ms", "the same, without light inside"];
+    private static readonly string[] Ways = ["without", "with, camera at rest", "with, camera in motion", "the same, at most 0.4 ms", "without, camera at rest"];
 
     internal sealed record Surface(MeshInstance3D Block, int Index, Vector3[] Points, int[] Corners, bool Opaque, bool Both);
 
@@ -47,6 +47,7 @@ internal static class WallGain
         // Only without it, to compare how the zone is cut: CAMP_CHECK_BLOCK_METERS.
         int ways = OS.GetEnvironment("CAMP_CHECK_BLOCK_METERS") != "" ? 1 : Ways.Length;
         var total = new List<double[]>[ways];
+        var changes = new int[ways];
         for (int w = 0; w < ways; w++) total[w] = [];
         foreach (var spot in spots)
         {
@@ -61,23 +62,24 @@ internal static class WallGain
                 for (int round = 0; round < 2; round++)
                     for (int w = 0; w < ways; w++)
                     {
-                        WallCulling.On = w > 0;
-                        WallCulling.LimitForTest = w == 3 ? .1 : .2;
-                        ZoneSky.InsideOffForTest = w == 4;
+                        WallCulling.On = w is > 0 and < 4;
+                        WallCulling.LimitForTest = w == 3 ? .4 : .2;
                         begun = Time.GetTicksMsec();
                         while (Time.GetTicksMsec() - begun < 450) await Frames(1);
+                        int changed = world.Zone.Culling.ChangesForTest;
                         for (int i = 0; i < 40; i++)
                         {
                             // As in play, where the camera hardly ever stands still.
-                            if (w != 1) world.CameraRig.AddYaw(i % 2 == 0 ? .002f : -.002f);
+                            if (w is not (1 or 4)) world.CameraRig.AddYaw(i % 2 == 0 ? .002f : -.002f);
                             ulong start = Time.GetTicksUsec();
                             await Frames(1);
                             times[w].Add([(Time.GetTicksUsec() - start) * .001, Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000,
                                 quiet ? 0 : RenderingServer.ViewportGetMeasuredRenderTimeCpu(rid) + RenderingServer.GetFrameSetupTimeCpu(), quiet ? 0 : RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid),
                                 quiet ? 0 : RenderingServer.ViewportGetRenderInfo(rid, RenderingServer.ViewportRenderInfoType.Visible, RenderingServer.ViewportRenderInfo.DrawCallsInFrame),
-                                w == 0 ? 0 : world.Zone.Culling.Cost.Milliseconds, w == 0 ? 0 : world.Zone.Culling.DrawingForTest,
+                                w is 0 or 4 ? 0 : world.Zone.Culling.Cost.Milliseconds, w is 0 or 4 ? 0 : world.Zone.Culling.DrawingForTest,
                                 i % 20 == 19 ? world.Zone.Culling.TrianglesForTest(camera.GetFrustum().ToArray()).Now : times[w].Count > 0 ? times[w][^1][7] : 0]);
                         }
+                        changes[w] += world.Zone.Culling.ChangesForTest - changed;
                     }
                 for (int w = 0; w < ways; w++) total[w].Add(Enumerable.Range(0, 8).Select(k => Middle(times[w].Select(t => t[k]))).ToArray());
                 GD.Print($"WALLS {spot} view {turn}: frame " + string.Join(" / ", total.Select(t => $"{t[^1][0]:0.00}")) + $" ms, {string.Join(" / ", total.Select(t => $"{t[^1][4]:0}"))} draw calls");
@@ -85,10 +87,10 @@ internal static class WallGain
         }
         WallCulling.On = true;
         WallCulling.LimitForTest = .2;
-        ZoneSky.InsideOffForTest = false;
         GD.Print($"WALLS {world.ZoneCode}: {total[0].Count} views, {root.Size}, blocks of {ZoneRenderer.BlockMeters} m, {world.Zone.BlockCount} blocks, {world.Zone.DrawCount} surfaces, {world.Zone.Triangles} triangles");
         for (int w = 0; w < ways; w++)
             GD.Print($"WALLS {Ways[w],-32} frame {total[w].Average(t => t[0]):0.000}  game {total[w].Average(t => t[1]):0.000}  drawing, processor {total[w].Average(t => t[2]):0.000}  graphics card {total[w].Average(t => t[3]):0.000} ms  {total[w].Average(t => t[4]):0} draw calls  finding out {total[w].Average(t => t[5]):0.000}, at worst {total[w].Max(t => t[5]):0.000}, of it the walls {total[w].Average(t => t[6]):0.000}  {total[w].Average(t => t[7]):0} triangles of the zone, {world.Zone.Culling.CoverForTest:0.00} covered  worst view {total[w].Max(t => t[0]):0.00}");
+        GD.Print($"WALLS blocks changed between whole and parts, in 80 frames of a view: {string.Join(" / ", changes.Select(c => $"{c / (double)total[0].Count:0.0}"))}");
         check(total[0].Count > 0, "measured");
     }
 

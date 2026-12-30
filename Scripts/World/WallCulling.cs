@@ -33,6 +33,8 @@ internal sealed partial class WallCulling : Node3D
     internal static float MorePieces { get; set; } = float.TryParse(OS.GetEnvironment("CAMP_CHECK_WALLS_PIECES"), System.Globalization.CultureInfo.InvariantCulture, out float more) ? more : 1.25f;
     private const float ReachMeters = 500f;
     private const float WaitSeconds = 1.5f;
+    /// <summary>A block in parts becomes whole again only when that has been better for so long.</summary>
+    private static readonly float SplitSeconds = float.TryParse(OS.GetEnvironment("CAMP_CHECK_WALLS_SPLIT"), System.Globalization.CultureInfo.InvariantCulture, out float wait) ? wait : .5f;
     private const int NodesPerFrame = 24;
 
     private readonly record struct Wall(Vector3 A, Vector3 B, Vector3 C, bool Both);
@@ -62,6 +64,8 @@ internal sealed partial class WallCulling : Node3D
         internal float Covered;
         /// <summary>Its parts are drawn instead of it.</summary>
         internal bool Split;
+        /// <summary>For how long it should have been whole again.</summary>
+        internal float Turning;
         internal bool Hidden;
     }
 
@@ -69,7 +73,7 @@ internal sealed partial class WallCulling : Node3D
     private readonly WallView _view = new();
     private Wall[] _walls = [];
     private Leaf[] _leaves = [];
-    private int[] _order = [], _inView = [];
+    private int[] _order = [];
     private Vector3 _arranged;
     private Task<int[]>? _arranging;
     private Task<(Wall[], Leaf[])>? _making;
@@ -139,7 +143,6 @@ internal sealed partial class WallCulling : Node3D
         if (_hanging == null)
         {
             (_walls, _leaves) = _making.Result;
-            _inView = new int[_leaves.Length];
             _order = Arrange(_arranged = GetViewport().GetCamera3D().GlobalPosition);
             _hanging = new(_blocks.SelectMany(b => b.Parts.Select(p => (b, p))));
         }
@@ -332,8 +335,6 @@ internal sealed partial class WallCulling : Node3D
             _arranged = at.Origin;
             _arranging = EngineWork.Run(() => Arrange(at.Origin));
         }
-        _ahead = 0;
-        foreach (int i in _order) if (CullWatch.Touches(_planes, _leaves[i].Box)) _inView[_ahead++] = i;
         foreach (var band in _view.Bands) (band.Next, band.Done) = (0, false);
         Parallel.For(0, _view.Bands.Length, _work ??= Fill);
         int looked = _view.Bands.Max(b => b.Looked), leaves = _view.Bands.Max(b => b.Leaves);
@@ -362,17 +363,19 @@ internal sealed partial class WallCulling : Node3D
 
     private long _start;
     private double _limit;
-    private int _ahead;
     private Action<int>? _work;
 
     private void Fill(int number)
     {
         var band = _view.Bands[number];
         (band.Looked, band.Leaves) = (0, 0);
-        while (band.Next < _ahead)
+        while (band.Next < _order.Length)
         {
-            if (band.Looked >= Least && Stopwatch.GetElapsedTime(_start).TotalMilliseconds > _limit) return;
-            ref var leaf = ref _leaves[_inView[band.Next++]];
+            // Most leaves are beside the view and quickly passed. Looking at the clock takes about as long as that.
+            if (band.Looked >= Least && (band.Next & 7) == 0 && Stopwatch.GetElapsedTime(_start).TotalMilliseconds > _limit) return;
+            ref var leaf = ref _leaves[_order[band.Next++]];
+            // Here and not for all of them before: a large zone has tens of thousands, and time is up long before the last.
+            if (!CullWatch.Touches(_planes, leaf.Box)) continue;
             if (band.Skips(leaf.Box)) continue;
             for (int i = leaf.First; i < leaf.First + leaf.Count; i++) { ref var w = ref _walls[i]; band.Add(w.A, w.B, w.C, w.Both); }
             band.Looked += leaf.Count;
@@ -421,8 +424,10 @@ internal sealed partial class WallCulling : Node3D
             }
             // Not many more pieces to draw than the block has, because each costs the thread that draws some time.
             bool split = away > 0 && surfaces <= (block.Split ? 1.2f : 1f) * (block.Surfaces * MorePieces + 4f);
-            if (split != block.Split) Split(block, split);
-            if (!split) continue;
+            // Changing costs time too, and near the limit the answer would come and go with every step.
+            block.Turning = split == block.Split ? 0f : block.Turning + delta;
+            if (split && !block.Split || !split && block.Split && block.Turning >= SplitSeconds) Split(block, split);
+            if (!block.Split) continue;
             foreach (var part in block.Parts)
             {
                 // Nothing goes, or stays away, by an answer from an earlier frame.
@@ -455,8 +460,13 @@ internal sealed partial class WallCulling : Node3D
         part.Node!.Layers = hide ? HiddenLayer : LightShadows.ZoneLayer;
     }
 
-    private static void Split(Block block, bool split)
+    /// <summary>For the checks: how often blocks have changed between whole and parts.</summary>
+    internal int ChangesForTest { get; private set; }
+
+    private void Split(Block block, bool split)
     {
+        ChangesForTest++;
+        block.Turning = 0f;
         block.Split = split;
         block.Node.CastShadow = split ? GeometryInstance3D.ShadowCastingSetting.ShadowsOnly : GeometryInstance3D.ShadowCastingSetting.On;
         foreach (var part in block.Parts) part.Node!.Visible = split;
