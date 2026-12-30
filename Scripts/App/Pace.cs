@@ -63,19 +63,19 @@ internal static partial class Pace
     }
 
     /// <summary>Set by the checks: what all laps of a name took together, and the longest of them.</summary>
-    internal static Dictionary<string, (double Sum, double Most)>? Sums;
+    internal static void Count(Dictionary<string, (double Sum, double Most)>? into) => (_sums, _lap) = (into, Time.GetTicksUsec());
+    private static Dictionary<string, (double Sum, double Most)>? _sums;
 
     private static ulong _lap;
 
     /// <summary>Main thread only: prints what came since the last lap, if it took long.</summary>
     internal static void Lap(string name)
     {
-        if (Sums is { } sums)
+        if (_sums is { } sums)
         {
             double ms = (Time.GetTicksUsec() - _lap) / 1000.0;
             var (sum, most) = sums.GetValueOrDefault(name);
-            // The first lap began before anybody counted.
-            if (sums.Count > 0 || ms < 100) sums[name] = (sum + ms, Math.Max(most, ms));
+            sums[name] = (sum + ms, Math.Max(most, ms));
             _lap = Time.GetTicksUsec();
             return;
         }

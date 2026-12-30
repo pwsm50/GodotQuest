@@ -16,7 +16,7 @@ internal static partial class ZoneCost
     {
         internal string Name_ = "";
         public override void _Process(double delta) => Pace.Lap(Name_);
-        public override void _PhysicsProcess(double delta) => Pace.Lap(Name_);
+        public override void _PhysicsProcess(double delta) => Pace.Lap(Name_ + ", physics step");
     }
 
     internal static async Task Measure(GameplaySession game, WorldSession world, Action<bool, string> check)
@@ -46,7 +46,7 @@ internal static partial class ZoneCost
         foreach (var (node, name) in new[] { (root as Node, "root"), (world.WorldRoot, "world"), (game, "session") })
             foreach (var child in node.GetChildren()) child.AddChild(new Phase { Name_ = $"{name}: {child.Name}" });
         var late = new Phase { Name_ = "nodes: last", ProcessPriority = 100000 };
-        var early = new Phase { Name_ = "after drawing, physics and deferred work", ProcessPriority = -100000 };
+        var early = new Phase { Name_ = "before the nodes", ProcessPriority = -100000 };
         game.AddChild(late);
         game.AddChild(early);
         void Before() => Pace.Lap("deferred work before drawing");
@@ -73,7 +73,7 @@ internal static partial class ZoneCost
                     {
                         ways[w].Off();
                         await Wait(250);
-                        if (w == 0) Pace.Sums = work;
+                        if (w == 0) Pace.Count(work);
                         for (int i = 0; i < 40; i++)
                         {
                             world.CameraRig.AddYaw(i % 2 == 0 ? .002f : -.002f);
@@ -85,7 +85,7 @@ internal static partial class ZoneCost
                                 Seen(RenderingServer.ViewportRenderInfoType.Shadow, RenderingServer.ViewportRenderInfo.DrawCallsInFrame), Seen(RenderingServer.ViewportRenderInfoType.Shadow, RenderingServer.ViewportRenderInfo.PrimitivesInFrame)]);
                             if (w == 0) counted++;
                         }
-                        Pace.Sums = null;
+                        Pace.Count(null);
                         ways[w].Back();
                     }
                 for (int w = 0; w < ways.Length; w++) all[w].Add(Enumerable.Range(0, 8).Select(k => seen[w].Select(t => t[k]).Order().ElementAt(seen[w].Count / 2)).ToArray());
