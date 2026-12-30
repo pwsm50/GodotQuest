@@ -48,7 +48,20 @@ internal sealed partial class GameServer
         else TellRelic(guest);
     }
 
-    private void TellRelic(Guest guest) => Send(guest, Msg.Relic, w => w.Write(_relic.Taken));
+    /// <summary>Only the breastplate makes anybody prismatic, so whoever says that they are must have it by their last save.</summary>
+    private bool MayShine(Guest guest, string character, PlayerLook look) => (guest.Shines = look.Prismatic) && _store.RelicIsWith(character);
+
+    /// <summary>A save tells that they have it now, or no longer.</summary>
+    private void Reshine(Guest guest)
+    {
+        if (guest.Look is not { } look || !guest.Shines && !look.Prismatic) return;
+        bool now = guest.Shines && _store.RelicIsWith(guest.Character);
+        if (now == look.Prismatic) return;
+        guest.Look = look with { Prismatic = now };
+        foreach (var other in Near(guest)) Show(other, guest);
+    }
+
+    private void TellRelic(Guest guest) => Send(guest, Msg.Relic, w => { w.Write(_relic.TakenMs); w.Write(_relic.Called); });
 
     /// <summary>An older state of a character is about to come back. If it still has what they have given away since, that stays with the others.</summary>
     private string BeforeRestore(string character, string text)

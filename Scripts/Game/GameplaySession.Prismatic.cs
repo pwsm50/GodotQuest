@@ -19,6 +19,7 @@ public partial class GameplaySession
         if (IsServer) return;
         if (_world.Player is { } player)
         {
+            Character.KeepLight();
             bool swims = player.IsSwimming || player.Water?.Contains(player.GlobalPosition + Vector3.Up * .1f) == true, floats = player.HoverMeters > 0f;
             var floor = player.FloorPosition;
             Show("", player, Character.IsPrismatic && !player.IsDead, Combat.IsGhostly,

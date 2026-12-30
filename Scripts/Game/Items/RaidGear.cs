@@ -13,8 +13,6 @@ internal static class RaidGear
 
     internal static bool IsOwn(int number) => number > 90000;
     internal static bool IsOwn(ItemDef item) => DroppedItems.NumberOf(item.Id) is { } number && IsOwn(number);
-    /// <summary>Whether this is the Sleeper's breastplate, of which a server has one.</summary>
-    internal static bool IsRelicWorn(ItemDef? chest) => chest != null && Is(chest, Breastplate);
     internal static bool Is(ItemDef item, int number) => DroppedItems.NumberOf(item.Id) == number;
 
     /// <summary>The tables by type of creature. They take the place of EverQuest's.</summary>

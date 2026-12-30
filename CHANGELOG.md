@@ -1,15 +1,6 @@
 # EverQuest changelog
 
-<<<<<<< HEAD
-## Unreleased — The Breastplate of the Sleeper
-
-- A black breastplate with cracks of light in every color, one for each server. Used while worn, it turns the wearer prismatic for 20 minutes: a film of color over the whole body, sunshine through ice crystals in the air, footprints of frost, and Kerafyrm's shadow in place of their own. Everybody nearby sees it.
-- It can be traded and sold to other players. No merchant takes it. See [its page](docs/reference/sleepers-breastplate.md).
-
-## Unreleased — Five more joined zones to try out
-=======
 ## Unreleased — The Desert of Ro
->>>>>>> origin/main
 
 - North Ro, the Oasis of Marr and South Ro are one zone, The Desert of Ro. Ships, travel spells, quests and zone lines lead there. See [joined zones](docs/reference/joined-zones.md).
 - No unseen walls are left at the old zone lines of any joined zone, and their waters are the game's own.
@@ -25,7 +16,8 @@
 
 ## Unreleased — The Breastplate of the Sleeper
 
-- A black breastplate with cracks of light in every color, one for each server. Used while worn, it turns the wearer prismatic for 20 minutes: a film of color over the whole body, sunshine through ice crystals in the air, footprints of frost, and Kerafyrm's shadow in place of their own. Everybody nearby sees it.
+- A black breastplate with cracks of light in every color, one for each server. Used from the bags or while worn, it turns its owner prismatic for 20 minutes: a film of color over the whole body, sunshine through ice crystals in the air, footprints of frost, and Kerafyrm's shadow in place of their own. Everybody nearby sees it.
+- It is the first Mythical item. Those say so in purple under their name, have a sparkling border, and tell who first looted them, on what day and at what time.
 - It can be traded and sold to other players. No merchant takes it. See [its page](docs/reference/sleepers-breastplate.md).
 
 ## Unreleased — Four more joined zones to try out

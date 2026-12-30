@@ -108,7 +108,10 @@ internal sealed partial class OnlineClient : Node
     internal event Action<RecoveryRates>? RecoveryChanged;
     internal event Action<int>? Unlocked;
     /// <summary>Somebody has the one breastplate of this server, so none that still lies on a corpse counts.</summary>
-    internal bool RelicGone { get; private set; }
+    internal bool RelicGone => RelicTaken > 0;
+    /// <summary>When and by whom, as the server has noted it.</summary>
+    internal long RelicTaken { get; private set; }
+    internal string RelicWinner { get; private set; } = "";
     /// <summary>The host lets this account use the debug tools.</summary>
     internal bool MayDebug { get; private set; }
     /// <summary>What the character is among the game masters. Null until the server says so, which it does right after they enter a zone.</summary>
@@ -389,7 +392,7 @@ internal sealed partial class OnlineClient : Node
                 Recovery = RecoveryRates.Read(r);
                 RecoveryChanged?.Invoke(Recovery);
                 break;
-            case Msg.Relic: RelicGone = r.ReadBoolean(); break;
+            case Msg.Relic: (RelicTaken, RelicWinner) = (r.ReadInt64(), r.ReadShort()); break;
             case Msg.Unlocked:
                 Expansion = r.ReadByte();
                 Unlocked?.Invoke(Expansion);

@@ -46,9 +46,6 @@ internal sealed partial class GameServer
 
     private PlayerKilling Killing => (PlayerKilling)Math.Clamp(_store.Settings.PlayerKilling, 0, 2);
 
-    /// <summary>Only the breastplate of the Sleeper makes anybody prismatic, and there is one on a server.</summary>
-    private static bool MayShine(PlayerLook look) => look.Prismatic && Game.Items.RaidGear.IsRelicWorn(new Player.WornGear(look.Gear, 0).At(Game.Items.EquipSlot.Chest));
-
     private bool IsRed(Guest guest) => IsRed(guest.Discord, guest.Look?.Level ?? 0);
     private bool IsRed(bool chosen, int level) => Killing switch { PlayerKilling.Everyone => level >= LeastRivalLevel, PlayerKilling.Choice => chosen, _ => false };
 

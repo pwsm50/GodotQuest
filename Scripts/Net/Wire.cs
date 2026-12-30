@@ -15,7 +15,7 @@ internal enum Msg : byte
     // Other players.
     // The last says that a player is behind the loading screen, on the way to another zone.
     Move = 20, Moves, Appeared, Gone, Gesture, Reach, Landed, Underway,
-    /// <summary>A player reaches for the one breastplate that a server ever has, and from the server whether somebody has it. See Items.Relic.</summary>
+    /// <summary>A player reaches for the one breastplate that a server ever has, and from the server when somebody first took it, or 0, and their name. See Items.Relic.</summary>
     Relic = 28,
     // Talk.
     Chat = 30, Who,
@@ -96,7 +96,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 98;
+    internal const int Protocol = 99;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>

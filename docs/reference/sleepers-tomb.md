@@ -39,7 +39,7 @@ Kerafyrm drops the [Breastplate of the Sleeper](sleepers-breastplate.md) (item 9
 
 - It counts when somebody loots it, not when it drops. Until then every Kerafyrm who dies leaves one, in the open world and in private copies. If it rots, the next one drops it again. If two lie there at once, the first who takes one has it, and the other vanishes.
 - It is Magic and Lore, never No Drop. It can be traded, sold to other players, dropped and lost. If it is destroyed, it is gone.
-- **Server:** games only ask for it. The server notes who has it in `relic.json` before it gives anything, sends it like everything else that it [owes](duplication.md), and tells everybody. It answers only somebody on whose corpse one lay.
+- **Server:** games only ask for it. The server notes who has it in `relic.json` before it gives anything, sends it like everything else that it [owes](duplication.md), and tells everybody who has it and since when, for the [description](tooltips.md#mythical-items). It answers only somebody on whose corpse one lay.
 - A second note lies outside the server's folder, in `once/<world>.json` of the server's user folder. After an old backup has been put back, the server looks through its characters, zones and debts. If nobody has it, it goes to the same player again.
 - When the host undoes a character, it is neither doubled nor lost.
 - Neither game masters nor the debug tools can give one on a server.

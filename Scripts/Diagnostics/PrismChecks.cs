@@ -34,7 +34,7 @@ internal static class PrismChecks
         me.DebugUnkillable = true;
         player.InputEnabled = false;
         var item = ItemDatabase.Get(Item)!;
-        Check(item is { IsNoDrop: false, IsLore: true, ArmorVisual.Prism: true, Click.SpellId: RaidGear.Breastplate } && item.ValueCopper == 0, "it can be traded, is one of a kind, and has no price");
+        Check(item is { IsNoDrop: false, IsLore: true, IsMythical: true, ArmorVisual.Prism: true, Click.SpellId: RaidGear.Breastplate } && item.ValueCopper == 0, "it can be traded, is one of a kind, and has no price");
         var (spot, way, _) = ShadowmanChecks.Clearing(game, world);
         me.DebugUnkillable = true;
         player.TeleportTo(spot);
@@ -96,8 +96,16 @@ internal static class PrismChecks
             await Pictures("night", 0);
         }
         me.WearOnly(chest.Values.ToList());
+        me.Inventory.Gain(Item);
+        await Wait(1);
+        Check(me.IsPrismatic && Cracked(player) == 0 && PrismBody.CheckForTest(player) is { Film: > 0, Plain: 0 }, "in a bag it still shines, over other gear");
+        me.RemoveEffect(me.ActiveEffects.First(e => e.IsPrismatic).Id);
+        await Until(() => Look() == null, 8);
+        Use();
+        Check(await Until(() => Look() is { Amount: >= 1f }, 5), "it can be used from the bag");
+        me.Inventory.Take(Item);
         await Wait(.2);
-        Check(!me.IsPrismatic, "taking it off ends it");
+        Check(!me.IsPrismatic, "whoever no longer has it no longer shines");
         await Wait(1.5);
         Check(PrismBody.CheckForTest(player).Film == 0 && Cracked(player) == 0, "and the body is as before");
         Check(await Until(() => Look() == null, 8), "the last prints melt");
@@ -128,7 +136,7 @@ internal static class PrismChecks
         }
     }
 
-    internal static async Task Online(WorldSession world, OnlineClient friend, Func<Vector3, PlayerMove> now, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
+    internal static async Task Online(WorldSession world, OnlineClient friend, CharacterSave guest, Func<Vector3, PlayerMove> now, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
     {
         var game = world.Gameplay!;
         var me = game.Character;
@@ -147,7 +155,16 @@ internal static class PrismChecks
         friend.Look(look with { Gear = WornGear.Of(bearer).Items, Prismatic = false });
         await Until(() => game.Actors.HolderOf(other().Id) is { } body && Cracked(body) > 0, "the breastplate on the friend", 5);
         friend.Look(look with { Gear = WornGear.Of(bearer).Items });
-        await Until(() => Look() is { Amount: >= 1f, HasShadow: true }, "the friend to turn prismatic, with the shadow", 12);
+        await Wait(1);
+        Check(!other().Prismatic, "nor for saying that it is worn");
+        guest.World = friend.World;
+        (guest.Pack ??= new()).Gain(Item);
+        friend.Writer(guest)();
+        friend.SendSaves();
+        await Until(() => Look() is { Amount: >= 1f, HasShadow: true }, "the friend to turn prismatic once a save has it", 12);
+        friend.Look(look);
+        await Wait(1);
+        Check(other().Prismatic, "carried is enough");
         Check(game.Actors.HolderOf(other().Id) is { } all && PrismBody.CheckForTest(all) is { Film: > 0, Plain: 0 }, "all of the friend shines");
         for (int i = 0; i < 25; i++) { friend.Move(now(at += new Vector3(.35f, 0, 0))); await Wait(.1); }
         Check(Look() is { Prints: >= 3 }, $"the friend's steps leave frost here: {Look()?.Prints}");
@@ -164,10 +181,10 @@ internal static class PrismChecks
         PlayerLook? heard = null;
         void Hear(ushort _, PlayerLook l, PlayerMove __) => heard = l;
         friend.Appeared += Hear;
-        me.WearOnly([Item]);
+        me.Inventory.Gain(Item);
         game.Combat.TryUseItem(ItemUse.Find(me, Item)!);
-        await Until(() => heard is { Prismatic: true }, "word of the player's own light", 5);
-        me.Unequip(EquipSlot.Chest);
+        await Until(() => heard is { Prismatic: true }, "word of the player's own light", 20);
+        me.Inventory.Take(Item);
         await Until(() => heard is { Prismatic: false }, "word that it ended", 5);
         friend.Appeared -= Hear;
         Check(true, "the others learn when it begins and ends");
