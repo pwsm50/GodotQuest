@@ -7,7 +7,7 @@ namespace CampCheck.Diagnostics;
 
 /// <summary>
 /// What a frame in a zone is spent on: CAMP_CHECK_FEEL_ONLY=zonecost with --zone, a display, --disable-vsync and CAMP_CHECK_OFFSCREEN=full.
-/// At the places of CAMP_CHECK_WALLS_LOC or CAMP_CHECK_WALLS_AT, or else where the player arrives, it looks four ways, once as in play
+/// At the places of CAMP_CHECK_WALLS_LOC or CAMP_CHECK_WALLS_AT, or else where many creatures are, it looks four ways, once as in play
 /// and once without each of the larger things. CAMP_CHECK_BLOCK_METERS cuts the zone into other blocks.
 /// </summary>
 internal static partial class ZoneCost
@@ -45,8 +45,8 @@ internal static partial class ZoneCost
         // Children of the root, the app, the world and the session, in the order in which they are processed.
         foreach (var (node, name) in new[] { (root as Node, "root"), (world.WorldRoot, "world"), (game, "session") })
             foreach (var child in node.GetChildren()) child.AddChild(new Phase { Name_ = $"{name}: {child.Name}" });
-        var late = new Phase { Name_ = "nodes: last", ProcessPriority = 100000 };
-        var early = new Phase { Name_ = "before the nodes", ProcessPriority = -100000 };
+        var late = new Phase { Name_ = "nodes: last", ProcessPriority = 100000, ProcessPhysicsPriority = 100000 };
+        var early = new Phase { Name_ = "before the nodes", ProcessPriority = -100000, ProcessPhysicsPriority = -100000 };
         game.AddChild(late);
         game.AddChild(early);
         void Before() => Pace.Lap("deferred work before drawing");
@@ -55,7 +55,16 @@ internal static partial class ZoneCost
         RenderingServer.Singleton.FramePostDraw += After;
 
         var spots = WallGain.Named(world);
-        if (spots.Count == 0) spots.Add(player.GlobalPosition);
+        if (spots.Count == 0)
+        {
+            // Where many creatures are, far from each other.
+            var living = game.Content.Npcs.Where(n => n is { IsAlive: true, Unseen: false }).Select(n => new Vector3(n.WorldX, n.WorldY, n.WorldZ)).ToArray();
+            foreach (var at in living.OrderByDescending(p => living.Count(o => o.DistanceTo(p) < 80f)))
+            {
+                if (spots.All(s => s.DistanceTo(at) > 400f)) spots.Add(at);
+                if (spots.Count == 3) break;
+            }
+        }
         var all = ways.Select(_ => new List<double[]>()).ToArray();
         var work = new Dictionary<string, (double Sum, double Most)>();
         int counted = 0;
