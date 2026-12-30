@@ -13,7 +13,7 @@ namespace CampCheck.Diagnostics;
 internal static class WallGain
 {
     internal const int Wide = 960, High = 402;
-    private static readonly string[] Ways = ["without", "with, camera at rest", "with, camera in motion", "the same, at most 0.4 ms", "without, camera at rest"];
+    private static readonly string[] Ways = ["without", "with, camera at rest", "with, camera in motion", "the same, only searching", "without, camera at rest", "in motion, half the pieces"];
 
     internal sealed record Surface(MeshInstance3D Block, int Index, Vector3[] Points, int[] Corners, bool Opaque, bool Both);
 
@@ -47,7 +47,8 @@ internal static class WallGain
         // Only without it, to compare how the zone is cut: CAMP_CHECK_BLOCK_METERS.
         int ways = OS.GetEnvironment("CAMP_CHECK_BLOCK_METERS") != "" ? 1 : Ways.Length;
         var total = new List<double[]>[ways];
-        var changes = new int[ways];
+        var (changes, hidings) = (new int[ways], new int[ways]);
+        float pieces = WallCulling.MorePieces;
         for (int w = 0; w < ways; w++) total[w] = [];
         foreach (var spot in spots)
         {
@@ -59,14 +60,19 @@ internal static class WallGain
                 world.CameraRig.AddYaw(Mathf.Tau / 4);
                 var times = new List<double[]>[ways];
                 for (int w = 0; w < ways; w++) times[w] = [];
-                for (int round = 0; round < 2; round++)
-                    for (int w = 0; w < ways; w++)
+                for (int round = 0; round < 4; round++)
+                    // There and back, so that a card that grows hot slows all of them alike.
+                    for (int step = 0; step < ways; step++)
                     {
-                        WallCulling.On = w is > 0 and < 4;
-                        WallCulling.LimitForTest = w == 3 ? .4 : .3;
+                        int w = round % 2 == 0 ? step : ways - 1 - step;
+                        // Coming to rest takes long.
+                        if (w is 1 or 4 && round > 1) continue;
+                        WallCulling.On = w is not (0 or 4);
+                        WallCulling.OnlySearchForTest = w == 3;
+                        WallCulling.MorePieces = w == 5 ? .5f : pieces;
                         begun = Time.GetTicksMsec();
-                        while (Time.GetTicksMsec() - begun < (w is 1 or 4 ? 2700ul : 450ul)) await Frames(1);
-                        int changed = world.Zone.Culling.ChangesForTest;
+                        while (Time.GetTicksMsec() - begun < (w is 1 or 4 ? 2700ul : 600ul)) { if (w is not (1 or 4)) world.CameraRig.AddYaw(Engine.GetProcessFrames() % 2 == 0 ? .002f : -.002f); await Frames(1); }
+                        var (changed, hid) = (world.Zone.Culling.ChangesForTest, world.Zone.Culling.HidingsForTest);
                         for (int i = 0; i < 40; i++)
                         {
                             // As in play, where the camera hardly ever stands still.
@@ -80,17 +86,19 @@ internal static class WallGain
                                 i % 20 == 19 ? world.Zone.Culling.TrianglesForTest(camera.GetFrustum().ToArray()).Now : times[w].Count > 0 ? times[w][^1][7] : 0]);
                         }
                         changes[w] += world.Zone.Culling.ChangesForTest - changed;
+                        hidings[w] += world.Zone.Culling.HidingsForTest - hid;
                     }
-                for (int w = 0; w < ways; w++) total[w].Add(Enumerable.Range(0, 8).Select(k => Middle(times[w].Select(t => t[k]))).ToArray());
+                // On average too, because a change now and then does not show in the middle. Not the frames after counting triangles.
+                for (int w = 0; w < ways; w++) total[w].Add([.. Enumerable.Range(0, 8).Select(k => Middle(times[w].Select(t => t[k]))), times[w].Where((_, i) => i % 20 != 0).Average(t => t[0])]);
                 GD.Print($"WALLS {spot} view {turn}: frame " + string.Join(" / ", total.Select(t => $"{t[^1][0]:0.00}")) + $" ms, {string.Join(" / ", total.Select(t => $"{t[^1][4]:0}"))} draw calls");
             }
         }
         WallCulling.On = true;
-        WallCulling.LimitForTest = .3;
+        (WallCulling.OnlySearchForTest, WallCulling.MorePieces) = (false, pieces);
         GD.Print($"WALLS {world.ZoneCode}: {total[0].Count} views, {root.Size}, blocks of {ZoneRenderer.BlockMeters} m, {world.Zone.BlockCount} blocks, {world.Zone.DrawCount} surfaces, {world.Zone.Triangles} triangles");
         for (int w = 0; w < ways; w++)
-            GD.Print($"WALLS {Ways[w],-32} frame {total[w].Average(t => t[0]):0.000}  game {total[w].Average(t => t[1]):0.000}  drawing, processor {total[w].Average(t => t[2]):0.000}  graphics card {total[w].Average(t => t[3]):0.000} ms  {total[w].Average(t => t[4]):0} draw calls  finding out {total[w].Average(t => t[5]):0.000}, at worst {total[w].Max(t => t[5]):0.000}, of it the walls {total[w].Average(t => t[6]):0.000}  {total[w].Average(t => t[7]):0} triangles of the zone, {world.Zone.Culling.CoverForTest:0.00} covered  worst view {total[w].Max(t => t[0]):0.00}");
-        GD.Print($"WALLS blocks changed between whole and parts, in 80 frames of a view: {string.Join(" / ", changes.Select(c => $"{c / (double)total[0].Count:0.0}"))}");
+            GD.Print($"WALLS {Ways[w],-32} frame {total[w].Average(t => t[0]):0.000}, on average {total[w].Average(t => t[8]):0.000}  game {total[w].Average(t => t[1]):0.000}  drawing, processor {total[w].Average(t => t[2]):0.000}  graphics card {total[w].Average(t => t[3]):0.000} ms  {total[w].Average(t => t[4]):0} draw calls  finding out {total[w].Average(t => t[5]):0.000}, at worst {total[w].Max(t => t[5]):0.000}, of it the walls {total[w].Average(t => t[6]):0.000}  {total[w].Average(t => t[7]):0} triangles of the zone, {world.Zone.Culling.CoverForTest:0.00} covered  worst view {total[w].Max(t => t[0]):0.00}");
+        GD.Print($"WALLS blocks changed between whole and parts, in 160 frames of a view: {string.Join(" / ", changes.Select(c => $"{c / (double)total[0].Count:0.0}"))}, pieces hidden or shown {string.Join(" / ", hidings.Select(c => $"{c / (double)total[0].Count:0.0}"))}");
         check(total[0].Count > 0, "measured");
     }
 

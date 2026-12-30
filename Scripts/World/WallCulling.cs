@@ -420,7 +420,7 @@ internal sealed partial class WallCulling : Node3D
                 // Water, glass and the like.
                 if (!block.Hidden && (_frame + turn++) % Turns != 0) continue;
                 Wait(ref block.Covered, _view.Hides(block.Box), block.Hidden ? delta : delta * Turns);
-                bool hide = block.Covered >= Patience;
+                bool hide = block.Covered >= Patience && !OnlySearchForTest;
                 if (hide != block.Hidden) Hide(block, hide);
                 continue;
             }
@@ -433,10 +433,10 @@ internal sealed partial class WallCulling : Node3D
                 else surfaces += part.Surfaces;
             }
             // Not many more pieces to draw than the block has, because each costs the thread that draws some time.
-            bool split = away > 0 && surfaces <= (block.Split ? 1.2f : 1f) * (block.Surfaces * MorePieces + 4f);
+            bool split = away > 0 && !OnlySearchForTest && surfaces <= (block.Split ? 1.2f : 1f) * (block.Surfaces * MorePieces + 4f);
             // Changing costs time too, and near the limit the answer would come and go with every step.
             block.Turning = split == block.Split ? 0f : block.Turning + delta;
-            if (split && !block.Split || !split && block.Split && block.Turning >= SplitSeconds) Split(block, split);
+            if (split && !block.Split || !split && block.Split && (block.Turning >= SplitSeconds || OnlySearchForTest)) Split(block, split);
             if (!block.Split) continue;
             foreach (var part in block.Parts)
             {
@@ -463,18 +463,25 @@ internal sealed partial class WallCulling : Node3D
 
     private static void Wait(ref float covered, bool now, float delta) => covered = now ? MathF.Min(covered + delta, Patience * 2f) : 0f;
 
-    private static void Hide(Block block, bool hide)
+    private void Hide(Block block, bool hide)
     {
+        HidingsForTest++;
         block.Hidden = hide;
         if (block.Made.Solid) block.Node.CastShadow = hide ? GeometryInstance3D.ShadowCastingSetting.ShadowsOnly : GeometryInstance3D.ShadowCastingSetting.On;
         else block.Node.Layers = hide ? HiddenLayer : LightShadows.ZoneLayer;
     }
 
-    private static void Hide(Part part, bool hide)
+    private void Hide(Part part, bool hide)
     {
+        HidingsForTest++;
         part.Hidden = hide;
         part.Node!.Layers = hide ? HiddenLayer : LightShadows.ZoneLayer;
     }
+
+    /// <summary>For the checks: looks for hidden things as always but shows them all, to tell what the search costs.</summary>
+    internal static bool OnlySearchForTest { get; set; }
+    /// <summary>For the checks: how often single pieces were hidden or shown.</summary>
+    internal int HidingsForTest { get; private set; }
 
     /// <summary>For the checks: how often blocks have changed between whole and parts.</summary>
     internal int ChangesForTest { get; private set; }
