@@ -65,6 +65,8 @@ internal static partial class WallChecks
             for (int s = 0; s < surfaces.Count; s++)
             {
                 if (!surfaces[s].Block.Mesh.GetAabb().Grow(3).Intersects(new Aabb(camera.GlobalPosition, Vector3.Zero).Grow(camera.Far))) continue;
+                // What Godot does not draw at that distance cannot be left out.
+                if (!CullWatch.InRange(surfaces[s].Block, surfaces[s].Block.Mesh.GetAabb(), camera.GlobalPosition)) continue;
                 for (int t = 0; t < kept[s].Length; t++)
                 {
                     bool left = settled || kept[s][t] ? culling.LeavesOut(surfaces[s].Block, middles[s][t]) : false;

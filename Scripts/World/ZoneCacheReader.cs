@@ -124,6 +124,12 @@ public static class ZoneCacheReader
         step("zone ice");
         int sheets = TwoSides.Part(cells, all);
         step("zone sheets");
+        var leaves = System.Diagnostics.Stopwatch.StartNew();
+        int twins = OS.GetEnvironment("CAMP_CHECK_LEAVES") == "twice" ? 0 : TwinLeaves.Drop(cells, id => id >= 0 && id < cutout.Length && cutout[id]);
+        if (OS.GetEnvironment("CAMP_CHECK_LEAVES") == "count")
+            Diagnostics.LeafPairs.Count(cells, id => id >= 0 && id < cutout.Length && cutout[id], id => meta.Materials.FirstOrDefault(m => m.Id == id)?.Name ?? $"material {id}");
+        if (twins > 0) GD.Print($"EverQuest: {twins:N0} leaves were there twice, {leaves.ElapsedMilliseconds} ms");
+        step("zone leaves");
         var looks = new Dictionary<int, int>();
         var (rapids, running) = Streams.Shape(cells, id => id >= 0 && id < materials.Length && WaterSurface.IsPool(materials[id]), id =>
         {

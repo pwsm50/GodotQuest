@@ -102,7 +102,7 @@ internal sealed class CullWatch
         return true;
     }
 
-    private static bool InRange(GeometryInstance3D node, Aabb box, Vector3 eye)
+    internal static bool InRange(GeometryInstance3D node, Aabb box, Vector3 eye)
     {
         float from = node.VisibilityRangeBegin, until = node.VisibilityRangeEnd;
         if (from <= 0f && until <= 0f) return true;

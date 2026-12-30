@@ -64,6 +64,8 @@
 - Zones with much water, such as The Cabilis Reach, run faster: the light in houses made the game go through every piece of water in every frame.
 - Zones load faster from the second time on: the shapes of creatures, needed for clicks, come from a file instead of back from the graphics card.
 - Creatures far from everybody cost less thought in every frame.
+- Leaves of trees have one layer instead of two. EverQuest gave each a back of its own, which the game doesn't need, since it shows leaves from both sides.
+- One sees equally far in all directions. At the sides of a wide picture, things used to be drawn up to twice as far away as in the middle.
 - Drawing can have a thread of its own, which makes large zones much faster. Off for now, as the game froze with it while it loaded a zone. `play.cmd -DrawThread` starts the game with it.
 
 ## Unreleased — The Desert of Ro

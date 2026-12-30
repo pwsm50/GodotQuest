@@ -533,7 +533,7 @@ public abstract partial class CampCheckApp
         // What they wear here is only shown to them, so their race alone counts.
         world.SeeAs(new CharacterState(cast.Draft), _settings);
         WorldEffects.Shade(world.Sun, _settings.SunShadows);
-        world.CameraRig.Camera.Far = _settings.ViewDistanceMeters;
+        world.CameraRig.Camera.Far = ZoneRenderer.Reach = _settings.ViewDistanceMeters;
         world.Parked = false;
         before?.QueueFree();
         world.WorldRoot.AddChild(_shot = new CharacterShot(world, before, cast.Front));
@@ -583,7 +583,7 @@ public abstract partial class CampCheckApp
         var settings = GameSettings.Mine;
         settings.ApplyLook();
         WorldEffects.Shade(world.Sun, settings.SunShadows);
-        world.CameraRig.Camera.Far = settings.ViewDistanceMeters;
+        world.CameraRig.Camera.Far = ZoneRenderer.Reach = settings.ViewDistanceMeters;
         player.InputEnabled = false;
         var wearer = PreviewGear.Model(world.Draft!, role.Outfit);
         if (save != null) wearer.RestoreSave(save.Copy());

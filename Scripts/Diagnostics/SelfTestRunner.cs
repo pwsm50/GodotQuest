@@ -250,7 +250,7 @@ public static class SelfTestRunner
             var drawn = session.Zone.GetChildren().OfType<MeshInstance3D>().ToList();
             Check(session.Zone.BlockCount > 0 && drawn.Count == session.Zone.BlockCount && session.Zone.DrawCount < meta.Cells.Sum(c => c.Lods.Sum(l => l.Surfaces)) / 3,
                 $"the zone is drawn in {session.Zone.DrawCount} pieces instead of {meta.Cells.Sum(c => c.Lods.Sum(l => l.Surfaces))}");
-            Check(drawn.All(d => d.VisibilityRangeEnd == 0f), "every block of the zone shows at any distance");
+            Check(drawn.All(d => d.VisibilityRangeEnd == 0f || d.VisibilityRangeEnd >= ZoneRenderer.Reach + d.GetAabb().Size.Length() / 2f), "every block of the zone shows as far as the view goes");
             var unseen = meta.Materials.Where(m => m.AlphaMode == MaterialAlphaModes.Blend && m.BaseColorFactor is [_, _, _, 0f]).Select(m => m.Id).ToHashSet();
             byte[][] baked = ZoneCacheReader.ReadCellFiles(ZoneCacheReader.ZoneDir(session.CacheRoot, session.ZoneCode), meta);
             int left = baked.Sum(b => ZoneBinary.ReadCell(b).Lods.First(l => l.Tier == 0).Surfaces.Where(s => unseen.Contains(s.MaterialId)).Sum(s => s.TriangleCount));

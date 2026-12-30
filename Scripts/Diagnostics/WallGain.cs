@@ -28,7 +28,9 @@ internal static class WallGain
         Engine.MaxFps = 0;
         if (DisplayServer.GetName() == "headless") root.Size = new Vector2I(3440, 1440);
         var rid = root.GetViewportRid();
-        RenderingServer.ViewportSetMeasureRenderTime(rid, true);
+        // Each question waits for the thread that draws, so frame times count only with CAMP_CHECK_QUIET=1.
+        bool quiet = OS.GetEnvironment("CAMP_CHECK_QUIET") == "1";
+        RenderingServer.ViewportSetMeasureRenderTime(rid, !quiet);
 
         SpawnedNpc[] Living() => game.Content.Npcs.Where(n => n is { IsAlive: true, Unseen: false } && actors.BodyOf(n.Id) != null).ToArray();
         var spots = Named(world);
@@ -71,8 +73,8 @@ internal static class WallGain
                             ulong start = Time.GetTicksUsec();
                             await Frames(1);
                             times[w].Add([(Time.GetTicksUsec() - start) * .001, Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000,
-                                RenderingServer.ViewportGetMeasuredRenderTimeCpu(rid) + RenderingServer.GetFrameSetupTimeCpu(), RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid),
-                                RenderingServer.ViewportGetRenderInfo(rid, RenderingServer.ViewportRenderInfoType.Visible, RenderingServer.ViewportRenderInfo.DrawCallsInFrame),
+                                quiet ? 0 : RenderingServer.ViewportGetMeasuredRenderTimeCpu(rid) + RenderingServer.GetFrameSetupTimeCpu(), quiet ? 0 : RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid),
+                                quiet ? 0 : RenderingServer.ViewportGetRenderInfo(rid, RenderingServer.ViewportRenderInfoType.Visible, RenderingServer.ViewportRenderInfo.DrawCallsInFrame),
                                 w == 0 ? 0 : world.Zone.Culling.Cost.Milliseconds, w == 0 ? 0 : world.Zone.Culling.DrawingForTest,
                                 i % 20 == 19 ? world.Zone.Culling.TrianglesForTest(camera.GetFrustum().ToArray()).Now : times[w].Count > 0 ? times[w][^1][7] : 0]);
                         }
