@@ -16,6 +16,7 @@ The key stays on that computer (`%APPDATA%\CampCheck\panel-key.bin`), readable o
 | --- | --- |
 | Server | Start, restart, close, restart or turn off the machine, a message to everybody, the greeting, the server's name, how busy it is, the credit left at Amazon |
 | Players | Who is online. Write to them, heal, call back to the corpse, give back an item, make a game master, mute, freeze, send away, suspend, ban, history and notes |
+| Player history | How many played over the last day, week, month, quarter or year, how many different people, and at which hours |
 | Accounts | Everybody with their characters. New password, debug tools, and the same measures |
 | World settings | [Expansions](expansions.md), server password, recovery, [player killing](player-killing.md), private raids, zones, weather |
 | Petitions and GMs, Cheating | As on the server's [settings page](../hosting.md) |
@@ -44,6 +45,10 @@ The machine has no door for this. The panel gives Amazon a signed order (Systems
 - Amazon keeps orders and answers for 30 days in the account. So [private tells](game-masters.md#private-tells) cannot be opened here, only in the game. New passwords for players are in that history too, so players should change them.
 
 `tools/hosting/panel-access.sh` makes the order and the user, from a cloud session. Nobody but the host makes the key.
+
+## Player history
+
+While the server is open, it writes the most and the average number of players to `playercounts.csv` in its folder every five minutes, and once an hour a scrambled mark for each account that played. The marks tell people apart and name nobody. Test players do not count. Lines stay for 800 days, and survive going back and a reset. Time in which the server was closed is a gap in the chart, not a zero. Days are those of the computer that the panel runs on. The code is `GameServer.Counts.cs`, and `history` in `eq-control.py`.
 
 ## Backups
 

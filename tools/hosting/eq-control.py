@@ -201,7 +201,8 @@ def chosen(name):
 
 
 # What a reset leaves alone. Accounts keep their passwords and bans, and lose their characters.
-ALWAYS = {"server.json", "server.json.bak", "server.key", "server.crt", "world", "backups"}
+COUNTS = "playercounts.csv"
+ALWAYS = {COUNTS, "server.json", "server.json.bak", "server.key", "server.crt", "world", "backups"}
 PEOPLE = {"accounts.json", "accounts.json.bak", "conduct.json", "conduct.json.bak", "traces.json", "traces.json.bak", "gmlog.txt"}
 
 
@@ -237,7 +238,7 @@ def put_back():
             sys.exit("That is not a backup of a server.")
         before = read("accounts.json") or []
         # The world goes back, but not how the host runs it: settings, the server's key and the log of the game masters stay.
-        stays = {n for n in ("server.json", "server.key", "server.crt", "gmlog.txt") if (DATA / n).exists()}
+        stays = {n for n in ("server.json", "server.key", "server.crt", "gmlog.txt", COUNTS) if (DATA / n).exists()}
         clear(ALWAYS | stays)
         for name in names:
             if name in stays or name.removesuffix(".bak") in stays:
@@ -513,6 +514,40 @@ def look(data):
     return answer
 
 
+def history(data):
+    """How many played: every five minutes for a week at most, else the hours. The page puts them into days, because it knows the host's clock."""
+    days = data.get("days")
+    if days not in (1, 7, 30, 90, 365):
+        raise Problem("There is no such time.")
+    oldest = int(time.time()) // 60 - days * 1440
+    try:
+        # Never through a link that the game could have laid.
+        with open(os.open(DATA / COUNTS, os.O_RDONLY | os.O_NOFOLLOW), encoding="utf-8", errors="replace") as file:
+            rows = [line.rstrip("\n").split(",") for line in file]
+    except OSError:
+        rows = []
+    counts, who, first, record = {}, [], None, None
+    for row in rows:
+        try:
+            kind, minute = row[0], int(row[1])
+            if kind == "C":
+                most, mean = int(row[2]), float(row[3])
+                first = first or minute
+                if most and (not record or most > record[1]):
+                    record = [minute, most]
+                if minute >= oldest:
+                    slot = counts.setdefault(minute if days <= 7 else minute // 60 * 60, [0, 0.0, 0])
+                    counts[minute if days <= 7 else minute // 60 * 60] = [max(slot[0], most), slot[1] + mean, slot[2] + 1]
+            elif kind == "W" and minute >= oldest - 60:
+                who.append([minute, row[2].split(" ")])
+        except (ValueError, IndexError):
+            continue
+    # Short numbers in the place of the marks, which would fill the answer.
+    numbers = {}
+    who = [[minute, [numbers.setdefault(w, len(numbers)) for w in all_]] for minute, all_ in who]
+    return dict(step=5 if days <= 7 else 60, first=first, record=record, counts=[[m, c[0], round(c[1] / c[2], 2), c[2]] for m, c in sorted(counts.items())], who=who)
+
+
 PAGES = re.compile(r"/(state|report/\d{1,9})")
 CHOICES = re.compile(r"/(open|killing|teams|items|cheating|dismiss|warn|kick|undo|ban|recovery\d|password|staff|petition)")
 
@@ -610,7 +645,7 @@ def main():
         return run_job(data)
     if verb == "part":
         return part(data)
-    verbs = dict(look=look, page=page, command=command, character=character, people=lambda d: dict(people=people(d.get("name"))), cancel=lambda d: cancel())
+    verbs = dict(look=look, history=history, page=page, command=command, character=character, people=lambda d: dict(people=people(d.get("name"))), cancel=lambda d: cancel())
     try:
         if verb in verbs:
             answer = verbs[verb](data)

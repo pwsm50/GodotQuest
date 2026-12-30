@@ -13,7 +13,7 @@ work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 cat > "$work/document.json" <<'J'
 {"schemaVersion": "2.2", "description": "The orders of the EverQuest server's control panel",
  "parameters": {
-  "verb": {"type": "String", "allowedValues": ["look", "part", "page", "command", "character", "people", "cancel", "start", "stop", "restart", "reboot", "backup", "restore", "reset", "update"]},
+  "verb": {"type": "String", "allowedValues": ["look", "history", "part", "page", "command", "character", "people", "cancel", "start", "stop", "restart", "reboot", "backup", "restore", "reset", "update"]},
   "data": {"type": "String", "default": "", "allowedPattern": "^[A-Za-z0-9+/=]*$"}},
  "mainSteps": [{"action": "aws:runShellScript", "name": "order", "inputs": {"timeoutSeconds": "60", "runCommand": ["/usr/local/sbin/eq-control '{{ verb }}' '{{ data }}'"]}}]}
 J

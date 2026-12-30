@@ -5,7 +5,7 @@ namespace CampCheck.Panel;
 /// <summary>What the panel knows. It asks the server on its own, as long as somebody looks, so that the page never waits.</summary>
 internal sealed class Desk : IDisposable
 {
-    private static readonly HashSet<string> Verbs = ["page", "command", "character", "people", "cancel", "start", "stop", "restart", "reboot", "backup", "restore", "reset", "update"];
+    private static readonly HashSet<string> Verbs = ["page", "history", "command", "character", "people", "cancel", "start", "stop", "restart", "reboot", "backup", "restore", "reset", "update"];
     private const int LinesKept = 3000;
     private readonly Lock _lock = new();
     private readonly CancellationTokenSource _end = new();

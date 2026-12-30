@@ -181,6 +181,7 @@ internal sealed partial class GameServer : Node
             SweepWatch();
             SweepStaff();
             SweepOmens();
+            SweepCounts();
             Sweep(now);
             if (now >= _nextName) UpdateName();
             if (now >= _nextBackup) Backup();
@@ -196,6 +197,7 @@ internal sealed partial class GameServer : Node
         try
         {
             CloseZones();
+            WriteCounts(true);
             _page?.Dispose();
             _host.Destroy();
         }

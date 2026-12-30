@@ -64,6 +64,11 @@
   .menu > div button:hover { background: #2a2318; color: var(--bright); } .menu > div button.danger { color: var(--bad); }
   ol { padding-left: 22px; line-height: 1.8; } a { color: var(--gold); } code { color: var(--bright); }
   ul.changes { margin: 0; padding: 0; list-style: none; } ul.changes li { padding: 7px 0; border-top: 1px solid var(--line); } ul.changes small { color: var(--dim); margin-right: 12px; }
+  .chart { position: relative; padding: 14px 16px 8px; background: var(--card); border: 1px solid var(--line); border-radius: 9px; }
+  .chart svg { display: block; width: 100%; } .chart text { fill: var(--dim); font: 13px Georgia, serif; } .chart .mark-bar { fill: #b8873a; } .chart .hit { fill: transparent; outline: none; } .chart .hit:hover + .mark-bar, .chart .hit:focus + .mark-bar { fill: #d9a854; }
+  .tip { position: absolute; pointer-events: none; padding: 5px 10px; background: #1f212a; border: 1px solid #5a4a30; border-radius: 7px; font-size: 14px; white-space: nowrap; z-index: 3; } .tip b { color: var(--bright); font-weight: normal; font-size: 16px; } .tip small { display: block; color: var(--dim); font-size: 13px; }
+  .ranges button.on { background: #3a3020; border-color: var(--edge); color: var(--gold); } .faded { opacity: .5; }
+  details { margin-top: 24px; } summary { cursor: pointer; color: var(--gold); }
 </style>
 </head>
 <body>
@@ -191,7 +196,7 @@ function banner() {
 
 // ---------------------------------------------------------------- pages
 const tabs = {
-  server: ['Server', serverPage], players: ['Players', playersPage], accounts: ['Accounts', accountsPage], world: ['World settings', () => hostPage('world')], help: ['Petitions and GMs', () => hostPage('help')],
+  server: ['Server', serverPage], players: ['Players', playersPage], history: ['Player history', historyPage], accounts: ['Accounts', accountsPage], world: ['World settings', () => hostPage('world')], help: ['Petitions and GMs', () => hostPage('help')],
   cheats: ['Cheating', () => hostPage('cheats')], backups: ['Backups', backupsPage], updates: ['Updates', updatesPage], console: ['Command line', consolePage],
 };
 for (const [id, [name]] of Object.entries(tabs)) $('tabs').append(el('button', { type: 'button', id: 'tab-' + id, textContent: name, click: () => { tab = id; drawn = ''; draw(); } }));
@@ -274,6 +279,124 @@ function playersPage() {
       el('td', { className: 'end' }, menu('Actions', [p.message, ...characterItems(g.name), p.mute, p.freeze, p.history, p.note, p.kick, p.suspend, p.ban]))));
   }
   box.append(table);
+  return box;
+}
+
+// ---------------------------------------------------------------- how many played
+let past = null, days = 7, pastAt = 0, asking = false;
+const svg = (tag, more = {}, ...inside) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(more)) e.setAttribute(k, v); e.append(...inside); return e; };
+const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+/** Round numbers for the axis: whole players, at most five lines. */
+function steps(most) { let step = 1; for (const s of [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000]) { step = s; if (most / s <= 4) break; } const all = []; for (let v = 0; v < most + step; v += step) all.push(v); return all; }
+const W = 1000, H = 210, L = 38, B = 26, T = 8;
+function frame(most, marks) {
+  const ticks = steps(Math.max(1, most)), top = ticks[ticks.length - 1], y = v => T + (H - T - B) * (1 - v / top);
+  const g = svg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' });
+  for (const v of ticks) g.append(svg('line', { x1: L, x2: W, y1: y(v), y2: y(v), stroke: '#2b2a2c', 'stroke-width': 1 }), svg('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, String(v)));
+  for (const [x, text] of marks) g.append(svg('text', { x: Math.min(W - 4, Math.max(L, x)), y: H - 6, 'text-anchor': x > W - 30 ? 'end' : x < L + 20 ? 'start' : 'middle' }, text));
+  return { g, y };
+}
+function tipFor(box) {
+  const tip = el('div', { className: 'tip', hidden: true });
+  box.append(tip);
+  return { hide: () => tip.hidden = true, show: (x, value, about) => {
+    tip.replaceChildren(el('b', { textContent: value }), el('small', { textContent: about }));
+    tip.hidden = false;
+    const svgBox = box.querySelector('svg').getBoundingClientRect(), outer = box.getBoundingClientRect(), at = svgBox.left - outer.left + x / W * svgBox.width;
+    tip.style.left = Math.max(4, Math.min(outer.width - tip.offsetWidth - 4, at + 12 + tip.offsetWidth > outer.width ? at - tip.offsetWidth - 12 : at + 12)) + 'px';
+    tip.style.top = '14px';
+  } };
+}
+function bars(items, value, name) {
+  const box = el('div', { className: 'chart' }), slot = (W - L) / items.length, wide = Math.max(1, Math.min(24, slot - 2)), every = Math.ceil(items.length / 10);
+  const { g, y } = frame(Math.max(...items.map(i => i.value)), items.map((i, n) => [L + slot * (n + .5), i.short]).filter((_, n) => n % every === 0));
+  g.setAttribute('aria-label', name);
+  const tip = tipFor(box);
+  items.forEach((i, n) => {
+    const x = L + slot * n, left = x + (slot - wide) / 2, up = y(i.value), base = y(0), r = Math.min(4, wide / 2, base - up);
+    const hit = svg('rect', { class: 'hit', x, y: T, width: slot, height: H - T - B, tabindex: 0, 'aria-label': `${i.long}: ${value(i.value)}` }), show = () => tip.show(x + slot / 2, value(i.value), i.long);
+    hit.addEventListener('pointerenter', show); hit.addEventListener('focus', show); hit.addEventListener('pointerleave', tip.hide); hit.addEventListener('blur', tip.hide);
+    g.append(hit);
+    if (i.value > 0) g.append(svg('path', { class: 'mark-bar', 'pointer-events': 'none', d: `M${left},${base}V${up + r}Q${left},${up} ${left + r},${up}H${left + wide - r}Q${left + wide},${up} ${left + wide},${up + r}V${base}Z` }));
+  });
+  box.prepend(g);
+  return box;
+}
+function line(points, from, to, step) {
+  const box = el('div', { className: 'chart' }), x = m => L + (W - L) * (m - from) / (to - from), marks = [];
+  const at = new Date(from * 60000), short = to - from <= 1500;
+  at.setMinutes(0, 0, 0);
+  if (short) { at.setHours(Math.ceil((at.getHours() + 1) / 3) * 3); for (; at / 60000 < to; at.setHours(at.getHours() + 3)) marks.push([x(at / 60000), at.toLocaleTimeString(undefined, { hour: 'numeric' })]); }
+  else { at.setHours(24); for (; at / 60000 < to; at.setDate(at.getDate() + 1)) marks.push([x(at / 60000), at.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' })]); }
+  const { g, y } = frame(Math.max(0, ...points.map(p => p[1])), marks);
+  g.setAttribute('aria-label', 'Players online');
+  // Where the server was closed there is a gap, not a zero.
+  const runs = [];
+  for (const p of points) { const run = runs[runs.length - 1]; if (run && p[0] - run[run.length - 1][0] <= step * 1.5) run.push(p); else runs.push([p]); }
+  for (const run of runs) {
+    let d = `M${x(run[0][0])},${y(run[0][1])}`;
+    run.forEach((p, n) => d += (n ? `V${y(p[1])}` : '') + `H${Math.min(W, x(p[0] + step))}`);
+    g.append(svg('path', { d: d + `V${y(0)}H${x(run[0][0])}Z`, fill: '#b8873a', opacity: .1 }), svg('path', { d, fill: 'none', stroke: '#b8873a', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+  }
+  const cross = svg('line', { y1: T, y2: H - B, stroke: '#a79e8f', 'stroke-width': 1, visibility: 'hidden' }), tip = tipFor(box);
+  g.append(cross);
+  const show = px => {
+    const m = from + (px - L) / (W - L) * (to - from), near = points.reduce((a, p) => Math.abs(p[0] + step / 2 - m) < Math.abs(a[0] + step / 2 - m) ? p : a, points[0]);
+    if (!near) return;
+    const closed = Math.abs(near[0] + step / 2 - m) > step * 2, where = closed ? px : x(near[0] + step / 2);
+    cross.setAttribute('x1', where); cross.setAttribute('x2', where); cross.setAttribute('visibility', 'visible');
+    tip.show(where, closed ? 'Closed' : plural(near[1], 'player'), when((closed ? m : near[0]) * 60000));
+  };
+  g.addEventListener('pointermove', e => { const r = g.getBoundingClientRect(); show(Math.max(L, Math.min(W, (e.clientX - r.left) / r.width * W))); });
+  g.addEventListener('pointerleave', () => { tip.hide(); cross.setAttribute('visibility', 'hidden'); });
+  box.prepend(g);
+  return box;
+}
+async function askPast() {
+  asking = true;
+  const wantedDays = days, answer = await attempt(() => call('api/do/history', { days: wantedDays }));
+  asking = false; pastAt = Date.now();
+  if (answer) past = { ...answer, days: wantedDays };
+  if (wantedDays !== days) return askPast();
+  drawn = ''; draw();
+}
+function historyPage() {
+  const box = el('div', {}, el('h2', { textContent: 'Player history' }));
+  if (!now.look) { box.append(el('p', { textContent: closedNote() })); return box; }
+  if (!asking && (!past || past.days !== days || Date.now() - pastAt > 300000)) setTimeout(() => { if (!asking) askPast(); });
+  box.append(el('div', { className: 'row ranges', style: 'margin-top:10px' }, ...[[1, '24 hours'], [7, '7 days'], [30, '30 days'], [90, '90 days'], [365, '1 year']].map(([n, text]) => { const b = btn(text, () => { days = n; drawn = ''; draw(); }, 'plain'); if (n === days) b.classList.add('on'); return b; })));
+  if (!past) { box.append(el('p', { textContent: 'Asking the server…' })); return box; }
+  const all = past.counts, part = el('div', { className: past.days !== days ? 'faded' : '' });
+  box.append(part);
+  if (!all.length) { part.append(el('p', { textContent: 'Nothing has been counted in this time. The server writes down the number of players every five minutes while it is open.' })); return box; }
+  const span = past.days, minutesNow = Math.ceil(Date.now() / 60000), from = minutesNow - span * 1440;
+  const top = all.reduce((a, p) => p[1] > a[1] ? p : a), slots = all.reduce((a, p) => a + p[3], 0), sum = all.reduce((a, p) => a + p[2] * p[3], 0), people = new Set(past.who.flatMap(w => w[1]));
+  const tile = (value, label) => el('div', {}, el('b', { textContent: value }), el('small', { textContent: label }));
+  part.append(el('div', { className: 'tiles', style: 'margin-top:4px' }, tile(top[1], top[1] ? 'most at once, ' + when(top[0] * 60000) : 'most at once'), tile((sum / slots).toFixed(1), 'on average'), tile(people.size, 'different players'), tile(Math.round(sum * 5 / 60).toLocaleString(), 'hours played in total'),
+    past.record && tile(past.record[1], 'record, ' + new Date(past.record[0] * 60000).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }))));
+  // Days as this computer's clock has them.
+  const dayOf = m => { const d = new Date(m * 60000); d.setHours(0, 0, 0, 0); return +d; }, table = new Map();
+  const start = Math.max(from, past.first || from);
+  for (const d = new Date(dayOf(start)); d <= Date.now(); d.setDate(d.getDate() + 1)) table.set(+d, { most: 0, sum: 0, who: new Set() });
+  for (const p of all) { const d = table.get(dayOf(p[0])); if (d) { d.most = Math.max(d.most, p[1]); d.sum += p[2] * p[3]; } }
+  for (const [m, who] of past.who) { const d = table.get(dayOf(m)); if (d) who.forEach(w => d.who.add(w)); }
+  let groups = [...table].map(([at, d]) => ({ at, ...d }));
+  const daysOf = g => new Date(g.at).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  const rows = groups.slice().reverse();
+  const weeks = span > 90 && groups.length > 90;
+  if (weeks) { const by = new Map(); for (const g of groups) { const d = new Date(g.at); d.setDate(d.getDate() - (d.getDay() + 6) % 7); const w = by.get(+d) || { at: +d, most: 0, who: new Set() }; w.most = Math.max(w.most, g.most); g.who.forEach(x => w.who.add(x)); by.set(+d, w); } groups = [...by.values()]; }
+  const items = value => groups.map(g => ({ value: value(g), short: new Date(g.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), long: weeks ? 'Week from ' + daysOf(g) : daysOf(g) }));
+  const each = weeks ? 'week' : 'day';
+  if (span <= 7) part.append(el('h3', { textContent: 'Players online' }), line(all, from, minutesNow, past.step));
+  else part.append(el('h3', { textContent: `Most players at once, each ${each}` }), bars(items(g => g.most), v => plural(v, 'player'), 'Most players at once'));
+  if (span > 1) part.append(el('h3', { textContent: `Different players, each ${each}` }), bars(items(g => g.who.size), v => plural(v, 'player'), 'Different players'));
+  if (span > 1) {
+    const hours = Array.from({ length: 24 }, () => [0, 0]);
+    for (const p of all) { const h = hours[new Date(p[0] * 60000).getHours()]; h[0] += p[2] * p[3]; h[1] += p[3]; }
+    const hour = n => new Date(2026, 0, 1, n).toLocaleTimeString(undefined, { hour: 'numeric' });
+    part.append(el('h3', { textContent: 'When people play: players on average, by hour' }), bars(hours.map(([a, n], h) => ({ value: n ? a / n : 0, short: hour(h), long: `${hour(h)} to ${hour((h + 1) % 24)}` })), v => v.toFixed(1) + ' players', 'Players by hour of the day'));
+  }
+  part.append(el('details', {}, el('summary', { textContent: 'As a table' }), el('table', {}, el('tr', {}, ...['Day', 'Most at once', 'Different players', 'Hours played'].map(t => el('th', { textContent: t }))), ...rows.map(r => el('tr', {}, el('td', { textContent: daysOf(r) }), el('td', { textContent: r.most }), el('td', { textContent: r.who.size }), el('td', { textContent: (r.sum * 5 / 60).toFixed(1) }))))));
   return box;
 }
 
@@ -428,7 +551,7 @@ function draw() {
   banner();
   // The page is only drawn again when what it shows has changed, and never under somebody's hands.
   const page = !now.key ? 'key' : tab, host = ['world', 'help', 'cheats', 'console'].includes(tab);
-  const shown = JSON.stringify([page, !!open(), now.power, busy(), !host && [now.credit, look && [look.service, look.version, look.builds, tab === 'backups' && look.backups, tab === 'server' && [look.machine, p && [p.players.length, p.name, p.greeting, p.zones.length, Math.floor(p.up / 60)]], tab === 'players' && p && p.players, tab === 'accounts' && p && p.accounts]], tab === 'updates' && now.build]);
+  const shown = JSON.stringify([page, !!open(), now.power, busy(), !host && [now.credit, look && [look.service, look.version, look.builds, tab === 'backups' && look.backups, tab === 'server' && [look.machine, p && [p.players.length, p.name, p.greeting, p.zones.length, Math.floor(p.up / 60)]], tab === 'players' && p && p.players, tab === 'accounts' && p && p.accounts, tab === 'history' && [days, pastAt, Math.floor(Date.now() / 300000)]]], tab === 'updates' && now.build]);
   if (shown === drawn) return;
   const box = $('page'), typing = box.contains(document.activeElement) && ['INPUT', 'SELECT'].includes(document.activeElement.tagName) || box.querySelector('.menu > div');
   if (typing && drawn && JSON.parse(drawn)[0] === page && !!open() === JSON.parse(drawn)[1]) return;
