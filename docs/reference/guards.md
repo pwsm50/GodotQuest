@@ -24,13 +24,22 @@ The patch of 12 May 2000, three weeks after Kunark, made the guards at city gate
 
 In a private world and on a server the time also passes while nobody is in the zone (`RestoreWorld` in `WorldSave.cs`).
 
+## Guards who came later
+
+Thirteen guards joined older zones with a later expansion. They stand there only while it is open:
+
+- Velious: Shilster in North Karana.
+- Luclin: Teridsan, Eridals, Walorinags, Gnoosals, Fefslan and Deisnak in the Commonlands, Yalroen, Beris and Sironan in the Qeynos Hills, Gregor in West Karana and Trooper Vaurk in the Lake of Ill Omen.
+- Kunark: Clockwork VIIX in Ak'Anon.
+
+Their places are not in the population files but with the [quests](quests.md): `QuestSupply.json` and `Scripts/Game/Quests/Data`. `Guards.json` makes them guards there too. `CAMP_CHECK_QUESTS_ONLY=later:<zone>` checks it, alone and on a server.
+
 ## Rebuilding
 
-`node tools/build-guards.cjs <dump folder>` after `build-populations.cjs`, with the same dump folder. It prints how many guards of each sort it found and where the lists and the database still disagree. A guard with an unusual title needs a line in `TITLES`.
+`node tools/build-guards.cjs <dump folder>` after `build-populations.cjs`, `import-quests.cjs` and `build-quest-supply.cjs`, with the same dump folder. It prints how many guards of each sort it found and where the lists and the database still disagree. A guard with an unusual title needs a line in `TITLES`.
 
 ## Gaps
 
-- Ten guards that EverQuest added to old zones later are not in the game, also when their expansion is open: Teridsan, Eridals, Walorinags, Gnoosals, Fefslan and Deisnak in East Commonlands and Yalroen, Beris and Sironan in the Qeynos Hills (Luclin), and Shilster in North Karana (Velious).
 - Creatures have no health regeneration, so a guard left alone keeps its wounds.
 - TAKP's special attacks and "good healing" of the gate guards are not known beyond what [mob classes](mob-classes.md) has.
 - Velious, Luclin and Planes of Power guards rest on TAKP alone. No list of the time was found.

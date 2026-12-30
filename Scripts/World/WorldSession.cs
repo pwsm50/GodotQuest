@@ -274,6 +274,7 @@ public sealed partial class WorldSession
         var meteorite = new Meteorite();
         var skylights = new Skylights();
         var orb = new CrystalOrb(meta, zoneCode);
+        var wards = new WardCrystals(meta, zoneCode);
         var zoneMaterials = MakeMaterials(meta, meta.Materials, textures, fire, smoke, rainbows, portal, meteorite, skylights, zoneCode);
         var farMaterials = MakeFarMaterials(meta, textures);
 
@@ -285,7 +286,7 @@ public sealed partial class WorldSession
         ZoneWalls walls = null!;
         Task<List<ZoneBlock>> meshTask = EngineWork.Run(() =>
         {
-            var cells = ZoneCacheReader.BuildBlocks(cellBytes, zoneDir, meta, zoneMaterials, out undersides, out walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s) || portal.Take(s) || meteorite.Take(s) || skylights.Take(s) || orb.Take(s));
+            var cells = ZoneCacheReader.BuildBlocks(cellBytes, zoneDir, meta, zoneMaterials, out undersides, out walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s) || portal.Take(s) || meteorite.Take(s) || skylights.Take(s) || orb.Take(s) || wards.Take(s));
             fire.ReadEmitters(assetsRoot, zoneCode, meta.UnitScale);
             fire.Solve();
             smoke.Solve();
@@ -339,6 +340,7 @@ public sealed partial class WorldSession
         meteorite.Hang(session.Zone);
         skylights.Hang(session.Zone);
         orb.Hang(session.Zone);
+        wards.Hang(session.Zone);
         SkyDraft.Hang(session.Zone, session.ZoneCode, assetsRoot, meta.UnitScale);
 
         session.Fire = fire;

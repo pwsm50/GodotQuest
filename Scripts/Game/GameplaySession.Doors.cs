@@ -35,6 +35,15 @@ public partial class GameplaySession
                  (Doors.Missing.Count > 0 ? $", no model for {string.Join(", ", Doors.Missing)}" : "") + ".");
     }
 
+    /// <summary>In the Sleeper's Tomb: the crystals and the shell follow the warders and the Sleeper.</summary>
+    private void WireWards()
+    {
+        if (_world.ZoneCode != TombMagic.Tomb) return;
+        var crystals = _world.Zone.GetNodeOrNull<WardCrystalsNode>("WardCrystals");
+        var dome = Doors?.All.Select(d => d.Body.GetNodeOrNull<WardDomeNode>("WardDome")).FirstOrDefault(d => d != null);
+        if (crystals != null || dome != null) _world.WorldRoot.AddChild(new WardWatch(Content, crystals, dome, () => !IsShared || HasCreatures) { Name = "WardWatch" });
+    }
+
     private void LoadDoors()
     {
         DoorDef[] defs = ZoneDoorData.Load(_world.ZoneCode);

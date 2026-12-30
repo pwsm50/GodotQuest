@@ -6,6 +6,18 @@
 - In a private copy he and Bazzt Zzzt no longer leave when nobody fights them.
 - Leaving the plane no longer lets you call the Keeper again before the 4 hours are over.
 
+## Unreleased — Later guards are guards
+
+- Thirteen guards who come to older zones with Kunark, Velious or Luclin were treated as ordinary creatures. They now behave like all others: they protect their post, bards' area songs pass over them while they are at peace, and the bestiary lists them as guards. They are six guards in the Commonlands, three in the Qeynos Hills, Shilster in North Karana, Gregor in West Karana, Trooper Vaurk in the Lake of Ill Omen and Clockwork VIIX in Ak'Anon. See [guards](docs/reference/guards.md#guards-who-came-later).
+
+## Unreleased — The magic of the Sleeper's Tomb
+
+- The orb on the altar in the Eastern Wastes is round and deep, with something breathing inside. Runes and bands glow on the stone, power climbs the ribs, and its cold light falls on the ice.
+- The sphere around the Sleeper is a smooth shell of runes. It weakens with each dead warder and breaks when the Sleeper wakes.
+- The Sleeper no longer has holes in his body and wings, and his scales shimmer. Aerin`Dar had the same holes and is whole too.
+- The crystals over the four warders shine in each dragon's color, and go dark when their dragon dies.
+- Servers don't change. See [the Sleeper's Tomb](docs/reference/sleepers-tomb.md).
+
 ## Unreleased — The dead come back while you are away
 
 - In a private world the timers of killed creatures stood still while nobody was in the zone. City guards take almost 11 minutes, so a city could stay without them for days of short visits. The timers now go on while you are elsewhere or the game is closed, as they already did on servers. Raid bosses count in real time too.
@@ -109,7 +121,7 @@
 ## Unreleased — Blizzards, thunderstorms and dust storms
 
 - About once an hour each open zone gets a great storm of 5 to 9 minutes: blizzards where it snows, thunderstorms with great bolts of lightning elsewhere, dust storms in the deserts. They hide what is far away, but not what is near. Everyone on a server has the same storm and sees the same bolts.
-- Graphics settings turn storms and lightning flashes down. In debug mode `/weather storm` starts one. A server's host can ask `weather` when the next one comes. See [great storms](docs/reference/storms.md).
+- Graphics settings turn storms and lightning flashes down. Storms, rain and snow stay out of buildings and tunnels, but not from under trees and open canopies. Rain and snow also show before the calm water along shores. In debug mode `/weather storm` starts one. A server's host can ask `weather` when the next one comes. See [great storms](docs/reference/storms.md).
 
 ## Unreleased — Keys on the hotbar
 

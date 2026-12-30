@@ -5,15 +5,14 @@ render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, depth_test_dis
 // The zone's own fog hides the distance. This only makes the air move, thicker here and thinner there.
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler3D room_noise : repeat_enable, filter_linear, hint_default_black;
-uniform sampler2D roof_tex : filter_linear, repeat_disable;
-uniform vec2 roof_from = vec2(0.0);
-uniform vec2 roof_size = vec2(1.0);
+#include "res://Shaders/weather_in.gdshaderinc"
 uniform vec2 way = vec2(1.0, 0.0); // the wind's
 uniform float drift = 0.0; // how many meters it has blown, begun anew after 16000
 uniform vec3 air_color = vec3(0.5); // the zone's fog, linear
 uniform float rage = 0.0;
 uniform float thickness = 0.02;
 uniform float ground_drift = 0.0; // snow or sand running over the ground
+uniform float outside = 0.0; // the fog that is missing out there, because whoever looks is inside
 uniform float shade = 0.86; // the thickest parts let less light through
 uniform int steps = 7;
 const float FIRST = 2.5; // nothing hangs right before the eye
@@ -36,13 +35,6 @@ float trail(vec2 p) {
 	return smoothstep(0.48, 0.76, n * 0.55 + torn * 0.45);
 }
 
-// How far above the highest surface.
-float above(vec3 p) {
-	vec2 spot = (p.xz - roof_from) / roof_size;
-	bool known = all(greaterThan(spot, vec2(0.0))) && all(lessThan(spot, vec2(1.0)));
-	return known ? p.y - textureLod(roof_tex, spot, 0.0).r : 100.0;
-}
-
 void vertex() {
 	POSITION = vec4(VERTEX.xy * 2.0, 1.0, 1.0);
 }
@@ -62,19 +54,19 @@ void fragment() {
 		float end = min(to, reach), len = end - from;
 		// Never behind what ends the ray, or the storm over a hill would show on the walls of the tunnel in it.
 		vec3 p = eye + ray * (from + end) * 0.5;
-		// None in houses and caves.
-		float thick = gust(p) * smoothstep(-2.5, -0.5, above(p));
-		float stop = 1.0 - exp(-thick * thickness * rage * len);
-		light += clear * stop * mix(1.12, shade, min(thick, 1.0));
+		float open = weather_in(p), thick = thickness > 0.0 ? gust(p) * open : 0.0, blown = thick * thickness * rage, still = outside * open;
+		float stop = 1.0 - exp(-(blown + still) * len);
+		light += clear * stop * (blown * mix(1.12, shade, min(thick, 1.0)) + still) / max(blown + still, 1e-7);
 		clear *= 1.0 - stop;
 		from = to;
 	}
-	// Snow or sand that runs over the ground, a layer of about a meter before the end of the ray.
-	if (ground_drift > 0.0 && reach < LAST && reach > FIRST) {
-		vec3 p = eye + ray * reach;
-		float high = above(p);
-		float thick = ground_drift * trail(p.xz) * exp(-max(high, 0.0) * 1.1) * smoothstep(-2.5, -0.5, high);
-		float stop = (1.0 - exp(-thick * thickness * rage * min(1.0 / max(abs(ray.y), 0.05), reach - FIRST))) * smoothstep(LAST, LAST * 0.5, reach);
+	// Snow or sand that runs over the ground, a layer of about a meter before the end of the ray. None on walls and ceilings.
+	vec3 ground = eye + ray * reach;
+	vec3 face = cross(dFdx(ground), dFdy(ground));
+	float level = smoothstep(0.55, 0.85, abs(face.y) / max(length(face), 1e-9));
+	if (ground_drift > 0.0 && reach < LAST && reach > FIRST && ray.y < 0.0 && level > 0.0) {
+		float thick = ground_drift * trail(ground.xz) * level * weather_in(ground + vec3(0.0, 0.8, 0.0));
+		float stop = (1.0 - exp(-thick * thickness * rage * min(1.0 / max(-ray.y, 0.05), reach - FIRST))) * smoothstep(LAST, LAST * 0.5, reach);
 		light += clear * stop * 1.12;
 		clear *= 1.0 - stop;
 	}

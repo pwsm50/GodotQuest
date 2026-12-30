@@ -42,6 +42,17 @@ for (const file of fs.readdirSync(path.join(CONTENT, 'Populations')).sort()) {
             timers: [...new Set(data.points.filter(p => data.groups[p.g].e.some(e => e[0] === Number(id))).map(p => p.s))] });
     }
 }
+// Those who come to a zone with a later expansion are kept with the quests, always as ordinary creatures.
+const TITLE = /^(guard|sentry|captain|lieutenant|sentinel|sergeant|deputy|commander|watchman|royal guard)\b|\bguard$/i;
+const late = Object.entries(read(path.join(CONTENT, 'QuestSupply.json')).zones);
+for (const file of fs.readdirSync(path.join(ROOT, 'Scripts/Game/Quests/Data')).filter(f => !f.startsWith('_')).sort()) late.push([file.replace('.json', ''), read(path.join(ROOT, 'Scripts/Game/Quests/Data', file))]);
+for (const [zone, data] of late)
+    for (const [id, t] of Object.entries(data.types ?? {})) {
+        const places = (data.points ?? []).filter(p => data.groups[p.g]?.e.some(e => e[0] === Number(id)));
+        if (!t.f || !places.length || ['Merchant', 'Trainer'].includes(t.k) || !TITLE.test(t.n) && !TITLES[zone]?.test(t.n) || found.some(g => g.id === Number(id))) continue;
+        found.push({ zone, id: Number(id), name: t.n, added: true, late: Math.max(...places.map(p => p.x ?? 0), ...places.flatMap(p => data.groups[p.g].e.filter(e => e[0] === Number(id)).map(e => e[4] ?? 0))),
+            shown: { lv: t.lv, lx: t.lx ?? t.lv, hp: t.hp, d: t.d }, row: npcs.get(Number(id)), timers: [...new Set(places.map(p => p.s))] });
+    }
 const fay = new Map(), known = c => plain(npcs.get(c.type)?.name ?? '') === plain(c.name) ? npcs.get(c.type) : null;
 for (const r of read(path.join(CONTENT, 'Gfaydark.population.json')))
     for (const c of r.choices ?? [r])
@@ -93,7 +104,7 @@ const out = {}, report = [], count = { before: 0, patch: 0, later: 0, fixed: 0, 
 for (const g of found) {
     const { row, shown } = g, w = sighting(winter, g)?.slice(1), s = sighting(summer, g), entry = {};
     if (g.added) { entry.guard = 1; count.added++; }
-    if (!LATER.has(g.zone)) {
+    if (!LATER.has(g.zone) && !g.late) {
         // The oldest sighting that shows the guard as it was at first.
         const base = row?.level ?? shown.lv, first = w ?? (s && s[2] < 50 ? [s[0], null, s[2], s[2]] : null), top = Math.max(base, row?.maxlevel || shown.lx);
         // Three levels or so are only the spread of a guard's own levels. The patch gave far more.
@@ -135,7 +146,7 @@ for (const zone of zones) {
         const now = r.entry.before ?? { lv: r.shown.lv, lx: r.shown.lx, hp: r.shown.hp, d: r.shown.d }, after = r.entry.after;
         const late = after ? `${['', 'Kunark', 'Velious'][r.entry.since]}: ${levels(after)}, ${after.hp.toLocaleString('en')} hp, ${after.d[0]}–${after.d[1]} every ${(after.d[2] / 10).toFixed(1)} s` : '';
         const time = r.timers.map(t => t >= 3600 ? `${+(t / 3600).toFixed(1)} h` : `${+(t / 60).toFixed(1)} min`).join(', ');
-        md += `| ${r.name} | ${line(now)} | ${late} | ${seen(r.w)} | ${seen(r.s)} | ${r.entry.minutes ? `6 min, then ${time}` : time} |\n`;
+        md += `| ${r.name}${r.late ? ` (from ${['', 'Kunark', 'Velious', 'Luclin', 'Planes of Power'][r.late]} on)` : ''} | ${line(now)} | ${late} | ${seen(r.w)} | ${seen(r.s)} | ${r.entry.minutes ? `6 min, then ${time}` : time} |\n`;
     }
 }
 fs.writeFileSync(path.join(DOCS, 'guards.md'), md);

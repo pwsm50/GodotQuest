@@ -88,12 +88,12 @@ internal static class StormChecks
         return _ok;
     }
 
-    /// <summary>How far a server's clock has to run ahead to be in the middle of the next long storm of a zone.</summary>
-    internal static double UntilStorm(string zone)
+    /// <summary>How far a server's clock has to run ahead to be in the middle of a storm in all of these zones, wherever the new character starts.</summary>
+    internal static double UntilStorm(params string[] zones)
     {
-        double now = GameClock.Exact;
-        var storm = Enumerable.Range(1, 500).Select(i => Weather.StormOf(zone, (long)(now / Weather.StormEvery) + i)).OfType<Weather.Spell>().First(s => s.To - s.From > 150);
-        return storm.From + 40 - now;
+        double at = GameClock.Exact + 100;
+        while (!zones.All(z => Weather.At(z, at).Rage == 1f && Weather.At(z, at + 60).Rage == 1f)) at += 5;
+        return at - GameClock.Exact;
     }
 
     /// <summary>One storm for a server, the game of a player and a second player, each with a clock of its own.</summary>
@@ -167,6 +167,8 @@ internal static class StormChecks
         var open = stands.Where(p => Over(p) < p.Y + 1f).DefaultIfEmpty(world.PlayerSpawn).ToArray();
         var place = open.MaxBy(p => open.Count(o => o.DistanceTo(p) is > 6 and < 60));
         if (OS.GetEnvironment("CAMP_CHECK_SKY_PLACE").Split(':') is [var px, var pz, ..]) place = new Vector3(float.Parse(px, CultureInfo.InvariantCulture), 0, float.Parse(pz, CultureInfo.InvariantCulture)) is var p2 ? p2 with { Y = Over(p2) } : place;
+        // Under a roof, where the highest surface is not the floor.
+        if (float.TryParse(OS.GetEnvironment("CAMP_CHECK_SKY_HEIGHT"), CultureInfo.InvariantCulture, out float floor)) place.Y = floor;
         GD.Print($"STORM {zone}: stands at {place}, {stands.Length} creatures");
         player.TeleportTo(place + Vector3.Up * .2f);
         var kind = world.Sky.Mood.Storm;
@@ -196,14 +198,16 @@ internal static class StormChecks
             return _ok;
         }
 
-        if (what is "film" or "up" or "up-clear")
+        if (what is "film" or "film-clear" or "film-rain" or "up" or "up-clear")
         {
             // Every frame counts the same, however long it takes to draw.
             int fps = 15, frames = int.TryParse(OS.GetEnvironment("CAMP_CHECK_SKY_FRAMES"), out int wanted) ? wanted : 90;
-            if (what == "up-clear") Weather.Force(zone, Falling.Dry, 1);
-            else Weather.Force(zone, kind);
+            if (what.EndsWith("-clear")) Weather.Force(zone, Falling.Dry, 1);
+            else Weather.Force(zone, what == "film-rain" ? StormKind.Thunder : kind);
             double from = GameClock.Exact + 30;
             world.CameraRig.TiltForTest = kind == StormKind.Thunder ? .1f : .2f;
+            // Tunnels are too low for a camera behind the player.
+            if (OS.GetEnvironment("CAMP_CHECK_SKY_HEIGHT") != "") world.CameraRig.SetFirstPerson(true, true);
             // Begins shortly before a bolt that strikes ahead, by day, with another one ahead soon after.
             var ahead = new Vector2(Mathf.Sin(player.FacingYaw), Mathf.Cos(player.FacingYaw));
             bool Seen(Lightning.Strike bolt)
@@ -222,7 +226,7 @@ internal static class StormChecks
             var pictures = ProjectSettings.GlobalizePath($"res://BenchmarkResults/{what}-{zone}");
             System.IO.Directory.CreateDirectory(pictures);
             Camera3D? eye = null;
-            if (what == "film") player.SetTestInput(new Vector2(0, 1));
+            if (what.StartsWith("film")) player.SetTestInput(new Vector2(0, 1));
             else
             {
                 game.AddChild(eye = new Camera3D { Fov = world.CameraRig.Camera.Fov, Far = world.CameraRig.Camera.Far });
@@ -305,17 +309,45 @@ internal static class StormChecks
         await Picture("off");
         WorldEffects.Use(full);
 
-        // In a house or a cave.
-        var solid = game.GetViewport().World3D.DirectSpaceState;
-        bool Covered(Vector3 p) => new[] { Vector3.Zero, new(7, 0, 0), new(-7, 0, 0), new(0, 0, 7), new(0, 0, -7), new(14, 0, 0), new(-14, 0, 0), new(0, 0, 14), new(0, 0, -14) }.All(o => Over(p + o) > p.Y + 5f);
-        if (stands.Where(Covered).Select(p => (Vector3?)p).FirstOrDefault() is { } house)
+        // In a house or a cave, where the camera is as dark as the player.
+        bool dark = false;
+        foreach (var house in stands.Where(p => Over(p) > p.Y + 5f).OrderByDescending(p => Over(p) - p.Y).Take(8))
         {
             player.TeleportTo(house + Vector3.Up * .2f);
-            await Wait(4);
-            Check(sky.ShelterForTest > .9f && sky.AirForTest.FogDensity < air, $"{zone}: under a roof the air is {sky.AirForTest.FogDensity / air:P0} as thick");
+            await Wait(2.5);
+            var eye = world.CameraRig.Camera.GlobalPosition;
+            if (ZoneSky.Reach(eye) > .02f) continue;
+            dark = true;
+            float left = SkyLook.Of(sky.Mood, sky.Mood.HourNow, default).FogDensity;
+            Check(sky.ShelterForTest > .9f && sky.AirForTest.FogDensity < left * 1.2f, $"{zone}: inside at {house} the air is {sky.AirForTest.FogDensity:F4}, and {left:F4} in dry weather");
             await Picture("inside");
+            break;
         }
-        else GD.Print($"STORM {zone}: nobody stands under a roof");
+        if (!dark) GD.Print($"STORM {zone}: nobody stands deep inside");
+        Face(place, Vector3.Forward);
+        for (int i = 0; i < 50 && sky.ShelterForTest >= .1f; i++) await Wait(.2);
+        await Picture("again");
+        Check(sky.ShelterForTest < .1f || OS.GetEnvironment("CAMP_CHECK_SKY_HEIGHT") != "", $"{zone}: outside again it storms, {sky.ShelterForTest:F2} sheltered at {world.CameraRig.Camera.GlobalPosition}, daylight {Daylight.At(world.CameraRig.Camera.GlobalPosition):F2} there and {Daylight.At(player.GlobalPosition + Vector3.Up * 2):F2} at the player {player.GlobalPosition}, {Daylight.Now?.Moves} grids");
+        // Under a tree or a canopy: something solid is above, and the sky still comes in from all sides.
+        var solid = game.GetViewport().World3D.DirectSpaceState;
+        Vector3? shade = null;
+        for (int i = 0; i < 6400 && shade == null; i++)
+        {
+            var at = place + new Vector3(i % 80 - 40, 60, i / 80 - 40);
+            if (solid.IntersectRay(PhysicsRayQueryParameters3D.Create(at, at + Vector3.Down * 120, 1)) is not { Count: > 0 } top) continue;
+            var crown = (Vector3)top["position"];
+            if (solid.IntersectRay(PhysicsRayQueryParameters3D.Create(crown + Vector3.Down * .3f, crown + Vector3.Down * 60, 1)) is not { Count: > 0 } under) continue;
+            var floor2 = (Vector3)under["position"];
+            if (crown.Y - floor2.Y is > 5f and < 40f && ZoneSky.Reach(floor2 + Vector3.Up * 1.5f) > .95f) shade = floor2;
+        }
+        if (shade is { } tree)
+        {
+            Face(tree, Vector3.Back);
+            await Wait(2.5);
+            Check(sky.ShelterForTest < .1f, $"{zone}: under a tree or a canopy at {tree} it storms as outside");
+            await Picture("tree");
+        }
+        else GD.Print($"STORM {zone}: no tree near");
         sky.Dive(Colors.DarkBlue, .1f);
         await Frame();
         await Frame();

@@ -34,6 +34,36 @@ Nothing of EverQuest is in the repository. `Shared/JoinedZones.cs` says which zo
 3. Add a row to `JoinedZones.All`, a name to `ClassicZoneContentDatabase`, and a kind in `ZoneExits` if the era is not the first part's.
 4. Run the checks below. Zones turned against each other cannot be joined, only moved ones.
 
+## Which other zones fit
+
+All neighbors in the game were compared on 2026-12-29: once by the corners of the whole ground, once by those near each zone line. The shift is what a place of the second zone gains to lie in the first one's coordinates, in EverQuest's units (X, Y, height). None is turned.
+
+| First, second | Shift | Meeting |
+|---|---|---|
+| nro, oasis | 0, -4432, 0 | about 1,300 units across the whole width. At Y -2427 99% of the ground is within 1 unit. |
+| oasis, sro | 0, -3447, 0 | about 1,200 units, the ridge with its pass. The dunes differ by up to 5-20 units, so heights must be blended. |
+| ecommons, nro | -3073.31, -5069.53, 0 | the whole tunnel is in both. No straight line parts the lands: the seam must go by area. |
+| fieldofbone, warslikswood | 8281.28, 0, 0 | pass, 100% the same at X 4886 |
+| emeraldjungle, fieldofbone | 6624.44, 0, 0 | pass, 100% at X 5010 |
+| fieldofbone, swampofnohope | 0, -8950.97, 0 | pass, 100% at Y -4105 |
+| burningwood, dreadlands | 0, -8454.59, 0.84 | pass, 100% at Y -4824 |
+| frontiermtns, overthere | 0, 12038.88, 0 | pass, 100% at Y 4070 |
+| emeraldjungle, trakanon | 31.03, -7430.16, 0 | fits, walls inside the strip |
+| gfaydark, lfaydark | 86.25, -4806.94, 0 | tunnel, 100% at the best place |
+| innothule, sro | -1.5, 5778.44, 0 | tunnel, 100% at Y 2750 |
+| lavastorm, nektulos | -491.34, -5226.22, 0 | tunnel, 100% at Y -2479 |
+| innothule, feerrott | 5030, 0, 0 | tunnel, 100% at X 1923 |
+| qeytoqrg, qey2hh1 | -2571, 1133, 3 | tunnel, 100% at X -3386, height differs |
+| lakerathe, rathemtn | -5330, -894, 6 | tunnel, 100% at X -2248, height differs |
+| freporte, nro | -1044, -5474, -28 | neck of land, needs a height shift |
+| ecommons, freportw | -2394, 0, -26.25 | 100%, needs a height shift |
+
+- **Same place, but the ground differs:** northkarana-southkarana (309.22, -7402.75), firiona-swampofnohope (0, 9438.75), lakerathe-southkarana (0, 12941.94), eastwastes-greatdivide (11810.22, 0), eastwastes-iceclad (-16640, 0), burningwood-skyfire (0, 10983), frontiermtns-lakeofillomen (-7951, 0), overthere-warslikswood (-8479, 0), ecommons-nektulos (1289, 4253), feerrott-rathemtn (6514, 1), gfaydark-butcher (5768, -330), commons-kithicor (5322, -588).
+- **No common ground found:** among others the rest of the Karanas, the city quarters of Qeynos and Freeport, Cabilis, Highpass and Highkeep, and Luclin.
+- **Not looked at closely:** dungeons in two parts with the same coordinates (Guk, Solusek's Eye, Neriak, the Hole and Paineel).
+- Zones that each fit a neighbor can lie on each other: Swamp of No Hope and Trakanon's Teeth do when both hang on Emerald Jungle and Field of Bone. Draw the whole chain before joining it.
+- What the joiner can't do yet: a seam by area, blending of heights that differ by more than 0.5 units, a height shift.
+
 ## How the old zones went
 
 As soon as a row stands in `JoinedZones.All`, its parts are gone. Nothing else has to be switched:
