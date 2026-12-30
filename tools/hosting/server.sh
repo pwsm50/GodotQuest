@@ -62,7 +62,7 @@ case "${1:-}" in
     echo "Machine: $(machine State.Name), $(machine InstanceType), $(machine PublicIpAddress)"
     aws cloudwatch describe-alarms --alarm-name-prefix eq-server --query 'MetricAlarms[].[AlarmName,StateValue]' --output text
     aws freetier get-account-plan-state --region us-east-1 --query '[accountPlanType,accountPlanStatus,accountPlanRemainingCredits.amount,accountPlanExpirationDate]' --output text
-    on 'readlink /srv/eq/current; systemctl is-active eq-server; free -m | sed -n 2,3p; df -h / | tail -1; uptime; nft list chain inet eq game | grep counter'
+    on 'readlink /srv/eq/current; systemctl is-active eq-server; free -m | sed -n 2,3p; df -h / | tail -1; uptime; nft list chain inet everquest game | grep counter'
     say who; say load ;;
   start) aws ec2 start-instances --instance-ids "$(machine InstanceId)" --query 'StartingInstances[].CurrentState.Name' --output text ;;
   stop) on 'systemctl stop eq-server' || true; aws ec2 stop-instances --instance-ids "$(machine InstanceId)" --query 'StoppingInstances[].CurrentState.Name' --output text ;;

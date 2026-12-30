@@ -11,7 +11,8 @@ fi
 chown -R root:root builds; chmod -R go-w builds; chown eq:eq data
 rm -rf hosting; cp -r "builds/$version/hosting" hosting; chmod 755 hosting/*.sh
 cp hosting/*.service hosting/*.socket hosting/*.timer /etc/systemd/system/
-cmp -s hosting/nftables.conf /etc/nftables.conf || { cp hosting/nftables.conf /etc/nftables.conf; nft -f /etc/nftables.conf; }
+# Rules that do not parse stop everything here, and the running server stays as it is.
+nft -c -f hosting/nftables.conf; cp hosting/nftables.conf /etc/nftables.conf; nft -f /etc/nftables.conf
 systemctl daemon-reload
 systemctl enable -q nftables eq-shape eq-server.socket eq-server eq-backup.timer
 systemctl restart eq-shape; systemctl start eq-backup.timer
