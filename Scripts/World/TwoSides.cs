@@ -12,7 +12,9 @@ namespace CampCheck.World;
 /// </summary>
 internal static class TwoSides
 {
-    private const float Touching = .02f, Opposite = -.98f, Along = .9f, Bucket = 4f;
+    private const float Touching = .02f, Opposite = -.98f, Along = .9f, Small = 1f, Large = 8f;
+    /// <summary>A surface that reaches into more small buckets than this looks into the large ones.</summary>
+    private const double Many = 64;
     internal static readonly Vector3[] Samples = [new(1 / 3f, 1 / 3f, 1 / 3f), new(.8f, .1f, .1f), new(.1f, .8f, .1f), new(.1f, .1f, .8f)];
 
     internal sealed record Sheet(MeshSurfaceData Surface, int First, Vector3 A, Vector3 B, Vector3 C, Vector3 Way)
@@ -37,18 +39,8 @@ internal static class TwoSides
 
         var sheets = cells.SelectMany(c => c).Where(Both).SelectMany(Sheets).ToList();
         if (sheets.Count == 0) return 0;
-        var spots = new Dictionary<(int, int, int), List<(Sheet Sheet, int Sample, Vector3 At)>>();
-        foreach (var sheet in sheets)
-            for (int i = 0; i < Samples.Length; i++)
-            {
-                var at = Samples[i].X * sheet.A + Samples[i].Y * sheet.B + Samples[i].Z * sheet.C;
-                CollectionsMarshal.GetValueRefOrAddDefault(spots, Key(at), out _) ??= [];
-                spots[Key(at)].Add((sheet, i, at));
-            }
         var solid = cells.SelectMany(c => c).Where(Solid).ToList();
-        foreach (var other in solid.SelectMany(Sheets))
-            foreach (var (sheet, sample, at) in Near(other))
-                if (sheet.Way.Dot(other.Way) < Opposite && Covers(other, at)) sheet.Backed |= 1 << sample;
+        FindBacks(sheets, solid);
 
         var paired = sheets.Where(s => s.Backed == (1 << Samples.Length) - 1).ToList();
         if (paired.Count == 0) return 0;
@@ -75,21 +67,49 @@ internal static class TwoSides
                 if (rest.Count > 0) surfaces.Add(Take(whole, rest, whole.MaterialId));
             }
         return paired.Count;
+    }
 
-        IEnumerable<(Sheet Sheet, int Sample, Vector3 At)> Near(Sheet o)
-        {
-            var (from, to) = (Key(o.A.Min(o.B).Min(o.C) - Vector3.One * Touching), Key(o.A.Max(o.B).Max(o.C) + Vector3.One * Touching));
-            // A sheet of many kilometres around a zone covers more buckets than there are.
-            if ((to.Item1 - from.Item1 + 1.0) * (to.Item2 - from.Item2 + 1.0) * (to.Item3 - from.Item3 + 1.0) > spots.Count)
+    /// <summary>Notes for each sheet which of its samples have the back of another surface behind them.</summary>
+    internal static void FindBacks(List<Sheet> sheets, List<MeshSurfaceData> solid)
+    {
+        // Crowded rooms need small buckets, wide ground large ones.
+        Dictionary<(int, int, int), List<(Sheet Sheet, int Sample, Vector3 At)>> small = new(), large = new();
+        foreach (var sheet in sheets)
+            for (int i = 0; i < Samples.Length; i++)
             {
-                foreach (var spot in spots.Values) foreach (var one in spot) yield return one;
-                yield break;
+                var at = Samples[i].X * sheet.A + Samples[i].Y * sheet.B + Samples[i].Z * sheet.C;
+                (CollectionsMarshal.GetValueRefOrAddDefault(small, Key(at, Small), out _) ??= []).Add((sheet, i, at));
+                (CollectionsMarshal.GetValueRefOrAddDefault(large, Key(at, Large), out _) ??= []).Add((sheet, i, at));
+            }
+        // In the Plane of Knowledge half a million triangles meet fifty thousand samples, so on all threads.
+        Parallel.ForEach(solid, surface =>
+        {
+            foreach (var other in Sheets(surface)) Back(other);
+        });
+
+        void Back(Sheet o)
+        {
+            Vector3 low = o.A.Min(o.B).Min(o.C) - Vector3.One * Touching, high = o.A.Max(o.B).Max(o.C) + Vector3.One * Touching;
+            var (spots, from, to) = (small, Key(low, Small), Key(high, Small));
+            if (Buckets() > Many) (spots, from, to) = (large, Key(low, Large), Key(high, Large));
+            // A sheet of many kilometres around a zone covers more buckets than there are.
+            if (Buckets() > spots.Count)
+            {
+                foreach (var spot in spots.Values) Look(spot);
+                return;
             }
             for (int x = from.Item1; x <= to.Item1; x++)
                 for (int y = from.Item2; y <= to.Item2; y++)
                     for (int z = from.Item3; z <= to.Item3; z++)
-                        if (spots.TryGetValue((x, y, z), out var spot))
-                            foreach (var one in spot) yield return one;
+                        if (spots.TryGetValue((x, y, z), out var spot)) Look(spot);
+
+            double Buckets() => (to.Item1 - from.Item1 + 1.0) * (to.Item2 - from.Item2 + 1.0) * (to.Item3 - from.Item3 + 1.0);
+
+            void Look(List<(Sheet Sheet, int Sample, Vector3 At)> spot)
+            {
+                foreach (var (sheet, sample, at) in spot)
+                    if (MathF.Abs((at - o.A).Dot(o.Way)) <= Touching && sheet.Way.Dot(o.Way) < Opposite && Covers(o, at)) Interlocked.Or(ref sheet.Backed, 1 << sample);
+            }
         }
     }
 
@@ -154,7 +174,7 @@ internal static class TwoSides
         bool Inside(Vector3 from, Vector3 to) => (to - from).Cross(at - from).Dot(o.Way) >= -1e-3f * (to - from).Length();
     }
 
-    private static (int, int, int) Key(Vector3 at) => (Mathf.FloorToInt(at.X / Bucket), Mathf.FloorToInt(at.Y / Bucket), Mathf.FloorToInt(at.Z / Bucket));
+    private static (int, int, int) Key(Vector3 at, float size) => (Mathf.FloorToInt(at.X / size), Mathf.FloorToInt(at.Y / size), Mathf.FloorToInt(at.Z / size));
 
     internal static MeshSurfaceData Take(MeshSurfaceData s, List<int> triangles, int material)
     {

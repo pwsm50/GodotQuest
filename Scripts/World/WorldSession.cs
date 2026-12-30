@@ -707,6 +707,9 @@ public sealed partial class WorldSession
     private double _startedAt;
     private Stopwatch _loadClock = null!;
 
+    /// <summary>Small parts share a frame until they have taken this long.</summary>
+    private const double PartsMs = 8;
+
     /// <summary>Adds everything that lives: creatures, the HUD and the gameplay session.</summary>
     /// <param name="arrival">Set when the zone is already on screen. Then the work is done on another thread and in small parts.</param>
     internal async Task PopulateAsync(CampCheckApp host, CmdLineOptions opts, bool benchmarkMode, LoadingScreen? loading, Arrival? arrival = null)
@@ -719,7 +722,7 @@ public sealed partial class WorldSession
         if (ahead) Gameplay?.ComeFrom();
         double built = _loadClock.Elapsed.TotalMilliseconds;
         if (arrival?.Entered is { } entered) { await entered; built = _loadClock.Elapsed.TotalMilliseconds; }
-        double work = 0;
+        double work = 0, inFrame = 0;
         var meta = Meta;
         int parts = 0;
         var slowest = new List<(double Ms, string Part)>();
@@ -748,7 +751,8 @@ public sealed partial class WorldSession
             parts++;
             if (clock.Elapsed.TotalMilliseconds > 8) slowest.Add((clock.Elapsed.TotalMilliseconds, part));
             Pace.Mark("after " + part);
-            if (!arrival.AtOnce) await NextFrame(host);
+            inFrame += clock.Elapsed.TotalMilliseconds;
+            if (!arrival.AtOnce && inFrame >= PartsMs) { await NextFrame(host); inFrame = 0; }
             clock.Restart();
         }
         if (Gameplay != null) Gameplay.WindowsLater = false;

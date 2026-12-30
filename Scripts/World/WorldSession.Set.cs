@@ -369,18 +369,25 @@ public sealed partial class WorldSession
             () => regions = _ground != null ? _ground.Regions : ZoneRegions.TryLoad(AssetsRoot, ZoneCode, Meta.UnitScale),
             () =>
             {
+                var step = Pace.SharesInTurn();
                 images = TextureFactory.LoadImages(TextureFactory.BuildJobs(Meta, dir));
                 Pace.Mark("images read");
+                step("images");
                 var textures = TextureFactory.CreateTextures(images);
                 Pace.Mark("textures made");
+                step("textures");
                 far = ZoneCacheReader.BuildMobFarMesh(ZoneCacheReader.LoadMobFarBytes(dir, Meta.Mob), MakeFarMaterials(Meta, textures));
+                step("far creatures");
                 var portal = new FearPortal();
                 var meteorite = new Meteorite();
                 var skylights = new Skylights();
                 var orb = new CrystalOrb(Meta, ZoneCode);
                 var wards = new WardCrystals(Meta, ZoneCode);
                 var materials = MakeMaterials(Meta, Meta.Materials, textures, fire, smoke, rainbows, portal, meteorite, skylights, ZoneCode);
-                zone.Build(ZoneCacheReader.BuildBlocks(ZoneCacheReader.ReadCellFiles(dir, Meta), dir, Meta, materials, out int undersides, out var walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s) || portal.Take(s) || meteorite.Take(s) || skylights.Take(s) || orb.Take(s) || wards.Take(s)), undersides, walls);
+                step("materials");
+                var cells = ZoneCacheReader.ReadCellFiles(dir, Meta);
+                step("cell files");
+                zone.Build(ZoneCacheReader.BuildBlocks(cells, dir, Meta, materials, out int undersides, out var walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s) || portal.Take(s) || meteorite.Take(s) || skylights.Take(s) || orb.Take(s) || wards.Take(s)), undersides, walls);
                 portal.Hang(zone);
                 meteorite.Hang(zone);
                 skylights.Hang(zone);
@@ -389,11 +396,13 @@ public sealed partial class WorldSession
                 SkyDraft.Hang(zone, ZoneCode, AssetsRoot, Meta.UnitScale);
                 PortalCircles.Hang(zone, ZoneCode, AssetsRoot, Meta.UnitScale);
                 Pace.Mark("zone made");
+                step("zone nodes");
                 fire.ReadEmitters(AssetsRoot, ZoneCode, Meta.UnitScale);
                 fire.Solve();
                 smoke.Solve();
                 rainbows.Solve();
                 Pace.Mark("fires made");
+                step("fires");
             });
         if (far == null) throw new InvalidDataException("Baked far-mob buffer produced no mesh surfaces.");
         return new Rest(map, faces, grid, solid.Body, solid.Shape, zone, fire, fire.Build(zone.Walls), smoke, smoke.Build(), rainbows, rainbows.Build(), far, near, regions, images.Images.Count, images.Failed);
