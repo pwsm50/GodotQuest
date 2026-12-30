@@ -156,21 +156,27 @@ internal static partial class WallChecks
                 await Frames(3);
                 await game.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                 var without = game.GetViewport().GetTexture().GetImage();
+                await capture($"walls-{views}-without");
+                await Frames(3);
+                await game.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                var again = game.GetViewport().GetTexture().GetImage();
                 WallCulling.On = true;
                 culling.ProcessMode = Node.ProcessModeEnum.Inherit;
                 game.GetTree().Paused = false;
                 var (a, b) = (with.GetData(), without.GetData());
-                int off = 0;
-                for (int i = 0; i < a.Length; i++) if (Math.Abs(a[i] - b[i]) > 24) off++;
-                apart = Math.Max(apart, off / (double)a.Length);
-                pictures += $" {off * 100.0 / a.Length:0.00}%";
+                int off = 0, usualOff = 0;
+                byte[] third = again.GetData();
+                for (int i = 0; i < a.Length; i++) { if (Math.Abs(a[i] - b[i]) > 24) off++; if (Math.Abs(third[i] - b[i]) > 24) usualOff++; }
+                // Fires and water move on by themselves, so two pictures without it are the measure.
+                apart = Math.Max(apart, (off - usualOff) / (double)a.Length);
+                pictures += $" {off * 100.0 / a.Length:0.00}% ({usualOff * 100.0 / a.Length:0.00}%)";
             }
         }
         check(wrongParts == 0 && wrongBodies == 0, $"in {views} views nothing was left out that shows ({wrongParts} triangles, {wrongBodies} creatures, {seams} points where walls meet){wrong}");
         check(drawn < usual, $"at rest {drawn * 100.0 / whole / (views / 3):0}% of the zone's triangles are drawn, {usual * 100.0 / whole / (views / 3):0}% without this, {seen * 100.0 / whole / (views / 3):0.0}% show");
         GD.Print($"WALLS {world.ZoneCode} {ahead} creatures ahead, {hiddenBodies} of them behind walls and left out; costs {times.Order().ElementAt(times.Count / 2):0.00} ms in the middle, {times.Order().ElementAt(times.Count * 95 / 100):0.00} at 95%, {worst:0.00} at worst, {drawing / times.Sum() * 100:0}% of it for the walls; {looked.Average():0} triangles looked at");
         GD.Print($"WALLS pieces drawn per view: {string.Join(", ", needless.OrderByDescending(n => n.Value.Triangles).Select(n => $"{n.Key} {n.Value.Count * 3.0 / views:0.0} ({n.Value.Triangles * 300.0 / whole / views:0.0}%)"))}");
-        if (draws) check(apart < .002, $"pictures with and without differ in{pictures}");
+        if (draws) check(apart < .002, $"pictures with and without differ in (and two without){pictures}");
 
         // Whoever becomes the target is there at once, and as before afterwards.
         SpawnedNpc? behind = null;

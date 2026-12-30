@@ -15,9 +15,9 @@ internal sealed partial class WallCulling : Node3D
     /// <summary>What is on this layer alone, the game's camera leaves out, and lights with shadows do not.</summary>
     internal const uint HiddenLayer = 1u << 16;
     /// <summary>
-    /// Only in its checks for now: in the Burning Woods it left out things that show (2026-12-29). They turn it off to compare.
+    /// Checks turn it off to compare, and so does CAMP_CHECK_WALLS=off.
     /// </summary>
-    internal static bool On { get; set; } = OS.GetEnvironment("CAMP_CHECK_FEEL_ONLY") != "" || OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") != "";
+    internal static bool On { get; set; } = OS.GetEnvironment("CAMP_CHECK_WALLS") != "off";
 
     /// <summary>Leave out only what has been hidden for so long, or some things would come and go at every step.</summary>
     private const float Patience = .3f;
