@@ -88,13 +88,8 @@ public partial class GameplaySession
         if (GuardBook.Find(def.NpcTypeId)?.At(def.Level) is { } guard) mob.Profile = guard.Adjust(mob.Profile);
         mob.SetRaid(RaidMobs.Find(def.NpcTypeId));
         mob.IsTuned = !ArenaFight.Flies(def.Id) && RaidTuning.Find(def.NpcTypeId) != null;
-        if (mob.IsTuned && RaidTuning.Find(def.NpcTypeId) is { } boss)
-        {
-            mob.SpellPower = boss.Spells;
-            // One who reels at the start of a fight has a rule of his own for that.
-            if (mob.Raid is not { StunnableSeconds: > 0f }) mob.Profile = RaidTuning.Steady(mob.Profile, boss);
-        }
-        else mob.SpellPower = RaidTuning.InCopy(_world.Gate?.Key, def.NpcTypeId)?.Blows ?? 1f;
+        // Health, blows and the damage of spells are made for the size of the raid. What holds a boss, and whom it holds, stays as in EverQuest.
+        mob.SpellPower = mob.IsTuned ? RaidTuning.Find(def.NpcTypeId)!.Spells : RaidTuning.InCopy(_world.Gate?.Key, def.NpcTypeId)?.Blows ?? 1f;
         if (ArenaFight.Flies(def.Id)) mob.Profile = ArenaFight.Bare(mob.Profile);
     }
 
