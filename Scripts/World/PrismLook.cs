@@ -24,4 +24,20 @@ internal static class PrismLook
         foreach (var name in own.GetMetaList()) look.SetMeta(name, own.GetMeta(name));
         return look;
     }
+
+    /// <summary>The air around them: sunlight in drifting ice crystals. Stands at their feet; both follow the parameter "amount".</summary>
+    internal static MeshInstance3D[] Air(float tall, out ShaderMaterial[] looks)
+    {
+        var glow = FireVolumes.Material("prism_air");
+        var dust = FireVolumes.Material("prism_dust");
+        looks = [glow, dust];
+        float size = tall * .82f;
+        var behind = new MeshInstance3D
+        {
+            Name = "PrismAir", Mesh = new QuadMesh { Size = new Vector2(2, 2), Material = glow }, Scale = Vector3.One * size,
+            Position = new Vector3(0, tall * .52f, 0), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(-Vector3.One, Vector3.One * 2),
+        };
+        var specks = TombMagic.Motes("PrismDust", 150, tall * .7f, tall, 60, dust);
+        return [behind, specks];
+    }
 }
