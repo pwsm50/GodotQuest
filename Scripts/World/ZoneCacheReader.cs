@@ -116,6 +116,9 @@ public static class ZoneCacheReader
         if (crystals > 0) GD.Print($"EverQuest: {crystals:N0} crystals are ice, {watch.ElapsedMilliseconds} ms");
         watch.Restart();
         int sheets = TwoSides.Part(cells, all);
+        var leaves = System.Diagnostics.Stopwatch.StartNew();
+        int twins = OS.GetEnvironment("CAMP_CHECK_LEAVES") == "twice" ? 0 : TwinLeaves.Drop(cells, id => id >= 0 && id < cutout.Length && cutout[id]);
+        if (twins > 0) GD.Print($"EverQuest: {twins:N0} leaves were there twice, {leaves.ElapsedMilliseconds} ms");
         var looks = new Dictionary<int, int>();
         var (rapids, running) = Streams.Shape(cells, id => id >= 0 && id < materials.Length && WaterSurface.IsPool(materials[id]), id =>
         {
