@@ -3,6 +3,7 @@
 ## Unreleased — The pink plate in Cazic-Thule
 
 - The flat pink octagon under the bone fountain of the Temple of Cazic-Thule is gone. It was a stand-in picture in EverQuest's own files for something see-through, and did nothing. So is a blue strip reading TRANSPARENT on a floor in the Tower of Frozen Shadow. See [stand-in pictures](docs/reference/cutout-textures.md#stand-in-pictures).
+
 ## Unreleased — No sun inside
 
 - Tunnels, caves and houses in outdoor zones, such as the East Commons tunnel, are dark inside by day. Daylight still falls in at mouths, doors and windows and fades over 10 to 15 m. Open canopies stay light.
