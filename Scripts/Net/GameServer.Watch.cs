@@ -236,7 +236,7 @@ internal sealed partial class GameServer
             {
                 var who = last.Who ?? new CharacterState(last.Save.Draft);
                 int modifier = Experience.ZoneModifier(Shared.EqAssetsIndex.CleanKey(zone)), level = Math.Max(1, npc.Def.Level);
-                record.Earned.Xp(Now, (long)(1.1 * Math.Max(Experience.ForKill(who, level, modifier, shares.Count), Experience.ForKill(who, level, modifier, Math.Min(6, shares.Count)))) + 10);
+                record.Earned.Xp(Now, (long)(1.1 * Math.Max(Experience.ForKill(who, level, modifier, shares.Count, RecoveryRates.ExperienceLately), Experience.ForKill(who, level, modifier, Math.Min(6, shares.Count), RecoveryRates.ExperienceLately))) + 10);
             }
         if (GuestOf(looter) is not { } winner) return;
         var earned = RecordOf(winner).Earned;

@@ -25,6 +25,8 @@ internal sealed class ServerSettings
     public int ManaRecovery { get; set; } = 100;
     public int HealthRecoveryInCombat { get; set; } = 100;
     public int ManaRecoveryInCombat { get; set; } = 100;
+    /// <summary>How much experience everything gives, in percent of the usual.</summary>
+    public int Experience { get; set; } = 100;
     /// <summary>Whom players may attack without a duel: 0 nobody, 1 those who chose it, 2 everyone.</summary>
     public int PlayerKilling { get; set; } = 1;
     /// <summary>Teams for player killing: 0 none, 1 by race, 2 by deity.</summary>

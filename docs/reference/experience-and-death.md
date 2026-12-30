@@ -56,6 +56,12 @@ It counts for kills and quests, alone and in a group, where each member's own le
 
 Online, each player's game works out its own experience, and the server uses the same table (`Experience.Pace`) to check what a player can have learned. The protocol version went up to 64 for that, so that a game and a server with different tables do not meet: the older server would take the faster progress for cheating.
 
+### The host's rate
+
+The host sets how much experience kills and quests give, from 10 to 10000 percent of everything above (`RecoveryRates.Experience`, part of `Experience.Pace`). 100 is the usual. The most that one kill can give goes along with it, and so do advancement points and the working off of a debt. It is on the settings page of the server and in the control panel, in the game's World Settings, and the command is `experience 200`. The private world has a rate of its own. It counts at once and is kept.
+
+When the server checks what a player can have learned, a rate that was higher still counts for ten minutes after a change, because a save may tell of kills from before it. Checks: `CAMP_CHECK_EXPANSIONS_ONLY=1` and `CAMP_CHECK_ONLINE_ONLY=recovery`.
+
 | Modifier | Zones |
 | ---: | --- |
 | 160 | Befallen, Crushbone |
