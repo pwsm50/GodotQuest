@@ -11,6 +11,7 @@
 
 - A teleport spell now loads the creatures and windows of the destination from the start of the cast, not only the zone. Books and stones did so already when you came close.
 - Creatures load beside the zone instead of after it, and several at a time. This helps most where many different people stand, as in the Plane of Knowledge.
+- Zones with many banners, books and fences are read faster. On a computer with 8 cores, a later port into the Plane of Knowledge takes about 8 instead of 15.5 seconds with nothing loaded ahead.
 
 ## Unreleased — Portals one can see
 
