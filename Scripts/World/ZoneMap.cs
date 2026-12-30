@@ -291,7 +291,7 @@ internal sealed partial class ZoneMap
     private void PlantTrees(List<Vector3> leaves, ZoneCacheMeta meta, string assetsRoot)
     {
         var picture = new byte[Width * Height * 2];
-        var trunks = ReadObjects(Path.Combine(assetsRoot ?? "", "world", EqAssetsIndex.CleanKey(meta.ZoneCode), "Zone", "object_instances.txt"), meta.UnitScale * .1f);
+        var trunks = ReadObjects(EqAssetsIndex.ObjectsFile(assetsRoot, EqAssetsIndex.CleanKey(meta.ZoneCode)) ?? "", meta.UnitScale * .1f);
         const float cell = 16;
         var grid = new Dictionary<(int, int), List<int>>();
         for (int i = 0; i < trunks.Count; i++)

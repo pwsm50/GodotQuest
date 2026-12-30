@@ -1,3 +1,4 @@
+using CampCheck.Shared;
 namespace CampCheck.Game.Content;
 
 /// <summary>One creature of one zone, which debug mode can bring up anywhere.</summary>
@@ -64,11 +65,11 @@ internal sealed class MobCatalog : NameSearch<CatalogMob>
         _zones = zones;
         _people = people;
         _byKey = mobs.ToDictionary(m => m.Key);
-        Prefer = m => m.Zone == Here;
+        Prefer = m => JoinedZones.Holds(Here, m.Zone);
     }
 
     internal CatalogMob? ByKey(string key) => _byKey.GetValueOrDefault(key);
-    internal CatalogMob? ByType(string zone, int type) => ByKey($"{zone}/{type}");
+    internal CatalogMob? ByType(string zone, int type) => ByKey($"{JoinedContent.HomeOf(zone, type)}/{type}");
     /// <summary>The number quest scripts know a creature by. Greater Faydark's own spawns carry other numbers and go by name.</summary>
     internal int ScriptType(NpcDef def)
     {

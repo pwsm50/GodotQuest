@@ -121,13 +121,14 @@ internal static class Program
 
         void Log(string message) => Console.WriteLine(message);
 
+        if (JoinedZones.Find(zoneCode) is { } joined) ZoneJoiner.Build(joined, zone, Log);
         var mobBake = MobBaker.Bake(mob, zoneDir, assetsRoot, unitScale, mobMaterials, Log);
         var rounding = opts.NoRounding ? null : opts.Rounding ?? (OutdoorZones.HasRoundedGround(zoneCode) ? new GroundRounding.Settings() : null);
         ZoneBakeResult zoneBake = ZoneBaker.Bake(zone, zoneCode, zoneDir, unitScale, opts.CellSize, opts.MaxTexture, zoneMaterials, Log, rounding);
 
         ZoneCacheMeta meta = zoneBake.Meta;
         // A trial with other settings counts as well, so that the game can show it.
-        meta.GroundVersion = rounding != null ? OutdoorZones.GroundVersionOf(zoneCode) : 0;
+        meta.GroundVersion = rounding != null || zone.Parts.Length > 0 ? OutdoorZones.GroundVersionOf(zoneCode) : 0;
         meta.ObjectsVersion = RestoredZones.VersionOf(zoneCode);
         meta.Mob = mobBake.meta;
         meta.Mob.Materials = mobMaterials.Materials;

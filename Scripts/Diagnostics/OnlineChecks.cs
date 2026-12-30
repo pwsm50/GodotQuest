@@ -416,6 +416,18 @@ internal static class OnlineChecks
                 Check(game.OtherPlayers.Any(), "with another player in the zone");
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "joined")
+            {
+                await JoinedZoneChecks.Online(app, friend, there => friend.EnterAsync(guest.Id, there, look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)), p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, async () =>
+                {
+                    app.World!.Gameplay!.Escape.Open();
+                    app.World.Gameplay.Escape.CampToRoster();
+                    await Until(() => app.SelectReady && app.World == null && app.Menu?.Select != null, "character select on the server");
+                    Press("EnterWorld");
+                    await Until(() => app.World?.Gameplay != null && !app.Entering, "the way back in");
+                });
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "trunks")
             {
                 Check(await TrunkChecks.Walk(game, app.World, null), "trunks stop a player on a server, and its creatures stand beside them");

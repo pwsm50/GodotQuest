@@ -124,7 +124,7 @@ internal sealed partial class QuestEngine
 
     internal void OpenEncounter(string name, DynValue? data = null)
     {
-        string path = QuestScripts.Exists($"{World.Zone}/encounters/{name}") ? $"{World.Zone}/encounters/{name}" : $"global/encounters/{name}";
+        string path = QuestScripts.Folders(World.Zone).Select(z => $"{z}/encounters/{name}").FirstOrDefault(QuestScripts.Exists) ?? $"global/encounters/{name}";
         if (_files.ContainsKey(path) || Load(path, path) is not { } file) return;
         string? before = _encounter;
         _encounter = path;

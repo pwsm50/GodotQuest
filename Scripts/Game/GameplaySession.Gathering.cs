@@ -22,7 +22,7 @@ public partial class GameplaySession
         {
             if(ability.Id is not (Gathering.ForageId or Gathering.FishingId)) return;
             bool fish=ability.Id==Gathering.FishingId;
-            string message=Gathering.Attempt(Character,_world.ZoneCode,fish,fish && WaterInReach(),Random.Shared);
+            string message=Gathering.Attempt(Character,_world.OldZoneAt(_world.Player?.GlobalPosition),fish,fish && WaterInReach(),Random.Shared);
             Sheet.UpdateBag();
             _craft.InventoryUpdated();
             if(Vendor.IsOpen) Vendor.Refresh();

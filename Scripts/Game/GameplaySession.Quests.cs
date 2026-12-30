@@ -1,3 +1,4 @@
+using JoinedZones = CampCheck.Shared.JoinedZones;
 using CampCheck.Game;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
@@ -521,7 +522,7 @@ public partial class GameplaySession
     internal Vector3 PlaceForTest(GroundThing thing) => _ground.PlaceOf(thing) ?? Vector3.Zero;
 
     /// <summary>The zone has a script for the player, which may care about doors.</summary>
-    private bool IsQuestDoor => Quests != null && QuestScripts.Exists(_world.ZoneCode + "/player");
+    private bool IsQuestDoor => Quests != null && QuestScripts.Folders(_world.ZoneCode).Any(z => QuestScripts.Exists(z + "/player"));
     /// <summary>What waits until the server's script has seen the player at a door or on the way out.</summary>
     private Action? _afterDoor;
 
@@ -594,7 +595,8 @@ public partial class GameplaySession
         }
 
         public override string Zone => _game._world.ZoneCode;
-        public override int ZoneId => ZoneIds.GetValueOrDefault(Zone);
+        public override int ZoneId => NumberOf(JoinedZones.Like(Zone));
+        public override int NumberOf(string zone) => ZoneIds.GetValueOrDefault(zone);
         public override ZonePopulation? Scripted { get; }
         public override IEnumerable<SpawnedNpc> Living => Content.Npcs.Concat(_unseen).Where(n => n.IsAlive);
         public override double Now => _now;
@@ -985,7 +987,12 @@ public partial class GameplaySession
             _game.QuestRecord.Bind = Destination(code, to);
             _game.ShowMessage($"Gate will now bring you back to {ZoneExits.NameOf(code)}.", 5.0);
         }
-        private static SpellDestination Destination(string code, EqPlace to) => new(code, to.X, to.Y, to.Z, to.Heading * 2);
+        private SpellDestination Destination(string code, EqPlace to)
+        {
+            // Scripts of a joined zone still name the part and its coordinates.
+            if (JoinedZones.Find(Zone)?.Part(code) is { } part) (code, to) = (Zone, to with { X = to.X + part.ShiftX, Y = to.Y + part.ShiftY });
+            return new(code, to.X, to.Y, to.Z, to.Heading * 2);
+        }
         public override void Rewarded(QuestGift gift) => _game._wasRewarded |= gift.Items.Count > 0 || gift.Copper > 0 || gift.Experience > 0;
 
         public override int Standing(int faction) => _game.Factions.Value(faction);

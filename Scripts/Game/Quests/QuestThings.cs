@@ -56,7 +56,7 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
     /// <summary>Texture numbers from here on mean "leave it as it is".</summary>
     private const int Untouched = 100;
     protected override string Kind => "NPC";
-    protected override EqPlace Place => World.PlaceOf(Npc);
+    protected override EqPlace Place => Engine.Out(World.PlaceOf(Npc));
     // Scripts still ask a creature they have just sent away where it stood.
     public override bool Exists => !life.Gone;
 
@@ -141,11 +141,11 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
                 return Of(true);
             }
 
-            case "MoveTo": if (acts) World.MoveTo(Npc, new EqPlace(a.Float(0), a.Float(1), a.Float(2), a.Float(3)), !a.Missing(3) && a.Float(3) >= 0, a.Flag(4)); return Done;
-            case "GMMove": if (acts) World.Put(Npc, new EqPlace(a.Float(0), a.Float(1), a.Float(2), a.Missing(3) ? Place.Heading : a.Float(3))); return Done;
-            case "SetHeading": if (acts) World.Put(Npc, Place with { Heading = a.Float(0) }); return Done;
+            case "MoveTo": if (acts) World.MoveTo(Npc, Engine.In(new EqPlace(a.Float(0), a.Float(1), a.Float(2), a.Float(3))), !a.Missing(3) && a.Float(3) >= 0, a.Flag(4)); return Done;
+            case "GMMove": if (acts) World.Put(Npc, Engine.In(new EqPlace(a.Float(0), a.Float(1), a.Float(2), a.Missing(3) ? Place.Heading : a.Float(3)))); return Done;
+            case "SetHeading": if (acts) World.Put(Npc, World.PlaceOf(Npc) with { Heading = a.Float(0) }); return Done;
             case "SaveGuardSpot" or "SetGuardSpot":
-                if (acts) World.SetHome(Npc, a.Count >= 3 ? new EqPlace(a.Float(0), a.Float(1), a.Float(2), a.Float(3)) : Place);
+                if (acts) World.SetHome(Npc, a.Count >= 3 ? Engine.In(new EqPlace(a.Float(0), a.Float(1), a.Float(2), a.Float(3))) : World.PlaceOf(Npc));
                 return Done;
             case "FaceTarget": if (acts) World.Face(Npc, a.Creature(0) is { } other ? World.PlaceOf(other.Npc) : World.PlayerPlace); return Done;
             case "SetRunning": if (acts) Npc.Runs = a.Flag(0, true); return Done;
@@ -153,7 +153,7 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
             case "SetWanderType": life.Wander = (WanderKind)a.Int(0); return Done;
             case "SetPauseType": life.Pause = (PauseKind)a.Int(0); return Done;
             case "IsMoving": return Of(Npc.Errand != null || Npc.Route != null && !Npc.Halted && Npc.WaitTimer <= 0);
-            case "AssignWaypoints": if (acts) World.Walk(Npc, a.Int(0)); return Done;
+            case "AssignWaypoints": if (acts) World.Walk(Npc, Engine.Number(a.Int(0))); return Done;
             case "StopWandering": if (acts) World.Walk(Npc, 0); return Done;
             case "PauseWandering": if (acts) { Npc.Halted = a.Number(0) < 1; Npc.WaitTimer = a.Float(0); } return Done;
             case "ResumeWandering": if (acts) { Npc.Halted = false; Npc.WaitTimer = 0; } return Done;
@@ -168,7 +168,7 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
                     (Npc.Route, Npc.PathIndex, Npc.PathDirection) = (new RoamPathDef { Id = QuestEngine.OwnRoute, Wander = life.Wander, Pause = life.Pause }, 1, 1);
                     (Npc.Errand, Npc.Halted, Npc.WaitTimer) = (null, false, 0f);
                 }
-                Npc.Route!.Points.Add(World.StopAt(Npc, new EqPlace(a.Float(0), a.Float(1), a.Float(2), a.Float(3)), a.Float(4)));
+                Npc.Route!.Points.Add(World.StopAt(Npc, Engine.In(new EqPlace(a.Float(0), a.Float(1), a.Float(2), a.Float(3))), a.Float(4)));
                 return Done;
             }
             case "UpdateWaypoint": if (acts && Npc.Route is { } route) { Npc.PathIndex = Math.Clamp(a.Int(0), 0, Math.Max(0, route.Points.Count - 1)); Npc.WaitTimer = 0; } return Done;
@@ -178,10 +178,10 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
             case "GetGrid": return Of(QuestEngine.Grid(Npc));
             case "GetSpawnPointID": return Of(Npc.Def.SourcePoint ?? 0);
             case "GetSp2": return Of(Npc.Def.SourcePoint ?? 0);
-            case "GetSpawnPointX" or "GetGuardPointX": return Of(World.HomeOf(Npc).X);
-            case "GetSpawnPointY" or "GetGuardPointY": return Of(World.HomeOf(Npc).Y);
-            case "GetSpawnPointZ" or "GetGuardPointZ": return Of(World.HomeOf(Npc).Z);
-            case "GetSpawnPointH": return Of(World.HomeOf(Npc).Heading);
+            case "GetSpawnPointX" or "GetGuardPointX": return Of(Engine.Out(World.HomeOf(Npc)).X);
+            case "GetSpawnPointY" or "GetGuardPointY": return Of(Engine.Out(World.HomeOf(Npc)).Y);
+            case "GetSpawnPointZ" or "GetGuardPointZ": return Of(Engine.Out(World.HomeOf(Npc)).Z);
+            case "GetSpawnPointH": return Of(Engine.Out(World.HomeOf(Npc)).Heading);
 
             case "DoAnim": if (acts) World.Play(Npc, a.Int(0)); return Done;
             case "SetAppearance": if (acts) World.Pose(Npc, a.Int(0)); return Done;
@@ -237,7 +237,7 @@ internal sealed class ClientThing(QuestEngine engine, int who = 0) : BodyThing(e
     internal const int PlayerId = 1;
     private const int FirstBag = 22, Quintessence = 29165;
     protected override string Kind => "Client";
-    protected override EqPlace Place => World.PlayerPlace;
+    protected override EqPlace Place => Engine.Out(World.PlayerPlace);
 
     /// <summary>Faction points to EverQuest's nine attitudes, from 1 for an ally to 9 for scowling.</summary>
     internal static int Attitude(int points) => points switch
@@ -326,7 +326,7 @@ internal sealed class ClientThing(QuestEngine engine, int who = 0) : BodyThing(e
 
             // Player headings run to 512.
             case "MovePC": if (acts) World.Move(a.Int(0), new EqPlace(a.Float(1), a.Float(2), a.Float(3), a.Float(4) / 2)); return Done;
-            case "GMMove": if (acts) World.Move(World.ZoneId, new EqPlace(a.Float(0), a.Float(1), a.Float(2), a.Float(3))); return Done;
+            case "GMMove": if (acts) World.Move(Engine.ZoneId, new EqPlace(a.Float(0), a.Float(1), a.Float(2), a.Float(3))); return Done;
             case "SetBindPoint": if (acts) World.BindHere(a.Int(0), new EqPlace(a.Float(2), a.Float(3), a.Float(4), 0)); return Done;
             case "GetBindZoneID": return Of(0);
 
@@ -469,10 +469,10 @@ internal sealed class PointThing(QuestEngine engine, int point) : LuaThing(engin
             case "NPCPointerValid": return Of(npc is { IsAlive: true });
             case "CurrentNPCID": return Of(npc is { IsAlive: true } ? World.TypeOf(npc) : 0);
             case "SpawnGroupID": return Of(npc?.Def.Point?.Group.Id ?? 0);
-            case "GetX": return Of(npc == null ? 0 : World.HomeOf(npc).X);
-            case "GetY": return Of(npc == null ? 0 : World.HomeOf(npc).Y);
-            case "GetZ": return Of(npc == null ? 0 : World.HomeOf(npc).Z);
-            case "GetHeading": return Of(npc == null ? 0 : World.HomeOf(npc).Heading);
+            case "GetX": return Of(npc == null ? 0 : Engine.Out(World.HomeOf(npc)).X);
+            case "GetY": return Of(npc == null ? 0 : Engine.Out(World.HomeOf(npc)).Y);
+            case "GetZ": return Of(npc == null ? 0 : Engine.Out(World.HomeOf(npc)).Z);
+            case "GetHeading": return Of(npc == null ? 0 : Engine.Out(World.HomeOf(npc)).Heading);
             case "SetVariance" or "LoadGrid": return Done;
         }
         return null;
@@ -505,8 +505,8 @@ internal sealed class ObjectThing(QuestEngine engine, GroundThing thing) : LuaTh
         switch (command)
         {
             case "GetItemID" or "GetID": return Of(thing.Item);
-            case "GetX": return Of(thing.At.X);
-            case "GetY": return Of(thing.At.Y);
+            case "GetX": return Of(Engine.Out(thing.At).X);
+            case "GetY": return Of(Engine.Out(thing.At).Y);
             case "GetZ": return Of(thing.At.Z);
             case "DepopWithTimer" or "Depop": if (!Engine.Rehearses) World.Lift(thing); return Done;
         }

@@ -24,7 +24,7 @@ internal static class Mounts
     internal static IReadOnlyCollection<MountDef> All => Loaded.Value.Spells.Values;
     internal static MountDef? Get(int spell) => Loaded.Value.Spells.GetValueOrDefault(spell);
     /// <summary>Whether the zone lets people ride: anywhere under the open sky but Sanctus Seru.</summary>
-    internal static bool Allows(string zone) => !Loaded.Value.Indoors.Contains(zone);
+    internal static bool Allows(string zone) => !Loaded.Value.Indoors.Contains(Shared.JoinedZones.Like(zone));
 
     private static (Dictionary<int, MountDef>, HashSet<string>) Load()
     {
