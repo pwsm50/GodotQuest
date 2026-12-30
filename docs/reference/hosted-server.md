@@ -36,10 +36,16 @@ A build that does not open its port within 90 seconds is replaced by the one bef
 
 ## How much it can take
 
-Measured on December 30, 2026 with the real zones and one simulated player walking in each, in the cloud with the memory held to what a 2 GB machine leaves for the game: about 30 zones or raid copies run smoothly, and 40 with pauses of up to half a second. At 51 the memory was full. Not measured on the machine itself. A zone sleeps two minutes after the last player has left.
+**Memory** is enough for about 30 zones or raid copies on 2 GB. At 40 there were pauses of up to half a second, and at 51 it was full. This was measured on December 30, 2026 in the cloud, with the real zones, one simulated player walking in each, and as much memory as a 2 GB machine leaves for the game.
+
+**The processor** probably ends it sooner. On the machine itself, Greater Faydark with one or two players took 1.2 ms of the 33 ms of a round and 5% of the machine. So about 25 zones like that would fill the one processor that runs all zones. Most zones are smaller, but more than one at a time was never measured there.
+
+**Processor credit:** a `t3.small` may use 20% of its two processors all the time, which is about four such zones. Above that it spends credit that it saves while little goes on, up to 576 minutes of one processor. By calculation ten such zones run about 15 hours from a full credit, and 15 zones about 8. Then the machine is slowed down to the 20%. Amazon shows it as `CPUCreditBalance`. Machines such as `m7i-flex.large` have no such credit.
+
+A zone sleeps two minutes after the last player has left.
 
 - A zone takes 20 to 40 MB, large outdoor zones most. Copies of one zone share its ground.
-- All zones run on one processor: 30 of them need 9 ms of the 33 ms of a round. A second one looks for ways, in one thread for all zones.
+- All zones run on one processor. The other one looks for ways, in one thread for all zones.
 - `routes.bin` beside each zone's files holds the ways of its patrols. Without them a zone needs up to some minutes of a processor after it wakes. After a change to the ground or to path finding, make them again with `CAMP_CHECK_ROUTES`, see [pathfinding](pathfinding.md#on-a-server), and put them into the private storage with the zones.
 
 For more, change the type of the machine while it is off, which takes some minutes.
