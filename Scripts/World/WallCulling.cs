@@ -73,6 +73,8 @@ internal sealed partial class WallCulling : Node3D
         internal float Covered;
         /// <summary>Its parts are drawn instead of it.</summary>
         internal bool Split;
+        /// <summary>And whether they should be.</summary>
+        internal bool Splits;
         /// <summary>For how long it should have been whole again.</summary>
         internal float Turning;
         internal bool Hidden;
@@ -474,41 +476,60 @@ internal sealed partial class WallCulling : Node3D
     private void Sort(float delta)
     {
         _frame++;
-        int turn = 0;
-        foreach (var block in _blocks)
+        _delta = delta;
+        _asked.Clear();
+        foreach (var block in _blocks) if (Reaches(block.Box, block.Beyond) && CullWatch.Touches(_planes, block.Box)) _asked.Add(block);
+        // Several processor cores look, and only this thread changes what is drawn.
+        if (_asked.Count < 8) for (int i = 0; i < _asked.Count; i++) Ask(i);
+        else Parallel.For(0, _asked.Count, _ask ??= Ask);
+        foreach (var block in _asked)
         {
-            if (!Reaches(block.Box, block.Beyond) || !CullWatch.Touches(_planes, block.Box)) continue;
             if (block.Parts.Length == 0)
             {
-                // Water, glass and the like.
-                if (!block.Hidden && (_frame + turn++) % Turns != 0) continue;
-                Wait(ref block.Covered, _view.Hides(block.Box), block.Hidden ? delta : delta * Turns);
                 bool hide = block.Covered >= Patience && !OnlySearchForTest;
                 if (hide != block.Hidden) Hide(block, hide);
                 continue;
             }
-            bool covered = _view.Hides(block.Box);
-            int surfaces = 0, away = 0;
-            foreach (var part in block.Parts)
-            {
-                if (part.Hidden || (_frame + turn++) % Turns == 0) Ask(part, covered, part.Hidden ? delta : delta * Turns);
-                if (!part.InView || part.Covered >= Patience) away++;
-                else surfaces += part.Surfaces;
-            }
-            // Not many more pieces to draw than the block has, because each costs the thread that draws some time.
-            bool split = away > 0 && !OnlySearchForTest && surfaces <= (block.Split ? 1.2f : 1f) * (block.Surfaces * MorePieces + 4f);
-            // Changing costs time too, and near the limit the answer would come and go with every step.
-            block.Turning = split == block.Split ? 0f : block.Turning + delta;
-            if (split && !block.Split || !split && block.Split && (block.Turning >= SplitSeconds || OnlySearchForTest)) Split(block, split);
+            if (block.Splits && !block.Split || !block.Splits && block.Split && (block.Turning >= SplitSeconds || OnlySearchForTest)) Split(block, block.Splits);
             if (!block.Split) continue;
             foreach (var part in block.Parts)
             {
-                // Nothing goes, or stays away, by an answer from an earlier frame.
-                if (part.Covered >= Patience && part.Asked != _frame) Ask(part, covered, 0f);
                 bool hide = part.Covered >= Patience;
                 if (hide != part.Hidden) Hide(part, hide);
             }
         }
+    }
+
+    private readonly List<Block> _asked = new();
+    private Action<int>? _ask;
+    private float _delta;
+
+    /// <summary>What walls hide of a block, and whether its parts should take its place. Runs on any thread, for each block on one.</summary>
+    private void Ask(int number)
+    {
+        var block = _asked[number];
+        int turn = _frame + number;
+        if (block.Parts.Length == 0)
+        {
+            // Water, glass and the like.
+            if (block.Hidden || turn % Turns == 0) Wait(ref block.Covered, _view.Hides(block.Box), block.Hidden ? _delta : _delta * Turns);
+            return;
+        }
+        bool covered = _view.Hides(block.Box);
+        int surfaces = 0, away = 0;
+        foreach (var part in block.Parts)
+        {
+            if (part.Hidden || turn++ % Turns == 0) Ask(part, covered, part.Hidden ? _delta : _delta * Turns);
+            if (!part.InView || part.Covered >= Patience) away++;
+            else surfaces += part.Surfaces;
+        }
+        // Not many more pieces to draw than the block has, because each costs the thread that draws some time.
+        block.Splits = away > 0 && !OnlySearchForTest && surfaces <= (block.Split ? 1.2f : 1f) * (block.Surfaces * MorePieces + 4f);
+        // Changing costs time too, and near the limit the answer would come and go with every step.
+        block.Turning = block.Splits == block.Split ? 0f : block.Turning + _delta;
+        if (!block.Splits && !block.Split) return;
+        // Nothing goes, or stays away, by an answer from an earlier frame.
+        foreach (var part in block.Parts) if (part.Covered >= Patience && part.Asked != _frame) Ask(part, covered, 0f);
     }
 
     /// <summary>Asks about everything again, though the camera stands still.</summary>
