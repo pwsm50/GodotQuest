@@ -11,7 +11,7 @@ newest=$(as ls -1 "$folder" | grep -E '^login-[0-9]{4}-[0-9-]+\.zip$' | tail -1)
 [ "$newest" != "$(cat /srv/eq-login/copied 2>/dev/null)" ] || exit 0
 draft=$(mktemp); trap 'rm -f "$draft"' EXIT
 as cat "$folder/$newest" > "$draft"
-python3 -I -c 'import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None and {"accounts.json", "ticket.key", "server.key"} <= set(z.namelist())' "$draft"
+python3 -I -c 'import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None and {"login.json", "ticket.key", "server.key"} <= set(z.namelist())' "$draft"
 /snap/bin/aws s3 cp --only-show-errors "$draft" "s3://$BUCKET/backups/login/$newest"
 # Those with a date go after 30 days. This one stays, also when the login has been off for longer.
 /snap/bin/aws s3 cp --only-show-errors "$draft" "s3://$BUCKET/login/latest.zip"
