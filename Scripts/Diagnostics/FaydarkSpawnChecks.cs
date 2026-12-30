@@ -97,14 +97,14 @@ internal static class FaydarkSpawnChecks
                 combat.MaxHp != actor.MaxHp || combat.Hp != 2) errors.Add("Live variant was not restored");
             game.Content.NotifyNpcKilled(actor.Id);
             combat.Hp = 0;
-            actor.RespawnTimer = .5f;
+            actor.RespawnTimer = 5f;
             game.CaptureWorld("test").Write(folder.FullName);
             game.Content.Respawn(actor);
             game.RestoreWorld(folder.FullName, "test");
             game.Tick(.25);
-            if (actor.IsAlive || actor.Def.OccupantType != 54008 || actor.RespawnTimer != .25f)
+            if (actor.IsAlive || actor.Def.OccupantType != 54008 || actor.RespawnTimer is not (> 0f and <= 4.75f))
                 errors.Add("Dead point rolled before expiry");
-            game.Tick(.25);
+            for (int i = 0; i < 20; i++) game.Tick(.25);
             if (!actor.IsAlive || actor.CurrentHp != actor.MaxHp || combat.Hp != actor.MaxHp || combat.Name != actor.Name)
                 errors.Add("Respawn failed to synchronize");
             Godot.GD.Print($"GFAY rolls per 10000: shaman {shamans}, epic Faelin {named}, Kindl {kindl}");

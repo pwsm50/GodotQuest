@@ -241,6 +241,7 @@ internal static class HeightChecks
             under += lost;
             GD.Print($"HEIGHT {world.ZoneCode} {(lost == 0 ? "ok" : "ISSUE")}: {strays.Count} left outside their range or under the land as by an old save, {lost} still there after it loads");
         }
+        under += Guards(game, world);
         // Our own people and animals have no height from the data to compare with. Those on a bridge or a floor of a house are fine.
         foreach (var n in all.Where(n => n.IsAlive && n.Def.Point == null && n.WorldY > world.OpenGround(n.WorldX, n.WorldZ) + 3f))
             GD.Print($"HEIGHT {world.ZoneCode} of our own, above the ground: {n.Name} {n.Id} at {Loc(n.WorldPosition)}, listed {n.Def.GroundHintY / .3048f:0}, ground {world.OpenGround(n.WorldX, n.WorldZ) / .3048f:0}");
@@ -248,5 +249,31 @@ internal static class HeightChecks
             GD.Print($"HEIGHT {world.ZoneCode} left out, no ground anywhere near: {content.Population!.Types.GetValueOrDefault(n.Def.Point!.Group.Entries.First().Type)?.Name} {n.Id} at {Loc(new System.Numerics.Vector3(content.OriginX + n.OffsetX, n.Def.GroundHintY ?? 0, content.OriginZ + n.OffsetZ))}");
         foreach (var (seen, where) in wrong.Values.OrderByDescending(w => w.Seen).Take(6)) GD.Print($"HEIGHT {world.ZoneCode} ISSUE {seen}x {where}");
         return wrong.Count + still + under;
+    }
+
+    /// <summary>Every guard has a place, and those who were killed are back after a while in which nobody was in the zone.</summary>
+    private static int Guards(GameplaySession game, WorldSession world)
+    {
+        var content = game.Content;
+        var guards = content.Npcs.Where(n => n.Def.Kind == NpcKind.Guard && n.Def.Point is not { Event: not null }).ToList();
+        if (guards.Count == 0) return 0;
+        var lost = guards.Where(n => n.Lost || n.Off).ToList();
+        var there = guards.Where(n => n.IsAlive).ToList();
+        foreach (var n in there) content.NotifyNpcKilled(n.Id, "a check", credited: false);
+        int fell = there.Count(n => !n.IsAlive);
+        var save = game.CaptureWorld("");
+        // Straight back into the zone, they are still dead.
+        game.RestoreWorld(save);
+        content.Tick(.5f);
+        int early = there.Count(n => n.IsAlive);
+        save.SavedMs -= 86_400_000;
+        game.RestoreWorld(save);
+        content.Tick(.5f);
+        // Someone else may have come up in the place of one that shares it.
+        var missing = there.Where(n => !n.IsAlive).ToList();
+        bool fine = lost.Count == 0 && fell == there.Count && early == 0 && missing.Count == 0;
+        GD.Print($"HEIGHT {world.ZoneCode} {(fine ? "ok" : "ISSUE")}: {guards.Count} guards, {there.Count} there, {lost.Count} without a place, {fell} killed, {early} back at once, {there.Count - missing.Count} back a day later"
+            + (lost.Count + missing.Count > 0 ? ": " + string.Join(", ", lost.Concat(missing).Select(n => n.Name).Distinct()) : ""));
+        return fine ? 0 : 1;
     }
 }

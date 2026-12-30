@@ -27,9 +27,9 @@ internal sealed class WorldSave
     public string Zone { get; set; } = "";
     public string CharacterId { get; set; } = "";
     public Dictionary<string,Spawn> Actors { get; set; } = new();
-    /// <summary>When a server put the zone to sleep, or 0. Its creatures come back on time although nobody is there.</summary>
+    /// <summary>When a server put the zone to sleep, or 0.</summary>
     public long SleptMs { get; set; }
-    /// <summary>When this was noted. Creatures get over their wounds while nobody is there.</summary>
+    /// <summary>When this was noted. While nobody is there, creatures get over their wounds and the dead come back on time.</summary>
     public long SavedMs { get; set; }
     /// <summary>On a server: corpses that anybody may loot.</summary>
     public List<Game.Items.Remains>? Free { get; set; }
@@ -245,7 +245,9 @@ public partial class GameplaySession
         Shops.Restore(save.Shops);
         RestoreDropped(save.Dropped);
         if (_fight != null) (_fight.ReadyMs, _dragonsWait) = (save.EggReadyMs, save.Dragons);
-        float slept = save.SleptMs > 0 ? MathF.Max(0f, (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - save.SleptMs) / 1000f) : 0f;
+        // The dead come back on time although nobody is there, in single player as on a server.
+        long left = save.SleptMs > 0 ? save.SleptMs : save.SavedMs;
+        float slept = left > 0 ? MathF.Max(0f, (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - left) / 1000f) : 0f;
         float rested = save.SavedMs > 0 ? Math.Clamp((DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - save.SavedMs) / 1000f / CombatEngine.EffectTickSeconds * CombatEngine.RestPercent / 100f, 0f, 1f) : 0f;
         foreach (var (id,state) in save.Actors)
         {

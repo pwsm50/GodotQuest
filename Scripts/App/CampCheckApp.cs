@@ -1797,7 +1797,7 @@ public abstract partial class CampCheckApp : Node3D
                         restored.RestoreWorld(folder.FullName,record.Id);
                         var dead = restored.Content.FindNpc(victim.Id);
                         var loadedMob = restored.Combat.Mobs.SingleOrDefault(m=>m.DefId==spawned.Id);
-                        if (dead == null || dead.IsAlive || dead.RespawnTimer!=originalTimer ||
+                        if (dead == null || dead.IsAlive || dead.RespawnTimer>originalTimer || dead.RespawnTimer<originalTimer-120 || // It goes on while the zone is not loaded.
                             loadedMob?.Hp!=7 || loadedMob.Effects.SingleOrDefault()?.Id!="probe" ||
                             restored.Actors.ActorCount!=before+1 || Math.Abs(loadedMob.X-spawned.WorldX)>.01f || loadedMob.Aggroed || loadedMob.AggroPet)
                             errors.Add("World round trip lost a death, timer, position, effect or debug spawn.");

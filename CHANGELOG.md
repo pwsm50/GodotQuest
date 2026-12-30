@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — The dead come back while you are away
+
+- In a private world the timers of killed creatures stood still while nobody was in the zone. City guards take almost 11 minutes, so a city could stay without them for days of short visits. The timers now go on while you are elsewhere or the game is closed, as they already did on servers. Raid bosses count in real time too.
+- Private copies are unchanged: nothing comes back there.
+
 ## Unreleased — No sun inside
 
 - Tunnels, caves and houses in outdoor zones, such as the East Commons tunnel, are dark inside by day. Daylight still falls in at mouths, doors and windows and fades over 10 to 15 m. Open canopies stay light.
