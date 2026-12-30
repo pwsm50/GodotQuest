@@ -1,13 +1,14 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_back;
 // Whoever the Sleeper's breastplate turned prismatic: their own skin and gear, still to be known, made of crystal that breaks the light.
-// The change sweeps over them from the feet up. docs/reference/sleepers-tomb.md
+// The change sweeps over them from the feet up. docs/reference/sleepers-breastplate.md
 #include "res://Shaders/prism.gdshaderinc"
 global uniform vec3 zone_light;
 uniform sampler2D skin : source_color, hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float cutout = 0.0;
 uniform float amount = 1.0; // from 0, as ever, to 1
+uniform bool shadowless = false; // Kerafyrm's shadow stands in for theirs
 uniform float foot = -3.0; // the lowest and the highest place of the body, in its own space
 uniform float tall = 6.0;
 
@@ -16,6 +17,7 @@ varying vec3 spot;
 void vertex() { spot = VERTEX; }
 
 void fragment() {
+	if (IN_SHADOW_PASS && shadowless) discard;
 	vec4 whole = texture(skin, UV) * tint;
 	if (whole.a < cutout) discard;
 	vec3 own = whole.rgb;

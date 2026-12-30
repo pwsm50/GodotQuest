@@ -44,9 +44,9 @@ internal sealed class ArmorTextures
     /// <param name="worn">What is in each slot.</param>
     internal void Apply(Node root, Func<EquipSlot, ItemDef?> worn, int face)
     {
-        var ghost = GhostLook.Lift(root);
+        var cover = BodyCover.Lift(root);
         try { PutOn(root, worn, face); }
-        finally { GhostLook.Cover(ghost); }
+        finally { BodyCover.Cover(cover); }
     }
 
     private void PutOn(Node root, Func<EquipSlot, ItemDef?> worn, int face)
@@ -208,10 +208,10 @@ internal sealed class ArmorTextures
         mesh.SetSurfaceOverrideMaterial(index, material);
     }
 
-    private void Wear(MeshInstance3D body, int index, BaseMaterial3D original, string file, string tint, int prism = 0)
+    private void Wear(MeshInstance3D body, int index, BaseMaterial3D original, string file, string tint, bool prism = false)
     {
         if (Dressed(original, file, tint) is not { } material) { Missing++; return; }
-        Change(body, index, prism > 0 ? PrismLook.Armor(material, prism) : material);
+        Change(body, index, prism ? PrismLook.Armor(material) : material);
         Count++;
     }
 

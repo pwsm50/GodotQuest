@@ -145,6 +145,8 @@ public sealed class ActiveEffect
     public bool IsBusy { get; set; }
     /// <summary>The character is a spider to other spiders, and webs do not hold them.</summary>
     public bool IsSpider { get; set; }
+    /// <summary>The Sleeper's breastplate has turned the character prismatic.</summary>
+    public bool IsPrismatic { get; set; }
     /// <summary>Slot, kind and strength of everything another spell could compete with, see SpellStacking.</summary>
     public int[][] Lines { get; set; } = [];
     /// <summary>Whose spell it is, when it works on a mob.</summary>
@@ -245,6 +247,7 @@ public sealed class ActiveEffect
         MissPct = MissPct,
         IsBusy = IsBusy,
         IsSpider = IsSpider,
+        IsPrismatic = IsPrismatic,
         Lines = Lines,
     };
 }
@@ -462,6 +465,8 @@ public sealed partial class CharacterState
     internal static bool StaysBehind(ActiveEffect e) => e.IllusionRace != 0 && !e.IsWorn && !e.OutlastsZoning;
     /// <summary>The idol of Terrorantula makes more of a character than the look of a spider.</summary>
     internal bool IsSpider => _effects.Any(e => e.IsSpider);
+    /// <summary>Only while the breastplate is on. A server counts on that, too.</summary>
+    internal bool IsPrismatic => _effects.Any(e => e.IsPrismatic);
     private static bool IsWeb(string spell) => spell.Contains("web", StringComparison.OrdinalIgnoreCase) || spell.Contains("silk", StringComparison.OrdinalIgnoreCase);
     public bool SharesSight => _effects.Any(e => e.SharesSight);
     public int IllusionRace => _effects.LastOrDefault(e => e.IllusionRace != 0)?.IllusionRace ?? 0;
@@ -873,6 +878,7 @@ public sealed partial class CharacterState
 
     private void GearChanged()
     {
+        if (IsPrismatic && !RaidGear.IsRelicWorn(GetEquippedItem(EquipSlot.Chest))) _effects.RemoveAll(e => e.IsPrismatic);
         SyncWornEffects();
         Recalculate();
         EquipmentChanged?.Invoke();

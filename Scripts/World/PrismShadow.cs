@@ -10,6 +10,8 @@ internal sealed partial class PrismShadow : Node3D
 {
     /// <summary>The picture covers so many of the model's feet, and so many metres on the ground.</summary>
     private const float Covers = 54f, Wide = 9.0f, Long = 6.6f;
+    /// <summary>He falls on ground so far above and below the feet, together.</summary>
+    private const float High = 4f;
     private const int Spine = 20;
     private SubViewport _view = null!;
     private MeshInstance3D _ground = null!;
@@ -18,16 +20,21 @@ internal sealed partial class PrismShadow : Node3D
     private readonly Dictionary<int, (Quaternion Parent, Quaternion Own)> _rest = new();
     private float _beat, _pace;
 
-    internal static PrismShadow? Of(string assetsRoot)
+    /// <summary>His body, read from the files of the Quarm client on any thread, or null without them.</summary>
+    internal static Node3D? Body(string assetsRoot)
     {
         string file = System.IO.Path.Combine(assetsRoot, "world", "pri", "Characters", "pri.gltf");
-        var body = EqGltfLoader.LoadScene(file, 0, null, null, out _);
-        if (body == null || NearMobTemplate.FindFirst<Skeleton3D>(body) is not { } bones) { body?.Free(); return null; }
+        return System.IO.File.Exists(file) ? EqGltfLoader.LoadScene(file, 0, null, null, out _) : null;
+    }
+
+    internal static PrismShadow? Of(Node3D body)
+    {
+        if (NearMobTemplate.FindFirst<Skeleton3D>(body) is not { } bones) { body.Free(); return null; }
         var made = new PrismShadow { Name = "PrismShadow", _bones = bones };
         made._view = new SubViewport
         {
             Name = "Shape", Size = new Vector2I(512, 512), OwnWorld3D = true, Disable3D = false, Msaa3D = Viewport.Msaa.Msaa4X,
-            RenderTargetUpdateMode = SubViewport.UpdateMode.Always, PositionalShadowAtlasSize = 0,
+            RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled, PositionalShadowAtlasSize = 0,
         };
         var white = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = Colors.White, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
         foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(body)) { part.MaterialOverride = white; part.ExtraCullMargin = 100; }
@@ -44,22 +51,32 @@ internal sealed partial class PrismShadow : Node3D
         return made;
     }
 
+    /// <summary>His picture is only drawn while the shadow is seen.</summary>
+    internal void Watch(bool seen)
+    {
+        if (Visible == seen && _view.RenderTargetUpdateMode == (seen ? SubViewport.UpdateMode.Always : SubViewport.UpdateMode.Disabled)) return;
+        Visible = seen;
+        _view.RenderTargetUpdateMode = seen ? SubViewport.UpdateMode.Always : SubViewport.UpdateMode.Disabled;
+    }
+
+    /// <param name="size">1 for a person of 1.8 m.</param>
     /// <param name="away">Where shadows fall, level.</param>
     /// <param name="speed">Of the player, in metres a second.</param>
     /// <param name="light">1 in the sun, 0 where there is none.</param>
     /// <param name="turning">To the right, in radians a second.</param>
-    internal void Move(float seconds, Vector3 away, float speed, float turning, float amount, float light = 1)
+    internal void Move(float seconds, Vector3 away, float speed, float turning, float amount, float light = 1, float size = 1)
     {
         // Under the moon and by lamplight he is fainter, and the colors around him are what is left to see.
         _look.SetShaderParameter("dark", Mathf.Lerp(.42f, .62f, light));
         _look.SetShaderParameter("fringe", Mathf.Lerp(.07f, .30f, light));
         _look.SetShaderParameter("amount", amount);
+        _look.SetShaderParameter("feet", GlobalPosition);
         _pace = Mathf.Lerp(_pace, Math.Clamp(speed / 5f, 0f, 1.4f), 1f - MathF.Exp(-seconds * 4f));
         _beat += seconds * Mathf.Lerp(1.5f, 7.2f, Math.Min(_pace, 1f));
         // The feet stand under his hips. The box lies with -Z away from the sun.
         var ahead = away.Normalized();
-        _ground.Basis = Basis.LookingAt(ahead, Vector3.Up) * Basis.FromScale(new Vector3(Wide, 1.6f, Long));
-        _ground.Position = ahead * Long * .30f;
+        _ground.Basis = Basis.LookingAt(ahead, Vector3.Up) * Basis.FromScale(new Vector3(Wide * size, High, Long * size));
+        _ground.Position = ahead * Long * size * .30f;
         float swing = Mathf.Lerp(.10f, .52f, Math.Min(_pace, 1f));
         foreach (string side in new[] { "l", "r" })
         {
