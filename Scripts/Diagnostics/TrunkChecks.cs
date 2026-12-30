@@ -172,7 +172,18 @@ internal static class TrunkChecks
         Check(put > 0 && free == put, $"{free} of {put} places inside a trunk lead out of it");
 
         var inside = game.Content.Npcs.Where(n => n.IsAlive && n.Def.RoamPathId == null && world.IsInTrunk(new Vector3(n.WorldX, n.WorldY, n.WorldZ))).ToList();
-        Check(inside.Count == 0, $"{game.Content.Npcs.Count} creatures, {inside.Count} of those without a route in a trunk");
+        // The roots of the swamp's trees stand apart, and creatures wander between them. That is fine as long as they get out again.
+        int stuck = 0;
+        foreach (var n in inside)
+        {
+            Vector3 at = new(n.WorldX, n.WorldY, n.WorldZ), beside = world.OutOfTrunk(at);
+            var way = world.Paths?.Chase(at, beside, n.Swimming);
+            for (int i = 0; i < 100 && way is { IsKnown: false }; i++) await Wait(.1);
+            bool leaves = way is { IsKnown: true, Arrives: true };
+            if (!leaves) stuck++;
+            GD.Print($"TRUNKS      {n.Def.Name} is between roots at {at}, {new Vector2(at.X, at.Z).DistanceTo(new Vector2(beside.X, beside.Z)):0.0} m from the open: {(leaves ? "finds its way out" : way == null ? "no ways here" : "stuck, " + way.Why)}");
+        }
+        Check(stuck == 0, $"{game.Content.Npcs.Count} creatures, {inside.Count} of those without a route between roots, {stuck} stuck");
         return ok;
     }
 }
