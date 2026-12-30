@@ -14,7 +14,7 @@ The key stays on that computer (`%APPDATA%\CampCheck\panel-key.bin`), readable o
 
 | Page | |
 | --- | --- |
-| Server | Start, restart, close, restart or turn off the machine, a message to everybody, the greeting, the server's name, how busy it is, the credit left at Amazon |
+| Server | Start, restart, close, restart or turn off the machine, a message to everybody, the greeting, the server's name, how busy it is, whether it needs a [bigger machine](#when-it-needs-a-bigger-machine), the credit left at Amazon |
 | Players | Who is online. Write to them, heal, call back to the corpse, give back an item, make a game master, mute, freeze, send away, suspend, ban, history and notes |
 | Player history | How many played over the last day, week, month, quarter or year, how many different people, and at which hours |
 | Accounts | Everybody with their characters. New password, debug tools, and the same measures |
@@ -50,9 +50,21 @@ The machine has no door for this. The panel gives Amazon a signed order (Systems
 
 While the server is open, it writes the most and the average number of players to `playercounts.csv` in its folder every five minutes, and once an hour a scrambled mark for each account that played. The marks tell people apart and name nobody. Test players do not count. Lines stay for 800 days, and survive going back and a reset. Time in which the server was closed is a gap in the chart, not a zero. Days are those of the computer that the panel runs on. The code is `GameServer.Counts.cs`, and `history` in `eq-control.py`.
 
+## When it needs a bigger machine
+
+While the server is open, it writes a line to `serverload.csv` every five minutes: memory, swap, processor, time that Amazon took away, milliseconds for a round, rounds a second, zones in use and players. `strain` in `eq-control.py` judges the last seven days, and the page Server says "Time for a bigger machine" when one of these happened:
+
+| | |
+| --- | --- |
+| Memory | More than 85% in use over five minutes, or above 70% while the swap grew by more than 32 MB |
+| Processor | A round took more than half of its 33 ms, or fewer than 25 rounds a second were made, over ten minutes. All zones share one thread, which the load of the whole machine hides |
+| Allowance | More than a T machine may use for good (20% of a t3.small) on average over three hours, or Amazon took away more than 10% over ten minutes |
+
+The advice stays for seven days, or until the machine has another size. The number of zones is only shown: one takes 10 to 200 MB. `eq-watch.timer` sends the result to Amazon every five minutes (`EverQuest`/`NeedsBigger`, 0 or 1), and the alarm `eq-server-needs-bigger` mails the host, so it also arrives while the panel is closed. The code is `GameServer.Strain.cs`. A server on Windows writes no such file, because the advice is for the hosted one.
+
 ## Backups
 
-`eq-backup.timer` runs `eq-control hourly`. The machine keeps all of two days and the last of each day for 30 days in `/srv/eq/backups`, and a copy of each goes to the storage. The zones (`world`) and shared tells are never in them.
+`eq-backup.timer` runs `eq-control hourly`. The machine keeps all of two days and the last of each day for 30 days in `/srv/eq/backups`, and a copy of each goes to the storage. The zones (`world`), patrol routes (`routes`) and shared tells are never in them.
 
 ## In the code
 

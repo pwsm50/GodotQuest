@@ -63,6 +63,7 @@ internal sealed partial class GameServer
             protocol = Wire.Protocol,
             up = (int)Now,
             memory = self.WorkingSet64 >> 20,
+            busy = Math.Round(RoundShare),
             zones = _zones.Values.Select(z => new { name = ZoneName(z.Zone), creatures = z.Creatures }).ToList(),
             players = _guests.Values.Where(g => g.Playing).Select(g => new
             {

@@ -130,7 +130,7 @@ def start():
 
 def private_or_large(name):
     # The zones are 2 GB and come from elsewhere. Private tells must be gone when their player takes them back.
-    return name.startswith(("world/", "backups/", "putback/", "sharedtells")) or name.endswith(".tmp")
+    return name.startswith(("world/", "routes/", "backups/", "putback/", "sharedtells")) or name.endswith(".tmp")
 
 
 def pack():
@@ -139,7 +139,7 @@ def pack():
     with zipfile.ZipFile(whole, "w", zipfile.ZIP_DEFLATED) as out:
         for folder, folders, files in os.walk(DATA):
             if folder == str(DATA):
-                folders[:] = [f for f in folders if f not in ("world", "backups", "putback")]
+                folders[:] = [f for f in folders if f not in ("world", "routes", "backups", "putback")]
             for file in files:
                 path = os.path.join(folder, file)
                 name = os.path.relpath(path, DATA)
@@ -201,8 +201,8 @@ def chosen(name):
 
 
 # What a reset leaves alone. Accounts keep their passwords and bans, and lose their characters.
-COUNTS = "playercounts.csv"
-ALWAYS = {COUNTS, "server.json", "server.json.bak", "server.key", "server.crt", "world", "backups"}
+COUNTS, STRAIN = "playercounts.csv", "serverload.csv"
+ALWAYS = {COUNTS, STRAIN, "routes", "server.json", "server.json.bak", "server.key", "server.crt", "world", "backups"}
 PEOPLE = {"accounts.json", "accounts.json.bak", "conduct.json", "conduct.json.bak", "traces.json", "traces.json.bak", "gmlog.txt"}
 
 
@@ -238,7 +238,7 @@ def put_back():
             sys.exit("That is not a backup of a server.")
         before = read("accounts.json") or []
         # The world goes back, but not how the host runs it: settings, the server's key and the log of the game masters stay.
-        stays = {n for n in ("server.json", "server.key", "server.crt", "gmlog.txt", COUNTS) if (DATA / n).exists()}
+        stays = {n for n in ("server.json", "server.key", "server.crt", "gmlog.txt", COUNTS, STRAIN) if (DATA / n).exists()}
         clear(ALWAYS | stays)
         for name in names:
             if name in stays or name.removesuffix(".bak") in stays:
@@ -488,7 +488,85 @@ def machine():
     memory = {k: int(v.split()[0]) >> 10 for k, v in (line.split(":") for line in Path("/proc/meminfo").read_text().splitlines())}
     disk = shutil.disk_usage(ROOT)
     return dict(memory=memory["MemTotal"] - memory["MemAvailable"], memoryAll=memory["MemTotal"], disk=disk.used >> 20, diskAll=disk.total >> 20,
-                load=os.getloadavg()[1], cores=os.cpu_count(), up=int(float(Path("/proc/uptime").read_text().split()[0])))
+                load=os.getloadavg()[1], cores=os.cpu_count(), up=int(float(Path("/proc/uptime").read_text().split()[0])), strain=strain(disk.used / disk.total))
+
+
+# What T machines may use for good, in percent of the whole machine. Above it Amazon slows them down once their savings are gone.
+ALLOWED = dict(nano=5, micro=10, small=20, medium=20, large=30, xlarge=40)
+
+
+def allowance():
+    """100 for a machine that may always use all of itself."""
+    known = RUN / "kind"
+    try:
+        kind = known.read_text()
+    except OSError:
+        site, open_ = "http://169.254.169.254/latest/", urllib.request.build_opener(urllib.request.ProxyHandler({})).open
+        try:
+            with open_(urllib.request.Request(site + "api/token", method="PUT", headers={"X-aws-ec2-metadata-token-ttl-seconds": "60"}), timeout=1) as answer:
+                token = answer.read().decode()
+            with open_(urllib.request.Request(site + "meta-data/instance-type", headers={"X-aws-ec2-metadata-token": token}), timeout=1) as answer:
+                kind = answer.read().decode().strip()
+        except OSError:
+            return 100
+        # Gone after a restart of the machine, and its kind only changes while it is off.
+        RUN.mkdir(parents=True, exist_ok=True)
+        known.write_text(kind)
+    family, _, size = kind.partition(".")
+    return ALLOWED.get(size, 40) if re.fullmatch(r"t\d\w*", family) else 100
+
+
+def strain(disk):
+    """Whether the machine was too small at any time of the last seven days, and its busiest moments."""
+    try:
+        with open(os.open(DATA / STRAIN, os.O_RDONLY | os.O_NOFOLLOW), "rb") as file:
+            # Seven days are about 100 KB.
+            file.seek(max(0, os.fstat(file.fileno()).st_size - 200_000))
+            lines = file.read().decode(errors="replace").splitlines()
+    except OSError:
+        lines = []
+    rows, oldest = [], time.time() / 60 - 7 * 1440
+    for line in lines:
+        try:
+            minute, used, all_, swap, cpu, taken, work, rounds, zones, players_ = map(float, line.split(","))
+        except ValueError:
+            continue
+        if minute >= oldest and all_ > 0:
+            rows.append(dict(at=int(minute), memory=used / all_ * 100, all=all_, swap=swap, cpu=cpu, taken=taken, round=work * 3, rounds=rounds, zones=int(zones), players=int(players_)))
+    # The time before a change of the machine says nothing about this one.
+    rows = [r for r in rows if abs(r["all"] - rows[-1]["all"]) < rows[-1]["all"] * .05]
+    peak = lambda key, among: (lambda r: dict(at=r["at"], value=round(r[key]), zones=r["zones"], players=r["players"]))(max(among, key=lambda r: r[key]))
+    tight, before = {}, None
+    full, slow, taken, long_ = [], [], [], []
+    allowed, hours = allowance(), []
+    for r in rows:
+        next_to = before if before and r["at"] - before["at"] <= 5 else None
+        if r["memory"] > 85 or next_to and r["memory"] > 70 and r["swap"] - next_to["swap"] > 32:
+            full.append(r)
+        # One slow stretch of five minutes may be a zone that wakes.
+        if next_to and all(x["round"] > 50 or x["rounds"] < 25 for x in (r, next_to)):
+            slow.append(r)
+        if next_to and min(r["taken"], next_to["taken"]) > 10:
+            taken.append(r)
+        hours = [x for x in hours if x["at"] > r["at"] - 180] + [r]
+        if allowed < 100 and len(hours) >= 34 and sum(x["cpu"] + x["taken"] for x in hours) / len(hours) > allowed:
+            long_.append(r)
+        before = r
+    if full:
+        tight["memory"] = peak("memory", full)
+    if slow:
+        tight["processor"] = peak("round", slow)
+    if taken or long_:
+        tight["allowance"] = peak("cpu", taken or long_)
+    if disk > .85:
+        tight["disk"] = dict(value=round(disk * 100))
+    return dict(tight=tight, memory=peak("memory", rows) if rows else None, processor=peak("round", rows) if rows else None)
+
+
+def watch():
+    """Every five minutes. Amazon mails the host when this turns to 1. The disk is not a matter of the machine's size."""
+    tight = machine()["strain"]["tight"]
+    aws("cloudwatch", "put-metric-data", "--region", "us-east-2", "--namespace", "EverQuest", "--metric-name", "NeedsBigger", "--value", "1" if tight.keys() - {"disk"} else "0")
 
 
 def discreet(state):
@@ -640,6 +718,8 @@ def main():
             except BlockingIOError:
                 return print("Something else is going on, which makes a backup of its own.")
             return print(back_up()) if is_on() else None
+    if verb == "watch":
+        return watch()
     data = json.loads(base64.b64decode(sys.argv[2])) if len(sys.argv) > 2 and sys.argv[2] else {}
     if verb == "_job":
         return run_job(data)

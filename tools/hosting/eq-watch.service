@@ -1,0 +1,6 @@
+[Unit]
+Description=Tell Amazon whether the EverQuest server needs a bigger machine
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/eq-control watch
