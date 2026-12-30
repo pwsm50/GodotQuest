@@ -21,12 +21,12 @@ internal static class OnlineBossChecks
         foreach (var npc in found)
         {
             var (mob, boss) = (game.MobOf(npc)!, RaidTuning.Find(npc.Def.NpcTypeId)!);
-            check(npc.Def.IsRaidBoss && mob.MaxHp == boss.Now.Hp && mob.Hp == mob.MaxHp && mob.DamageMax == boss.Now.Max && mob.SpellPower == boss.Spells && mob.IsTuned && (mob.Profile.Has(MobSpecial.StunImmune) || mob.Raid is { StunnableSeconds: > 0f }),
-                $"{npc.Name} has {mob.MaxHp} health of {boss.Now.Hp}, hits to {mob.DamageMax} of {boss.Now.Max}, spells times {mob.SpellPower}, and is steady");
+            check(npc.Def.IsRaidBoss && mob.MaxHp == boss.Now.Hp && mob.Hp == mob.MaxHp && mob.DamageMax == boss.Now.Max && mob.SpellPower == boss.Spells && mob.IsTuned,
+                $"{npc.Name} has {mob.MaxHp} health of {boss.Now.Hp}, hits to {mob.DamageMax} of {boss.Now.Max}, spells times {mob.SpellPower}");
         }
         if (found.Count == 0) return;
 
-        // The friend's word that a roar went off frightens this player, but only once in a while.
+        // The friend's word that a roar went off frightens this player.
         var one = found[0];
         var foe = game.MobOf(one)!;
         var at = new Vector3(one.WorldX, one.WorldY, one.WorldZ);
@@ -39,10 +39,6 @@ internal static class OnlineBossChecks
         void Roar() => Ask(Msg.CastPhase, w => { w.Write(roar.Id); w.Write((byte)CastPhase.Done); AreaCast.Write(w, new(at.X, at.Y, at.Z, -1000)); });
         await until(() => { if (!game.Character.IsFeared) Roar(); return game.Character.IsFeared; }, "the fear", 10);
         float left = game.Character.ActiveEffects.Where(e => e.IsFear).Max(e => e.RemainingSeconds);
-        check(left is > 0 and <= 8, $"{roar.Name} frightens for {left:0.0} s, at most 8");
-        await until(() => !game.Character.IsFeared, "the fear to end", 12);
-        bool again = false;
-        for (int i = 0; i < 6; i++) { Roar(); await Task.Delay(500); again |= game.Character.IsFeared; }
-        check(!again, "six more roars right after do not");
+        check(left > 15, $"{roar.Name} frightens for {left:0.0} s, as long as in EverQuest");
     }
 }

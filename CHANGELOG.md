@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — EverQuest's raid bosses are gear checks again
+
+- Raid bosses can be stunned, slept, feared, charmed or rooted only where EverQuest allowed it, with its resists and level limits. The general rules from before, no stuns and at most 8 seconds of any control on players, are gone: the bosses' own spells last as long as in EverQuest.
+- All of them have new health and damage, measured with 24 test players, or 12 for the smaller ones. A raid in ordinary gear that knows the fight wins about 9 of 10, a new raid about half. Poor gear nearly always loses, the best gear nearly always wins. The [tables](docs/reference/raid-tuning.md) have every number.
+- Eleven more creatures count as raid bosses, among them the second form of Rizlona. Wuoshi is for 24 players now instead of 12.
+- Test players in a raid prepare for a boss: they cast the resistance spells that fit its attacks, a bard sings one, and mobs can now also be controlled with the spells of lower levels.
+
 ## Unreleased — Keyring
 
 - Keys have a keyring of their own and take no place in the bags. Whatever opens a door, a zone or a teleporter goes there by itself, from loot, quests, trades and the ground. Keys that a character has now move there from the bags and the bank.
@@ -65,6 +72,7 @@
 - The crystals of the Crystal Caverns, Great Divide, Western Wastes, Thurgadin and Siren's Grotto are ice: blue and cloudy with depth, cracks, rime on the edges and a sheen, a denser version of the blocks in Vox's lair. So are the icicles of Velketor's Labyrinth and Thurgadin and the columns between Iceclad and the Eastern Wastes.
 - The ice blocks in the Dreadlands and the blue walls of its caves are the same ice. The picture on the walls no longer repeats.
 - The frozen lake of the Dreadlands is smooth ice with long cracks, and snow drifts onto it from the shore instead of ending in a hard edge.
+- The ice of crystals, blocks, caves and lakes takes far less work from the graphics card.
 - Only the look changed. No zone has to be prepared again. See [dense ice](docs/reference/crystal-ice.md).
 
 ## Unreleased — The slime and the orb of Cazic-Thule

@@ -358,7 +358,7 @@ public sealed partial class CombatEngine
             {
                 > 0 => entry.Recast + _rng.NextSingle() * 4f, -2 => 0f,
                 // A spell that costs nothing and has no pause of its own would otherwise go off without end.
-                _ => Math.Max(spell.RecastSeconds, spell.Mana == 0 ? 6f : 0f) + _rng.NextSingle() * 4f,
+                _ => Math.Max(spell.RecastSeconds, spell.Mana == 0 ? Math.Max(6f, HoldsAll(spell) * 2.5f) : 0f) + _rng.NextSingle() * 4f,
             };
             if (spell.Id == CompleteHealId) mob.SpellReady[spell.Id] = _clock + spell.CastSeconds + 8f;
             return true;
@@ -500,27 +500,6 @@ public sealed partial class CombatEngine
         effect.HpPerTickGrowth = (int)(effect.HpPerTickGrowth * mob.SpellPower);
     }
 
-    private const float LongestHold = 8f, BreathAfterHold = 16f;
-    private double _breathUntil;
-
-    /// <summary>
-    /// The roars and breaths of a raid boss took a whole raid out of the fight for most of the time, so whether it won was luck. A boss made for 24
-    /// or 12 holds nobody longer than some seconds, and then not again for a while. False when nothing is left of the effect.
-    /// </summary>
-    private bool LeavesBreath(ActiveEffect effect, MobSpell spell)
-    {
-        if (!(effect.IsFear || effect.IsStun || effect.IsMez || effect.IsSilence || effect.IsCharm)) return true;
-        if (_clock >= _breathUntil)
-        {
-            if (effect.DurationSeconds > LongestHold || effect.DurationSeconds < 0f) effect.DurationSeconds = effect.RemainingSeconds = LongestHold;
-            _breathUntil = _clock + effect.DurationSeconds + BreathAfterHold;
-            return true;
-        }
-        effect.IsFear = effect.IsStun = effect.IsMez = effect.IsSilence = effect.IsCharm = false;
-        Message?.Invoke($"You hold out against the {spell.Name} spell.");
-        return effect.HpPerTick < 0 || effect.ManaPerTick < 0 || effect.SlowPct > 0f || effect.StatModifiers.Count > 0 || effect.IsRoot || effect.IsSnare;
-    }
-
     private void ApplyToPlayer(CombatMob mob, MobSpell spell, int strength)
     {
         int damage = 0;
@@ -543,7 +522,7 @@ public sealed partial class CombatEngine
         {
             Weaken(lasting, mob);
             if (spell.HealthPercent > 0) lasting.HpPerTick = -Math.Max(1, _player.MaxHp * spell.HealthPercent / 100);
-            if (!mob.IsTuned || LeavesBreath(lasting, spell)) _player.AddEffect(lasting);
+            _player.AddEffect(lasting);
             if (_player.IsHelpless) { StopAutoAttack(); InterruptCast("Your spell is interrupted."); }
         }
         if (damage <= 0) return;
@@ -794,8 +773,17 @@ public sealed partial class CombatEngine
         }
         MobSpellList list = mob.Profile.Spells;
         if (list.Proc == null || mob.Level < 1 || !Roll(list.ProcChance)) return;
+        // One that stuns everybody around keeps to its recast time, however many blows land.
+        if (HoldsAll(list.Proc) > 0f)
+        {
+            if (mob.SpellReady.TryGetValue(list.Proc.Id, out double ready) && ready > _clock) return;
+            mob.SpellReady[list.Proc.Id] = _clock + Math.Max(list.Proc.RecastSeconds, HoldsAll(list.Proc) * 2f);
+        }
         MobCastNow(mob, list.Proc, list.Proc.IsBeneficial ? mob : null);
     }
+
+    /// <summary>How long a spell stuns everybody around the caster. No source gives a pause for some of these, and without one nobody would ever move.</summary>
+    private static float HoldsAll(MobSpell spell) => spell.AreaMeters <= 0f || spell.IsBeneficial ? 0f : spell.Effects.Where(e => e.Kind == 21).Select(e => e.Base / 1000f).DefaultIfEmpty().Max();
 
     /// <summary>How the mob keeps a melee swing off itself, or null when the swing goes through.</summary>
     private string? MobAvoids(CombatMob mob, bool fromBehind, bool ranged = false)

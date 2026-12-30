@@ -40,6 +40,9 @@ public partial class GameplaySession
         public TestPlayer? Tank;
         public readonly Dictionary<string,double> Avoid=new();
         public float Think,PullTime,FightTime,Calm,Buffing;
+        /// <summary>What the raid boss close by casts at everybody, the worst first.</summary>
+        public ResistType[] Dangers=[];
+        public double DangersAt=double.MinValue;
         public bool Solo=>Members.Count==1 && Guests.Count==0;
         public bool Fighting=>Foes.Count>0;
         public string Doing=>Focus!=null ? "fighting "+Focus.Name : Fighting ? "fighting" : Prey!=null ? "pulling "+Prey.Name : Calm<8f ? "resting" : "ready";
@@ -58,6 +61,8 @@ public partial class GameplaySession
     /// <summary>For checks: how often, from 0 to 1, somebody misses the warning of a timed attack and stays where they are.</summary>
     internal static float MistakesForTest;
     internal static Lore LoreForTest;
+    /// <summary>For the raid checks: the boss that the raid gets ready for before it is there.</summary>
+    internal static int ExpectedForTest;
     private static bool Drilled(CombatMob? foe)=>LoreForTest!=Lore.New && foe?.Raid?.TypeId is RaidMobs.Terrorantula or RaidMobs.Sleeper;
     /// <summary>Just outside of the cloud, and still near enough to heal those who fight him.</summary>
     private const float OutOfCloud=27f;
@@ -403,7 +408,10 @@ public partial class GameplaySession
     private static bool Has(CombatMob mob,AbilityDef a)=>mob.Effects.Any(e=>e.Id==a.Id || e.Id=="song:"+a.Id);
     private static bool Affords(TestPlayer b,AbilityDef a,float keep=0f)
         =>b.Engine.GetCooldownRemaining(a.Id)<=0f && b.State.Mana-a.ManaCost>=b.State.MaxMana*keep;
-    private static bool Controls(AbilityDef a)=>a.HasFlag("mez") || a.HasFlag("root") || a.HasFlag("charm") || a.HasFlag("fear") || a.HasFlag("lull") || a.HasFlag("stun");
+    private static bool Controls(AbilityDef a)=>Sleeps(a) || a.HasFlag("root") || Charms(a) || a.HasFlag("fear") || a.HasFlag("lull") || a.HasFlag("stun") || a.Spell is {IsBeneficial:false} spell && spell.DurationFormula!=0 && spell.Has(21,23);
+    // The flags are missing where a spell does not reach creatures of the highest level.
+    private static bool Sleeps(AbilityDef a)=>a.HasFlag("mez") || a.Spell is {IsBeneficial:false} spell && spell.Has(31);
+    private static bool Charms(AbilityDef a)=>a.HasFlag("charm") || a.Spell is {IsBeneficial:false} spell && spell.Has(22);
     private static bool WorksOn(AbilityDef a,CombatMob mob)=>a.Spell!=null ? CombatEngine.Suits(a,mob) : !a.Name.Contains("Undead") || mob.IsUndead;
     private static bool Heals(AbilityDef a)=>a.IsSpell && a.HealMax>0f && !a.TargetsEnemy && a.Spell is null or {DurationFormula:0,IsLifetap:false};
     /// <summary>What a heal is good for. Complete Healing never gets to give all it has.</summary>
@@ -539,13 +547,13 @@ public partial class GameplaySession
         bool Tanked(CombatMob m)=>m.Holder!=null && m.Holder!=band.Tank?.Engine && IsTank(m.Holder.Player.Class);
         var adds=band.Foes.Where(m=>m!=band.Focus && !Held(m) && !Taken(m) && !Tanked(m) && m.Raid==null && Away(b,m)<CombatEngine.SongRangeMeters).ToList();
         if(adds.Count==0) return false;
-        bool sleepers=band.Members.Any(o=>o!=b && o.Up && o.Abilities.Any(a=>a.HasFlag("mez") && a.TargetType==AbilityTarget.SingleEnemy));
+        bool sleepers=band.Members.Any(o=>o!=b && o.Up && o.Abilities.Any(a=>Sleeps(a) && a.TargetType==AbilityTarget.SingleEnemy));
         foreach(var add in adds.OrderByDescending(m=>m.Holder!=null && !IsTank(m.Holder.Player.Class)))
         {
             var spell=b.Abilities.Where(a=>a.TargetType==AbilityTarget.SingleEnemy && WorksOn(a,add) && !Blast(a) && Affords(b,a) &&
-                    (a.HasFlag("mez") && !add.Profile.Has(MobSpecial.MezImmune) || a.HasFlag("root") && !sleepers && !add.Profile.Has(MobSpecial.SnareImmune) ||
-                     a.HasFlag("charm") && adds.Count>1 && !add.Profile.Has(MobSpecial.CharmImmune)))
-                .OrderByDescending(a=>a.HasFlag("mez")).ThenByDescending(a=>a.Level).FirstOrDefault();
+                    (Sleeps(a) && !add.Profile.Has(MobSpecial.MezImmune) || a.HasFlag("root") && !sleepers && !add.Profile.Has(MobSpecial.SnareImmune) ||
+                     Charms(a) && adds.Count>1 && !add.Profile.Has(MobSpecial.CharmImmune)))
+                .OrderByDescending(Sleeps).ThenByDescending(a=>a.Level).FirstOrDefault();
             if(spell!=null && Use(b,spell,add)) return true;
         }
         return false;
@@ -698,10 +706,10 @@ public partial class GameplaySession
             .GroupBy(Kind).Select(g=>g.MaxBy(a=>a.Level)!).Where(a=>Affords(b,a,keep))
             // What brings mana back comes first, and what runs out soon comes last.
             .OrderByDescending(a=>a.ManaPerTick>0).ThenByDescending(a=>a.LastingAt(b.State.Level).MaxHpModifier>0).ThenByDescending(a=>a.HastePct>0f).ThenByDescending(a=>a.DurationSeconds).ToList();
-        if(buffs.Count==0) return false;
         // The own group first, then the rest of the raid.
         var group=Parties.Of(b.State);
         var allies=Allies(band).OrderBy(e=>e!=Combat).ThenBy(e=>e!=b.Engine).ThenBy(e=>group==null || !group.Members.Contains(e.Player)).ToList();
+        if(ResistFor(b,band,allies,group)) return true;
         foreach(var buff in buffs)
         {
             if(buff.TargetType==AbilityTarget.Self) { if(Wants(b.State,buff) && !Buffed(b,b.State,buff) && HasPlace(b.State,buff)) return Use(b,buff); continue; }
@@ -712,8 +720,58 @@ public partial class GameplaySession
         return false;
     }
 
+    /// <summary>
+    /// A raid that knows its boss protects itself against what he casts: magic for a dragon's roar, fire or cold for his breath.
+    /// One that is new to him has not found out yet.
+    /// </summary>
+    private ResistType[] DangersFor(Band band)
+    {
+        if(!band.Raid || SlownessForTest>1f) return [];
+        if(_botClock-band.DangersAt<10) return band.Dangers;
+        band.DangersAt=_botClock;
+        var boss=ExpectedForTest!=0 ? MobClassDatabase.Find(ExpectedForTest,RaidTuning.Find(ExpectedForTest)?.Zone??"",RaidTuning.Find(ExpectedForTest)?.Name??"",60) : null;
+        var rules=RaidMobs.Find(ExpectedForTest);
+        if(ExpectedForTest==0)
+        {
+            var near=Content.Npcs.Where(n=>n.IsAlive && n.Def.IsRaidBoss && _combatMobs.ContainsKey(n.Id)).Select(n=>(Npc:n,Away:At(n).DistanceTo(band.Camp))).Where(n=>n.Away<200f).OrderBy(n=>n.Away).FirstOrDefault().Npc;
+            if(near!=null) (boss,rules)=(_combatMobs[near.Id].Profile,_combatMobs[near.Id].Raid);
+        }
+        return band.Dangers=boss==null ? [] : DangersOf(boss,rules);
+    }
+
+    internal static ResistType[] DangersOf(MobProfile boss,RaidRules? rules)
+    {
+        // Whatever holds everybody is the worst, the more the oftener it comes. Protection does little against a spell that hardly anybody resists.
+        static float Weight(MobSpell s,float recast,int adjust)=>(s.AreaMeters<=0f ? 1f : s.Has(21,22,23) ? 12f : 3f)*36f/Math.Clamp(recast,6f,60f)*(adjust<=-100 ? .25f : 1f);
+        var spells=boss.Spells.Entries.Concat(rules?.Spells??[]).Where(e=>e.MinLevel<=boss.Level && e.MaxLevel>=boss.Level).Select(e=>(e.Spell,Weight:Weight(e.Spell,e.Recast>0 ? e.Recast : e.Spell.RecastSeconds,e.Spell.ResistAdjust+e.ResistAdjust)));
+        if(boss.Spells.Proc is {} proc) spells=spells.Append((proc,Weight(proc,proc.RecastSeconds,proc.ResistAdjust)));
+        return [..spells.Where(s=>!s.Spell.IsBeneficial && s.Spell.Resist is ResistType.Magic or ResistType.Fire or ResistType.Cold or ResistType.Poison or ResistType.Disease)
+            .GroupBy(s=>s.Spell.Resist).OrderByDescending(g=>g.Sum(s=>s.Weight)).Select(g=>g.Key)];
+    }
+
+    internal string DangersForTest=>string.Join(" | ",_bands.Select(d=>string.Join(",",d.Dangers)+": "+string.Join("; ",d.Members.SelectMany(m=>m.State.ActiveEffects.Where(e=>e.ResistModifiers.Any(r=>r.Value>0) && e.DurationSeconds>60).Select(e=>e.Name)).GroupBy(n=>n).Select(g=>g.Key+" "+g.Count()))));
+
+    /// <summary>The strongest protection of this caster for whoever has less.</summary>
+    private bool ResistFor(TestPlayer b,Band band,List<CombatEngine> allies,Party? group)
+    {
+        foreach(var type in DangersFor(band))
+        {
+            string code=CombatEngine.ResistCode(type);
+            int Worth(AbilityDef a)=>a.LastingAt(b.State.Level) is var l && l.HpPerTick>=0 ? l.ResistModifiers.GetValueOrDefault(code) : 0;
+            var best=b.Abilities.Where(a=>a.IsSpell && a.TargetType is AbilityTarget.SingleAlly or AbilityTarget.Group && a.DurationSeconds>=300f && Worth(a)>0 && Affords(b,a,.3f))
+                .MaxBy(a=>(a.TargetType==AbilityTarget.Group ? 1.25f : 1f)*Worth(a));
+            if(best==null) continue;
+            var next=best.LastingAt(b.State.Level);
+            bool Has(ActiveEffect e)=>SpellStacking.Compare(e,next)==SpellStacking.Outcome.Weaker || e.ResistModifiers.GetValueOrDefault(code)>=Worth(best)*.8f && (e.IsPermanent || e.RemainingSeconds>60f);
+            if(allies.FirstOrDefault(e=>Between(e,b.Engine)<CombatEngine.ReachOf(best) && !e.Player.ActiveEffects.Any(Has) && HasPlace(e.Player,best) && !CombatEngine.Overpowers(best,e.Player.Level) &&
+                (best.TargetType!=AbilityTarget.Group || e==b.Engine || group!=null && group.Members.Contains(e.Player)) &&
+                !band.Members.Any(o=>o!=b && o.Engine.CastAlly==e && o.Engine.ActiveCast?.LastingAt(o.State.Level).ResistModifiers.GetValueOrDefault(code)>0)) is {} ally && b.Engine.TryCast(best.Id,ally)) return true;
+        }
+        return false;
+    }
+
     /// <summary>One melody for battle and one for rest and travel, each from the best songs of the bard's level.</summary>
-    private static void Sing(TestPlayer b,bool battle)
+    private void Sing(TestPlayer b,bool battle)
     {
         var engine=b.Engine;
         if(engine.IsMelodyEnabled && b.SingsForBattle==battle) return;
@@ -725,7 +783,7 @@ public partial class GameplaySession
         AbilityDef? Best(Func<AbilityDef,bool> of)=>songs.FirstOrDefault(of);
         AbilityDef?[] list=battle
             ? [Best(a=>a.HastePct>0f),Best(a=>a.TargetType==AbilityTarget.Group && a.HpPerTick>0),
-               Best(a=>a.TargetType==AbilityTarget.PBAE && a.HpPerTick<0),Best(a=>a.TargetType==AbilityTarget.SingleEnemy && a.DamageMax>0f),
+               DangersFor(b.Band).Select(t=>Best(a=>a.TargetType==AbilityTarget.Group && a.ResistModifiers.GetValueOrDefault(CombatEngine.ResistCode(t))>0)).FirstOrDefault(a=>a!=null)??Best(a=>a.TargetType==AbilityTarget.PBAE && a.HpPerTick<0),Best(a=>a.TargetType==AbilityTarget.SingleEnemy && a.DamageMax>0f),
                Best(a=>a.TargetType==AbilityTarget.SingleEnemy && a.AcModifier<0)??Best(a=>a.Id=="bard_chant_of_battle")]
             : [Best(a=>a.TargetType==AbilityTarget.Group && a.Spell?.Effects.Any(e=>e.Kind==15 && e.Base>0)==true),Best(a=>a.HpPerTick>0),Best(a=>a.RunSpeedPct>0f),Best(a=>a.ResistModifiers.Count>0),Best(a=>a.Id=="bard_chant_of_battle"),Best(a=>a.Id=="bard_jaxans_jig")];
         var set=list.OfType<AbilityDef>().Distinct().ToArray();
