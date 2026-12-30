@@ -10,6 +10,8 @@ param(
     [string]$Assets = "",
     [switch]$Rebake,
     [switch]$NoQuit,
+    # Draws on the main thread, as before December 30, 2026. For when pictures or crashes point to the separate one.
+    [switch]$OneThread,
     # Started by Windows after signing in. For the server.
     [switch]$Auto
 )
@@ -266,6 +268,7 @@ function Invoke-SelfTest {
 function Invoke-Game {
     Write-Step "Starting the game (player in zone, $Mobs ambient mobs). Close the game window to return."
     $a = @("--path", $root, "res://Scenes/Main.tscn", "--") + $common
+    if ($OneThread) { $a = @("--render-thread", "safe") + $a }
     if ($Mode -eq "visual") { $a = $checkLog + $a + "--visual-test" }
     & $godotExe @a
     if ($LASTEXITCODE -ne 0) { Fail "Game exited with code $LASTEXITCODE" }

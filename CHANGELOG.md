@@ -13,6 +13,7 @@
 - Zones with much water, such as The Cabilis Reach, run faster: the light in houses made the game go through every piece of water in every frame.
 - Zones load faster from the second time on: the shapes of creatures, needed for clicks, come from a file instead of back from the graphics card.
 - Creatures far from everybody cost less thought in every frame.
+- Drawing has a thread of its own: The Wilds of Faydwer runs at 100 instead of 65 frames a second. Godot still calls this experimental. `play.cmd -OneThread` starts the game without it.
 
 ## Unreleased — The Desert of Ro
 
