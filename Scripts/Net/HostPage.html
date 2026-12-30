@@ -50,6 +50,9 @@
   <div id="learning" hidden><h2>Experience</h2>
   <p>How much experience kills and quests give everybody, in percent. 100 is the usual, 200 twice that. From 10 to 10000.</p>
   <form id="experience"></form></div>
+  <div id="returning" hidden><h2>Respawn times</h2>
+  <p>How long creatures take to come back, in percent of the usual time. 50 is twice as fast, 200 half as fast. From 5 to 1000. It counts at once, also for those already waiting. The placeholders in the camp of a named creature follow the named. Raid bosses and raid lockouts stay as they are.</p>
+  <form id="respawn"></form></div>
   <h2>Health and mana regeneration</h2>
   <p>How fast players regenerate health and mana, in percent. Their maximum health and mana stay the same. 100 is EverQuest's pace, 200 twice that, up to 10000. Mana comes back as fast standing as sitting.</p>
   <form id="recovery"></form>
@@ -104,7 +107,7 @@ function show(state) {
   const password = document.getElementById('password');
   if (password.value === (password.dataset.kept || '')) password.value = state.password || '';
   password.dataset.kept = state.password || '';
-  if (state.recovery) { rates('recovery', state.recovery.slice(0, 4), 0); rates('experience', state.recovery.slice(4), 4); document.getElementById('learning').hidden = state.recovery.length < 5; }
+  if (state.recovery) { rates('recovery', state.recovery.slice(0, 4), 0); rates('experience', state.recovery.slice(4, 5), 4); rates('respawn', state.recovery.slice(5), 5); document.getElementById('returning').hidden = state.recovery.length < 7; document.getElementById('learning').hidden = state.recovery.length < 5; }
   if (state.staff) staff(state.staff);
   if (!state.killing) return;
   radios(killing, state.killing, '/killing');
@@ -201,7 +204,7 @@ function rates(id, all, first) {
       box.type = 'number';
       box.className = 'rate';
       box.min = e.least || 100;
-      box.max = 10000;
+      box.max = e.most || 10000;
       // Leaving the field is what saves it.
       box.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); box.blur(); } });
       box.addEventListener('change', () => allow('/recovery' + (first + i), box.value === '' ? 0 : Number(box.value)));

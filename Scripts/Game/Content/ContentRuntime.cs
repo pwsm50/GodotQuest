@@ -462,7 +462,7 @@ public sealed partial class ContentRuntime
             if (!npc.IsAlive)
             {
                 if (npc.Off || _copy != null) continue;
-                npc.RespawnTimer -= dt;
+                npc.RespawnTimer -= dt * RespawnPace.Of(npc.Def);
                 if (npc.RespawnTimer <= 0f) Respawn(npc);
                 continue;
             }

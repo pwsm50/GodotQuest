@@ -19,7 +19,7 @@ The key stays on that computer (`%APPDATA%\CampCheck\panel-key.bin`), readable o
 | Player history | How many played over the last day, week, month, quarter or year, how many different people, and at which hours |
 | Rights | Who may do more than play on the shown server: the [game master](game-masters.md) rank of each character, and the debug tools and world settings of each account. An account appears once it has been on that server |
 | Accounts | Everybody, with their characters on the shown server. New passwords and bans for all servers, debug tools, and the same measures for this server |
-| World settings | [Expansions](expansions.md), server password, experience rate, health and mana regeneration, [player killing](player-killing.md), private raids, zones, weather |
+| World settings | [Expansions](expansions.md), server password, experience rate, [respawn times](respawn-times.md), health and mana regeneration, [player killing](player-killing.md), private raids, zones, weather |
 | Petitions and GMs, Cheating | As on the server's [settings page](../hosting.md) |
 | Backups | Back up now, go back to a backup with the whole world or one character, reset the world |
 | Game updates | What is new on GitHub, update, run an earlier version |

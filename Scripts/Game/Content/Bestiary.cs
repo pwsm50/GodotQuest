@@ -34,6 +34,8 @@ internal sealed class SpawnSet
     /// <summary>What else decides whether it comes, one sentence each.</summary>
     public List<string> Rules { get; } = [];
     public SpawnEvent? Event { get; init; }
+    /// <summary>What the host's rates make of these times now, in percent, after its own death and after that of the others.</summary>
+    public Func<(int Own, int Others)> Percent { get; init; } = () => (100, 100);
     /// <summary>A script brings it here, so there is no respawn time and nobody takes its place.</summary>
     public bool Scripted { get; init; }
 }
@@ -209,7 +211,7 @@ internal static class Bestiary
             else if (npc.Name == mob.Name && (npc.SourceType ?? 0) == mob.ChoiceType)
             {
                 var self = new Occupant(mob, mob.Name, 100, 100, "");
-                Put(npc.RespawnSeconds, () => new() { Self = self, Occupants = [self], Soonest = npc.RespawnSeconds, Latest = npc.RespawnSeconds }, npc);
+                Put(npc.RespawnSeconds, () => new() { Self = self, Occupants = [self], Soonest = npc.RespawnSeconds, Latest = npc.RespawnSeconds, Percent = () => (RespawnPace.PercentOf(npc), RespawnPace.PercentOf(npc)) }, npc);
             }
         }
         return sets.OrderByDescending(s => s.Event == null).ThenByDescending(s => s.Self?.High ?? 0).ThenByDescending(s => s.Spots.Count).ToList();
@@ -229,7 +231,7 @@ internal static class Bestiary
         }).OrderByDescending(o => o.High).ToList();
         var set = new SpawnSet
         {
-            Occupants = occupants, Self = occupants.Find(o => o.Mob == mob) ?? occupants.Find(o => o.Name == own.Name), Soonest = npc.RespawnSeconds, Latest = npc.RespawnSeconds,
+            Occupants = occupants, Self = occupants.Find(o => o.Mob == mob) ?? occupants.Find(o => o.Name == own.Name), Soonest = npc.RespawnSeconds, Latest = npc.RespawnSeconds, Percent = () => (RespawnPace.PercentOf(npc), RespawnPace.PercentOf(npc)),
         };
         if (own.Type == epic) set.Rules.Add("Comes up only for those on the quest that asks for it.");
         return set;
@@ -256,6 +258,7 @@ internal static class Bestiary
         var made = point.Event;
         var set = new SpawnSet
         {
+            Percent = () => (RespawnPace.Percent(data.PaceOf(point, type)), RespawnPace.Percent(data.PaceOf(point, group.Entries.Select(e => e.Type).FirstOrDefault(t => t != 0 && t != type)))),
             Event = made, Self = self, Occupants = occupants.OrderByDescending(o => o.High).ToList(),
             Soonest = made != null ? made.Cycle : own > 0 ? own : soon, Latest = made != null ? made.Cycle : own > 0 ? own : late,
             OtherSoonest = made == null && own > 0 && occupants.Count > 1 ? soon : 0, OtherLatest = made == null && own > 0 && occupants.Count > 1 ? late : 0,

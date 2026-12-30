@@ -5,15 +5,16 @@ using Godot;
 namespace CampCheck.UI;
 
 /// <summary>
-/// The settings of the world: a checkbox for every expansion, how fast health and mana come back, and how much experience everything gives. The player sets them for the private
+/// The settings of the world: a checkbox for every expansion, how fast health and mana come back, how much experience everything gives, and how long the dead take to come back. The player sets them for the private
 /// world of this computer. On a server it shows what the host has chosen.
 /// </summary>
 internal sealed partial class ExpansionsPage : Control
 {
-    private const int W = 1040, H = 1064, RowHeight = 92;
+    private const int W = 1040, H = 1176, RowHeight = 92;
     /// <summary>A click goes on to the next of these.</summary>
     private static readonly int[] Rates = [100, 150, 200, 300, 500, 1000, 2000, 5000, 10000];
     private static readonly int[] ExperienceSteps = [25, 50, 75, .. Rates];
+    private static readonly int[] RespawnSteps = [10, 25, 50, 75, 100, 150, 200, 300, 500];
     private readonly List<Button> _boxes = [];
     private readonly List<Label> _rates = [];
 
@@ -49,12 +50,14 @@ internal sealed partial class ExpansionsPage : Control
             Txt(tick, "✓", 0, 0, 38, 36, 27, Gold, bold: true, align: Center).Name = "Tick";
             _boxes.Add(row);
         }
+        Txt(box, "Respawn time, raid bosses not included", 60, 950, W - 120, 36, 22, "d8d0c0");
         Txt(box, "Experience from kills and quests", 60, 838, W - 120, 36, 22, "d8d0c0");
         Txt(box, "Health and mana regeneration", 60, 658, W - 120, 36, 22, "d8d0c0");
         for (int i = 0; i < RecoveryRates.Names.Length; i++)
         {
             int which = i;
-            var row = Btn(box, "", 60 + i % 2 * 465, 700 + i / 2 * 68 + (i == RecoveryRates.ExperienceIndex ? 44 : 0), 455, 60, () => Hasten(which));
+            var (x, y) = i < RecoveryRates.ExperienceIndex ? (i % 2, 700 + i / 2 * 68) : i == RecoveryRates.ExperienceIndex ? (0, 880) : (i - RecoveryRates.RespawnIndex, 992);
+            var row = Btn(box, "", 60 + x * 465, y, 455, 60, () => Hasten(which));
             row.Name = $"Recovery{i}";
             row.Disabled = fixedByHost;
             Txt(row, RecoveryRates.Names[i], 24, 0, 320, 58, 22, White);
@@ -92,7 +95,7 @@ internal sealed partial class ExpansionsPage : Control
     private void Hasten(int which)
     {
         int now = RecoveryRates.Current.At(which);
-        int[] steps = which == RecoveryRates.ExperienceIndex ? ExperienceSteps : Rates;
+        int[] steps = which == RecoveryRates.ExperienceIndex ? ExperienceSteps : which >= RecoveryRates.RespawnIndex ? RespawnSteps : Rates;
         var rates = RecoveryRates.Current.With(which, steps.FirstOrDefault(r => r > now, steps[0]));
         if (_change != null) { _change(1 + which, rates.At(which)); return; }
         RecoveryRates.Private = rates;

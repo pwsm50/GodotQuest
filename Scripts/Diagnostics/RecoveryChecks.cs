@@ -54,6 +54,8 @@ internal static class RecoveryChecks
             RecoveryRates.Set(new(Experience: RecoveryRates.Most));
             check(Experience.ForKill(cleric, 200, 200, 1) > most, "the highest rate does not overflow");
 
+            Respawns(check);
+
             foreach (string? server in new[] { null, "Family" })
             {
                 RecoveryRates.Set(new());
@@ -76,10 +78,51 @@ internal static class RecoveryChecks
                 RecoveryRates.Set(new());
                 if (server == null) more.EmitSignal(BaseButton.SignalName.Pressed);
                 check(more.Disabled == (server != null) && RecoveryRates.Current.Experience == (server == null ? 150 : 100), "the experience rate is there too");
+                var named = (Button)page.FindChild("Recovery6", true, false);
+                RecoveryRates.Set(new());
+                if (server == null) named.EmitSignal(BaseButton.SignalName.Pressed);
+                check(named.Disabled == (server != null) && RecoveryRates.Current == (server == null ? new(RespawnNamed: 150) : new()), "and so are the respawn times");
                 page.Free();
             }
         }
         finally { RecoveryRates.Set(new()); }
+    }
+
+    /// <summary>Which rate a place follows, and that timers run by it.</summary>
+    private static void Respawns(Action<bool, string> check)
+    {
+        var plains = ZonePopulation.Load("southkarana")!;
+        int horse = plains.Types.Values.First(t => t.Name == "Quillmane").Id;
+        var roams = plains.Points.First(p => p.Point!.Group.Entries.Any(e => e.Type == horse)).Point!;
+        check(plains.PaceOf(roams, horse) == RespawnKind.Named && plains.PaceOf(roams, roams.Group.Entries.First(e => e.Type != 0 && e.Type != horse).Type) == RespawnKind.Normal, "Quillmane can come in many places, whose usual creatures stay ordinary");
+        var tower = ZonePopulation.Load("kurn")!;
+        var digger = tower.Points.First(p => p.Point!.Group.Entries.Any(e => e.Type != 0 && tower.Types[e.Type].Name == "Burynai excavator")).Point!;
+        check(tower.PaceOf(digger, tower.Types.Values.First(t => t.Name == "Burynai excavator").Id) == RespawnKind.Normal, "a whole kind with a capital letter is no named creature");
+        int camps = 0, bosses = 0, wrong = 0;
+        foreach (string zone in ZonePopulation.Codes)
+            if (ZonePopulation.Load(zone) is { } all)
+                foreach (var point in all.Points.Select(p => p.Point!))
+                {
+                    var types = point.Group.Entries.Where(e => e.Type != 0).Select(e => all.Types[e.Type]).ToList();
+                    var paces = types.Select(t => all.PaceOf(point, t.Id)).ToList();
+                    if (types.Any(t => t.Raid || RaidMobs.Find(t.Id) != null)) { bosses++; if (paces.Any(p => p != RespawnKind.Raid)) wrong++; }
+                    else if (paces.Count > 1 && paces.All(p => p == RespawnKind.Named)) camps++;
+                }
+        check(wrong == 0 && bosses > 100 && camps > 100, $"{camps} places where placeholders go by the rate of the named, {bosses} places of raid bosses that go by none");
+
+        RecoveryRates.Set(new(Respawn: 50, RespawnNamed: 200));
+        var world = new ContentRuntime(ZonePopulation.Merge("southkarana", "South Karana", ClassicZoneContentDatabase.GetZone("southkarana")));
+        world.Tick(.1f);
+        var dead = world.Npcs.First(n => n.IsAlive && n.Def is { IsAttackable: true, Point: { Event: null, Group.Limit: 0, RespawnSeconds: > 100 } p } && p.Zone.PaceOf(p, n.Def.OccupantType) == RespawnKind.Normal);
+        world.NotifyNpcKilled(dead.Def.Id);
+        float left = dead.RespawnTimer;
+        for (int i = 0; i < 20; i++) world.Tick(.5f);
+        check(Math.Abs(left - dead.RespawnTimer - 20) < .1f, $"half the time: 10 seconds take {left - dead.RespawnTimer:0.0} off the timer");
+        RecoveryRates.Set(new(Respawn: 200, RespawnNamed: 50));
+        left = dead.RespawnTimer;
+        for (int i = 0; i < 20; i++) world.Tick(.5f);
+        check(Math.Abs(left - dead.RespawnTimer - 5) < .1f, "a change counts at once for one that waits already, and the rate of the named does not touch it");
+        RecoveryRates.Set(new());
     }
 
     internal static async Task Online(CampCheckApp app, Func<Task<OnlineClient>> again, Func<string> settings, Action<string> tell, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until)
@@ -143,6 +186,16 @@ internal static class RecoveryChecks
         tell("recovery normal");
         await Until(() => RecoveryRates.Current == new RecoveryRates(Experience: 300), "the usual regeneration, with the experience rate left alone", 10);
         await Until(() => settings().Contains("\"Experience\": 300"), "the experience rate in the server's settings file", 10);
+
+        // Greater Faydark's creatures take 640 seconds, so 32 at the fastest rate. The kill came before the change.
+        var npc = game.Content.Npcs.First(n => n.IsRemote && game.MobOf(n) == mob);
+        tell("respawn normal 5");
+        tell("respawn raid 5");
+        await Until(() => RecoveryRates.Current == new RecoveryRates(Experience: 300, Respawn: 5), "word of the respawn times", 10);
+        double died = Time.GetTicksMsec();
+        await Until(() => npc.IsAlive, "the creature to come back", 45);
+        Check(true, $"{npc.Name} is back {(Time.GetTicksMsec() - died) / 1000:0} seconds after the change");
+        await Until(() => settings().Contains("\"Respawn\": 5,"), "the respawn times in the server's settings file", 10);
         me.DebugUnkillable = false;
     }
 }

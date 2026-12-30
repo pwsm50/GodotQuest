@@ -114,9 +114,10 @@ Type these in the server window:
 | `settings` | Opens the page with the expansions, the server password, how fast health and mana come back, the rule for player killing, and the reports about cheating |
 | `expansions kunark` | The same without the page. `expansions` alone shows what is open |
 | `experience 200` | How much experience kills and quests give, from 10 to 10000 percent. 100 is the usual, and `experience` alone shows it |
+| `respawn normal 50`, `respawn named 200` | How long creatures take to come back, from 5 to 1000 percent of the usual time. 50 is twice as fast. Raid bosses are left out. `respawn` alone shows both |
 | `recovery mana 300`, `recovery mana combat 200`, `recovery health rest 500` | How fast players get health or mana back, from 100 (EverQuest's pace) to 10000 percent: always, in combat only, or out of combat only. `recovery` alone shows the rates, `recovery normal` sets all to 100. The page has them too |
 | `debug name`, `debug name on`, `debug name off` | Gives an account, or whoever plays that character, the debug tools, or takes them back. Without `on` or `off` it changes over. `debug` alone lists who has them. Nobody else can use them on a server |
-| `worldsettings name on`, `worldsettings name off` | Lets an account change the expansions, the experience rate and the regeneration rates from the game, or no longer. Alone it lists who may |
+| `worldsettings name on`, `worldsettings name off` | Lets an account change the expansions, the experience rate, the respawn times and the regeneration rates from the game, or no longer. Alone it lists who may |
 | `gm name`, `gm name guide`, `gm name senior`, `gm name off` | Makes a character a [game master](reference/game-masters.md), or ends it. `gms` lists them. The page has it too |
 | `petitions`, `petitions 3` | What players ask for, and one petition in full. `petitions 3 reply text` or `close text` answers it. The page has it too |
 | `gmlog` | What the game masters have done |

@@ -29,7 +29,7 @@ internal sealed partial class GameServer
         for (int i = 0; i < RecoveryRates.Names.Length; i++)
         {
             int which = i;
-            choices["/recovery" + i] = (percent => RecoveryRates.IsRate(which, percent), $"Enter a whole number from {RecoveryRates.LeastOf(which)} to {RecoveryRates.Most}.", percent => _due.Enqueue(() => ChangeRecovery(RecoveryRates.Current.With(which, percent))));
+            choices["/recovery" + i] = (percent => RecoveryRates.IsRate(which, percent), $"Enter a whole number from {RecoveryRates.LeastOf(which)} to {RecoveryRates.MostOf(which)}.", percent => _due.Enqueue(() => ChangeRecovery(RecoveryRates.Current.With(which, percent))));
         }
         var page = new HostPage(PageState, choices, new()
         {
@@ -60,7 +60,7 @@ internal sealed partial class GameServer
         asked.Wait(2000);
         int open = Expansions.Open;
         return JsonSerializer.Serialize(new { name = _store.Settings.Name, password = _store.Settings.JoinPassword, open, says = Expansions.Describe(open), expansions = Expansions.Names.Select((n, i) => new { name = n, about = Expansions.Brings[i] }), killing = KillingState(), cheating = CheatState(), staff,
-            recovery = RecoveryRates.Names.Select((n, i) => new { name = n, percent = RecoveryRates.Current.At(i), least = RecoveryRates.LeastOf(i) }) });
+            recovery = RecoveryRates.Names.Select((n, i) => new { name = n, percent = RecoveryRates.Current.At(i), least = RecoveryRates.LeastOf(i), most = RecoveryRates.MostOf(i) }) });
     }
 
     private void SetExpansion(string arg)
@@ -113,7 +113,7 @@ internal sealed partial class GameServer
         if (name == "")
         {
             foreach (var a in _store.Accounts.Where(a => a.WorldSettings)) Print($"  {a.Name}");
-            Print("Use: worldsettings <account or character> on|off. On lets them change the expansions, the experience rate and the regeneration rates from their game.");
+            Print("Use: worldsettings <account or character> on|off. On lets them change the expansions, the experience rate, the respawn times and the regeneration rates from their game.");
             return;
         }
         string[] words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
