@@ -57,7 +57,9 @@ internal static partial class CrystalIce
 
     internal static ShaderMaterial Material(StandardMaterial3D painted) => Made.GetValue(painted, from =>
     {
-        var made = FireVolumes.Material("crystal_ice");
+        var made = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/crystal_ice.gdshader") };
+        made.SetShaderParameter("inside_tex", IceNoise.Inside);
+        made.SetShaderParameter("skin_tex", IceNoise.Skin);
         made.ResourceName = from.ResourceName;
         made.SetShaderParameter("size", Size(from.ResourceName, Wide.TryGetValue(from, out var wide) ? (float)wide : 0f));
         if (!Lakes.TryGetValue(from, out var shore)) return made;
