@@ -14,7 +14,7 @@ The places and most colors follow the emitters in EverQuest's own models. Three 
 | Druid | Nature Walker's Scimitar | `it150` | Green leaves | Leaves that flutter down out of green light, fireflies |
 | Enchanter | Staff of the Serpent | `it157` | Nothing | Pink and blue threads that coil up the snake, haze at its head |
 | Magician | Orb of Mastery | `it151` | Stars in four colors at the gems, a purple whorl | Fire, water, earth and air circle the gems, violet lightning between them |
-| Monk | Celestial Fists | `it159` | A turning yin and yang | A light and a dark spirit that chase each other around each bare hand |
+| Monk | Celestial Fists | `it159` | A turning yin and yang | A light and a dark spirit that chase each other around each bare hand, upright and facing forward like the original's disc (until 30 December 2026 they lay level). Aid Eino in the Plane of Knowledge has it on one hand, as in the TAKP data |
 | Necromancer | Scythe of the Shadowed Soul | `it153` | Pale stars at the head | Black smoke with green veins along the blade, souls that rise |
 | Paladin | Fiery Defender | `it160` | 24 fires along the blade | The [volumetric fire](fire.md), tongues around it and embers |
 | Ranger | Swiftwind | `it149` | Nothing | Wind that winds around the blade, small lightning |
