@@ -6,12 +6,12 @@ using CampCheck.UI;
 
 namespace CampCheck;
 
-// The one breastplate of a world, see Relic. In a private world this game decides who has it, which is whoever takes it first. On a server the
-// server does: it says who may reach for it, and the game only asks. docs/reference/sleepers-tomb.md.
+// Mythical items, of which a world has a single one each, see Relic. In a private world this game decides who has it, which is whoever takes it
+// first. On a server the server does: it says who may loot it, and the game only asks. docs/reference/mythical-items.md.
 public partial class GameplaySession
 {
     private Relic.Book? _relic;
-    private bool _claimed;
+    private readonly HashSet<string> _claimed = [];
     private float _relicCheck;
     /// <summary>The id of the saved character.</summary>
     internal Func<string> CharacterId = () => "";
@@ -19,20 +19,34 @@ public partial class GameplaySession
     internal Func<bool>? KeepNow;
     internal Relic.Book? RelicForTest => _relic;
 
-    /// <summary>Whether this creature leaves it behind: he, awake, however and wherever he was woken.</summary>
-    internal bool HoldsRelic(SpawnedNpc npc) => Awakening.IsAwake(npc) && IsScripted(npc) && Relic.Id != null;
-    private bool RelicIsGone => Online?.RelicGone ?? _relic?.Taken == true;
+    /// <summary>What mythical things this creature leaves behind, by number. New ones belong here, not into the loot tables.</summary>
+    internal IReadOnlyList<int> MythicalOf(SpawnedNpc npc)
+        // He, awake, however and wherever he was woken.
+        => Awakening.IsAwake(npc) && IsScripted(npc) ? [Relic.Number] : [];
+
+    /// <summary>Who first looted an item in this world, and when, in milliseconds since 1970. Null as long as nobody has.</summary>
+    internal (string Name, long Ms)? FirstLooted(string item)
+    {
+        int number = Relic.Is(item) ? Relic.NumberOf(item) : 0;
+        if (number == 0) return null;
+        if (Online != null) return Online.Looted.TryGetValue(number, out var known) ? known : null;
+        return _relic?.Of(number) is { } loot ? (loot.Called, loot.TakenMs) : null;
+    }
+
+    private bool IsGone(string item) => FirstLooted(item) != null;
 
     private void BeginRelic()
     {
-        Loot.Claims += () => _claimed = true;
+        Loot.Claims += item => _claimed.Add(item);
+                Character.FirstLooted = FirstLooted;
         if (Online != null || IsServer || _opts.SelfTest && CharacterSave.TestFolder == null) return;
         _relic = Relic.Open(WorldSave.DirectoryPath, null, out _);
         var roll = Loot.Roll;
         Loot.Roll = npc =>
         {
             var loot = roll(npc);
-            if (HoldsRelic(npc) && !_relic.Taken) loot.Drops.Add(new InventoryItem { Id = Relic.Id! });
+            foreach (int item in MythicalOf(npc))
+                if (!_relic.Taken(item) && DroppedItems.FindId(item) is { } id) loot.Drops.Add(new InventoryItem { Id = id });
             return loot;
         };
     }
@@ -41,23 +55,24 @@ public partial class GameplaySession
     {
         if (IsServer || (_relicCheck += dt) < .25f) return;
         _relicCheck = 0f;
-        if (_claimed)
+        foreach (string item in _claimed)
         {
-            _claimed = false;
-            if (Online != null) Online.Tell(Msg.Relic, _ => { });
-            else if (_relic != null && !RelicIsGone && _relic.Take(CharacterId(), Character.Name)) Say(ChatKind.System, $"There is only one {ItemDatabase.Get(Relic.Id!)?.Name} in this world, and now it is yours.");
+            int number = Relic.NumberOf(item);
+            if (Online != null) Online.Tell(Msg.Relic, w => w.Write(number));
+            else if (_relic?.Take(number, CharacterId(), Character.Name) != null) Say(ChatKind.System, $"There is only one {ItemDatabase.Get(item)?.Name} in this world, and now it is yours.");
         }
+        _claimed.Clear();
         // Written down before it is given, so a game that stops in between gives it the next time.
-        if (_relic is { Taken: true, Given: false } && _relic.Winner == CharacterId() && Relic.Id != null)
+        foreach (var loot in _relic?.Looted.Where(l => !l.Given && l.Winner == CharacterId()).ToList() ?? [])
         {
-            string id = Relic.Id!;
+            if (DroppedItems.FindId(loot.Item) is not { } id) continue;
             if (!Character.Inventory.AllIds().Concat(Character.EquippedItemIds.Values).Concat(Character.Vault.Own.Contents().Select(i => i.Id)).Contains(id))
             {
                 Character.Inventory.Grant(id);
                 Sheet.UpdateBag();
             }
-            if (KeepNow?.Invoke() != false) _relic.NoteGiven();
+            if (KeepNow?.Invoke() != false) _relic!.NoteGiven(loot);
         }
-        if (RelicIsGone && Loot.Pending.Concat(Loot.Free).Any(c => c.Drops.Any(d => Relic.Is(d.Id)))) Loot.StripRelic();
+        if (Loot.Pending.Concat(Loot.Free).Any(c => c.Drops.Any(d => Relic.Is(d.Id) && IsGone(d.Id)))) Loot.StripMythical(IsGone);
     }
 }

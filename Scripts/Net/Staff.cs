@@ -32,7 +32,7 @@ internal static class Staff
         ["warn"] = StaffRank.Guide, ["mute"] = StaffRank.Guide, ["unmute"] = StaffRank.Guide, ["freeze"] = StaffRank.Guide, ["unfreeze"] = StaffRank.Guide, ["remove"] = StaffRank.Guide,
         ["corpse"] = StaffRank.Guide, ["revive"] = StaffRank.Guide, ["heal"] = StaffRank.Guide, ["history"] = StaffRank.Guide, ["note"] = StaffRank.Guide,
         ["suspend"] = StaffRank.Senior, ["unsuspend"] = StaffRank.Senior, ["announce"] = StaffRank.Senior, ["slay"] = StaffRank.Senior, ["travel"] = StaffRank.Senior,
-        ["ban"] = StaffRank.GameMaster, ["unban"] = StaffRank.GameMaster, ["restore"] = StaffRank.GameMaster, ["repop"] = StaffRank.GameMaster, ["log"] = StaffRank.GameMaster,
+        ["ban"] = StaffRank.GameMaster, ["unban"] = StaffRank.GameMaster, ["restore"] = StaffRank.GameMaster, ["fought"] = StaffRank.GameMaster, ["repop"] = StaffRank.GameMaster, ["log"] = StaffRank.GameMaster,
     };
 
     /// <summary>The commands in the chat for the above, as near to EverQuest's own as the game's other commands allow.</summary>
@@ -42,7 +42,7 @@ internal static class Staff
         ["/warn"] = "warn", ["/mute"] = "mute", ["/silence"] = "mute", ["/unmute"] = "unmute", ["/unsilence"] = "unmute", ["/freeze"] = "freeze", ["/unfreeze"] = "unfreeze", ["/gmkick"] = "remove",
         ["/summoncorpse"] = "corpse", ["/revive"] = "revive", ["/gmheal"] = "heal", ["/gmhistory"] = "history", ["/gmnote"] = "note",
         ["/suspend"] = "suspend", ["/unsuspend"] = "unsuspend", ["/broadcast"] = "announce", ["/gmkill"] = "slay", ["/gmzone"] = "travel",
-        ["/ban"] = "ban", ["/unban"] = "unban", ["/gmgive"] = "restore", ["/gmlog"] = "log",
+        ["/ban"] = "ban", ["/unban"] = "unban", ["/gmgive"] = "restore", ["/gmfought"] = "fought", ["/gmlog"] = "log",
     };
 
     /// <summary>A time such as 30m, 2h or 7d, or null.</summary>

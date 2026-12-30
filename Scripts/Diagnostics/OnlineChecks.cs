@@ -515,7 +515,13 @@ internal static class OnlineChecks
                     await between();
                     await StartServer();
                 }
-                await RelicChecks.Online(app, friend, files, at => Now(at, AvatarAnimState.Idle), Restart, Check, Until, Wait);
+                async Task<OnlineClient> Again()
+                {
+                    friend = await OnlineClient.LogInAsync(app, form with { Create = false });
+                    if (await friend.EnterAsync(guest.Id, "sleeper", look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)) is { } no) throw new InvalidOperationException(no);
+                    return friend;
+                }
+                await RelicChecks.Online(app, friend, files, Again, Tell, at => Now(at, AvatarAnimState.Idle), Restart, Check, Until, Wait);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "tomb")

@@ -333,7 +333,7 @@ internal sealed partial class GameServer : Node
             case >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive or Msg.PetGift or Msg.Push or Msg.Drag or Msg.Drain or Msg.Row or Msg.Egg or Msg.Proven or Msg.Repop:
                 if (guest.Look != null && _zones.TryGetValue(guest.Zone, out var zone)) zone.Handle(guest.Id, kind, r);
                 break;
-            case Msg.Relic: ClaimRelic(guest); break;
+            case Msg.Relic: ClaimRelic(guest, r.ReadInt32()); break;
             case Msg.RainEnds:
                 if (guest.Look == null) break;
                 Weather.End(ZoneCopy.CodeOf(guest.Zone), _rainEnds[ZoneCopy.CodeOf(guest.Zone)] = GameClock.Exact);
@@ -841,6 +841,7 @@ internal sealed partial class GameServer : Node
             case "gms": ListStaff(GD.Print); break;
             case "gmlog": StaffCommand(null, "log", arg, 0, GD.Print); break;
             case "gmgive": StaffCommand(null, "restore", arg, 0, GD.Print); break;
+            case "gmfought": StaffCommand(null, "fought", arg, 0, GD.Print); break;
             case "broadcast": StaffCommand(null, "announce", arg, 0, GD.Print); break;
             case "petition": StaffCommand(null, "petitions", arg, 0, GD.Print); break;
             case "petitions" or "warn" or "mute" or "unmute" or "freeze" or "unfreeze" or "suspend" or "unsuspend" or "find" or "history" or "note" or "revive" or "heal":

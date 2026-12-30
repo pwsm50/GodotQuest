@@ -64,7 +64,8 @@ internal sealed partial class GameServer
             (awake.Judge, awake.JudgeEffect) = (Judge, Judge);
             awake.Game.HasCompany = id => _people.TryGetValue(id, out var person) && (PartyOf(person) != null || InRaid(person));
             awake.Credit = (npc, shares, looter, extra, left) => Credit(npc, zone, shares, looter, extra, left);
-            (awake.OfferRelic, awake.IsOfferedRelic) = (OfferRelic, IsOfferedRelic);
+            awake.Slain = (npc, fought, most, items, corpse) => Slain(npc, zone, fought, most, items, corpse);
+            (awake.LetsGo, awake.WhyNotLoot, awake.Moved) = (LetsGo, WhyNotLoot, MovedMythical);
             awake.Bought = (id, item, count) => { if (GuestOf(id) is { } buyer) RecordOf(buyer).Earned.Item(Now, item, count); };
             awake.Stole = (id, copper, item) => { if (GuestOf(id) is { } thief) { RecordOf(thief).Earned.Coins(Now, copper); RecordOf(thief).Earned.Item(Now, item); } };
             if (!ZoneCopy.Is(zone)) awake.Orders = (other, condition, value) => _zones.GetValueOrDefault(other)?.Obey(condition, value);

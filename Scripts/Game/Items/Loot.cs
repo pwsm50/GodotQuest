@@ -84,13 +84,13 @@ internal sealed class LootLedger
     /// <summary>What the player wants from a free corpse, by its id. Without an item it is everything.</summary>
     private readonly Dictionary<string,(string? Item,LootRule Rule,int Most)> _wanted=[];
 
-    /// <summary>The player reaches for the one thing that a world has a single one of. Whether they get it is decided elsewhere, and it comes from there.</summary>
-    internal event Action? Claims;
+    /// <summary>The player reaches for something mythical, of which a world has a single one. Whether they get it is decided elsewhere, and it comes from there.</summary>
+    internal event Action<string>? Claims;
 
     /// <summary>Somebody has it, so nothing that lies here is it.</summary>
-    internal void StripRelic()
+    internal void StripMythical(Func<string,bool> gone)
     {
-        foreach(var corpse in Pending.Concat(Free).Where(Relic.Strip).ToArray()) Finish(corpse);
+        foreach(var corpse in Pending.Concat(Free).Where(c=>Relic.Strip(c,gone)).ToArray()) Finish(corpse);
         Changed?.Invoke();
     }
 
@@ -307,7 +307,7 @@ internal sealed class LootLedger
     private (int Count,long Paid) Move(Remains corpse,InventoryItem drop,ItemDef item,LootRule rule,int most)
     {
         corpse.Touched=true;
-        if(rule==LootRule.Loot && Relic.Is(drop.Id)) { Claims?.Invoke(); return (0,0); }
+        if(rule==LootRule.Loot && Relic.Is(drop.Id)) { Claims?.Invoke(drop.Id); return (0,0); }
         int count=most;
         long paid=0;
         if(rule==LootRule.Loot) count-=character.Inventory.Gain(drop.Id,most);
@@ -361,7 +361,7 @@ internal sealed class LootLedger
         if(character.Inventory.Refuses(id)) { Message?.Invoke(item.AlreadyOwned); return false; }
         int done=0;
         var own=Pending.Where(c=>!NeedsLeader(c) && c.Drops.Any(d=>d.Id==id)).ToArray();
-        if(own.Length>0 && Relic.Is(id)) { Claims?.Invoke(); return false; }
+        if(own.Length>0 && Relic.Is(id)) { Claims?.Invoke(id); return false; }
         foreach(var corpse in own)
         {
             bool full=false;

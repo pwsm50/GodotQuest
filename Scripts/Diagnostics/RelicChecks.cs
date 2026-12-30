@@ -11,28 +11,32 @@ namespace CampCheck.Diagnostics;
 /// <summary>Of what Kerafyrm drops, a world has a single one. CAMP_CHECK_FEEL_ONLY=relic alone, CAMP_CHECK_ONLINE_ONLY=relic on a server, both with --zone sleeper. docs/reference/sleepers-tomb.md.</summary>
 internal static class RelicChecks
 {
-    private static string It => Relic.Id!;
+    private static string It => DroppedItems.FindId(Relic.Number)!;
 
     private static void Rules(Action<bool, string> Check)
     {
         string folder = Path.Combine(CharacterSave.TestFolder!, "relic-a"), other = Path.Combine(CharacterSave.TestFolder!, "relic-b");
-        var book = Relic.Open(folder, (other, "w"), out bool lost);
-        Check(!book.Taken && !lost && !File.Exists(Path.Combine(folder, "relic.json")), "at first nobody has it");
-        Check(book.Offer("one") && book.Offer("two") && book.Take("one", "One") && !book.Take("two", "Two") && !book.Offer("three"), "the first of two gets it, and then it is over");
-        Check(Relic.Open(folder, (other, "w"), out lost) is { Taken: true, Winner: "one", Given: false } && !lost, "a restart knows it, and that it is still on its way");
+        var book = Relic.Open(folder, (other, "w"), out var lost);
+        Check(!book.Taken(7) && lost.Count == 0 && !File.Exists(Path.Combine(folder, "relic.json")), "at first nobody has it");
+        Check(book.Take(7, "one", "One") != null && book.Take(7, "two", "Two") == null && book.Take(8, "two", "Two") is { } eight && (eight.Given = true), "the first of two gets it, and then it is over, but not for another item");
+        book.Keep();
+        Check(Relic.Open(folder, (other, "w"), out lost).Of(7) is { Winner: "one", Given: false } && lost.Count == 0, "a restart knows it, and that it is still on its way");
         foreach (string path in Directory.GetFiles(folder)) File.Delete(path);
-        Check(Relic.Open(folder, (other, "w"), out lost) is { Taken: true, Winner: "one" } && lost, "a folder from an old backup does not make another");
-        Check(Relic.Open(folder, (other, "w"), out lost).Taken && !lost, "and knows it from then on");
+        Check(Relic.Open(folder, (other, "w"), out lost).Of(7) is { Winner: "one" } && lost.Count == 2, "a folder from an old backup does not make another");
+        Check(Relic.Open(folder, (other, "w"), out lost).Taken(7) && lost.Count == 0, "and knows it from then on");
         Directory.Delete(other, true);
-        Check(Relic.Open(folder, (other, "w"), out _).Taken && Directory.GetFiles(other).Length > 0, "a lost second note is written again");
+        Check(Relic.Open(folder, (other, "w"), out _).Taken(7) && Directory.GetFiles(other).Length > 0, "a lost second note is written again");
 
         string Save(object what) => System.Text.Json.JsonSerializer.Serialize(what);
         var thing = new InventoryItem { Id = It };
         var bag = new InventoryItem { Id = "field_pouch", Slots = [null, thing] };
         string packed = Save(new { Pack = new { Root = new InventoryItem { Slots = [bag, null] } }, Gear = new { Chest = "x" } });
-        Check(Relic.IsIn(packed) && !Relic.IsIn(Relic.Without(packed)) && Relic.Without(packed).Contains("field_pouch"), "it is found in a bag and taken out of an old save");
-        Check(Relic.IsIn(Save(new { Gear = new { Chest = It } })) && !Relic.IsIn(Relic.Without(Save(new { Gear = new { Chest = It } }))), "also when it is worn");
-        Check(!Relic.IsIn(Save(new { ZoneLoot = new { sleeper = new[] { new { Drops = new[] { thing } } } }, NotForSale = new[] { It } })), "on a corpse it is nobody's");
+        bool In(string text) => Relic.IsIn(text, It);
+        string Without(string text) => Relic.Without(text, It);
+        Check(In(packed) && !In(Without(packed)) && Without(packed).Contains("field_pouch"), "it is found in a bag and taken out of an old save");
+        string worn = Save(new { Gear = new { Chest = It } });
+        Check(In(worn) && !In(Without(worn)), "also when it is worn");
+        Check(!In(Save(new { ZoneLoot = new { sleeper = new[] { new { Drops = new[] { thing } } } }, NotForSale = new[] { It } })), "on a corpse it is nobody's");
     }
 
     // ------------------------------------------------------------------------------------------------ alone
@@ -41,7 +45,7 @@ internal static class RelicChecks
     {
         bool ok = true;
         void Check(bool good, string text) { GD.Print($"RELIC {(good ? "ok  " : "FAIL")} {text}"); ok &= good; }
-        Check(Relic.Id != null && ItemDatabase.Get(It) is { IsNoDrop: false, IsLore: true }, "the breastplate exists, and it can be traded");
+        Check(Relic.Is(It) && ItemDatabase.Get(It) is { IsNoDrop: false, IsLore: true }, "the breastplate exists, and it can be traded");
         Rules(Check);
         GameplaySession Game() => app.World!.Gameplay!;
         async Task<bool> Until(Func<bool> done, double seconds)
@@ -79,10 +83,10 @@ internal static class RelicChecks
         Check(Living(Awakening.Warders) == 4 && Dome() is null or { Stands: true }, "four warders, and the sphere stands");
         Check(await Wake(), "the fourth warder dies, and he wakes");
         if (Dome() is { } dome) Check(await Until(() => dome.Broken >= 1 && !dome.Visible, 8), "his real waking breaks the sphere");
-        Check(await Fell() && Lies() == 1 && Has() == 0 && Game().RelicForTest is { Taken: false }, "he dies, it lies on his corpse, and nobody has it yet");
+        Check(await Fell() && Lies() == 1 && Has() == 0 && Game().FirstLooted(It) == null, "he dies, it lies on his corpse, and nobody has it yet");
         Game().Loot.Take(It);
         Game().Loot.Take(It);
-        Check(await Until(() => Has() == 1 && Game().RelicForTest is { Taken: true, Given: true }, 10) && Lies() == 0, "whoever takes it has one, and none is left");
+        Check(await Until(() => Has() == 1 && Game().RelicForTest?.Of(Relic.Number) is { Given: true } && Game().FirstLooted(It) is { } first1 && first1.Name == Game().Character.Name && Math.Abs(first1.Ms - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) < 60_000, 10) && Lies() == 0, "whoever takes it has one, and none is left");
 
         // A private copy begins anew, although it is over in the open world.
         var gate = RaidGates.Of("sleeper")!;
@@ -118,7 +122,7 @@ internal static class RelicChecks
 
     // ------------------------------------------------------------------------------------------------ on a server
 
-    internal static async Task Online(CampCheckApp app, OnlineClient friend, string files, Func<Vector3, PlayerMove> At, Func<Func<Task>, Task> restart,
+    internal static async Task Online(CampCheckApp app, OnlineClient friend, string files, Func<Task<OnlineClient>> again, Action<string> server, Func<Vector3, PlayerMove> At, Func<Func<Task>, Task> restart,
         Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait)
     {
         GameplaySession Game() => app.World!.Gameplay!;
@@ -126,7 +130,6 @@ internal static class RelicChecks
         await Until(() => Game().HasCreatures, "the server's creatures", 60);
         Game().Character.DebugUnkillable = true;
         int given = 0, offered = 0;
-        bool? gone = null;
         string news = "";
         void Listen(OnlineClient who)
         {
@@ -150,7 +153,7 @@ internal static class RelicChecks
             friend.Tell(Msg.Hit, w => { w.Write(npc.Number); w.Write(5_000_000); w.Write(false); w.Write(false); w.Write(false); });
         }
         // Asking for it before there is one, and laying down a corpse that claims to have one.
-        friend.Tell(Msg.Relic, _ => { });
+        friend.Tell(Msg.Relic, w => w.Write(Relic.Number));
         Remains Corpse() => new() { Name = "Kerafyrm", Model = "pri", Drops = [new() { Id = It }], X = 0, Y = 0, Z = 0 };
         void Lay(Remains what) => friend.Tell(Msg.Body, new SharedBody { What = what, Free = true }.Write);
         var forged = Corpse();
@@ -168,10 +171,28 @@ internal static class RelicChecks
         }
         await Until(() => Game().Content.Npcs.Any(n => n.IsAlive && Awakening.IsAwake(n)), "his waking", 60);
         var he = Game().Content.Npcs.First(n => n.IsAlive && Awakening.IsAwake(n));
-        Hit(he);
-        await Until(() => !he.IsAlive, "his death", 20);
-        await Until(() => offered == 1, "the drop for whoever did most", 5);
+        void Poke() => app.Online!.Tell(Msg.Hit, w => { w.Write(he.Number); w.Write(5); w.Write(false); w.Write(false); w.Write(false); });
+        if (OS.GetEnvironment("CAMP_CHECK_RELIC") == "lost") { await Lost(); return; }
+        // The player strikes once and is somewhere else when he dies, like somebody who has died and woken up at home.
+        Poke();
+        await Wait(1.5);
+        ushort number = he.Number;
+        bool there = false;
+        async Task Leave() { await app.TravelAsync(app.World!, "eastwastes", null); there = true; }
+        _ = Leave();
+        while (!there || app.Entering || app.World?.ZoneCode != "eastwastes")
+        {
+            // The friend goes on, so it stays the same fight.
+            friend.Tell(Msg.Hit, w => { w.Write(number); w.Write(1); w.Write(false); w.Write(false); w.Write(false); });
+            await Wait(1);
+        }
+        await Wait(1);
+        friend.Tell(Msg.Hit, w => { w.Write(number); w.Write(5_000_000); w.Write(false); w.Write(false); w.Write(false); });
+        await Until(() => offered == 1, "the drop for whoever did most", 10);
         Check(given == 0 && Has() == 0, "it lies there, and nobody has it");
+        await app.TravelAsync(app.World!, "sleeper", null);
+        await Until(() => app.World is { ZoneCode: "sleeper", Gameplay.HasCreatures: true } && !app.Entering, "the way back to the tomb", 90);
+        Game().Character.DebugUnkillable = true;
         // The friend leaves it to rot, and it becomes free for all.
         var corpse = Corpse();
         Lay(corpse);
@@ -179,33 +200,85 @@ internal static class RelicChecks
         Game().Loot.Take(It);
         await Until(() => Has() == 1, "the breastplate in the pack", 15);
         await Wait(.6);
-        Check(Game().Loot.Pending.Concat(Game().Loot.Free).All(c => c.Drops.All(d => d.Id != It)), "the player who takes it off a free corpse has it, and none is left");
+        Check(Game().Loot.Pending.Concat(Game().Loot.Free).All(c => c.Drops.All(d => d.Id != It)), "whoever fought and was away when he died can loot it from the free corpse, and none is left");
         await Until(() => news != "", "word for everybody", 5);
         Check(news.Contains("Firsty"), "everybody hears who has it: " + news);
-        friend.Tell(Msg.Relic, _ => { });
+        Check(Game().FirstLooted(It) is { } first && first.Name == "Firsty" && Math.Abs(first.Ms - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) < 60_000 && friend.Looted[Relic.Number].Name == "Firsty", "and every game knows who looted it first, and when");
+        friend.Tell(Msg.Relic, w => w.Write(Relic.Number));
         var second = Corpse();
         second.Copper = 5;
         Lay(second);
         await Until(() => Game().Loot.Free.Any(c => c.Id == second.Id), "a second corpse", 10);
         await Wait(1);
-        Check(given == 0 && Has() == 1 && friend.RelicGone && Game().Loot.Free.All(c => c.Drops.All(d => d.Id != It)), "the other, who killed him, comes too late");
-        gone = friend.RelicGone;
+        Check(given == 0 && Has() == 1 && friend.Looted.ContainsKey(Relic.Number) && Game().Loot.Free.All(c => c.Drops.All(d => d.Id != It)), "the other, who killed him, comes too late");
 
         string own = Directory.GetFiles(Path.Combine(files, "characters"), "*.json").First(f => File.ReadAllText(f).Contains("Firsty"));
         async Task Back() { await Until(() => app.Reconnecting == null && !app.ChangingForTest && app.Online is { Connected: true } && app.World?.Gameplay is { HasCreatures: true, Online: not null, Reckoned: true }, "the way back", 150); await Wait(2); }
-        await Until(() => Relic.IsIn(File.ReadAllText(own)), "the save with it", 20);
+        await Until(() => Relic.IsIn(File.ReadAllText(own), It), "the save with it", 20);
         await restart(() => Task.CompletedTask);
         await Back();
-        Check(Has() == 1 && app.Online!.RelicGone, "after a crash of the server it is there once");
+        Check(Has() == 1 && app.Online!.Looted.ContainsKey(Relic.Number), "after a crash of the server it is there once");
         // The folder of a backup from before: neither the note nor the character know of it.
         await restart(() =>
         {
             foreach (string path in Directory.GetFiles(files, "relic.json*")) File.Delete(path);
-            foreach (string path in Directory.GetFiles(Path.Combine(files, "characters"))) File.WriteAllText(path, Relic.Without(File.ReadAllText(path)));
+            foreach (string path in Directory.GetFiles(Path.Combine(files, "characters"))) File.WriteAllText(path, Relic.Without(File.ReadAllText(path), It));
             return Task.CompletedTask;
         });
         await Back();
         Check(Has() == 1, $"after a backup from before it is with the same player, once ({Has()})");
-        Check(app.Online!.RelicGone && File.ReadAllText(Path.Combine(files, "relic.json")).Contains("\"Given\":true"), "and nobody else can get one");
+        Check(app.Online!.Looted.ContainsKey(Relic.Number) && File.ReadAllText(Path.Combine(files, "relic.json")).Contains("\"Given\":true"), "and nobody else can get one");
+
+        // The friend fights, loses the connection before he dies, and comes back too late.
+        async Task Lost()
+        {
+            friend.Tell(Msg.Hit, w => { w.Write(he.Number); w.Write(5); w.Write(false); w.Write(false); w.Write(false); });
+            await Wait(1.5);
+            friend.Close();
+            await Until(() => !Game().OtherPlayers.Any(), "the friend's end", 60);
+            app.Online!.Tell(Msg.Hit, w => { w.Write(he.Number); w.Write(5_000_000); w.Write(false); w.Write(false); w.Write(false); });
+            await Until(() => Game().Loot.Pending.Any(c => c.Drops.Any(d => d.Id == It)), "the corpse for the player who killed him", 20);
+            friend = await again();
+            await Until(() => Game().OtherPlayers.Any(), "the friend's return", 30);
+            Listen(friend);
+            string told = "";
+            Remains? granted = null;
+            friend.Shared += (kind, r) =>
+            {
+                long was = r.BaseStream.Position;
+                if (kind == Msg.Told) { r.ReadByte(); told = r.ReadString(); }
+                if (kind == Msg.Granted) granted = SharedBody.Read(r).What;
+                r.BaseStream.Position = was;
+            };
+            var held = Game().Loot.Pending.First(c => c.Drops.Any(d => d.Id == It));
+            held.Copper = 7;
+            Game().FreeAfter = 1;
+            await Until(() => Game().Loot.Free.Any(c => c.Id == held.Id), "the free corpse", 20);
+            friend.Tell(Msg.ClaimBody, w => w.Write(held.Id));
+            await Until(() => granted != null && told != "", "an answer", 10);
+            Check(told.Contains("Only those who took part") && granted!.Copper == 7 && !Relic.LiesOn(granted), "whoever had lost the connection gets the rest, but not this: " + told);
+            await Until(() => Game().Loot.Free.Any(c => Relic.LiesOn(c)), "the corpse with what stays", 10);
+            var kept = Game().Loot.Free.First(c => Relic.LiesOn(c));
+            (told, granted) = ("", null);
+            friend.Tell(Msg.ClaimBody, w => w.Write(kept.Id));
+            await Until(() => told != "", "a second answer", 10);
+            friend.Tell(Msg.Relic, w => w.Write(Relic.Number));
+            server("gmgive Second Breastplate of the Sleeper");
+            await Wait(1);
+            Check(granted == null && given == 0 && Game().Loot.Free.Any(c => Relic.LiesOn(c)), "not by trying again, and no game master can give it to them either");
+            server("gmfought Second");
+            await Wait(1);
+            friend.Tell(Msg.ClaimBody, w => w.Write(kept.Id));
+            await Until(() => granted != null, "the corpse after a game master's word", 10);
+            Check(Relic.LiesOn(granted!), "once a game master has counted them in, they may");
+            // Their game breaks down with the corpse. The game master gives it to them, and still there is only one.
+            server("gmgive Second Breastplate of the Sleeper");
+            await Until(() => given > 0, "the breastplate from a game master", 10);
+            friend.Tell(Msg.Relic, w => w.Write(Relic.Number));
+            server("gmgive Second Breastplate of the Sleeper");
+            server("gmfought Firsty");
+            await Wait(1.5);
+            Check(given == 1 && Has() == 0 && app.Online!.Looted[Relic.Number].Name == "Second" && Game().Loot.Free.Concat(Game().Loot.Pending).All(c => !Relic.LiesOn(c)), "it is given once, and never again");
+        }
     }
 }
