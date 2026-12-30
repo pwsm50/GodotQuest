@@ -31,8 +31,7 @@ public static partial class ClassicZoneContentDatabase
 
         // Quest NPCs from the classic Kelethin newbie quests.
         b.AddQuestGiver("dill_fireshine", "Dill Fireshine", "Wood Elf", "elf", 5.0f, 8f, 22f,
-            new ZoneBuilder.QuestSpec { Id = "quest_gfay_orc_hatchets", Title = "Orc Hatchets", Summary = "Dill Fireshine rewards every two orc hatchets taken from orc pawns and orc hatchetmen.", KillMobId = "mob_gfay_orc_hatchetman", KillCount = 2, XpReward = 500, CoinCopper = 100, ItemRewards = new[] { "rusty_short_sword" } },
-            new ZoneBuilder.QuestSpec { Id = "quest_gfay_orc_runner", Title = "Orc Runner", Summary = "Slay the orc runner that carries dispatches near the road to Butcherblock.", KillMobId = "mob_gfay_orc_runner", KillCount = 1, XpReward = 1200, CoinCopper = 300 });
+            new ZoneBuilder.QuestSpec { Id = "quest_gfay_orc_hatchets", Title = "Orc Hatchets", Summary = "Dill Fireshine rewards every two orc hatchets taken from orc pawns and orc hatchetmen.", KillMobId = "mob_gfay_orc_hatchetman", KillCount = 2, XpReward = 500, CoinCopper = 100, ItemRewards = new[] { "rusty_short_sword" } });
         b.AddQuestGiver("expin", "Expin", "Wood Elf", "elf", 5.0f, -22f, -11f,
             new ZoneBuilder.QuestSpec { Id = "quest_gfay_pixie_dust_rogue", Title = "Pixie Dust (Scouts of Tunare)", Summary = "Expin asks young rogues to collect pixie dust from pixie tricksters.", KillMobId = "mob_gfay_pixie_trickster", KillCount = 6, XpReward = 800, CoinCopper = 63 });
 

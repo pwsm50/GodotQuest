@@ -402,7 +402,6 @@ internal sealed class ZonePopulation
             {
                 var copy = npc.Copy();
                 copy.OldZone = part.Code;
-                if (npc.Id.EndsWith(OrcRunner) && RunnersRoute(result) is { } run) { result.RoamPaths.Add(run); copy.RoamPathId = run.Id; }
                 result.Npcs.Add(copy);
             }
             result.RoamPaths.AddRange(own.RoamPaths.Where(p => own.Scripted?.Routes.Contains(p) != true));
@@ -410,24 +409,6 @@ internal sealed class ZonePopulation
             result.Quests.AddRange(own.Quests);
             result.GuildHalls.AddRange(own.GuildHalls);
         }
-    }
-
-    internal const string OrcRunner = "orc_runner";
-
-    /// <summary>
-    /// Greater Faydark's orc runner waits in the pass to Butcherblock, where the zone used to end. In a joined zone he runs on to where
-    /// Butcherblock's own runner starts, and with that one's stops through the land to the North, and back again.
-    /// </summary>
-    private static RoamPathDef? RunnersRoute(ZoneContentDef zone)
-    {
-        if (JoinedZones.Find(zone.ZoneCode) is not { } joined || joined.Part("butcher") is not { } butcher
-            || zone.RoamPaths.Find(r => r.Id == $"{zone.ZoneCode}_grid_{joined.Number(butcher, 4)}") is not { Points.Count: > 15 } on) return null;
-        float[][] pass = [[2420, -1550, -9], [2459, -1554, -6], [2502, -1558, -2.5f], [2545, -1563, -.7f], [2588, -1569, -.4f], [2625, -1580, 2.5f], [2643, -1618, 1], [2676, -1637, .4f], [2694, -1603, .2f],
-            [2685, -1561, .2f], [2691, -1518, 0], [2708, -1483, 0], [2742, -1456, 0], [2776, -1429, -2], [2810, -1402, -1], [2840, -1372, 2], [2871, -1341, 3], [2901, -1311, 7]];
-        var run = new RoamPathDef { Id = zone.ZoneCode + "_orc_runner", SpeedMetersPerSecond = 2.6f, LoopMode = RoamLoopMode.PingPong };
-        foreach (var at in pass.Select(p => (float[])[.. p, -1, 0]).Concat(on.Points.Take(15).Select(p => p.EqWaypoint!)))
-            run.Points.Add(new PathPointDef { EqWaypoint = at, OffsetX = -at[1] * .3048f, OffsetZ = at[0] * .3048f, FloorHint = at[2] * .3048f });
-        return run;
     }
 
     /// <summary>Everyone in a zone, without changing the zone's own record.</summary>
