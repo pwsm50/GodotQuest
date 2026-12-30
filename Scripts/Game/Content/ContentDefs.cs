@@ -101,6 +101,10 @@ public sealed class NpcDef
     public string? SummonedAs { get; set; }
     /// <summary>The zone whose data describes this creature, when it is not the one it stands in.</summary>
     internal string? HomeZone => SummonedAs?[..SummonedAs.IndexOf('/')];
+    /// <summary>In a joined zone, the part whose own list this creature is from. Only Greater Faydark has one.</summary>
+    internal string? OldZone { get; set; }
+    /// <summary>Greater Faydark's creatures have the numbers of another database, so tables find them by name.</summary>
+    internal bool IsOfFaydark(string zone) => (HomeZone ?? OldZone ?? zone).Equals("gfaydark", StringComparison.OrdinalIgnoreCase);
     /// <summary>Attacks on sight whatever its faction thinks.</summary>
     internal bool Ambushes { get; set; }
 

@@ -114,7 +114,7 @@ internal static partial class ScriptArrivals
                         foreach (string cause in causes) Add(arrival, cause);
                         if (args.Count >= 6 && Number(args[3]) is { } x && Number(args[4]) is { } y && Number(args[5]) is { } z)
                         {
-                            if ((x != 0 || y != 0) && (x + (moved?.ShiftX ?? 0), y + (moved?.ShiftY ?? 0), z) is var at && !arrival.Spots.Contains(at)) arrival.Spots.Add(at);
+                            if ((x != 0 || y != 0) && (x + (moved?.ShiftX ?? 0), y + (moved?.ShiftY ?? 0), z + (moved?.ShiftZ ?? 0)) is var at && !arrival.Spots.Contains(at)) arrival.Spots.Add(at);
                         }
                         else if (args.Count >= 6 && args[3].Contains("self:GetX")) Add(arrival, own != null ? $"It appears where {own} is." : "It appears beside whoever brings it.");
                     }

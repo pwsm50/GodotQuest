@@ -142,7 +142,7 @@ public sealed record MobSpell
 public sealed record SpellDestination(string Zone, float X, float Y, float Z, float Heading, bool AnyHeight = false, Content.Aboard? Deck = null)
 {
     /// <summary>The same place in the zone that is there now, if the zone has become a part of a joined one.</summary>
-    internal SpellDestination Now() => Shared.JoinedZones.Around(Zone) is { } now ? this with { Zone = now.Zone.Code, X = X + now.Part.ShiftX, Y = Y + now.Part.ShiftY } : this;
+    internal SpellDestination Now() => Shared.JoinedZones.Around(Zone) is { } now ? this with { Zone = now.Zone.Code, X = X + now.Part.ShiftX, Y = Y + now.Part.ShiftY, Z = Z + now.Part.ShiftZ } : this;
 }
 
 /// <summary>One line of a spell list. A priority of 0 is cast whenever it is ready.</summary>

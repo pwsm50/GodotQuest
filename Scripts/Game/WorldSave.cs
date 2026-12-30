@@ -317,7 +317,7 @@ public partial class GameplaySession
             npc.Yaw = state.Yaw;
             npc.PathIndex = state.PathIndex;
             npc.PathDirection = state.Direction < 0 ? -1 : 1;
-            npc.WaitTimer = _world.ZoneCode=="gfaydark" && npc.Def.ModelCode=="bat" ? Math.Min(state.Wait,3f) : state.Wait;
+            npc.WaitTimer = npc.Def.IsOfFaydark(_world.ZoneCode) && npc.Def.ModelCode=="bat" ? Math.Min(state.Wait,3f) : state.Wait;
             npc.IsAlive = !state.Dead;
             npc.RespawnTimer = state.Respawn > 0f ? MathF.Max(0f, state.Respawn - slept) : state.Respawn;
             // Another level means that the numbers of guards have changed since, and the wounds with them.

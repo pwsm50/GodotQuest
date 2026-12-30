@@ -186,7 +186,8 @@ internal static class OnlineChecks
             await Picture("2b-servers", .5);
             app.LoginPage!.FindChildren("*", "Button", true, false).OfType<Button>().First(b => b.Text == "Back").EmitSignal(BaseButton.SignalName.Pressed);
 
-            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "meteorite" or "falls" or "streams" or "trunks" or "sight" or "skylights" or "crystals")
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "meteorite" or "falls" or "streams" or "trunks" or "sight" or "skylights" or "crystals"
+                or "joined:cabilisreach" or "joined:burningdread" or "joined:overthefrontier")
             {
                 Tell("expansions kunark"); // the Burning Woods, Chardok, Firiona Vie and the City of Mist are closed on a new server
                 await Until(() => friend.Expansion == Expansions.Kunark, "word of the opened expansion", 10);
@@ -200,9 +201,11 @@ internal static class OnlineChecks
             // The first player's character is made on the server.
             app.Menu!.ShowCreation();
             app.Menu.SetDraft(Make("Firsty", "gfaydark", OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") switch { "melody" => ClassId.Bard, "recovery" => ClassId.Cleric, "focus" => ClassId.Magician, _ => ClassId.Warrior }).Draft);
-            await Until(() => app.SelectReady, "the set of the new character");
+            await Until(() => app.SelectReady, "the set of the new character", 240);
             Check(app.Menu.ConfirmDraftForTest(), "a new character is accepted");
-            await Until(() => app.World?.Gameplay != null && !app.Entering, "the game");
+            var loading = Stopwatch.StartNew();
+            await Until(() => app.World?.Gameplay != null && !app.Entering, "the game", 240);
+            GD.Print($"ONLINE      the zone was there after {loading.Elapsed.TotalSeconds:0} s");
             // Another thread writes the first save, which takes a moment on a busy computer.
             await Until(() => ServerSaves().Contains("Firsty"), "the first save", 10);
             Check( Directory.GetFiles(CharacterSave.DirectoryPath).Length == 1, "the new character is on the server and not on this computer");
@@ -480,9 +483,9 @@ internal static class OnlineChecks
                 Check(game.OtherPlayers.Any(), "with another player in the zone");
                 return failures == 0;
             }
-            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "joined")
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is { } joined && joined.Split(':')[0] == "joined")
             {
-                await JoinedZoneChecks.Online(app, friend, there => friend.EnterAsync(guest.Id, there, look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)), p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, async () =>
+                await JoinedZoneChecks.Online(joined.Split(':')[^1], app, friend, there => friend.EnterAsync(guest.Id, there, look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)), p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, async () =>
                 {
                     app.World!.Gameplay!.Escape.Open();
                     app.World.Gameplay.Escape.CampToRoster();

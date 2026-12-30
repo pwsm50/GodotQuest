@@ -15,18 +15,18 @@ public sealed partial class CharacterSave
         const float unit = .3048f;
         if (JoinedZones.Around(Zone) is { } here)
         {
-            if (Location.Length == 4) (Location[0], Location[2]) = (Location[0] - here.Part.ShiftY * unit, Location[2] + here.Part.ShiftX * unit);
+            if (Location.Length == 4) (Location[0], Location[1], Location[2]) = (Location[0] - here.Part.ShiftY * unit, Location[1] + here.Part.ShiftZ * unit, Location[2] + here.Part.ShiftX * unit);
             Zone = here.Zone.Code;
         }
         if (QuestRecord?.Bind is { } bind) QuestRecord.Bind = bind.Now();
         foreach (var corpse in Corpses ?? [])
             if (JoinedZones.Around(corpse.Zone) is { } grave)
-                (corpse.Zone, corpse.X, corpse.Z) = (grave.Zone.Code, corpse.X - grave.Part.ShiftY * unit, corpse.Z + grave.Part.ShiftX * unit);
+                (corpse.Zone, corpse.X, corpse.Y, corpse.Z) = (grave.Zone.Code, corpse.X - grave.Part.ShiftY * unit, corpse.Y + grave.Part.ShiftZ * unit, corpse.Z + grave.Part.ShiftX * unit);
         foreach (string old in ZoneLoot?.Keys.Where(z => JoinedZones.Around(z) != null).ToList() ?? [])
         {
             var (zone, part) = JoinedZones.Around(old)!.Value;
             ZoneLoot!.Remove(old, out var left);
-            foreach (var body in left ?? []) (body.X, body.Z) = (body.X - part.ShiftY * unit, body.Z + part.ShiftX * unit);
+            foreach (var body in left ?? []) (body.X, body.Y, body.Z) = (body.X - part.ShiftY * unit, body.Y + part.ShiftZ * unit, body.Z + part.ShiftX * unit);
             ZoneLoot[zone.Code] = [.. ZoneLoot.GetValueOrDefault(zone.Code) ?? [], .. left ?? []];
         }
         foreach (var note in QuestRecord?.Notes ?? [])

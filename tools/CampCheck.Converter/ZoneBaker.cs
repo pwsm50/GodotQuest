@@ -30,7 +30,7 @@ internal static class ZoneBaker
         GltfContent content = GltfReader.Read(zone.FileFull, DoubledObjects.ReadList(zone.FileFull));
         if (content.DoubledObjects > 0) log($"  left out {content.DoubledObjects:N0} objects that were placed twice");
         // Of a zone that could not be read again it is not known what EverQuest left in the air.
-        if (OutdoorZones.ClearsHangingTrees(zoneCode) && !RestoredZones.IsOld(zoneCode, zone.FileFull) && HangingTrees.TakeOut(content, unitScale) is { Count: > 0 } hanging)
+        if (OutdoorZones.ClearsHangingTrees(zoneCode) && !RestoredZones.IsOld(zone) && HangingTrees.TakeOut(content, unitScale) is { Count: > 0 } hanging)
         {
             log($"  left out {hanging.Count:N0} trees that hang in the air: {string.Join(", ", hanging.Take(8).Select(h => h.Model + " " + h.Place))}");
             content.LeftOut.AddRange(hanging);

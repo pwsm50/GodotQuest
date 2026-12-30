@@ -67,6 +67,7 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
+| **Ships and small boats in joined zones.** None calls at a zone on trial, such as The Desert of Ro or The Wilds of Faydwer. | missing | M | Classic | Paul's choice which joins stay |
 | **Eleven zone line volumes** lead nowhere. | partial | S | Classic | A source |
 | **First look on screen** at the zones, raids, mob abilities and quests. They were checked mostly without a display. | partial | L | Classic | Paul's PC |
 

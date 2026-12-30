@@ -227,6 +227,7 @@ public static class EqGltfLoader
                 imported[i]?.SetMeta("body_image", Path.GetFullPath(Uri.UnescapeDataString(uri), modelDir));
             }
         }
+        ModelNormals.Mend(state);
         Node? scene = doc.GenerateScene(state);
         doc.Dispose();
         state.Dispose();

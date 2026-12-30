@@ -52,6 +52,12 @@ Every item has an EverQuest material number and sometimes a color.
 
 An item on the ground shows its own model, laid flat, or EverQuest's pouch `it63` (`CreatureGear.OnGround`, `GroundItems.cs`). Models below 28 cm are enlarged to that, or nobody would find them. Without the EverQuest files a round bag stands in.
 
+## Light
+
+The extracted files hold normals in other axes than their points, and not in one way for all models, so light fell on the wrong side of every character, creature and held item. `ModelNormals.cs` makes them anew from the surfaces while a file loads, on the side that is drawn, and leaves those that already fit. Everything that loads through `EqGltfLoader` gets this; new code must not read an extracted model past it. Saved creatures (`mob_near_cache`) carry a version in their name that has to rise when this changes. Zones have their own, `ZoneNormals.cs`. Models made for this game (`Models/RaidGear`) come right as they are.
+
+`CAMP_CHECK_LOOKS=light` measures it and, with a display, saves pictures of bodies, creatures and items lit from one side. `CAMP_CHECK_LIGHT="hum orc,it1"` picks the models.
+
 ## Sources
 
 Materials, colors and models come from the items table of the TAKP (EQMacEmu) database, a later source than March 2000. The meshes and textures come from the local EverQuest files.

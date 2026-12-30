@@ -72,7 +72,7 @@ internal static class MerchantStock
         => Scrolls.Taught(ItemDatabase.Get(DroppedItems.IdOf(item))!) is var known && (known.Count == 0 || known.Any(a => a.IsOpen));
 
     private static int[]? Find(string zone, NpcDef npc)
-        => zone.Equals("gfaydark", StringComparison.OrdinalIgnoreCase) ? Source.Faydark.GetValueOrDefault(npc.Name) : Source.Npcs.GetValueOrDefault(npc.NpcTypeId);
+        => (npc.OldZone ?? zone).Equals("gfaydark", StringComparison.OrdinalIgnoreCase) ? Source.Faydark.GetValueOrDefault(npc.Name) : Source.Npcs.GetValueOrDefault(npc.NpcTypeId);
 
     internal static int Greed(string zone, NpcDef npc) => Find(zone, npc)?[1] ?? 0;
 

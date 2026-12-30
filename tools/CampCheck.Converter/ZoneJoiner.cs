@@ -32,7 +32,7 @@ internal sealed class ZoneJoiner
     private readonly Action<string> _log;
 
     private ZoneJoiner(JoinedZone zone, EqZoneRef target, Action<string> log)
-        => (_zone, _target, _folder, _log) = (zone, target, Path.GetDirectoryName(target.FileFull)!, log);
+        => (_zone, _target, _folder, _log, _spots) = (zone, target, Path.GetDirectoryName(target.FileFull)!, log, [.. zone.Seams.Select(_ => new List<Spot>())]);
 
     public static void Build(JoinedZone zone, EqZoneRef target, Action<string> log)
     {
@@ -48,8 +48,9 @@ internal sealed class ZoneJoiner
         var models = _target.Parts.Select(p => new Model(p.FileFull)).ToArray();
         var grounds = new List<Surface>[models.Length];
         for (int p = 0; p < models.Length; p++) grounds[p] = Ground(models[p], p);
-        var seams = new List<Vector3>[models.Length - 1];
-        for (int s = 0; s < seams.Length; s++) seams[s] = Sew(s, grounds);
+        var seams = new List<Vector3>[_zone.Seams.Count];
+        if (_zone.Blend == 0) for (int s = 0; s < seams.Length; s++) seams[s] = Sew(s, grounds);
+        else Blend(models, grounds);
         WriteModel(models, grounds);
         WriteWalls(models, seams);
         WriteRegions();
@@ -61,28 +62,50 @@ internal sealed class ZoneJoiner
     // ------------------------------------------------------------------------------------------------ places
 
     // A zone file has -Y of the server as x and X of the server as z, each a tenth.
-    private static Vector3 Shift(ZonePart part) => new(-.1f * part.ShiftY, 0, .1f * part.ShiftX);
-    private float Along(Vector3 at) => _zone.AlongX ? at.Z * 10f : at.X * -10f;
-    private float SeamAt(int s) => (float.IsFinite(_zone.Parts[s].From) && _zone.Parts[s].From == _zone.Parts[s + 1].To ? _zone.Parts[s].From : _zone.Parts[s].To) * .1f;
-    private bool Owns(int part, Vector3 at) => Along(at) is var along && along >= _zone.Parts[part].From && along < _zone.Parts[part].To;
-    /// <summary>How far a place is inside a part's land, counted from one of its two ends.</summary>
-    private float Inside(int part, bool from, Vector3 at) => from ? Along(at) * .1f - _zone.Parts[part].From * .1f : _zone.Parts[part].To * .1f - Along(at) * .1f;
+    private static Vector3 Shift(ZonePart part) => new(-.1f * part.ShiftY, .1f * part.ShiftZ, .1f * part.ShiftX);
+    private static float Along(bool x, Vector3 at) => x ? at.Z * 10f : at.X * -10f;
+    private float SeamAt(int s) => _zone.Seams[s].At * .1f;
+    private bool Owns(int part, Vector3 at) => _zone.At(Along(true, at), Along(false, at)) == _zone.Parts[part];
+    private bool IsOnLand(int part, Vector3 at) => Array.Exists(_zone.Parts[part].Lands, l => l.Has(Along(true, at), Along(false, at)));
+
+    /// <summary>One side of a rectangle of land.</summary>
+    private readonly record struct Side(bool X, bool From, float At)
+    {
+        /// <summary>How far a place is inside, counted from this side.</summary>
+        public float Inside(Vector3 at) => From ? Along(X, at) * .1f - At * .1f : At * .1f - Along(X, at) * .1f;
+        public Vector3 Onto(Vector3 at) => X ? at with { Z = At * .1f } : at with { X = -(At * .1f) };
+    }
+    private static Side[] SidesOf(Land land) => [.. new Side[] { new(true, true, land.MinX), new(true, false, land.MaxX), new(false, true, land.MinY), new(false, false, land.MaxY) }.Where(s => float.IsFinite(s.At))];
 
     /// <summary>What of a triangle lies on a part's own land, as triangles.</summary>
     private void Cut(int part, Corner a, Corner b, Corner c, List<Corner> into)
     {
+        int start = into.Count;
+        foreach (var land in _zone.Parts[part].Lands) Cut(land, a, b, c, into);
+        // What only crosses from one piece of a part's land to the next stays whole. More corners would round it differently.
+        if (into.Count <= start + 3 || _zone.Parts[part].Lands.Length == 1) return;
+        float left = 0;
+        for (int i = start; i < into.Count; i += 3) left += Size(into[i], into[i + 1], into[i + 2]);
+        if (left < Size(a, b, c) * .9999f) return;
+        into.RemoveRange(start, into.Count - start);
+        into.AddRange([a, b, c]);
+
+        static float Size(Corner a, Corner b, Corner c) => Vector3.Cross(b.At - a.At, c.At - a.At).Length();
+    }
+
+    private static void Cut(Land land, Corner a, Corner b, Corner c, List<Corner> into)
+    {
         var body = new List<Corner> { a, b, c };
-        foreach (bool from in (bool[])[true, false])
+        foreach (var side in SidesOf(land))
         {
-            if (!float.IsFinite(from ? _zone.Parts[part].From : _zone.Parts[part].To)) continue;
             for (int i = 0; i < body.Count; i++)
-                if (Inside(part, from, body[i].At) is var off && off != 0 && MathF.Abs(off) <= OnSeam) body[i] = body[i] with { At = Onto(part, from, body[i].At) };
+                if (side.Inside(body[i].At) is var off && off != 0 && MathF.Abs(off) <= OnSeam) body[i] = body[i] with { At = side.Onto(body[i].At) };
             var kept = new List<Corner>();
             bool any = false;
             for (int i = 0; i < body.Count; i++)
             {
                 Corner p = body[i], q = body[(i + 1) % body.Count];
-                float here = Inside(part, from, p.At), there = Inside(part, from, q.At);
+                float here = side.Inside(p.At), there = side.Inside(q.At);
                 if (MathF.Abs(here) < .001f) here = 0;
                 if (MathF.Abs(there) < .001f) there = 0;
                 any |= here > 0;
@@ -93,7 +116,7 @@ internal sealed class ZoneJoiner
                     var (x, y, u, v) = here > there ? (p, q, here, there) : (q, p, there, here);
                     float t = u / (u - v);
                     var normal = Vector3.Lerp(x.Normal, y.Normal, t);
-                    kept.Add(new Corner { At = Onto(part, from, Vector3.Lerp(x.At, y.At, t)), Normal = normal.LengthSquared() > 1e-9f ? Vector3.Normalize(normal) : x.Normal, Uv = Vector2.Lerp(x.Uv, y.Uv, t) });
+                    kept.Add(new Corner { At = side.Onto(Vector3.Lerp(x.At, y.At, t)), Normal = normal.LengthSquared() > 1e-9f ? Vector3.Normalize(normal) : x.Normal, Uv = Vector2.Lerp(x.Uv, y.Uv, t) });
                 }
             }
             if (!any || kept.Count < 3) return;
@@ -101,12 +124,6 @@ internal sealed class ZoneJoiner
         }
         for (int i = 1; i + 1 < body.Count; i++)
             if (body[0].At != body[i].At && body[i].At != body[i + 1].At && body[0].At != body[i + 1].At) into.AddRange([body[0], body[i], body[i + 1]]);
-    }
-
-    private Vector3 Onto(int part, bool from, Vector3 at)
-    {
-        float edge = (from ? _zone.Parts[part].From : _zone.Parts[part].To) * .1f;
-        return _zone.AlongX ? at with { Z = edge } : at with { X = -edge };
     }
 
     // ------------------------------------------------------------------------------------------------ the ground
@@ -137,17 +154,19 @@ internal sealed class ZoneJoiner
     /// </summary>
     private List<Vector3> Sew(int s, List<Surface>[] grounds)
     {
-        var sides = (Vector3[][])[Corners(grounds[s]), Corners(grounds[s + 1])];
+        var seam = _zone.Seams[s];
+        var both = (List<Surface>[])[grounds[seam.First], grounds[seam.Second]];
+        var sides = (Vector3[][])[Corners(both[0]), Corners(both[1])];
         if (sides.Any(x => x.Length < 2)) throw new InvalidDataException("The parts of the joined zone do not touch.");
         var all = sides[0].ToList();
         foreach (var at in sides[1]) if (all.All(v => Vector3.Distance(v, at) > SameCorner)) all.Add(at);
         float apart = 0;
         foreach (int side in (int[])[0, 1])
         {
-            var edges = Edges(grounds[s + side]);
+            var edges = Edges(both[side]);
             foreach (var at in sides[1 - side]) apart = MathF.Max(apart, edges.Min(e => Distance(at, e.A, e.B)));
         }
-        foreach (var surface in grounds[s].Concat(grounds[s + 1])) surface.Corners = Stitch(s, surface.Corners, all);
+        foreach (var surface in both[0].Concat(both[1])) surface.Corners = Stitch(s, surface.Corners, all);
         _log($"  seam at {SeamAt(s) * 10:0.#}: {all.Count} corners, the two grounds are at most {apart * 304.8f:0.0} cm apart there");
         if (apart > 1f) throw new InvalidDataException("The parts of the joined zone have different ground at the seam.");
         return all;
@@ -164,7 +183,8 @@ internal sealed class ZoneJoiner
         }
     }
 
-    private bool IsOn(int seam, Vector3 at) => MathF.Abs((_zone.AlongX ? at.Z : -at.X) - SeamAt(seam)) < .0005f;
+    private bool IsOn(int seam, Vector3 at) => _zone.Seams[seam] is var s && MathF.Abs((s.AlongX ? at.Z : -at.X) - SeamAt(seam)) < .0005f
+        && Along(!s.AlongX, at) is var beside && beside > s.From - .1f && beside < s.To + .1f;
 
     private static float Distance(Vector3 p, Vector3 a, Vector3 b)
         => Vector3.Distance(p, Vector3.Lerp(a, b, Math.Clamp(Vector3.Dot(p - a, b - a) / MathF.Max(1e-9f, Vector3.DistanceSquared(a, b)), 0, 1)));
@@ -195,6 +215,249 @@ internal sealed class ZoneJoiner
         return made;
 
         Corner Snap(Corner c) => IsOn(s, c.At) && seam.MinBy(v => Vector3.DistanceSquared(v, c.At)) is var twin && Vector3.Distance(twin, c.At) <= SameCorner ? c with { At = twin } : c;
+    }
+
+    // ------------------------------------------------------------------------------------------------ ground that differs
+
+    /// <summary>A spot on the border of two parts with every layer of ground that both have there, such as a dune and the rock above it.</summary>
+    private sealed class Spot
+    {
+        public required Vector3 At;
+        /// <summary>The height in the first and in the second part.</summary>
+        public required List<(float First, float Second)> Layers;
+    }
+    private readonly List<Spot>[] _spots;
+    /// <summary>Further apart than this, two layers are not the same ground.</summary>
+    private const float SameLayer = 1.5f;
+    private static bool IsWater(string material) => System.Text.RegularExpressions.Regex.IsMatch(material, @"(^|_)w\d+$|water|agua", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+    /// <summary>
+    /// For parts whose common strip was not built quite alike. Both sides of a border get each other's corners there and meet halfway
+    /// between their heights. What lies behind follows less and less, up to JoinedZone.Blend away.
+    /// </summary>
+    private void Blend(Model[] models, List<Surface>[] grounds)
+    {
+        for (int s = 0; s < _zone.Seams.Count; s++)
+        {
+            var seam = _zone.Seams[s];
+            var sides = (List<(Vector3 A, Vector3 B)>[])[EdgesOn(s, grounds[seam.First]), EdgesOn(s, grounds[seam.Second])];
+            // Where three parts share a line, two of them may have nothing but the edge of the world there.
+            if (sides.Any(x => x.Count == 0)) continue;
+            float T(Vector3 at) => seam.AlongX ? at.X : at.Z;
+            var all = sides.SelectMany(x => x).SelectMany(e => (float[])[T(e.A), T(e.B)]).Order().ToList();
+            var places = new List<float>();
+            foreach (float t in all) if (places.Count == 0 || t - places[^1] > .002f) places.Add(t);
+            // Between far corners the difference is a straight line, and so are the spots that say so.
+            for (int i = places.Count - 1; i > 0; i--)
+                for (int n = (int)((places[i] - places[i - 1]) / 1.5f), k = n; k > 0; k--) places.Insert(i, places[i - 1] + (places[i] - places[i - 1]) * k / (n + 1));
+            float most = 0;
+            int alone = 0;
+            _spots[s] = places.Select(t =>
+            {
+                List<float> Heights(List<(Vector3 A, Vector3 B)> edges)
+                {
+                    var found = new List<float>();
+                    foreach (var (a, b) in edges)
+                    {
+                        float x = T(a), y = T(b);
+                        if (t < MathF.Min(x, y) - .002f || t > MathF.Max(x, y) + .002f) continue;
+                        // An upright edge is a wall and no ground.
+                        if (MathF.Abs(x - y) < .002f) continue;
+                        float h = a.Y + (b.Y - a.Y) * Math.Clamp((t - x) / (y - x), 0, 1);
+                        if (!found.Exists(f => MathF.Abs(f - h) < .002f)) found.Add(h);
+                    }
+                    return found;
+                }
+                var (first, second) = (Heights(sides[0]), Heights(sides[1]));
+                var layers = first.Where(_ => second.Count > 0).Select(a => (A: a, B: second.MinBy(b => MathF.Abs(a - b)))).Where(l => MathF.Abs(l.A - l.B) < SameLayer && first.MinBy(a => MathF.Abs(a - l.B)) == l.A).ToList();
+                if (layers.Count == 0) alone++; else most = MathF.Max(most, layers.Max(l => MathF.Abs(l.A - l.B)));
+                return new Spot { At = seam.AlongX ? new(t, 0, SeamAt(s)) : new(-SeamAt(s), 0, t), Layers = layers };
+            }).ToList();
+            _log($"  seam at {(seam.AlongX ? "X" : "Y")} {seam.At:0.#}: {_spots[s].Count} spots, {alone} with ground of one side only, the two grounds are at most {most * 304.8f:0} cm apart");
+        }
+        for (int p = 0; p < grounds.Length; p++)
+        {
+            if (!_zone.Seams.Where((s, i) => _spots[i].Count > 0).Any(s => s.First == p || s.Second == p)) throw new InvalidDataException($"{_target.Parts[p].Name} touches no other part.");
+            var names = Items(models[p].Root, "materials").Select(m => (string?)m["name"] ?? "").ToList();
+            // A sea is level in both and stays so.
+            foreach (var surface in grounds[p]) surface.Corners = Meet(p, surface.Corners, IsWater(names[surface.Material]));
+        }
+        if (_zone.Cliffs) for (int s = 0; s < _zone.Seams.Count; s++) if (_spots[s].Count > 0) Cliff(s, grounds);
+    }
+
+    /// <summary>The solid side of the cliffs. It goes on above them, so that nobody walks over the edge into the other zone.</summary>
+    private readonly List<Vector3> _cliffs = [];
+
+    /// <summary>
+    /// Closes a border where the ground of one side ends high above the other. The rock leans a little and is uneven, and it has the
+    /// look of the higher side's own steep ground.
+    /// </summary>
+    private void Cliff(int s, List<Surface>[] grounds)
+    {
+        const int rows = 6;
+        const float barrier = 15f;
+        var seam = _zone.Seams[s];
+        int[] parts = [seam.First, seam.Second];
+        var edges = parts.Select(p => EdgesOn(s, grounds[p])).ToArray();
+        // Which way the first part lies from here.
+        float side = _zone.Parts[seam.First].Lands.Any(l => (seam.AlongX ? l.MinX : l.MinY) == seam.At) ? 1 : -1;
+        var toFirst = seam.AlongX ? new Vector3(0, 0, side) : new Vector3(-side, 0, 0);
+        var rock = parts.Select(p => Steepest(grounds[p])).ToArray();
+        float T(Vector3 at) => seam.AlongX ? at.X : at.Z;
+        (float First, float Second)? last = null;
+        float before = 0, highest = 0;
+        int made = 0;
+        foreach (float t in _spots[s].Select(o => T(o.At)))
+        {
+            var (a, b) = (Heights(edges[0], t), Heights(edges[1], t));
+            (float First, float Second)? here = a.Count == 0 || b.Count == 0 ? null : a.SelectMany(x => b.Select(y => (x, y))).MinBy(l => MathF.Abs(l.x - l.y));
+            if (last is { } l && here is { } h && t - before < 6f && MathF.Max(MathF.Abs(l.First - l.Second), MathF.Abs(h.First - h.Second)) > .05f)
+            {
+                // The higher one of the two at the end where they are further apart.
+                var far = MathF.Abs(l.First - l.Second) > MathF.Abs(h.First - h.Second) ? l : h;
+                int up = far.First > far.Second ? 0 : 1;
+                var (surface, scale) = rock[up];
+                var faces = up == 0 ? -toFirst : toFirst;
+                Vector3 At(float along, (float First, float Second) of, int row)
+                {
+                    float high = MathF.Max(of.First, of.Second), low = MathF.Min(of.First, of.Second), down = (float)row / rows, tall = high - low;
+                    float lean = row == 0 ? 0 : MathF.Min(1f, tall / 3f) * (down * 1.2f + .8f * Rough(along, row));
+                    // Down into the ground at its foot.
+                    return (seam.AlongX ? new Vector3(along, 0, SeamAt(s)) : new Vector3(-SeamAt(s), 0, along)) + new Vector3(0, high - tall * down - (row == rows ? MathF.Min(.3f, tall) : 0), 0) + (of.First > of.Second == (up == 0) ? faces : -faces) * lean;
+                }
+                for (int row = 0; row < rows; row++)
+                {
+                    Vector3 p = At(before, l, row), q = At(t, h, row), r = At(t, h, row + 1), o = At(before, l, row + 1);
+                    Add(p, q, r);
+                    Add(p, r, o);
+                }
+                Vector3 left = At(before, l, 0), right = At(t, h, 0), above = new(0, barrier, 0);
+                _cliffs.AddRange([left, right, right + above, left, right + above, left + above]);
+                (made, highest) = (made + 1, MathF.Max(highest, MathF.Abs(far.First - far.Second)));
+
+                void Add(Vector3 x, Vector3 y, Vector3 z)
+                {
+                    var normal = Vector3.Cross(y - x, z - x);
+                    if (normal.LengthSquared() < 1e-8f) return;
+                    if (Vector3.Dot(normal, faces) < 0) (y, z, normal) = (z, y, -normal);
+                    normal = Vector3.Normalize(normal);
+                    foreach (var v in (Vector3[])[x, y, z]) surface.Corners.Add(new Corner { At = v, Normal = normal, Uv = new Vector2(T(v), -v.Y) * scale });
+                    _cliffs.AddRange([x, y, z]);
+                }
+            }
+            (last, before) = (here, t);
+        }
+        if (made > 0) _log($"  closed {made} gaps at {(seam.AlongX ? "X" : "Y")} {seam.At:0.#} with rock, up to {highest * 3.048f:0} m high");
+
+        static float Rough(float along, int row) => (float)(.5 + .5 * Math.Sin(along * 1.7 + row * 2.3) * Math.Cos(along * .61 - row * 1.1));
+        List<float> Heights(List<(Vector3 A, Vector3 B)> of, float t)
+        {
+            var found = new List<float>();
+            foreach (var (a, b) in of)
+            {
+                float x = T(a), y = T(b);
+                if (t < MathF.Min(x, y) - .002f || t > MathF.Max(x, y) + .002f || MathF.Abs(x - y) < .002f) continue;
+                found.Add(a.Y + (b.Y - a.Y) * Math.Clamp((t - x) / (y - x), 0, 1));
+            }
+            return found;
+        }
+        // The surface with the most steep ground, and how often its picture repeats.
+        static (Surface Of, float Scale) Steepest(List<Surface> ground)
+        {
+            (Surface, float) best = default;
+            float most = -1;
+            foreach (var g in ground)
+            {
+                float steep = 0, area = 0, picture = 0;
+                for (int i = 0; i + 2 < g.Corners.Count; i += 3)
+                {
+                    var (a, b, c) = (g.Corners[i], g.Corners[i + 1], g.Corners[i + 2]);
+                    var n = Vector3.Cross(b.At - a.At, c.At - a.At);
+                    float size = n.Length();
+                    if (size < 1e-6f || MathF.Abs(n.Y) > size * .75f || MathF.Abs(n.Y) < size * .1f) continue;
+                    (steep, area) = (steep + size, area + size);
+                    Vector2 u = b.Uv - a.Uv, v = c.Uv - a.Uv;
+                    picture += MathF.Abs(u.X * v.Y - u.Y * v.X);
+                }
+                if (steep > most && picture > 0) (best, most) = ((g, MathF.Sqrt(picture / area)), steep);
+            }
+            return best;
+        }
+    }
+
+    private List<(Vector3 A, Vector3 B)> EdgesOn(int s, List<Surface> ground)
+    {
+        var found = new List<(Vector3, Vector3)>();
+        foreach (var c in ground.Select(g => g.Corners))
+            for (int i = 0; i < c.Count; i += 3)
+                for (int k = 0; k < 3; k++)
+                    if (IsOn(s, c[i + k].At) && IsOn(s, c[i + (k + 1) % 3].At)) found.Add((c[i + k].At, c[i + (k + 1) % 3].At));
+        return found;
+    }
+
+    /// <summary>Triangles of a part with every corner that the other side of a border has, all at their new height.</summary>
+    private List<Corner> Meet(int part, List<Corner> corners, bool level = false)
+    {
+        for (int s = 0; s < _zone.Seams.Count; s++)
+        {
+            var seam = _zone.Seams[s];
+            if (seam.First != part && seam.Second != part || !corners.Exists(v => IsOn(s, v.At))) continue;
+            float T(Vector3 at) => seam.AlongX ? at.X : at.Z;
+            var made = new List<Corner>(corners.Count);
+            for (int t = 0; t < corners.Count; t += 3)
+            {
+                int k = 0;
+                while (k < 3 && !(IsOn(s, corners[t + k].At) && IsOn(s, corners[t + (k + 1) % 3].At))) k++;
+                if (k == 3) { made.AddRange([corners[t], corners[t + 1], corners[t + 2]]); continue; }
+                Corner a = corners[t + k], b = corners[t + (k + 1) % 3], tip = corners[t + (k + 2) % 3], last = a;
+                float x = T(a.At), y = T(b.At);
+                var between = _spots[s].Select(o => T(o.At)).Where(o => o > MathF.Min(x, y) + .002f && o < MathF.Max(x, y) - .002f);
+                foreach (float at in x < y ? between : between.Reverse())
+                {
+                    float share = (at - x) / (y - x);
+                    var normal = Vector3.Lerp(a.Normal, b.Normal, share);
+                    var next = new Corner { At = Vector3.Lerp(a.At, b.At, share), Normal = normal.LengthSquared() > 1e-9f ? Vector3.Normalize(normal) : a.Normal, Uv = Vector2.Lerp(a.Uv, b.Uv, share) };
+                    made.AddRange([last, next, tip]);
+                    last = next;
+                }
+                made.AddRange([last, b, tip]);
+            }
+            corners = made;
+        }
+        if (level) return corners;
+        for (int i = 0; i < corners.Count; i++) if (Lift(part, corners[i].At) is var up && up != 0) corners[i] = corners[i] with { At = corners[i].At + new Vector3(0, up, 0) };
+        return corners;
+    }
+
+    /// <summary>How much higher a place of a part lies than in its own zone, so that the ground meets that of the other side.</summary>
+    private float Lift(int part, Vector3 at)
+    {
+        if (_zone.Blend == 0) return 0;
+        float reach = _zone.Blend * .1f, nearest = float.MaxValue;
+        double sum = 0, weights = 0;
+        for (int s = 0; s < _zone.Seams.Count; s++)
+        {
+            var seam = _zone.Seams[s];
+            bool first = seam.First == part;
+            if (!first && seam.Second != part || MathF.Abs(Along(seam.AlongX, at) * .1f - SeamAt(s)) >= reach) continue;
+            foreach (var spot in _spots[s])
+            {
+                if (spot.Layers.Count == 0) continue;
+                float dx = at.X - spot.At.X, dz = at.Z - spot.At.Z, far = dx * dx + dz * dz;
+                if (far >= reach * reach) continue;
+                float Own((float First, float Second) l) => first ? l.First : l.Second;
+                var layer = spot.Layers[0];
+                foreach (var l in spot.Layers) if (MathF.Abs(Own(l) - at.Y) < MathF.Abs(Own(layer) - at.Y)) layer = l;
+                float half = (layer.Second - layer.First) * (first ? .5f : -.5f);
+                if (far < 1e-5f) return half;
+                nearest = MathF.Min(nearest, far);
+                double weight = 1.0 / ((double)far * far);
+                (sum, weights) = (sum + half * weight, weights + weight);
+            }
+        }
+        if (weights == 0) return 0;
+        float left = 1 - MathF.Sqrt(nearest) / reach;
+        return (float)(sum / weights) * left * left * (3 - 2 * left);
     }
 
     // ------------------------------------------------------------------------------------------------ the model
@@ -243,9 +506,10 @@ internal sealed class ZoneJoiner
             foreach (int n in models[p].Nodes)
             {
                 if (models[p].IsGround(n)) continue;
-                if (!Owns(p, models[p].PlaceOf(n) + shift)) { left++; continue; }
+                var place = models[p].PlaceOf(n) + shift;
+                if (!Owns(p, place)) { left++; continue; }
                 kept++;
-                var node = Copy(models[p].NodeAt(n), c => Move(c, shift));
+                var node = Copy(models[p].NodeAt(n), c => Move(c, shift with { Y = shift.Y + Lift(p, place) }));
                 int meshIndex = (int)node["mesh"]!;
                 node["mesh"] = meshes.Count;
                 inScene.Add(nodes.Count);
@@ -325,21 +589,22 @@ internal sealed class ZoneJoiner
         for (int p = 0; p < models.Length; p++)
         {
             var shift = Shift(_zone.Parts[p]);
-            var across = new Dictionary<(int, int, int), List<(Vector3 A, Vector3 B, Vector3 C, bool Mine)>>();
+            var across = new Dictionary<(int, int, int), List<(Vector3 A, Vector3 B, Vector3 C, bool Mine, float Lift)>>();
             foreach (int n in models[p].Nodes)
             {
                 if (models[p].IsGround(n)) continue;
                 var body = models[p].Read([n]).ToList();
                 var corners = body.SelectMany(b => Enumerable.Range(0, b.Positions.Length / 3).Select(i => At(b.Positions, i * 3) + shift));
                 bool mine = Owns(p, models[p].PlaceOf(n) + shift);
-                if (corners.All(c => Owns(p, c) == mine)) continue;
+                float lift = mine ? Lift(p, models[p].PlaceOf(n) + shift) : 0;
+                if (lift == 0 && corners.All(c => IsOnLand(p, c) == mine)) continue;
                 foreach (var b in body)
                     for (int t = 0; t + 2 < b.Indices.Length; t += 3)
                     {
                         Vector3 a = At(b.Positions, b.Indices[t] * 3) + shift, c = At(b.Positions, b.Indices[t + 1] * 3) + shift, d = At(b.Positions, b.Indices[t + 2] * 3) + shift;
                         var key = Box((a + c + d) / 3);
                         if (!across.TryGetValue(key, out var list)) across[key] = list = [];
-                        list.Add((a, c, d, mine));
+                        list.Add((a, c, d, mine, lift));
                     }
             }
 
@@ -349,16 +614,18 @@ internal sealed class ZoneJoiner
             for (int t = 0; t + 8 < walls.Length; t += 9)
             {
                 Vector3 a = At(walls, t) + shift, b = At(walls, t + 3) + shift, c = At(walls, t + 6) + shift;
-                if (Known((a + b + c) / 3, a, b, c) is { } mine)
+                if (Known((a + b + c) / 3, a, b, c) is { } known)
                 {
                     whole++;
-                    if (mine) Write(a, b, c);
+                    var up = new Vector3(0, known.Lift, 0);
+                    if (known.Mine) Write(a + up, b + up, c + up);
                     continue;
                 }
                 cut.Clear();
                 Cut(p, new Corner { At = a }, new Corner { At = b }, new Corner { At = c }, cut);
                 var sewn = cut;
-                for (int s = Math.Max(0, p - 1); s <= p && s < seams.Length; s++) if (sewn.Exists(v => IsOn(s, v.At))) sewn = Stitch(s, sewn, seams[s]);
+                if (_zone.Blend > 0) sewn = Meet(p, sewn);
+                else for (int s = 0; s < seams.Length; s++) if (_zone.Seams[s] is var seam && (seam.First == p || seam.Second == p) && sewn.Exists(v => IsOn(s, v.At))) sewn = Stitch(s, sewn, seams[s]);
                 for (int i = 0; i < sewn.Count; i += 3) Write(sewn[i].At, sewn[i + 1].At, sewn[i + 2].At);
             }
             _log($"  {_target.Parts[p].Name}: {written:N0} of {before:N0} solid triangles, {whole:N0} belong to objects on the seam");
@@ -370,7 +637,9 @@ internal sealed class ZoneJoiner
                 to.WriteLine("f -3 -2 -1");
             }
 
-            bool? Known(Vector3 middle, Vector3 a, Vector3 b, Vector3 c)
+            if (p == models.Length - 1) for (int i = 0; i < _cliffs.Count; i += 3) Write(_cliffs[i], _cliffs[i + 1], _cliffs[i + 2]);
+
+            (bool Mine, float Lift)? Known(Vector3 middle, Vector3 a, Vector3 b, Vector3 c)
             {
                 var (x, y, z) = Box(middle);
                 for (int i = x - 1; i <= x + 1; i++)
@@ -378,12 +647,12 @@ internal sealed class ZoneJoiner
                         for (int k = z - 1; k <= z + 1; k++)
                             if (across.TryGetValue((i, j, k), out var list))
                                 foreach (var o in list)
-                                    if (Has(o, a) && Has(o, b) && Has(o, c)) return o.Mine;
+                                    if (Has(o, a) && Has(o, b) && Has(o, c)) return (o.Mine, o.Lift);
                 return null;
             }
         }
 
-        static bool Has((Vector3 A, Vector3 B, Vector3 C, bool) o, Vector3 v) => Vector3.Distance(o.A, v) <= SameTriangle || Vector3.Distance(o.B, v) <= SameTriangle || Vector3.Distance(o.C, v) <= SameTriangle;
+        static bool Has((Vector3 A, Vector3 B, Vector3 C, bool, float) o, Vector3 v) => Vector3.Distance(o.A, v) <= SameTriangle || Vector3.Distance(o.B, v) <= SameTriangle || Vector3.Distance(o.C, v) <= SameTriangle;
         static (int, int, int) Box(Vector3 v) => ((int)MathF.Floor(v.X * 10), (int)MathF.Floor(v.Y * 10), (int)MathF.Floor(v.Z * 10));
         static Vector3 At(float[] from, int i) => new(from[i], from[i + 1], from[i + 2]);
     }
@@ -397,7 +666,8 @@ internal sealed class ZoneJoiner
         string turn = trees[0]["toScene"]!.ToJsonString();
         if (trees.Any(t => t["toScene"]!.ToJsonString() != turn)) throw new InvalidDataException("The parts of the joined zone are turned differently.");
         var nodes = new JsonArray();
-        for (int s = 0; s + 1 < trees.Length; s++) nodes.Add(null);
+        var planes = Planes();
+        foreach (var _ in planes) nodes.Add(null);
         var roots = new int[trees.Length];
         int inner = 0;
         for (int p = 0; p < trees.Length; p++)
@@ -410,7 +680,7 @@ internal sealed class ZoneJoiner
                 if (copy["n"] is JsonArray n)
                 {
                     // The file has Y of the server before X.
-                    copy["d"] = copy["d"]!.GetValue<double>() - n[0]!.GetValue<double>() * part.ShiftY - n[1]!.GetValue<double>() * part.ShiftX;
+                    copy["d"] = copy["d"]!.GetValue<double>() - n[0]!.GetValue<double>() * part.ShiftY - n[1]!.GetValue<double>() * part.ShiftX - (part.ShiftZ == 0 ? 0 : n[2]!.GetValue<double>() * part.ShiftZ);
                     foreach (string side in (string[])["front", "back"]) if ((int)copy[side]! >= 0) copy[side] = (int)copy[side]! + start;
                 }
                 else if (copy["zoneline"] is JsonObject line)
@@ -427,26 +697,47 @@ internal sealed class ZoneJoiner
                         if (line["index"] is JsonValue number) line["index"] = _zone.Number(part, number.GetValue<int>());
                         // Some lines keep a coordinate of whoever crosses, and that one still has to be the part's own.
                         (line["shiftX"], line["shiftY"]) = (-part.ShiftX, -part.ShiftY);
+                        if (part.ShiftZ != 0) line["shiftZ"] = -part.ShiftZ;
                     }
                 }
                 nodes.Add(copy);
             }
         }
-        for (int s = 0; s + 1 < trees.Length; s++)
+        for (int i = 0; i < planes.Count; i++)
         {
-            // In front is where the coordinate is larger.
-            bool firstAbove = _zone.Parts[s].From == _zone.Parts[s + 1].To;
-            int rest = s + 2 < trees.Length ? s + 1 : roots[s + 1];
-            nodes[s] = new JsonObject
+            // In front is where the coordinate is larger. Below zero stands for a part, counted from its end.
+            int Of(int next) => next >= 0 ? next : roots[~next];
+            nodes[i] = new JsonObject
             {
-                ["n"] = _zone.AlongX ? new JsonArray(0, 1, 0) : new JsonArray(1, 0, 0), ["d"] = -SeamAt(s) * 10.0,
-                ["front"] = firstAbove ? roots[s] : rest, ["back"] = firstAbove ? rest : roots[s],
+                ["n"] = planes[i].AlongX ? new JsonArray(0, 1, 0) : new JsonArray(1, 0, 0), ["d"] = -(planes[i].At * .1f) * 10.0,
+                ["front"] = Of(planes[i].Above), ["back"] = Of(planes[i].Below),
             };
         }
         trees[0]["zone"] = _zone.Code;
         trees[0]["nodes"] = nodes;
         File.WriteAllText(_target.RegionsFull!, trees[0].ToJsonString());
         _log($"  took out {inner} volumes of the zone lines between them");
+    }
+
+    /// <summary>Cuts that divide the zone into its parts, one after the other.</summary>
+    private List<(bool AlongX, float At, int Above, int Below)> Planes()
+    {
+        var made = new List<(bool, float, int, int)>();
+        Divide(new Land());
+        return made;
+
+        int Divide(Land box)
+        {
+            var here = _zone.Parts.SelectMany((p, i) => p.Lands.Where(l => l.MinX < box.MaxX && l.MaxX > box.MinX && l.MinY < box.MaxY && l.MaxY > box.MinY).Select(l => (Part: i, Land: l))).ToList();
+            var first = here[0].Land;
+            if (first.MinX <= box.MinX && first.MaxX >= box.MaxX && first.MinY <= box.MinY && first.MaxY >= box.MaxY || here.All(h => h.Part == here[0].Part)) return ~here[0].Part;
+            var side = here.SelectMany(h => SidesOf(h.Land)).First(s => s.X ? s.At > box.MinX && s.At < box.MaxX : s.At > box.MinY && s.At < box.MaxY);
+            int mine = made.Count;
+            made.Add(default);
+            int above = Divide(side.X ? box with { MinX = side.At } : box with { MinY = side.At }), below = Divide(side.X ? box with { MaxX = side.At } : box with { MaxY = side.At });
+            made[mine] = (side.X, side.At, above, below);
+            return mine;
+        }
     }
 
     private void WriteObjects()
@@ -462,7 +753,9 @@ internal sealed class ZoneJoiner
                 string[] f = line.Split(',');
                 if (line.StartsWith('#') || f.Length < 4) { if (p == 0 && line.StartsWith('#')) lines.Add(line); continue; }
                 float x = float.Parse(f[1], CultureInfo.InvariantCulture) + part.ShiftY, z = float.Parse(f[3], CultureInfo.InvariantCulture) + part.ShiftX;
-                if (!Owns(p, new Vector3(-x, 0, z) * .1f)) continue;
+                var place = new Vector3(-x, float.Parse(f[2], CultureInfo.InvariantCulture) + part.ShiftZ, z) * .1f;
+                if (!Owns(p, place)) continue;
+                if (Lift(p, place) is var lift && (lift != 0 || part.ShiftZ != 0)) f[2] = ((place.Y + lift) * 10).ToString("R", CultureInfo.InvariantCulture);
                 (f[1], f[3]) = (x.ToString("R", CultureInfo.InvariantCulture), z.ToString("R", CultureInfo.InvariantCulture));
                 lines.Add(string.Join(',', f));
             }
@@ -482,7 +775,7 @@ internal sealed class ZoneJoiner
                 var at = emitter["at"]!.AsArray();
                 var place = new Vector3(at[0]!.GetValue<float>(), at[1]!.GetValue<float>(), at[2]!.GetValue<float>()) + Shift(_zone.Parts[p]);
                 if (!Owns(p, place)) continue;
-                emitter["at"] = new JsonArray(place.X, place.Y, place.Z);
+                emitter["at"] = new JsonArray(place.X, place.Y + Lift(p, place), place.Z);
                 all.Add(emitter);
             }
         }
