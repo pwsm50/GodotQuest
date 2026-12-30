@@ -402,8 +402,28 @@ internal sealed partial class SharedZone : IZoneEar
 
     internal static ActiveEffect ReadEffect(BinaryReader r)
     {
-        try { return JsonSerializer.Deserialize<ActiveEffect>(r.ReadShort(4000), EffectFormat) ?? throw new InvalidDataException("An effect is empty."); }
+        try { return Sound(JsonSerializer.Deserialize<ActiveEffect>(r.ReadShort(4000), EffectFormat) ?? throw new InvalidDataException("An effect is empty.")); }
         catch (JsonException ex) { throw new InvalidDataException("An effect makes no sense: " + ex.Message); }
+    }
+
+    private static readonly System.Reflection.PropertyInfo[] EffectNumbers = [.. typeof(ActiveEffect).GetProperties().Where(p => p.CanWrite && (p.PropertyType == typeof(int) || p.PropertyType == typeof(float)))];
+
+    /// <summary>A changed game may send nothing where the rules expect something, and numbers whose opposite does not exist.</summary>
+    private static ActiveEffect Sound(ActiveEffect effect)
+    {
+        const int most = 10_000_000;
+        (effect.Id, effect.Name, effect.Source, effect.IconGlyph) = (effect.Id ?? "", effect.Name ?? "", effect.Source ?? "", effect.IconGlyph ?? "");
+        (effect.StatModifiers, effect.ResistModifiers) = (effect.StatModifiers ?? new(), effect.ResistModifiers ?? new(StringComparer.OrdinalIgnoreCase));
+        foreach (var number in EffectNumbers)
+            switch (number.GetValue(effect))
+            {
+                case int whole and (> most or < -most): number.SetValue(effect, Math.Clamp(whole, -most, most)); break;
+                case float part when !(MathF.Abs(part) <= most): number.SetValue(effect, float.IsNaN(part) ? 0f : Math.Clamp(part, -most, most)); break;
+            }
+        foreach (var stat in effect.StatModifiers.Where(s => Math.Abs((long)s.Value) > most).ToList()) effect.StatModifiers[stat.Key] = 0;
+        foreach (var resist in effect.ResistModifiers.Where(s => Math.Abs((long)s.Value) > most).ToList()) effect.ResistModifiers[resist.Key] = 0;
+        if (effect.BiteIn is { } bite && !(bite is >= 0 and <= most)) effect.BiteIn = 0;
+        return effect;
     }
 
     internal static void WriteEffect(BinaryWriter w, ActiveEffect effect) => w.Write(JsonSerializer.Serialize(effect, EffectFormat));

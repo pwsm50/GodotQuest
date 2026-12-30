@@ -103,7 +103,7 @@ internal sealed partial class GameServer
                 else if (copper > 0) Owe(guest, Msg.Split, w => { w.Write(""); w.Write(copper); });
                 break;
             case Msg.RivalTake: AskForItem(guest, r.ReadShort(), r.ReadShort(200)); break;
-            case Msg.RivalGift: HandOver(guest, r.ReadUInt16(), r.ReadShort(), r.ReadText()); break;
+            case Msg.RivalGift: HandOver(guest, r.ReadUInt16(), r.ReadShort(), r.ReadText(Wire.MaxThings)); break;
             default: throw new InvalidDataException("Only the server says that.");
         }
     }

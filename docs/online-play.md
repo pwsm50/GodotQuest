@@ -50,6 +50,7 @@ These matter now, for everything added before the work is done.
 - Whoever has the address can make an account (Paul, 2026-12-28). A host can set a **server password**, which a new player needs once. Each player has an account name and password of their own.
 - The game remembers the server's certificate from the first visit and sends no password when another one answers there later. The first visit itself trusts whoever answers: nothing proves the server then.
 - New accounts are limited to 6 a day from one address and 50 a day in total (`Newcomers.cs`).
+- A gate in front of the network library, slow password guessing, and limits for what one connection may ask for: [attacks on a server](reference/server-attacks.md). None of them limits how many people play.
 - Passwords are stored as salted PBKDF2 hashes. Wrong passwords slow down further tries from that address.
 - Before login the server accepts only tiny messages. After it, sizes and values are checked, and an account can only touch its own characters.
 - Addresses, passwords and names of players stay on the computers that use them, never in this repository.

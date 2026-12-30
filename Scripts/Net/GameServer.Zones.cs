@@ -103,7 +103,7 @@ internal sealed partial class GameServer
                 foreach (var guest in _guests.Values.Where(g => g.Playing && g.Zone == zone.Zone)) { guest.OwnCreatures = true; Send(guest, Msg.Zone, w => w.Write(false)); }
                 continue;
             }
-            if (zone.Empty < (ZoneCopy.Is(zone.Zone) ? CopySeconds : SleepSeconds)) continue;
+            if (ZoneCopy.Is(zone.Zone) ? zone.Empty < CopySeconds : zone.Empty < SleepSeconds && !IsOneTooMany(zone)) continue;
             _zones.Remove(zone.Zone);
             CloseZone(zone);
             ShortPauses.SweepSoon();

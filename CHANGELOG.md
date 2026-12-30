@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — A server that holds against attacks
+
+- A gate now stands in front of every server. It ignores whatever does not begin like the game, keeps strangers apart from players, and drops what is too much.
+- Wrong passwords are counted for each account too, so logging in to an account of one's own no longer clears guesses at another. Very common passwords are refused.
+- One player can no longer slow a server or fill its memory with floods of messages or oversized characters.
+- `block` closes a server to an internet address, and `load` shows what the gate turns away. See [attacks on a server](docs/reference/server-attacks.md).
+
 ## Unreleased — A control panel for the server
 
 - `panel.cmd` opens a window that runs the hosted server without Claude: start, restart, close, update, messages, players, accounts, world settings, petitions, cheat reports, backups and every command. See [the control panel](docs/reference/control-panel.md).

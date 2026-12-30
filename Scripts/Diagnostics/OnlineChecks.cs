@@ -1291,7 +1291,12 @@ internal static class OnlineChecks
         {
             GD.Print($"ONLINE {failures} failures");
             // First, so that nothing below can leave it running.
-            if (server is { HasExited: false }) server.Kill();
+            if (server is { HasExited: false })
+            {
+                // Also says how close anybody has come to the limits of server-attacks.md.
+                try { Tell("load"); server.WaitForExit(300); } catch (IOException) { }
+                server.Kill();
+            }
             // Its log stays open until it is really gone.
             server?.WaitForExit(5000);
             friend?.Close();

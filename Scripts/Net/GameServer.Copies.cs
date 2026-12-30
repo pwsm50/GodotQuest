@@ -168,6 +168,7 @@ internal sealed partial class GameServer
                 else if (all[at].Copy is { } full && IsFullFor(full, guest.Character)) problem = RaidCopies.NoRoom(gate);
                 else if (all[at].Copy is { } there) place = LetIn(guest, there);
                 else if (!able) problem = RaidCopies.Lacks(gate);
+                else if (WhyNotOpen(guest) is { } often) problem = often;
                 else if (_store.Settings.MostCopies > 0 && _copies.Values.Count(IsBusy) >= _store.Settings.MostCopies) problem = "The host allows no more private raids at the moment.";
                 else
                 {

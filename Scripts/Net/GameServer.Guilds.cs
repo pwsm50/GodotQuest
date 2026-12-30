@@ -143,7 +143,7 @@ internal sealed partial class GameServer
                 if (GuestNamed(text) is { } member && Sees(guest, member) && _store.GuildOf(member.Character) is { Wars.Count: > 0 } fights) Answer($"{fights.Name} is at war with {WarsOf(fights)}.");
                 return;
             case GuildAct.Create:
-                string? wrong = guild != null ? $"You are already in {guild.Name}." : _store.Found(text, Member(guest));
+                string? wrong = guild != null ? $"You are already in {guild.Name}." : !_store.Knows(guest.Character) ? "Your character has not been saved yet. Try again in a moment." : _store.Found(text, Member(guest));
                 if (wrong != null) { Answer(wrong); return; }
                 _guildOffers.Remove(guest.Character);
                 Log($"{look.Name} founds the guild {text}.");

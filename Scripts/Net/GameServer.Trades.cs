@@ -51,7 +51,7 @@ internal sealed partial class GameServer
                 mine.Goods = r.ReadBlock();
                 if (mine.Goods.Length > MostGoods) throw new InvalidDataException("That is too much for one trade.");
                 // Their game does not let them offer that, so it is an older or a changed one. Both get their things back.
-                if (GameplaySession.ReadGoods(Wire.Unpack(mine.Goods)).Exists(Inventory.HoldsFilled)) { EndTrade(trade, "A bag with a filled bag in it cannot be traded, so the trade is off."); return; }
+                if (GameplaySession.ReadGoods(Wire.Unpack(mine.Goods, Wire.MaxThings)).Exists(Inventory.HoldsFilled)) { EndTrade(trade, "A bag with a filled bag in it cannot be traded, so the trade is off."); return; }
                 trade.Version++;
                 mine.Accepts = theirs.Accepts = false;
                 break;

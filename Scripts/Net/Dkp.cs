@@ -258,9 +258,9 @@ internal sealed record DkpSheet(string Raid, List<DkpSheet.Part> Parts)
 internal static class DkpText
 {
     internal static void WriteAs<T>(this BinaryWriter w, T what) => w.WriteText(JsonSerializer.Serialize(what));
-    internal static T? ReadAs<T>(this BinaryReader r) where T : class
+    internal static T? ReadAs<T>(this BinaryReader r, int most = Wire.MaxText) where T : class
     {
-        try { return JsonSerializer.Deserialize<T>(r.ReadText()); }
+        try { return JsonSerializer.Deserialize<T>(r.ReadText(most)); }
         catch (JsonException ex) { throw new InvalidDataException("The points make no sense: " + ex.Message); }
     }
 }
