@@ -241,18 +241,7 @@ internal static class PathChecks
         var ladder = new ZonePaths.Climb(new(419.5f, .8f, 20), new(419.5f, 8, 20), new(420.6f, 8, 20), Vector3.Right);
 
         var all = faces.ToArray();
-        var blocks = new Dictionary<(int, int), List<int>>();
-        for (int i = 0; i < all.Length; i += 3)
-        {
-            Vector3 low = all[i].Min(all[i + 1]).Min(all[i + 2]), high = all[i].Max(all[i + 1]).Max(all[i + 2]);
-            for (int x = Mathf.FloorToInt((low.X - .02f) / 12f); x <= Mathf.FloorToInt((high.X + .02f) / 12f); x++)
-                for (int z = Mathf.FloorToInt((low.Z - .02f) / 12f); z <= Mathf.FloorToInt((high.Z + .02f) / 12f); z++)
-                {
-                    if (!blocks.TryGetValue((x, z), out var list)) blocks[(x, z)] = list = new();
-                    list.Add(i);
-                }
-        }
-        var paths = new ZonePaths(all, blocks, () => null) { Immediate = true, Ladders = [ladder] };
+        var paths = new ZonePaths(new(all), new(all), () => null) { Immediate = true, Ladders = [ladder] };
         int failed = 0;
         void Check(string what, bool ok, string more = "") { GD.Print($"PATH {(ok ? "ok  " : "FAIL")} {what} {more}"); if (!ok) failed++; }
         (float Length, int Walls, int Drops) Measure(ZonePaths.Way way)

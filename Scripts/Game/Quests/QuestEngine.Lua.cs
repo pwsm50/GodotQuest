@@ -42,6 +42,7 @@ internal sealed partial class QuestEngine
     private void BuildLua()
     {
         _lua = new Script(CoreModules.Preset_SoftSandbox | CoreModules.Coroutine);
+        ShrinkStacks(_lua);
         _lua.Options.DebugPrint = text => World.Log(text);
         var g = _lua.Globals;
         g["unpack"] = g.Get("table").Table.Get("unpack");
@@ -68,6 +69,22 @@ internal sealed partial class QuestEngine
         foreach (string module in new[] { "string_ext", "client_ext", "mob_ext", "npc_ext", "entity_list_ext", "general_ext", "directional" }) Require(module);
         WatchTrades();
         if (Rehearses) WatchTalk();
+    }
+
+    private const int DeepestCalls = 8192;
+
+    /// <summary>
+    /// The Lua engine makes room for 131,072 values and as many calls for each set of scripts, 2 MB, and a zone has two of them.
+    /// Ours go a few dozen deep. An endless recursion ends in the same error as before, only sooner.
+    /// </summary>
+    private static void ShrinkStacks(Script lua)
+    {
+        const System.Reflection.BindingFlags own = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        if (typeof(Script).GetField("m_MainProcessor", own)?.GetValue(lua) is not { } processor) return;
+        foreach (string name in new[] { "m_ValueStack", "m_ExecutionStack" })
+            if (processor.GetType().GetField(name, own)?.GetValue(processor) is { } stack && stack.GetType().GetField("m_Storage", own) is { } field
+                && field.GetValue(stack) is Array { Length: > DeepestCalls } room)
+                field.SetValue(stack, Array.CreateInstance(room.GetType().GetElementType()!, DeepestCalls));
     }
 
     internal static DynValue Command(Func<ScriptExecutionContext, LuaArgs, DynValue> body, int skip = 0)

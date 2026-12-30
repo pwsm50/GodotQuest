@@ -319,6 +319,16 @@ public abstract partial class CampCheckApp : Node3D
                 Leave(await PathChecks.RunAll(this, opts, opts.Cache, EqAssetsIndex.ResolveAssetsRoot(opts.Assets), walks) ? 0 : 1);
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_SERVED") is { Length: > 0 } served)
+            {
+                Leave(await ServedGroundChecks.RunAll(this, opts.Cache, EqAssetsIndex.ResolveAssetsRoot(opts.Assets), served) ? 0 : 1);
+                return;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ROUTES") is { Length: > 0 } patrols)
+            {
+                Leave(await ServedGroundChecks.Learn(this, opts, EqAssetsIndex.ResolveCacheRoot(opts.Cache), EqAssetsIndex.ResolveAssetsRoot(opts.Assets), patrols) ? 0 : 1);
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_TRUNKS") is { Length: > 0 } woodlands)
             {
                 Leave(await TrunkChecks.RunAll(this, opts, opts.Cache, EqAssetsIndex.ResolveAssetsRoot(opts.Assets), woodlands) ? 0 : 1);

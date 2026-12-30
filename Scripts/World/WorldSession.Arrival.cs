@@ -14,7 +14,7 @@ namespace CampCheck;
 public sealed partial class WorldSession
 {
     /// <summary>What decides where somebody lands. The set and the whole zone share it.</summary>
-    private sealed record Ground(MapFileData Map, Vector3[] Faces, Dictionary<(int, int), List<int>> Grid, ZoneRegions? Regions);
+    private sealed record Ground(MapFileData Map, Vector3[] Faces, FloorGrid Grid, ZoneRegions? Regions);
 
     private Ground? _ground;
 
@@ -33,7 +33,7 @@ public sealed partial class WorldSession
         MapFileData map = null!;
         ZoneRegions? regions = null;
         Vector3[] faces = null!;
-        Dictionary<(int, int), List<int>> grid = null!;
+        FloorGrid grid = null!;
         var cells = Array.Empty<List<MeshSurfaceData>>();
         NearMobTemplate? body = null, near = null;
         Parallel.Invoke(

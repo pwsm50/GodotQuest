@@ -39,6 +39,9 @@ internal sealed class ZonePaths
     /// <summary>The ladders of the zone. Set before anybody asks for a way.</summary>
     internal IReadOnlyList<Climb> Ladders { get; set; } = [];
 
+    /// <summary>Raise it when ways come out differently than before, so that servers do not go on with the old ones they keep.</summary>
+    internal const int Revision = 1;
+
     private const float Cell = .6f, Block = 12f;
     /// <summary>The height at which walls stop a creature, and the height of what it would rather walk around.</summary>
     private const float Chest = 1.3f, Knee = .7f;
@@ -46,7 +49,22 @@ internal sealed class ZonePaths
     private const float Step = 1.25f;
     private const float Wade = .6f, Shoulder = .35f, Stride = .3f, DeepestDrop = 40f;
     private const float Flat = .2f, Steep = .05f;
-    private const int SearchLimit = 40_000, FishLimit = 10_000, ChaseAreas = 1_500, MostAreas = 8_000, MostColumns = 250_000;
+    private const int SearchLimit = 40_000, FishLimit = 10_000, ChaseAreas = 1_500, MostAreas = 8_000;
+
+    /// <summary>
+    /// On a server, which has many zones and little memory: it keeps less of the ground in mind the more zones are awake, and
+    /// nothing at all once nobody has asked for a way for a while.
+    /// </summary>
+    internal bool Served { get; init; }
+    /// <summary>How many zones of this server are awake.</summary>
+    internal static int Awake { get; set; }
+    private const int ServedColumns = 1_200_000, RestMs = 15_000;
+    private int MostColumns => !Served ? 250_000 : Math.Clamp(ServedColumns / Math.Max(1, Awake), 25_000, 120_000);
+    /// <summary>How long the lists of triangles of all spots may be together. They are quick to make again.</summary>
+    private int MostSorted => Served ? 1_000_000 : int.MaxValue;
+    private long _asked;
+    private bool _rests;
+    private int _waiting;
 
     private const byte Unknown = 254, None = 255, Low = 32, Drop = 64, Index = 31;
     private static readonly (int X, int Z)[] Around = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)];
@@ -90,7 +108,7 @@ internal sealed class ZonePaths
         /// <summary>1 for wet, 4 for lava.</summary>
         public byte Kind;
         /// <summary>Steps that lead out of it.</summary>
-        public (int X, int Z, int Floor, byte How)[]? Exits;
+        public (short X, short Z, short Floor, byte How)[]? Exits;
         /// <summary>The areas next to it, once somebody has asked, and whether one climbs or jumps there.</summary>
         public (int Area, byte How)[]? Next;
     }
@@ -101,15 +119,15 @@ internal sealed class ZonePaths
     private readonly HashSet<(int, int)> _patches = new();
     private readonly Dictionary<(int, int), int> _firstAreas = new();
 
-    private readonly Vector3[] _faces;
-    private readonly Dictionary<(int X, int Z), List<int>> _blocks;
+    private readonly ZoneTriangles _faces;
+    private readonly FloorGrid _blocks;
     private readonly Func<ZoneRegions?> _regions;
     /// <summary>For each square of the coarse grid, which triangles touch each of its spots: where a spot's list starts, and all lists.</summary>
     private readonly Dictionary<(int, int), (int[] From, int[] All)> _tiles = new();
-    private readonly int[] _marks;
+    private int[]? _marks;
     private int _mark;
     private readonly Dictionary<(int, int), Square> _columns = new();
-    private int _known;
+    private int _known, _sorted;
     // Most questions are about the same square as the one before.
     private (int X, int Z) _lastTile = (int.MinValue, 0), _lastColumns = (int.MinValue, 0);
     private (int[] From, int[] All) _tile;
@@ -122,7 +140,7 @@ internal sealed class ZonePaths
     private bool _gaveWay;
 
     /// <summary>A patrol can wait when a chase needs a way.</summary>
-    private bool GivesWay(bool jumps) => !jumps && !Immediate && _hurry && (_gaveWay = true);
+    private bool GivesWay(bool jumps) => !jumps && !Immediate && (Served ? Line.Hurries : _hurry) && (_gaveWay = true);
 
     /// <summary>For checks, which run many ticks at once: every way is known as soon as it is asked for.</summary>
     internal bool Immediate { get; set; }
@@ -137,8 +155,8 @@ internal sealed class ZonePaths
 
     /// <param name="faces">Three corners for each triangle. Never changed afterwards.</param>
     /// <param name="blocks">Which triangles lie in each square of 12 m.</param>
-    internal ZonePaths(Vector3[] faces, Dictionary<(int X, int Z), List<int>> blocks, Func<ZoneRegions?> regions)
-        => (_faces, _blocks, _regions, _marks) = (faces, blocks, regions, new int[faces.Length / 3]);
+    internal ZonePaths(ZoneTriangles faces, FloorGrid blocks, Func<ZoneRegions?> regions)
+        => (_faces, _blocks, _regions) = (faces, blocks, regions);
 
     // ------------------------------------------------------------------------------------------------ asking
 
@@ -163,7 +181,8 @@ internal sealed class ZonePaths
                 // Later, from the start. What it found out about the ground stays known.
                 _gaveWay = false;
                 (way.Corners, way.EndsEarly) = ([], false);
-                lock (_line) _patient.Enqueue(Find);
+                if (Served) Line.Add(this, Find, false);
+                else lock (_line) _patient.Enqueue(Find);
                 return;
             }
             Searches++;
@@ -172,6 +191,18 @@ internal sealed class ZonePaths
             way.IsKnown = true;
         }
         if (Immediate) { Find(); return way; }
+        if (Served)
+        {
+            _asked = System.Environment.TickCount64;
+            Line.Add(this, Find, !patrol);
+            lock (_line)
+            {
+                if (_rests) return way;
+                _rests = true;
+            }
+            _ = RestAsync();
+            return way;
+        }
         lock (_line)
         {
             (patrol ? _patient : _urgent).Enqueue(Find);
@@ -181,6 +212,54 @@ internal sealed class ZonePaths
         }
         Task.Run(Work);
         return way;
+    }
+
+    /// <summary>
+    /// The one thread that looks for ways in all zones of a server. With one for each zone, thirty zones with patrols would take
+    /// every processor of a small machine from the players. Chases go first, and the server itself before any of it.
+    /// </summary>
+    private static class Line
+    {
+        private static readonly Queue<(ZonePaths Zone, Action Find)> Urgent = new(), Patient = new();
+        private static bool _open;
+        internal static volatile bool Hurries;
+
+        internal static void Add(ZonePaths zone, Action find, bool urgent)
+        {
+            lock (Urgent)
+            {
+                (urgent ? Urgent : Patient).Enqueue((zone, find));
+                zone._waiting++;
+                if (urgent) Hurries = true;
+                Monitor.Pulse(Urgent);
+                if (_open) return;
+                _open = true;
+            }
+            new Thread(Run) { IsBackground = true, Name = "Ways", Priority = ThreadPriority.BelowNormal }.Start();
+        }
+
+        // .NET leaves out the priority of a thread on Linux. There it is a number of the thread itself.
+        [System.Runtime.InteropServices.DllImport("libc", EntryPoint = "setpriority")]
+        private static extern int SetPriority(int which, uint who, int nice);
+
+        private static void Run()
+        {
+            if (OperatingSystem.IsLinux()) try { _ = SetPriority(0, 0, 10); } catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
+            while (true)
+            {
+                (ZonePaths Zone, Action Find) next;
+                lock (Urgent)
+                {
+                    while (Urgent.Count + Patient.Count == 0) Monitor.Wait(Urgent);
+                    if (!Urgent.TryDequeue(out next)) next = Patient.Dequeue();
+                    Hurries = Urgent.Count > 0;
+                }
+                // Mistakes are caught inside, so that this thread never ends.
+                next.Find();
+                next.Zone._asked = System.Environment.TickCount64;
+                lock (Urgent) next.Zone._waiting--;
+            }
+        }
     }
 
     private void Work()
@@ -316,13 +395,52 @@ internal sealed class ZonePaths
         return p;
     }
 
+    /// <summary>Forgets the ground once nobody has asked for a while. The next one who asks waits a little longer.</summary>
+    private async Task RestAsync()
+    {
+        while (true)
+        {
+            await Task.Delay(RestMs / 2).ConfigureAwait(false);
+            lock (_line)
+            {
+                if (_waiting > 0 || System.Environment.TickCount64 - _asked < RestMs) continue;
+                _rests = false;
+            }
+            break;
+        }
+        lock (_work)
+        {
+            ForgetSpots();
+            _areas.Clear();
+            _areas.TrimExcess();
+            _firstAreas.Clear();
+            _firstAreas.TrimExcess();
+            _columns.TrimExcess();
+            _tiles.TrimExcess();
+            _patches.TrimExcess();
+            _index.Clear();
+            _index.TrimExcess();
+            _nodes.Clear();
+            _nodes.TrimExcess();
+            _open.Clear();
+            _open.TrimExcess();
+            _found.Clear();
+            _found.TrimExcess();
+            (_marks, _mark) = (null, 0);
+        }
+    }
+
     private void Trim()
     {
-        if (_known <= MostColumns) return;
+        if (_known > MostColumns) ForgetSpots();
+    }
+
+    private void ForgetSpots()
+    {
         // The areas are small and stay. The spots can be worked out again.
         _columns.Clear();
         _tiles.Clear();
-        _known = 0;
+        _known = _sorted = 0;
         _lastTile = _lastColumns = (int.MinValue, 0);
         _patches.Clear();
     }
@@ -351,7 +469,12 @@ internal sealed class ZonePaths
         int px = PatchOf(x), pz = PatchOf(z);
         if (_lastTile != (px, pz))
         {
-            if (!_tiles.TryGetValue((px, pz), out _tile)) _tiles[(px, pz)] = _tile = Sort(px, pz);
+            if (!_tiles.TryGetValue((px, pz), out _tile))
+            {
+                _tile = Sort(px, pz);
+                if ((_sorted += _tile.All.Length + _tile.From.Length) > MostSorted) { _tiles.Clear(); _sorted = 0; }
+                _tiles[(px, pz)] = _tile;
+            }
             _lastTile = (px, pz);
         }
         int k = (z - pz * Patch) * Patch + x - px * Patch;
@@ -366,6 +489,7 @@ internal sealed class ZonePaths
         float left = px * Patch * Cell, front = pz * Patch * Cell, size = Patch * Cell;
         var found = _found;
         found.Clear();
+        var marks = _marks ??= new int[_faces.Length / 3];
         _mark++;
         for (int bz = At(front - edge, Block); bz <= At(front + size + edge, Block); bz++)
             for (int bx = At(left - edge, Block); bx <= At(left + size + edge, Block); bx++)
@@ -373,8 +497,8 @@ internal sealed class ZonePaths
                 if (!_blocks.TryGetValue((bx, bz), out var some)) continue;
                 foreach (int i in some)
                 {
-                    if (_marks[i / 3] == _mark) continue;
-                    _marks[i / 3] = _mark;
+                    if (marks[i / 3] == _mark) continue;
+                    marks[i / 3] = _mark;
                     Vector3 a = _faces[i], b = _faces[i + 1], c = _faces[i + 2];
                     int x0 = Math.Max(0, At(MathF.Min(a.X, MathF.Min(b.X, c.X)) - edge - left, Cell)), x1 = Math.Min(Patch - 1, At(MathF.Max(a.X, MathF.Max(b.X, c.X)) + edge - left, Cell));
                     int z0 = Math.Max(0, At(MathF.Min(a.Z, MathF.Min(b.Z, c.Z)) - edge - front, Cell)), z1 = Math.Min(Patch - 1, At(MathF.Max(a.Z, MathF.Max(b.Z, c.Z)) + edge - front, Cell));
@@ -631,7 +755,7 @@ internal sealed class ZonePaths
         bool again = _firstAreas.TryGetValue((px, pz), out int number);
         if (!again) _firstAreas[(px, pz)] = number = _areas.Count;
         var line = new Stack<(int X, int Z, int Floor)>();
-        var exits = new HashSet<(int X, int Z, int Floor, byte How)>();
+        var exits = new HashSet<(short X, short Z, short Floor, byte How)>();
         for (int cz = pz * Patch; cz < (pz + 1) * Patch; cz++)
             for (int cx = px * Patch; cx < (px + 1) * Patch; cx++)
             {
@@ -659,7 +783,7 @@ internal sealed class ZonePaths
                                 if (next.Areas[floor] == id) return;
                                 if (next.Areas[floor] < 0) { next.Areas[floor] = id; line.Push((x, z, floor)); return; }
                             }
-                            if (!again) exits.Add((x, z, floor, how));
+                            if (!again) exits.Add(((short)x, (short)z, (short)floor, how));
                         }
                         // The diagonals add nothing: they need both sides free.
                         for (int d = 0; d < 8; d += 2)

@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Room for more zones on a server
+
+- A zone in use takes about half the memory it did, and a private copy of a zone that is already awake shares its ground with it.
+- Zones wake several times faster. The server remembers the routes of patrols instead of working them out each time.
+- An empty zone goes to sleep after two minutes instead of five. The dead still come back on time.
+
 ## Unreleased — A server that holds against attacks
 
 - A gate now stands in front of every server. It ignores whatever does not begin like the game, keeps strangers apart from players, and drops what is too much.

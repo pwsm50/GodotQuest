@@ -10,7 +10,7 @@ StartLimitBurst=8
 User=eq
 Group=eq
 WorkingDirectory=/srv/eq
-Environment=HOME=/srv/eq/home MALLOC_ARENA_MAX=2 DOTNET_gcServer=0
+Environment=HOME=/srv/eq/home MALLOC_ARENA_MAX=2 DOTNET_gcServer=0 DOTNET_GCConserveMemory=5 DOTNET_GCHighMemPercent=0x46
 ExecStart=/srv/eq/current/eq-server --headless -- --server --server-data /srv/eq/data
 # Saves everything first, as "stop" in the server window does.
 ExecStop=+/bin/sh -c 'echo stop > /run/eq-console; while kill -0 $MAINPID 2>/dev/null; do sleep 0.5; done'
