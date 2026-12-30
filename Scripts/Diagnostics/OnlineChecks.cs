@@ -70,6 +70,7 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "copies" or "raids") start.Environment["CAMPCHECK_COPY_SECONDS"] = "12";
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "storms") start.Environment["CAMPCHECK_CLOCK_AHEAD"] = StormChecks.UntilStorm("gfaydark", "butcher").ToString(System.Globalization.CultureInfo.InvariantCulture);
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "raids") start.Environment["CAMPCHECK_VISIT_SECONDS"] = OS.GetEnvironment("CAMP_CHECK_COPIES") != "" ? "9999" : RaidGroupChecks.VisitSeconds.ToString();
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "relic") start.Environment["CAMPCHECK_STIRS_SECONDS"] = OS.GetEnvironment("CAMP_CHECK_RELIC") == "omens" ? "150" : "30";
             server = Process.Start(start)!;
             void Hear(object _, DataReceivedEventArgs line)
             {
@@ -901,7 +902,7 @@ internal static class OnlineChecks
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "prism")
             {
-                await PrismChecks.Online(app.World, friend, p => Now(p, AvatarAnimState.Idle), Check, Until, Wait, Picture);
+                await PrismChecks.Online(app.World, friend, guest, p => Now(p, AvatarAnimState.Idle), Check, Until, Wait, Picture);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "ghost")

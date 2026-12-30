@@ -68,10 +68,23 @@ internal static class RelicChecks
         int Lies() => Game().Loot.Pending.Sum(c => c.Drops.Count(d => d.Id == It));
         int Living(params int[] types) => Game().Content.Npcs.Count(n => n.IsAlive && types.Contains(n.Def.NpcTypeId));
         WardDomeNode? Dome() => Game().Doors?.All.Select(d => d.Body.GetNodeOrNull<WardDomeNode>("WardDome")).FirstOrDefault(d => d != null);
-        async Task<bool> Wake()
+        var omen = app.World!.Hud.Omen;
+        async Task<bool> Slay()
         {
             foreach (int type in Awakening.Warders)
                 if (Game().Content.Npcs.FirstOrDefault(n => n.IsAlive && n.Def.NpcTypeId == type) is { } warder) Game().Content.NotifyNpcKilled(warder.Id);
+            return await Until(() => Game().StirsForTest, 5);
+        }
+        // Every omen in its turn, and he sleeps until the last.
+        async Task<bool> Stir(int from, long whole)
+        {
+            for (int i = from; i < Awakening.Omens.Length; i++)
+            {
+                if (i > 0) Game().StirForTest(i * whole / (Awakening.Omens.Length - 1) + 500);
+                string told = "";
+                if (!await Until(() => (told = app.World!.Hud.Omen.TextForTest) == Awakening.Omens[i], 20)) { GD.Print($"RELIC      omen {i} did not come, but: {told}"); return false; }
+                if (i < Awakening.Omens.Length - 1 && Game().AwakeSleeper != null) { GD.Print($"RELIC      awake at omen {i}"); return false; }
+            }
             return await Until(() => Game().AwakeSleeper != null, 60);
         }
         async Task<bool> Fell()
@@ -81,7 +94,22 @@ internal static class RelicChecks
         }
         first.Character.DebugUnkillable = true;
         Check(Living(Awakening.Warders) == 4 && Dome() is null or { Stands: true }, "four warders, and the sphere stands");
-        Check(await Wake(), "the fourth warder dies, and he wakes");
+        var way = RaidGates.Of("sleeper")!;
+        Check(await Slay() && await Until(() => omen.TextForTest == Awakening.Omens[0], 5) && Game().AwakeSleeper == null, "the fourth warder dies, the first omen comes, and he sleeps on");
+        await app.TravelAsync(app.World!, way.Out.Zone, way.Out);
+        await Arrive(w => w.Place == way.Out.Zone, "the zone in front, while he stirs");
+        Awakening.Of(WorldSave.DirectoryPath).StirMs -= Awakening.StirsMs / (Awakening.Omens.Length - 1);
+        Check(await Until(() => app.World!.Hud.Omen.TextForTest == Awakening.Omens[1], 20), "the second is seen in another zone");
+        // A world that was closed goes on where it was.
+        var stirring = Awakening.Of(WorldSave.DirectoryPath);
+        long left = stirring.StirMs - stirring.TickedMs;
+        stirring.Keep();
+        var later = System.Text.Json.JsonSerializer.Deserialize<Awakening.Book>(File.ReadAllText(Path.Combine(WorldSave.DirectoryPath, "awakening.json")))!;
+        Check(later.Tick(later.TickedMs + 86_400_000) == 1 && Math.Abs(later.StirMs - later.TickedMs - left) < 2000, "a day with the game closed does not count");
+        await app.TravelAsync(app.World!, way.Zone, way.In);
+        await Arrive(w => w.Place == "sleeper", "the tomb, while he stirs");
+        Check(Living(Awakening.Warders) == 0 && Living(Awakening.Sleeper) == 1 && Game().StirsForTest, "the warders stay dead, and he still sleeps");
+        Check(await Stir(2, Awakening.StirsMs), "every omen comes in its turn, and he wakes with the last");
         if (Dome() is { } dome) Check(await Until(() => dome.Broken >= 1 && !dome.Visible, 8), "his real waking breaks the sphere");
         Check(await Fell() && Lies() == 1 && Has() == 0 && Game().FirstLooted(It) == null, "he dies, it lies on his corpse, and nobody has it yet");
         Game().Loot.Take(It);
@@ -101,7 +129,7 @@ internal static class RelicChecks
         await Enter();
         string copy = app.World!.Place;
         Check(Living(Awakening.Warders) == 4 && Living(Awakening.Sleeper) == 1 && Game().AwakeSleeper == null, "in a private copy all of them are there, and he sleeps");
-        Check(await Wake(), "there he wakes too");
+        Check(await Slay() && await Stir(0, Awakening.StirsInCopyMs), "there he wakes too, with the same omens in a fifth of the time");
         long over = Awakening.Of(WorldSave.DirectoryPath).OverMs;
         await Outside();
         await Enter();
@@ -169,7 +197,8 @@ internal static class RelicChecks
             Hit(warder);
             await Until(() => !warder.IsAlive, $"the death of {warder.Name}", 20);
         }
-        await Until(() => Game().Content.Npcs.Any(n => n.IsAlive && Awakening.IsAwake(n)), "his waking", 60);
+        if (OS.GetEnvironment("CAMP_CHECK_RELIC") == "omens") { await Omens(); return; }
+        await Until(() => Game().Content.Npcs.Any(n => n.IsAlive && Awakening.IsAwake(n)), "his waking", 120);
         var he = Game().Content.Npcs.First(n => n.IsAlive && Awakening.IsAwake(n));
         void Poke() => app.Online!.Tell(Msg.Hit, w => { w.Write(he.Number); w.Write(5); w.Write(false); w.Write(false); w.Write(false); });
         if (OS.GetEnvironment("CAMP_CHECK_RELIC") == "lost") { await Lost(); return; }
@@ -178,9 +207,9 @@ internal static class RelicChecks
         await Wait(1.5);
         ushort number = he.Number;
         bool there = false;
-        async Task Leave() { await app.TravelAsync(app.World!, "eastwastes", null); there = true; }
+        async Task Leave() { await app.TravelAsync(app.World!, "gfaydark", null); there = true; }
         _ = Leave();
-        while (!there || app.Entering || app.World?.ZoneCode != "eastwastes")
+        while (!there || app.Entering || app.World?.ZoneCode != "gfaydark")
         {
             // The friend goes on, so it stays the same fight.
             friend.Tell(Msg.Hit, w => { w.Write(number); w.Write(1); w.Write(false); w.Write(false); w.Write(false); });
@@ -203,7 +232,7 @@ internal static class RelicChecks
         Check(Game().Loot.Pending.Concat(Game().Loot.Free).All(c => c.Drops.All(d => d.Id != It)), "whoever fought and was away when he died can loot it from the free corpse, and none is left");
         await Until(() => news != "", "word for everybody", 5);
         Check(news.Contains("Firsty"), "everybody hears who has it: " + news);
-        Check(Game().FirstLooted(It) is { } first && first.Name == "Firsty" && Math.Abs(first.Ms - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) < 60_000 && friend.Looted[Relic.Number].Name == "Firsty", "and every game knows who looted it first, and when");
+        Check(Game().FirstLooted(It) is { } first && first.Name == "Firsty" && Math.Abs(first.Ms - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) < 60_000 && friend.Looted[Relic.Number].Name == "Firsty" && ItemCards.Looted(Game().Character, ItemDatabase.Get(It)!).StartsWith("First looted by Firsty on "), "and every game knows who looted it first, and when");
         friend.Tell(Msg.Relic, w => w.Write(Relic.Number));
         var second = Corpse();
         second.Copper = 5;
@@ -279,6 +308,53 @@ internal static class RelicChecks
             server("gmfought Firsty");
             await Wait(1.5);
             Check(given == 1 && Has() == 0 && app.Online!.Looted[Relic.Number].Name == "Second" && Game().Loot.Free.Concat(Game().Loot.Pending).All(c => !Relic.LiesOn(c)), "it is given once, and never again");
+        }
+
+        // Everybody sees them, wherever they are, and a stopped server does not lose count. In a private copy only those in it do.
+        async Task Omens()
+        {
+            string Seen() => app.World!.Hud.Omen.TextForTest;
+            await Until(() => Seen() == Awakening.Omens[0] && friend.Omens.Count == 1, "the first omen for both", 10);
+            Check(!Game().Content.Npcs.Any(n => n.IsAlive && Awakening.IsAwake(n)), "both see the first omen, and he sleeps on");
+            await app.TravelAsync(app.World!, "gfaydark", null);
+            await Until(() => app.World?.ZoneCode == "gfaydark" && !app.Entering && app.World.Gameplay is { HasCreatures: true }, "the other zone", 90);
+            int known = friend.Omens.Count;
+            await Until(() => friend.Omens.Count > known, "another omen", 40);
+            int now = friend.Omens.Count - 1;
+            await Until(() => Seen() == Awakening.Omens[now], "the same one in another zone", 5);
+            Check(now is > 0 and < 6, $"omen {now} comes to both, in two zones");
+            string path = Directory.GetFiles(files, "awakening.json", SearchOption.AllDirectories).First();
+            long Stirred() => System.Text.Json.JsonSerializer.Deserialize<Awakening.Book>(File.ReadAllText(path))!.StirMs;
+            long was = Stirred();
+            await restart(() => Task.CompletedTask);
+            await Until(() => app.Reconnecting == null && !app.ChangingForTest && app.Online is { Connected: true } && app.World?.Gameplay is { HasCreatures: true, Online: not null, Reckoned: true }, "the way back", 150);
+            Check(Stirred() == was, "a killed server goes on counting where it was");
+            await app.TravelAsync(app.World!, "sleeper", null);
+            await Until(() => app.World is { ZoneCode: "sleeper", Gameplay.HasCreatures: true } && !app.Entering, "the tomb", 90);
+            Game().Character.DebugUnkillable = true;
+            int Living(params int[] types) => Game().Content.Npcs.Count(n => n.IsAlive && types.Contains(n.Def.NpcTypeId));
+            Check(Living(Awakening.Warders) == 0 && Living(Awakening.Sleeper) == 1 && Game().AwakeSleeper == null, "the warders stay dead, and he still sleeps");
+            await Until(() => Game().AwakeSleeper != null, "his waking", 170);
+            await Until(() => Seen() == Awakening.Omens[^1], "the last omen", 10);
+            Check(true, "he wakes with the last omen");
+
+            friend = await again();
+            await Wait(2);
+            friend.Omens.Clear();
+            Game().Character.SetLevel(65);
+            Game().AskForCopy(RaidGates.Of("sleeper")!);
+            await Until(() => app.World is { Copy: not null, Gameplay.HasCreatures: true } && !app.Entering, "the private copy", 90);
+            Game().Character.DebugUnkillable = true;
+            await Until(() => Seen() == "", "the end of the last omen", 40);
+            foreach (int type in Awakening.Warders)
+            {
+                var warder = Game().Content.Npcs.First(n => n.IsAlive && n.Def.NpcTypeId == type);
+                app.Online!.Tell(Msg.Hit, w => { w.Write(warder.Number); w.Write(5_000_000); w.Write(false); w.Write(false); w.Write(false); });
+                await Until(() => !warder.IsAlive, $"the death of {warder.Name}", 20);
+            }
+            await Until(() => Seen() == Awakening.Omens[0], "the first omen in the copy", 10);
+            await Until(() => Game().AwakeSleeper != null, "his waking in the copy", 90);
+            Check(friend.Omens.Count == 0, "in a private copy he wakes after a fifth of the time, and nobody outside sees an omen");
         }
     }
 }

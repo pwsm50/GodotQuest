@@ -126,7 +126,7 @@ internal static class DroppedItems
         known.HasSourcedLook = true;
         known.Stats = new(source.Stats, StringComparer.OrdinalIgnoreCase);
         known.WeaponDamage = source.WeaponDamage;
-        known.IsMagic = source.IsMagic;
+        (known.IsMagic, known.IsMythical) = (source.IsMagic, source.IsMythical);
         (known.IsNoDrop, known.IsLore, known.IsNoRent) = (source.IsNoDrop, source.IsLore, source.IsNoRent);
         (known.Races, known.Deities, known.Text) = (source.Races, source.Deities, source.Text);
         known.WeaponDelay = source.WeaponDelay;
@@ -190,6 +190,7 @@ internal static class DroppedItems
             HastePct = row.Haste,
             IsMagic = flags.Contains("Magic"),
             IsNoDrop = flags.Contains("No Drop"),
+            IsMythical = flags.Contains("Mythical"),
             IsStaffOnly = flags.Contains("No Drop") && StaffShops.Has(row.Eq),
             IsLore = flags.Contains("Lore"),
             IsNoRent = flags.Contains("No Rent"),

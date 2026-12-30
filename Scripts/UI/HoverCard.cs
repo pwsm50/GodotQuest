@@ -144,7 +144,8 @@ internal sealed partial class Card : Panel
     internal string TextForTest => string.Join("\n", GetChildren().Select(c => c is Label l ? l.Text : (c as RichTextLabel)?.GetParsedText()).OfType<string>());
 
     /// <param name="room">Space to leave free in the upper right corner.</param>
-    internal Card(string icon, int tone, string title, string about, int wide = 336, string corner = "", int room = 0)
+    /// <param name="mythical">Says below the title that the item is one of the rarest.</param>
+    internal Card(string icon, int tone, string title, string about, int wide = 336, string corner = "", int room = 0, bool mythical = false)
     {
         _wide = wide;
         MouseFilter = MouseFilterEnum.Ignore;
@@ -160,6 +161,7 @@ internal sealed partial class Card : Panel
             tag += 6;
         }
         y += Wrapped(title, x, y, across - tag, 20, Gold, serif: true);
+        if (mythical) y += Wrapped("Mythical", x, y, across, Body, MythicalBorder.Purple, bold: true, meant: true);
         if (about != "") y += Wrapped(about, x, y, across, 15, "cec4b3");
         _y = Math.Max(_y + picture, y) + 6;
         Fit();
@@ -179,10 +181,11 @@ internal sealed partial class Card : Panel
     internal static bool FitsHeading(string text) => Skin.Face(false).GetStringSize(text, fontSize: 15).X <= 336 - IconSide - 10 - 2 * Side;
 
     /// <summary>A label as high as its text needs. Returns the height.</summary>
-    private int Wrapped(string text, int x, int y, int w, int size, string color, bool serif = false, bool bold = false)
+    private int Wrapped(string text, int x, int y, int w, int size, string color, bool serif = false, bool bold = false, bool meant = false)
     {
         var label = Txt(this, text, x, y, w, 10, size, color, serif, bold: bold, wrap: true);
         label.ClipText = false;
+        if (meant) Skin.Meant(label);
         label.AddThemeConstantOverride("line_spacing", 0);
         int high = High(text, w, size, serif, bold);
         label.Size = new Vector2(w, high);

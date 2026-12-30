@@ -36,6 +36,8 @@ internal sealed partial class GameServer : Node
         /// <summary>The own test players who were in the group when this player last changed zones.</summary>
         internal (HashSet<string> Names, double Until)? Fellows;
         internal PlayerLook? Look;
+        /// <summary>Their game says that they are prismatic. <see cref="Look"/> only does when it can be true.</summary>
+        internal bool Shines;
         internal readonly Dictionary<byte, PetLook> Pets = [];
         internal PlayerMove? Move;
         internal bool Moved;
@@ -168,6 +170,7 @@ internal sealed partial class GameServer : Node
             SweepRivals();
             SweepWatch();
             SweepStaff();
+            SweepOmens();
             Sweep(now);
             if (now >= _nextName) UpdateName();
             if (now >= _nextBackup) Backup();
@@ -280,7 +283,7 @@ internal sealed partial class GameServer : Node
                 string? problem = character != guest.Character ? "That character is not in the world."
                     : _store.Keep(guest.Account!, character, text, at => WhyClosed(guest, guest.Zone, at), draft => stranger = WhyOther(guest, draft));
                 if (stranger != null) Suspect(guest, CheatKind.Character, CheatGrade.Certain, stranger, problem != null);
-                if (problem == null) Audit(guest, text);
+                if (problem == null) { Audit(guest, text); Reshine(guest); }
                 if (problem != null) Log($"A save of {Describe(guest)} was refused: {problem}");
                 Send(guest, Msg.Saved, w => { w.Write(number); w.Write(problem ?? ""); });
                 break;
@@ -310,7 +313,7 @@ internal sealed partial class GameServer : Node
                 var look = PlayerLook.Read(r);
                 if (guest.Look == null) break;
                 guest.Discord = look.Red;
-                guest.Look = Titled(guest.Character, look with { Name = guest.Look.Name, Prismatic = MayShine(look), Trades = _stalls.ContainsKey(guest.Id), Red = IsRed(look.Red, look.Level) });
+                guest.Look = Titled(guest.Character, look with { Name = guest.Look.Name, Prismatic = MayShine(guest, guest.Character, look), Trades = _stalls.ContainsKey(guest.Id), Red = IsRed(look.Red, look.Level) });
                 NoteMember(guest);
                 foreach (var other in Near(guest)) Show(other, guest);
                 if (_people.TryGetValue(guest.Id, out var person)) person.SetLevel(Math.Clamp((int)look.Level, 1, ClassicLeveling.LastLevel));
@@ -518,7 +521,7 @@ internal sealed partial class GameServer : Node
         guest.Underway = false;
         foreach (var other in _copies.Values) other.Coming.Remove(character);
         (guest.Discord, guest.Rivals, guest.KillingTold, guest.Condition) = (look.Red, [], null, null);
-        (guest.Character, guest.Zone, guest.Look, guest.Move, guest.Moved) = (character, zone, Titled(character, look with { Prismatic = MayShine(look), Trades = false, Red = IsRed(look.Red, look.Level) }), move, true);
+        (guest.Character, guest.Zone, guest.Look, guest.Move, guest.Moved) = (character, zone, Titled(character, look with { Prismatic = MayShine(guest, character, look), Trades = false, Red = IsRed(look.Red, look.Level) }), move, true);
         foreach (var other in Near(guest)) Show(other, guest);
         foreach (var other in InZone(guest).Where(g => Sees(guest, g))) Show(guest, other);
         foreach (var bot in _bots.Values.Where(b => b.Playing && b.Zone == zone)) Show(guest, bot);
@@ -526,6 +529,7 @@ internal sealed partial class GameServer : Node
         SendDues(guest);
         OfferRaise(guest);
         TellRelic(guest);
+        TellOmen(guest);
         TellRain(guest);
         TellWaits(guest);
         JoinGuild(guest, arrives);
@@ -820,7 +824,7 @@ internal sealed partial class GameServer : Node
         switch (parts[0].ToLowerInvariant())
         {
             case "help":
-                GD.Print("who                      Who is playing\nserverpassword <words>   Ask new players for this password. \"off\" asks for none, as at first\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nban <name> [reason]      Send a player away for good. The name of the account or a character\nunban <name>             Let them play again\ndebug <name>             Give a player the debug tools, or take them away. Without a name: who has them\nbans                     List who is banned\ngm <character> [rank]    Make a character a game master: guide, senior or gm. \"off\" ends it\ngms                      List the game masters\ngmlog [lines]            What the game masters have done\npetitions [number]       Read what players ask for. After the number: take, reply <text>, up or close [text]\nwarn <name> <text>       A warning that they read at once, or when they come back\nmute <name> <time>       They cannot talk for a while, such as 30m, 2h or 3d. unmute ends it\nfreeze <name>            They have to stand still. unfreeze ends it\nsuspend <name> <time>    They cannot log in for a while. unsuspend ends it\nfind <name>              Where somebody is\nhistory <name>           What the game masters and you have done about somebody\nnote <name> <text>       Write something down in it\ngmgive <name> <item>     Give a character an item that they have lost\nreports [number]         Show the reports about cheating, or read one\nreports <number> <what>  Decide: dismiss, warn [text], kick, undo or ban\nreports copies           Show which copy of the game each player has\ncheating [mode]          What to do about cheating: off, report or prevent\nalerts <name>            Let a player hear of reports in the game and decide there, or not\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nweather [zone]           The storm there now, or when the next one comes\nraidwait <hours>         How long whoever beats a raid boss in private waits before the next time. \"clear\" ends every wait\ncopywait <hours>         How long whoever enters a private dungeon or raid is locked to that copy\ncopies <number>          At most so many private raids at once. \"off\" for no limit, as at first\nload                     Show how busy the server is\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nbackup                   Make a backup now. One is made every day\nsetup                    Ask the questions of the first start again\nstop                     Save and stop the server");
+                GD.Print("who                      Who is playing\nserverpassword <words>   Ask new players for this password. \"off\" asks for none, as at first\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nban <name> [reason]      Send a player away for good. The name of the account or a character\nunban <name>             Let them play again\ndebug <name>             Give a player the debug tools, or take them away. Without a name: who has them\nbans                     List who is banned\ngm <character> [rank]    Make a character a game master: guide, senior or gm. \"off\" ends it\ngms                      List the game masters\ngmlog [lines]            What the game masters have done\npetitions [number]       Read what players ask for. After the number: take, reply <text>, up or close [text]\nwarn <name> <text>       A warning that they read at once, or when they come back\nmute <name> <time>       They cannot talk for a while, such as 30m, 2h or 3d. unmute ends it\nfreeze <name>            They have to stand still. unfreeze ends it\nsuspend <name> <time>    They cannot log in for a while. unsuspend ends it\nfind <name>              Where somebody is\nhistory <name>           What the game masters and you have done about somebody\nnote <name> <text>       Write something down in it\ngmgive <name> <item>     Give a character an item that they have lost\ngmfought <name>          Let somebody who lost the connection loot the mythical item of the last kill\nreports [number]         Show the reports about cheating, or read one\nreports <number> <what>  Decide: dismiss, warn [text], kick, undo or ban\nreports copies           Show which copy of the game each player has\ncheating [mode]          What to do about cheating: off, report or prevent\nalerts <name>            Let a player hear of reports in the game and decide there, or not\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nweather [zone]           The storm there now, or when the next one comes\nraidwait <hours>         How long whoever beats a raid boss in private waits before the next time. \"clear\" ends every wait\ncopywait <hours>         How long whoever enters a private dungeon or raid is locked to that copy\ncopies <number>          At most so many private raids at once. \"off\" for no limit, as at first\nload                     Show how busy the server is\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nbackup                   Make a backup now. One is made every day\nsetup                    Ask the questions of the first start again\nstop                     Save and stop the server");
                 break;
             case "who":
                 GD.Print($"{Playing} playing.");

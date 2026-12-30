@@ -6,17 +6,17 @@ How it drops, and how a server remembers that it has dropped, is in [Sleeper's T
 
 ## The item
 
-Number 90020 in `RaidGear.json`, id `sleepers_breastplate`. Magic and Lore, not No Drop, for every class and race. 20 armor, 50 health, 50 mana, 10 magic resistance. The numbers are Claude's choice. It has no price, so no merchant takes it by mistake.
+Number 90020 in `RaidGear.json`, id `sleepers_breastplate`. [Mythical](tooltips.md#mythical-items), Magic and Lore, not No Drop, for every class and race. 20 armor, 50 health, 50 mana, 10 magic resistance. The numbers are Claude's choice. It has no price, so no merchant takes it by mistake.
 
 It looks like EverQuest's leather tunic (material 1), nearly black, with cracks of light in all colors (`Shaders/prism_armor.gdshader`). Every race and gender shows it, and so does the ground when it lies there.
 
 ## The click
 
-It must be worn. Spell 90020, "Dream of the Sleeper", lasts 20 minutes and can be used again at any time. It ends when the breastplate comes off. Four things belong to it:
+It works from the bags as well as worn (Paul). Spell 90020, "Dream of the Sleeper", lasts 20 minutes and can be used again at any time. It ends when the player no longer has the breastplate anywhere: worn, carried or in the bank (`CharacterState.KeepLight`). The description does not mention the shadow, nor that there is only one (Paul). Four things belong to it:
 
 | Part | How |
 |---|---|
-| A thin film of color over the whole body, gear and mount | `PrismBody` in `PrismLook.cs`, `prism_body.gdshader`. The breastplate keeps its own light |
+| A thin film of color over the whole body, gear and mount | `PrismBody` in `PrismLook.cs`, `prism_body.gdshader`. The breastplate keeps its own light when it is worn |
 | Sunshine through ice crystals in the air | `PrismLook.Air`: a halo with beams (`prism_air`) and sparks (`prism_dust`) |
 | Kerafyrm's shadow in place of the wearer's own | `PrismShadow.cs`, `prism_shadow.gdshader` |
 | Footprints of frost that melt within 6 seconds | `PrismaticLook.Print`, `prism_step.gdshader` |
@@ -37,7 +37,7 @@ Without the files of `pri` the wearer keeps their own shadow. The model is read 
 
 ## Online
 
-The player's game tells the server that they are prismatic with their look (`PlayerLook.Prismatic`). The server passes it on only while the look also wears the breastplate (`GameServer.MayShine`). Every game draws the rest by itself; no print or shadow is sent.
+The player's game tells the server that they are prismatic with their look (`PlayerLook.Prismatic`). The server passes it on only while that character has the breastplate by the last save (`GameServer.MayShine`), and looks again at every save (`Reshine`). Every game draws the rest by itself; no print or shadow is sent.
 
 ## Rules for new code
 

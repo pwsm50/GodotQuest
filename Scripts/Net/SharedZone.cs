@@ -73,6 +73,7 @@ internal sealed partial class SharedZone : IZoneEar
     {
         (_space, _world, _game, _send) = (space, world, game, send);
         game.Ear = this;
+        game.Foretold += (stir, omen) => All(Msg.Omen, w => { w.Write(stir); w.Write((byte)omen); });
         _doors = new DoorBook(ZoneDoorData.Load(world.ZoneCode));
         _doors.Changed += (id, open) => All(Msg.Doors, w => WriteDoors(w, [(id, open, 0f)]));
         _rowed.Changed += (boat, but) => All(Msg.Rowed, w => RowBook.Write(w, false, [_rowed.At(boat)]), but: but);

@@ -34,7 +34,7 @@ A zone is saved in the same frame in which something is dropped, picked up or ta
 - Coin stops at 2,147,483,647 copper and does not wrap around.
 - In a zone that the server has no files for, nothing can be dropped, and merchants do not keep what players sell.
 - The server gives nobody anything that lies more than 15 m away.
-- Of the [Breastplate of the Sleeper](sleepers-tomb.md#the-one-breastplate) a server gives out a single one, ever.
+- Of the [Breastplate of the Sleeper](sleepers-tomb.md#the-one-breastplate) a server gives out a single one, ever. The same goes for every other [mythical item](mythical-items.md).
 - Debug tools do nothing on a server unless the host types `debug name`, for an account or one of its characters. The same again takes them back.
 
 ## What this does not stop

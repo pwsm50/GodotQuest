@@ -115,6 +115,31 @@ internal static class ItemWindowChecks
         await Look();
         Check(Text(beadWindow).Contains($"{charges - 2} of {charges}"), "another of its kind takes its place");
 
+        // A mythical item says so, and who had it first.
+        await CloseAll();
+        var plate = ItemDatabase.Get("sleepers_breastplate")!;
+        var known = who.FirstLooted;
+        root.Slots[9] = new() { Id = plate.Id };
+        who.FirstLooted = _ => null;
+        sheet.UpdateBag();
+        await Frames();
+        Move(sheet.CellForTest(9).GetGlobalRect().GetCenter());
+        await Frames();
+        string bare = HoverCard.CardsForTest(game)[0].TextForTest;
+        Check(bare.StartsWith(plate.Name + "\nMythical\n") && !bare.Contains("First looted") && !bare.Contains("only one") && !bare.Contains("Kerafyrm"), "a mythical item says so right under its name");
+        Check(HoverCard.CardsForTest(game)[0].GetNodeOrNull("MythicalBorder") is Control edge && edge.Size.X > HoverCard.CardsForTest(game)[0].Size.X, "its border sparkles");
+        Click(sheet.CellForTest(9), MouseButton.Right);
+        await Frames();
+        who.FirstLooted = _ => ("Fippy", new DateTimeOffset(new DateTime(2026, 12, 29, 21, 5, 0, DateTimeKind.Local)).ToUnixTimeMilliseconds());
+        await Look();
+        Check(windows.All.Count == 1 && Text(windows.All[0]).Contains("First looted by Fippy on December 29, 2026 at 9:05 PM") && windows.All[0].FrameForTest.GetNodeOrNull("MythicalBorder") != null, "and its window who looted it first, and when");
+        windows.All[0].ToFront();
+        Move(sheet.CellForTest(9).GetGlobalRect().GetCenter() + Vector2.One * 2);
+        await Look();
+        await capture("item-mythical");
+        root.Slots[9] = null;
+        who.FirstLooted = known;
+
         // Escape, one at a time, before the character window.
         await CloseAll();
         Click(sheet.CellForTest(4), MouseButton.Right);

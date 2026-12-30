@@ -1538,6 +1538,23 @@ public abstract partial class CampCheckApp : Node3D
                     catch (Exception e) { GD.Print("TEMPLE failed "+e); Leave(1); }
                     return;
                 }
+                if (feel=="omens")
+                {
+                    // Pictures of the first, a middle and the last one while they stand, and halfway in.
+                    var omens=_session!.Hud.Omen;
+                    foreach (int i in new[] { 0, 3, 6 })
+                    {
+                        omens.Tell(Game.Content.Awakening.Omens[i], i / 6f);
+                        omens.JumpForTest(UI.OmenOverlay.ComeSeconds*.45);
+                        await CaptureAsync($"omen-{i}-comes", .1);
+                        omens.JumpForTest(UI.OmenOverlay.ComeSeconds+1);
+                        await CaptureAsync($"omen-{i}");
+                        omens.JumpForTest(UI.OmenOverlay.Lasts);
+                        for (int f=0;f<3;f++) await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                    }
+                    Leave(0);
+                    return;
+                }
                 if (feel=="relic")
                 {
                     Begin(null);

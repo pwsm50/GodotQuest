@@ -102,6 +102,19 @@ internal sealed partial class GameServer
         return true;
     }
 
+    /// <summary>Only the breastplate makes anybody prismatic, so whoever says that they are must have it by their last save.</summary>
+    private bool MayShine(Guest guest, string character, PlayerLook look) => (guest.Shines = look.Prismatic) && _store.RelicIsWith(character, Relic.Number);
+
+    /// <summary>A save tells that they have it now, or no longer.</summary>
+    private void Reshine(Guest guest)
+    {
+        if (guest.Look is not { } look || !guest.Shines && !look.Prismatic) return;
+        bool now = guest.Shines && _store.RelicIsWith(guest.Character, Relic.Number);
+        if (now == look.Prismatic) return;
+        guest.Look = look with { Prismatic = now };
+        foreach (var other in Near(guest)) Show(other, guest);
+    }
+
     private void TellRelic(Guest guest) => Send(guest, Msg.Relic, w =>
     {
         w.Write((ushort)_relic.Looted.Count);

@@ -51,6 +51,7 @@ public partial class Hud : CanvasLayer, ILook
     internal ExperienceWindow Experience { get; private set; } = null!;
     internal CastBar Cast { get; private set; } = null!;
     internal LevelUpOverlay LevelUp { get; private set; } = null!;
+    internal OmenOverlay Omen { get; private set; } = null!;
     internal OptionsButton Options { get; private set; } = null!;
     private PlayerFrame _target = null!, _targetOfTarget = null!;
     private ExtendedTargets _extended = null!;
@@ -263,6 +264,10 @@ public partial class Hud : CanvasLayer, ILook
         _root.AddChild(Cast);
         // Clear of the songs, and of player and target frames next to each other.
         UiKit.Place(Cast,Control.LayoutPreset.CenterBottom,-CastBar.Wide/2,-450-CastBar.High,CastBar.Wide/2,-450);
+        // Behind everything else up here.
+        Omen=new OmenOverlay();
+        _root.AddChild(Omen);
+        _root.MoveChild(Omen,0);
         LevelUp=new LevelUpOverlay();
         _root.AddChild(LevelUp);
         // Below the compass.

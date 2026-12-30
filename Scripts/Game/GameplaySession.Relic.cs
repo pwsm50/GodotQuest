@@ -38,7 +38,7 @@ public partial class GameplaySession
     private void BeginRelic()
     {
         Loot.Claims += item => _claimed.Add(item);
-                Character.FirstLooted = FirstLooted;
+        Character.FirstLooted = FirstLooted;
         if (Online != null || IsServer || _opts.SelfTest && CharacterSave.TestFolder == null) return;
         _relic = Relic.Open(WorldSave.DirectoryPath, null, out _);
         var roll = Loot.Roll;

@@ -9,14 +9,16 @@
 
 ## Unreleased — The Sleeper awakens
 
-- When the last of the four warders dies, the Sleeper always wakes. The sphere breaks, Kerafyrm kills his way out of the tomb and goes on to Skyshrine, which stays empty for a day. In the open world this happens once, and the warders never come back.
-- A private copy of the tomb starts with everybody asleep each time.
+- When the last of the four warders dies, omens come over everybody's screen for half an hour, one every five minutes, wherever they are. Then the Sleeper always wakes. The sphere breaks, Kerafyrm kills his way out of the tomb and goes on to Skyshrine, which stays empty for a day. In the open world this happens once, and the warders never come back.
+- A private copy of the tomb starts with everybody asleep each time. There it takes six minutes, with an omen every minute for those inside.
 - Kerafyrm is a raid fight for 24 players in the best gear, with attacks that must be answered in the right way. More players don't make it easier, and every death heals him.
 - He drops the Breastplate of the Sleeper. Only one can ever be looted in a world, and it can be traded. See [the Sleeper's Tomb](docs/reference/sleepers-tomb.md).
 
 ## Unreleased — The Breastplate of the Sleeper
 
-- A black breastplate with cracks of light in every color, one for each server. Used while worn, it turns the wearer prismatic for 20 minutes: a film of color over the whole body, sunshine through ice crystals in the air, footprints of frost, and Kerafyrm's shadow in place of their own. Everybody nearby sees it.
+- A black breastplate with cracks of light in every color, one for each server. Used from the bags or while worn, it turns its owner prismatic for 20 minutes: a film of color over the whole body, sunshine through ice crystals in the air, footprints of frost, and Kerafyrm's shadow in place of their own. Everybody nearby sees it.
+- It is the first Mythical item. Those say so in purple under their name, have a sparkling border, and tell who first looted them, on what day and at what time.
+- Only players who took part in the kill can loot a Mythical item, also those who died in the fight. Whoever lost the connection asks a game master. See [the rules](docs/reference/mythical-items.md).
 - It can be traded and sold to other players. No merchant takes it. See [its page](docs/reference/sleepers-breastplate.md).
 
 ## Unreleased — Four more joined zones to try out
