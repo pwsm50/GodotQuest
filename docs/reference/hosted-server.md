@@ -30,6 +30,10 @@ A build that does not open its port within 90 seconds is replaced by the one bef
 
 Measured with the real zones: about 680 MB at the start, and about 75 MB more for each zone or raid copy that is awake (30 to 300, large outdoor zones most). The machine has 2 GB, so about ten zones may be awake at the same time before it starts to use the disk as memory. A zone sleeps five minutes after the last player has left. For more, change the type of the machine while it is off (`aws ec2 modify-instance-attribute`), which takes some minutes.
 
+**When it needs a bigger machine:** the machine reports the metric `NeedsBigger` in the namespace `EverQuest`, 1 or 0. The alarm `eq-server-needs-bigger` passes a 1 on to the topic `eq-server-news`, and so do the emergency stops. Whoever has confirmed an email subscription there gets a mail.
+
+**Changing the machine:** raise the budget `eq-server` first. It turns the machine off at $40 a month, and an 8 GB machine costs more than that. Then stop the machine, change its type and start it. The address and the files stay.
+
 ## Protection
 
 | Threat | What stops it |
