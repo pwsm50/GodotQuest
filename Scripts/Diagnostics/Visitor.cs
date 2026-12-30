@@ -119,6 +119,10 @@ internal static class Visitor
             switch (words[0])
             {
                 case "stop": Halt(); return;
+                case "accept" or "deny":
+                    if (!game.Invitation.Visible) { Note("no invitation is open"); return; }
+                    (words[0] == "accept" ? game.Invitation.JoinForTest : game.Invitation.DenyForTest).EmitSignal(BaseButton.SignalName.Pressed);
+                    return;
                 case "target": game.SelectTarget(Find(rest)); return;
                 case "face": if (Find(rest) is { } seen) player.FaceDirection(At(seen) - player.GlobalPosition); return;
                 case "jump":
@@ -168,7 +172,7 @@ internal static class Visitor
                 var (game, player) = (app.World!.Gameplay!, app.World.Player!);
                 Vector3 here = player.GlobalPosition;
                 string Line(SpawnedNpc n) => $"  {n.Name} [{n.Def.Level}] {F(At(n).X)} {F(At(n).Y)} {F(At(n).Z)}, {F(At(n).DistanceTo(here))} m";
-                string text = $"{DateTime.Now:HH:mm:ss} {name}, level {game.Character.Level}, health {game.Character.Hp} of {game.Character.MaxHp}, {app.World.ZoneCode} {F(here.X)} {F(here.Y)} {F(here.Z)}\nplayers:\n"
+                string text = $"{DateTime.Now:HH:mm:ss} {name}, level {game.Character.Level}, health {game.Character.Hp} of {game.Character.MaxHp}, {app.World.ZoneCode} {F(here.X)} {F(here.Y)} {F(here.Z)}\n{(game.Invitation.Visible ? game.Invitation.TitleForTest + ": accept or deny\n" : "")}{(game.Parties.Own is { } own ? "group: " + string.Join(", ", own.Members.Select(m => m.Name)) + "\n" : "")}players:\n"
                     + string.Join("\n", game.OtherPlayers.OrderBy(n => At(n).DistanceTo(here)).Select(Line)) + "\nnear:\n"
                     + string.Join("\n", game.Content.Npcs.Where(n => n.IsAlive).OrderBy(n => At(n).DistanceTo(here)).Take(15).Select(n => Line(n) + (n.Def.Kind == NpcKind.Mob ? ", creature" : ""))) + "\n";
                 File.WriteAllText(state, text);
@@ -183,7 +187,7 @@ internal static class Visitor
                     Note("> " + line);
                     if (line == "quit") { Halt(); app.SaveForTest(); app.Online.Flush(3); Note("leaves"); return 0; }
                     // Words and gestures go on beside a walk.
-                    bool aside = line.StartsWith('/') || line.StartsWith("target") || line == "jump";
+                    bool aside = line.StartsWith('/') || line.StartsWith("target") || line is "jump" or "accept" or "deny";
                     if (!aside) { order++; Halt(); }
                     _ = Obey(line, order);
                 }

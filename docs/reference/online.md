@@ -203,7 +203,7 @@ A server has no limit on players. `Wire.MostConnections` is the 4,095 that ENet 
 
 `CAMP_CHECK_VISITOR="account;character;class"` with `--self-test --headless` is a second player for company on a real server, steered by whoever writes lines into a file (`Scripts/Diagnostics/Visitor.cs`). It logs in through the common login, makes the account and a wood elf the first time, starts as any new character does, walks every step, and has no debug tools. Without a window it takes about 1.1 GB and half a processor core in a stand-in zone.
 
-- `CAMP_CHECK_VISITOR_PASSWORD` is the account's password, `CAMP_CHECK_LOGIN_FILE` the `login.json` of the login, `CAMPCHECK_USER_FOLDER` its own folder. Never the player's.
-- Orders go at the end of `orders.txt` in that folder, one a line: `go x y z`, `to <name>`, `fight <creature>`, `target <name>`, `face <name>`, `jump`, `stop`, `quit`, and everything that begins with `/`, such as `/say Hello`, `/wave` or `/follow`. Places are those of the scene, in meters, as in `state.txt`.
+- `CAMP_CHECK_VISITOR_PASSWORD` is the account's password, `CAMP_CHECK_LOGIN_FILE` the `login.json` of the login, `CAMPCHECK_USER_FOLDER` its own folder. Never the player's. Keep it outside the system's temporary folder: there it is deleted at the end.
+- Orders go at the end of `orders.txt` in that folder, one a line: `go x y z`, `to <name>`, `fight <creature>`, `target <name>`, `face <name>`, `jump`, `accept` or `deny` (an invitation to a group or raid, which `state.txt` shows), `stop`, `quit`, and everything that begins with `/`, such as `/say Hello`, `/wave` or `/follow`. Places are those of the scene, in meters, as in `state.txt`.
 - `state.txt` says twice a second where it is and who is near. Its chat is in `logs/characters`.
-- It never takes a way that jumps down more than 2.5 m, and does not know the lifts of Kelethin.
+- It never takes a way that jumps down more than 2.5 m, and does not know the lifts of Kelethin. With `/follow` it rides one behind somebody else.
