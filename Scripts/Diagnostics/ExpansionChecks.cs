@@ -259,7 +259,7 @@ internal static class ExpansionChecks
         {
             ["/open"] = (n => n == Expansions.Clean(n), "No.", open => chosen = open),
             ["/killing"] = (n => n is >= 0 and <= 2, "No.", rule => ruled = rule),
-        }, new() { ["/password"] = (ServerStore.WhyNotJoinPassword, text => written = text) });
+        }, new() { ["/password"] = (ServerStore.WhyNotJoinPassword, text => written = text) }, null, () => "{\"players\":[]}", line => "Did " + line);
         if (!page.Start(38211)) { check(false, "the settings page opens"); return; }
         using var client = new System.Net.Http.HttpClient(new System.Net.Http.SocketsHttpHandler { UseProxy = false }) { Timeout = TimeSpan.FromSeconds(10) };
         string site = page.Address.TrimEnd('/');
@@ -283,6 +283,9 @@ internal static class ExpansionChecks
         check((await Ask(post, "/killing", "2", site)).Status == HttpStatusCode.OK && ruled == 2 && chosen == 2 && (await Ask(post, "/killing", "3", site)).Status == HttpStatusCode.BadRequest && (await Ask(post, "/killing", "0")).Status == HttpStatusCode.Forbidden && ruled == 2, "the rule for player killing is set the same way");
         check((await Ask(post, "/password", "\" open sesame \"", site)).Status == HttpStatusCode.OK && written == "open sesame" && (await Ask(post, "/password", "\"abc\"", site)).Status == HttpStatusCode.BadRequest
             && (await Ask(post, "/password", "5", site)).Status == HttpStatusCode.BadRequest && (await Ask(post, "/password", "\"\"")).Status == HttpStatusCode.Forbidden && written == "open sesame", "the server's password is set there too");
+        check((await Ask(get, "/panel")).Text == "{\"players\":[]}" && (await Ask(post, "/command", "\"who\"", site)) is { Status: HttpStatusCode.OK, Text: "Did who" }, "the control panel sees the players and gets the answer of a command");
+        check((await Ask(post, "/command", "\"who\"")).Status == HttpStatusCode.Forbidden && (await Ask(post, "/command", "\"who\\nstop\"", site)).Status == HttpStatusCode.BadRequest, "another site cannot send one, and nobody can hide a second one in it");
+        check(GameServer.Discreet("password Anna open sesame") == "password Anna ***" && GameServer.Discreet("/serverpassword blue") == "serverpassword ***" && GameServer.Discreet("kick Anna") == "kick Anna", "passwords stay out of the log");
         var newcomers = new Newcomers();
         const string outside = "203.0.113.5";
         check(Enumerable.Range(0, Newcomers.Each).All(_ => newcomers.Admit(outside, 0) == null) && newcomers.Admit(outside, 1) != null && newcomers.Admit("203.0.113.6", 1) == null, "one address makes only a few accounts a day");

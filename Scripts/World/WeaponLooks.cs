@@ -69,9 +69,10 @@ internal static class WeaponLooks
              new(Shape.Wisp, 14, 1.4f, new(.03f, .05f), [X(1.08f, 0, -.24f), X(1.07f, 0, .24f), X(1.07f, -.24f, 0), X(1.08f, .24f, 0)], [C(1f, .35f, .1f), C(.3f, .55f, 1f), C(.95f, .6f, .2f), C(.35f, 1f, .4f)]) { Spots = true, Spread = .06f, Drift = .4f, Rise = .35f, Drag = .7f, Sway = .3f, Heart = 1.7f, Torn = 0f }],
             C(.8f, .6f, 1f), X(1.3f)),
 
-        // Monk, Celestial Fists, on each hand. EverQuest: a turning steel yin and yang.
+        // Monk, Celestial Fists, on each hand. EverQuest: a turning steel yin and yang. It faces along the model's Y, which is
+        // forward out of the fist, so the two circle upright around the knuckles and not level around the wrist.
         ["it159"] = new(
-            [new(Style.Chase, X(-.42f, .05f), X(.42f, .05f), .7f, C(1f, .8f, .42f), C(.2f, .16f, .62f), 4.5f, .4f, 3.4f)],
+            [new(Style.Chase, X(0, .47f), X(0, -.37f), .7f, C(1f, .8f, .42f), C(.2f, .16f, .62f), 4.5f, .4f, 3.4f)],
             [new(Shape.Wisp, 9, 1.1f, new(.03f, .06f), [X(0, .05f), X(.05f, .05f)], [C(1f, .85f, .5f), C(.8f, .9f, 1f)]) { Spread = .34f, Drift = .2f, Rise = .3f, Heart = 1.5f, Torn = 0f }],
             C(1f, .9f, .7f), X(0, .05f), .7f),
 

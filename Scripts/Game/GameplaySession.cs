@@ -125,7 +125,7 @@ public partial class GameplaySession : Node
         if (Character.LearnsByDoing) BeginLearning();
         else SkillDatabase.SetAllSkillsToCap(Character);
 
-        PopulateZone(new CombatEngine(Character, 20261221) { NeedsReagents = true });
+        Pace.Share("population", () => { PopulateZone(new CombatEngine(Character, 20261221) { NeedsReagents = true }); return true; });
         MakeOverlays(save);
     }
 
@@ -197,7 +197,7 @@ public partial class GameplaySession : Node
             Sunlight = () => _world.Sun, Lamps = () => LightShadows.Casting, Walls = () => _world.Zone?.Culling,
             Ground = (x, z, y) => _world.ClosestFloor(x, z, y, ContentWorldRenderer.LegReachMeters, float.NaN) };
         // By far the most work, and nothing below needs it.
-        var bodies = EngineWork.Run(Actors.SpawnAll);
+        var bodies = EngineWork.Run(() => Pace.Share("bodies", () => { Actors.SpawnAll(); return true; }));
         Content.PlayerName = Character.Name;
         Content.Followed += OnFollowed;
 

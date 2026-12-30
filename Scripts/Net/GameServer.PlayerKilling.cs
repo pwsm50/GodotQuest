@@ -103,7 +103,7 @@ internal sealed partial class GameServer
                 else if (copper > 0) Owe(guest, Msg.Split, w => { w.Write(""); w.Write(copper); });
                 break;
             case Msg.RivalTake: AskForItem(guest, r.ReadShort(), r.ReadShort(200)); break;
-            case Msg.RivalGift: HandOver(guest, r.ReadUInt16(), r.ReadShort(), r.ReadText()); break;
+            case Msg.RivalGift: HandOver(guest, r.ReadUInt16(), r.ReadShort(), r.ReadText(Wire.MaxThings)); break;
             default: throw new InvalidDataException("Only the server says that.");
         }
     }
@@ -194,12 +194,12 @@ internal sealed partial class GameServer
             case ["teams", var by] when Array.IndexOf(TeamWords, by) is >= 0 and var teams: DivideTeams(teams); break;
             case ["items", "on" or "off"]: AllowTaking(words[1] == "on"); break;
             case [var word] when Array.IndexOf(KillingWords, word) is >= 0 and var chosen: AllowKilling(chosen); break;
-            default: GD.Print("Use: killing off, killing choice or killing everyone; killing teams off, race or deity; killing items on or off"); break;
+            default: Print("Use: killing off, killing choice or killing everyone; killing teams off, race or deity; killing items on or off"); break;
         }
-        GD.Print($"{KillingNames[(int)Killing]}. {KillingAbout[(int)Killing]}");
-        GD.Print($"{TeamNames[(int)Teams]}. {TeamAbout[(int)Teams]}");
+        Print($"{KillingNames[(int)Killing]}. {KillingAbout[(int)Killing]}");
+        Print($"{TeamNames[(int)Teams]}. {TeamAbout[(int)Teams]}");
         int items = _store.Settings.KillingItems ? 1 : 0;
-        GD.Print($"{ItemNames[items]}. {ItemAbout[items]}");
+        Print($"{ItemNames[items]}. {ItemAbout[items]}");
     }
 
     private void DivideTeams(int chosen)

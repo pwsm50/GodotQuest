@@ -1,6 +1,6 @@
 param(
     [Parameter(Position = 0)]
-    [ValidateSet("benchmark", "game", "visual", "selftest", "bake", "all", "asset-audit", "server", "server-files", "package")]
+    [ValidateSet("benchmark", "game", "visual", "selftest", "bake", "all", "asset-audit", "server", "server-files", "package", "panel")]
     [string]$Mode = "benchmark",
     [string]$Zone = "gfaydark",
     [string]$Mob = "hum",
@@ -106,6 +106,12 @@ Write-Host "Godot: $godotExe"
 if ($Mode -eq "package") {
     & (Join-Path $root "tools\package.ps1") -Godot $godotExe
     exit 0
+}
+
+if ($Mode -eq "panel") {
+    Write-Step "Opening the control panel"
+    & dotnet run --project (Join-Path $root "tools\CampCheck.Panel") -c Release -v q -- --project $root --godot $godotExe
+    exit $LASTEXITCODE
 }
 
 $convProj = Join-Path $root "tools\CampCheck.Converter\CampCheck.Converter.csproj"

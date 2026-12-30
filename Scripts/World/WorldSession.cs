@@ -582,7 +582,7 @@ public sealed partial class WorldSession
                 CampCheck.Game.Combat.ProgressionHelper.LearnAutoAbilities(someone);
                 Game.Items.StartingGear.Dress(someone);
                 var zone = ZonePopulation.Merge(ZoneCode, Meta.ZoneName, ClassicZoneContentDatabase.GetZone(ZoneCode));
-                if (zone != null) models.Warm(zone.Npcs.ToArray(), CancellationTokenSource.CreateLinkedTokenSource(_leaving.Token, EngineWork.Closing).Token);
+                if (zone != null) Pace.Share("warming", () => { models.Warm(zone.Npcs.ToArray(), CancellationTokenSource.CreateLinkedTokenSource(_leaving.Token, EngineWork.Closing).Token); return true; });
             }
             // Entering loads whatever is missing and reports what is wrong with it.
             catch (Exception ex) { GD.PushWarning($"EverQuest: {ZoneCode} was not loaded ahead: {ex.Message}"); }
@@ -680,6 +680,7 @@ public sealed partial class WorldSession
     private async Task BuildLivingAsync(CampCheckApp host, CmdLineOptions opts, bool benchmarkMode, bool entering, Game.CharacterSave? save)
     {
         if (_warming != null) await _warming;
+        double warmed = _loadClock.Elapsed.TotalMilliseconds;
         var (meta, map, template, draft, start) = (Meta, Map, NearTemplate, Draft, StartLocation);
         Vector3 focus = new(meta.Focus.X, meta.Focus.Y, meta.Focus.Z);
         // Gameplay overlays and classic character session exist only when a draft was confirmed in the main menu.
@@ -693,17 +694,21 @@ public sealed partial class WorldSession
             Simulation = new MobSimulation(simMobCount, new System.Numerics.Vector3(focus.X, 0f, focus.Z), focus.Y, map);
             Mobs = new MobManager(Simulation, opts, CameraRig, meta, _farMesh, template);
             Hud = new Hud(meta, this, Cities(), Simulation, opts, benchmarkMode, 0);
-            Gameplay?.Prepare(save);
+            Pace.Share("gameplay", () => { Gameplay?.Prepare(save); return true; });
             return true;
         }
         // Never on the main thread: parts of this run side by side and need the main thread to answer the engine.
         await EngineWork.Run(() => Hurry != null ? Pace.Gently(Build, Hurry) : Build());
+        if (entering) GD.Print($"EverQuest: {ZoneCode} made: models after {warmed:0} ms, all after {_loadClock.Elapsed.TotalMilliseconds:0} ms; {Pace.TakeShares()}");
     }
 
     /// <summary>Set while the zone loads ahead: whether somebody waits for it now.</summary>
     internal Func<bool>? Hurry { get; set; }
     private double _startedAt;
     private Stopwatch _loadClock = null!;
+
+    /// <summary>Small parts share a frame until they have taken this long.</summary>
+    private const double PartsMs = 8;
 
     /// <summary>Adds everything that lives: creatures, the HUD and the gameplay session.</summary>
     /// <param name="arrival">Set when the zone is already on screen. Then the work is done on another thread and in small parts.</param>
@@ -717,7 +722,7 @@ public sealed partial class WorldSession
         if (ahead) Gameplay?.ComeFrom();
         double built = _loadClock.Elapsed.TotalMilliseconds;
         if (arrival?.Entered is { } entered) { await entered; built = _loadClock.Elapsed.TotalMilliseconds; }
-        double work = 0;
+        double work = 0, inFrame = 0;
         var meta = Meta;
         int parts = 0;
         var slowest = new List<(double Ms, string Part)>();
@@ -746,7 +751,8 @@ public sealed partial class WorldSession
             parts++;
             if (clock.Elapsed.TotalMilliseconds > 8) slowest.Add((clock.Elapsed.TotalMilliseconds, part));
             Pace.Mark("after " + part);
-            if (!arrival.AtOnce) await NextFrame(host);
+            inFrame += clock.Elapsed.TotalMilliseconds;
+            if (!arrival.AtOnce && inFrame >= PartsMs) { await NextFrame(host); inFrame = 0; }
             clock.Restart();
         }
         if (Gameplay != null) Gameplay.WindowsLater = false;
@@ -814,9 +820,10 @@ public sealed partial class WorldSession
         Hud?.QueueFree();
         if (_parked) FreePlayerTemplate();
         StopWarming();
-        if (_models is { } unused) _warming!.ContinueWith(_ => unused.Free());
-        // MobManager frees the shared model once there are mobs.
-        if (Mobs == null && NearTemplate != null && GodotObject.IsInstanceValid(NearTemplate.Template)) NearTemplate.Template.QueueFree();
+        // MobManager frees the shared model once there are mobs. Creatures that still load may be copying it.
+        var shared = Mobs == null ? NearTemplate?.Template : null;
+        if (_models is { } unused) _warming!.ContinueWith(_ => { unused.Free(); if (GodotObject.IsInstanceValid(shared)) shared!.QueueFree(); });
+        else if (GodotObject.IsInstanceValid(shared)) shared!.QueueFree();
         WorldRoot?.QueueFree();
     }
 

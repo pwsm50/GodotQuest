@@ -59,6 +59,6 @@ Reported by earlier work. Paul has not ranked these.
 - [Zone populations](docs/reference/zone-populations.md) and [later zones](docs/reference/later-zones.md)
 - [Expansions](docs/reference/expansions.md)
 - [Tradeskills](docs/reference/tradeskills.md), [foraging and fishing](docs/reference/gathering.md)
-- [Host a server](docs/hosting.md) and [online play](docs/reference/online.md)
+- [The hosted server](docs/reference/hosted-server.md), [host a server](docs/hosting.md) and [online play](docs/reference/online.md)
 - [Icons](docs/reference/icons.md)
 - [Research and sources](docs/research/)

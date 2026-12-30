@@ -36,10 +36,10 @@ internal sealed partial class GameServer
             ["/password"] = (ServerStore.WhyNotJoinPassword, password => _due.Enqueue(() => AskNewPlayers(password))),
             ["/staff"] = (words => words.Length is 0 or > 80 ? "Enter the name of a character." : null, FromPage(Appoint)),
             ["/petition"] = (words => words.Length > Staff.MostArg ? "That is too long." : null, FromPage((words, say) => StaffCommand(null, "petitions", Plainly(words), 0, say))),
-        }, ReportText);
-        if (!page.Start(_store.Settings.Port + 1)) { GD.Print("The settings page could not be opened, because its ports are taken."); return; }
+        }, ReportText, PanelState, RunForPanel);
+        if (!page.Start(_store.Settings.Port + 1)) { Print("The settings page could not be opened, because its ports are taken."); return; }
         _page = page;
-        GD.Print($"Settings page, on this computer only: {page.Address}");
+        Print($"Settings page, on this computer only: {page.Address}");
     }
 
     internal string? PageAddress => _page?.Address;
@@ -68,11 +68,11 @@ internal sealed partial class GameServer
         if (arg != "")
         {
             int chosen = int.TryParse(arg, out int number) ? number - 1 : Array.FindIndex(Expansions.Names, n => n.Contains(arg, StringComparison.OrdinalIgnoreCase));
-            if (chosen < 0 || chosen != Expansions.Clean(chosen)) { GD.Print("There is no such expansion."); arg = ""; }
+            if (chosen < 0 || chosen != Expansions.Clean(chosen)) { Print("There is no such expansion."); arg = ""; }
             else Unlock(chosen);
         }
-        for (int i = 0; i < Expansions.Names.Length; i++) GD.Print($"  {i + 1}  {(Expansions.Has(i) ? "[x]" : "[ ]")} {Expansions.Names[i]}");
-        if (arg == "") GD.Print("Use: expansions <number or name>. It opens that expansion and all before it, and closes the later ones.");
+        for (int i = 0; i < Expansions.Names.Length; i++) Print($"  {i + 1}  {(Expansions.Has(i) ? "[x]" : "[ ]")} {Expansions.Names[i]}");
+        if (arg == "") Print("Use: expansions <number or name>. It opens that expansion and all before it, and closes the later ones.");
     }
 
     /// <summary>Why somebody cannot be in a zone, or null. Each game asks this before it sets out. The server asks again, because it only has the game's word for it.</summary>
@@ -90,12 +90,12 @@ internal sealed partial class GameServer
     {
         if (name == "")
         {
-            foreach (var a in _store.Accounts.Where(a => a.Debug)) GD.Print($"  {a.Name}");
-            GD.Print("Use: debug <account or character>. It gives them the debug tools, or takes them away again.");
+            foreach (var a in _store.Accounts.Where(a => a.Debug)) Print($"  {a.Name}");
+            Print("Use: debug <account or character>. It gives them the debug tools, or takes them away again.");
             return;
         }
         var account = _guests.Values.FirstOrDefault(g => g.Look?.Name.Equals(name, StringComparison.OrdinalIgnoreCase) == true)?.Account ?? _store.Owner(name);
-        if (account == null) { GD.Print("There is nobody of that name."); return; }
+        if (account == null) { Print("There is nobody of that name."); return; }
         // Their last save may be older than what they have just given themselves.
         if (account.Debug) foreach (var guest in _guests.Values.Where(g => g.Account == account && g.Playing)) _store.MarkGifted(account, guest.Character, true);
         _store.LetDebug(account, !account.Debug);

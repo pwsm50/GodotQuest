@@ -66,6 +66,7 @@ public static class ZoneCacheReader
     /// <param name="folder">Where the prepared zone lies.</param>
     internal static List<ZoneBlock> BuildBlocks(List<MeshSurfaceData>[] cells, string folder, ZoneCacheMeta meta, Material[] materials, out int undersides, out ZoneWalls walls, Predicate<MeshSurfaceData>? replaced = null)
     {
+        var step = Pace.SharesInTurn();
         var solid = new Dictionary<(int X, int Z), Dictionary<int, List<MeshSurfaceData>>>();
         var result = new List<ZoneBlock>();
         int side = Math.Max(1, (int)(ZoneRenderer.BlockMeters / meta.CellSize));
@@ -82,13 +83,16 @@ public static class ZoneCacheReader
             if (replaced != null) surfaces.RemoveAll(replaced);
             surfaces.RemoveAll(s => s.VertexCount == 0 || s.Indices.Length < 3 || Unseen(s.MaterialId));
         }
+        step("zone beds");
         int added = 0;
         Parallel.For(0, cells.Length, c => { foreach (var s in cells[c]) ZoneNormals.Mend(s, s.MaterialId >= 0 && s.MaterialId < cutout.Length && cutout[s.MaterialId]); });
         Parallel.For(0, cells.Length, c => Interlocked.Add(ref added, OpenFloors.Close(cells[c], id => id >= 0 && id < oneSided.Length && oneSided[id])));
+        step("zone floors");
         undersides = added;
         var watch = System.Diagnostics.Stopwatch.StartNew();
         var trees = ZoneTrees.Weigh(cells, ZoneTrees.Read(folder, meta), cutout);
         if (trees.Trees > 0) GD.Print($"EverQuest: {trees.Swaying:N0} of {trees.Trees:N0} trees sway, {trees.Carrying:N0} carry something, {watch.ElapsedMilliseconds} ms");
+        step("zone trees");
         bool Alone(int id) => id >= 0 && id < materials.Length && (GlassPanes.IsGlass(materials[id]) || GlassFire.IsFire(materials[id]) || IceBlocks.IsIce(materials[id]));
         foreach (var glass in cells.SelectMany(c => c).Where(s => Alone(s.MaterialId)).GroupBy(s => s.MaterialId))
         {
@@ -107,20 +111,25 @@ public static class ZoneCacheReader
                     result.Add(new ZoneBlock(Mathf.FloorToInt(tile.Positions[0] / meta.CellSize), Mathf.FloorToInt(tile.Positions[2] / meta.CellSize), pane, tile.TriangleCount, false, []));
         }
         foreach (var surfaces in cells) surfaces.RemoveAll(s => Alone(s.MaterialId));
+        step("zone glass");
         // Leaves and bars throw no shadow from a lamp: they would need their pictures for it.
         walls = new ZoneWalls(cells, id => !Clear(id) && !(id >= 0 && id < cutout.Length && cutout[id]));
+        step("zone walls");
         // Everything above asks for materials by their number in the zone. From here on there are copies behind them.
         watch.Restart();
         var all = materials.ToList();
         int crystals = CrystalIce.Measure(cells, all);
         if (crystals > 0) GD.Print($"EverQuest: {crystals:N0} crystals are ice, {watch.ElapsedMilliseconds} ms");
         watch.Restart();
+        step("zone ice");
         int sheets = TwoSides.Part(cells, all);
+        step("zone sheets");
         var leaves = System.Diagnostics.Stopwatch.StartNew();
         int twins = OS.GetEnvironment("CAMP_CHECK_LEAVES") == "twice" ? 0 : TwinLeaves.Drop(cells, id => id >= 0 && id < cutout.Length && cutout[id]);
         if (OS.GetEnvironment("CAMP_CHECK_LEAVES") == "count")
             Diagnostics.LeafPairs.Count(cells, id => id >= 0 && id < cutout.Length && cutout[id], id => meta.Materials.FirstOrDefault(m => m.Id == id)?.Name ?? $"material {id}");
         if (twins > 0) GD.Print($"EverQuest: {twins:N0} leaves were there twice, {leaves.ElapsedMilliseconds} ms");
+        step("zone leaves");
         var looks = new Dictionary<int, int>();
         var (rapids, running) = Streams.Shape(cells, id => id >= 0 && id < materials.Length && WaterSurface.IsPool(materials[id]), id =>
         {
@@ -133,6 +142,7 @@ public static class ZoneCacheReader
         foreach (var (at, spray, triangles) in Waterfalls.Spray(Waterfalls.Shape(cells, id => id >= 0 && id < materials.Length && WaterSurface.IsFall(materials[id])).Concat(rapids).ToList(), meta.CellSize))
             result.Add(new ZoneBlock(Mathf.FloorToInt(at.X / meta.CellSize), Mathf.FloorToInt(at.Z / meta.CellSize), spray, triangles, false, []));
         if (sheets > 0) GD.Print($"EverQuest: {sheets:N0} sheets with holes have their other side, {watch.ElapsedMilliseconds} ms");
+        step("zone water");
         for (int c = 0; c < cells.Length; c++)
         {
             var cell = meta.Cells[c];
@@ -150,6 +160,7 @@ public static class ZoneCacheReader
                 parts.Add(s);
             }
         }
+        step("zone clear");
         var copies = new Dictionary<int, int>();
         foreach (var (at, block) in solid)
         {
@@ -160,6 +171,7 @@ public static class ZoneCacheReader
                 if (!parts.Contains(id)) block.Remove(id);
             }
         }
+        step("zone edges");
         materials = [.. all];
         foreach (var (at, block) in solid)
         {
@@ -167,6 +179,7 @@ public static class ZoneCacheReader
             foreach (var joined in block.Select(b => Join(b.Key, b.Value)).Where(s => s.VertexCount > 0 && s.Indices.Length >= 3).Chunk(256))
                 if (BuildMesh([.. joined], materials) is { } mesh) result.Add(new ZoneBlock(at.X, at.Z, mesh, joined.Sum(s => s.TriangleCount), true, Tops(joined.Where(s => s.MaterialId < 0 || s.MaterialId >= materials.Length || materials[s.MaterialId] is StandardMaterial3D { Transparency: BaseMaterial3D.TransparencyEnum.Disabled }))) { Surfaces = joined, Materials = materials });
         }
+        step("zone meshes");
         return result;
     }
 

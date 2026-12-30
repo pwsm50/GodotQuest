@@ -19,8 +19,8 @@ internal sealed partial class GameServer
         }
         else if (words is ["normal"]) wanted = new();
         if (wanted != null) ChangeRecovery(wanted);
-        else GD.Print($"Use: recovery mana 300, recovery mana combat 200 or recovery health rest 500, from {RecoveryRates.Least} to {RecoveryRates.Most} percent. Without rest or combat both change. recovery normal sets all to 100.");
-        GD.Print(RecoveryRates.Current.Describe());
+        else Print($"Use: recovery mana 300, recovery mana combat 200 or recovery health rest 500, from {RecoveryRates.Least} to {RecoveryRates.Most} percent. Without rest or combat both change. recovery normal sets all to 100.");
+        Print(RecoveryRates.Current.Describe());
     }
 
     private void ChangeRecovery(RecoveryRates rates)

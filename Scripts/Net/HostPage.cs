@@ -13,8 +13,11 @@ namespace CampCheck.Net;
 /// <param name="report">The text of a report about cheating.</param>
 /// <param name="choices">What can be set, by the path of the request: which numbers there are, what to say to others, and what to do.</param>
 /// <param name="texts">What can be written, with what is wrong with it.</param>
+/// <param name="panel">For the control panel: who is here, as JSON.</param>
+/// <param name="command">Runs one of the host's commands and returns what it said.</param>
 internal sealed class HostPage(Func<string> state, Dictionary<string, (Func<int, bool> Exists, string Problem, Action<int> Choose)> choices,
-    Dictionary<string, (Func<string, string?> Problem, Action<string> Write)>? texts = null, Func<int, string?>? report = null) : IDisposable
+    Dictionary<string, (Func<string, string?> Problem, Action<string> Write)>? texts = null, Func<int, string?>? report = null,
+    Func<string>? panel = null, Func<string, string>? command = null) : IDisposable
 {
     private const int MostTries = 20, MostBytes = 16384, Seconds = 5;
     private readonly CancellationTokenSource _end = new();
@@ -98,6 +101,14 @@ internal sealed class HostPage(Func<string> state, Dictionary<string, (Func<int,
         {
             case ["GET", "/", _]: return ("200 OK", "text/html", Page.Value);
             case ["GET", "/state", _]: return ("200 OK", "application/json", state());
+            case ["GET", "/panel", _] when panel != null: return panel() is { Length: > 0 } all ? ("200 OK", "application/json", all) : ("503 Service Unavailable", plain, "The server is busy.");
+            case ["POST", "/command", _] when command != null:
+                if (!origin.Equals("http://" + host, StringComparison.OrdinalIgnoreCase)) return ("403 Forbidden", plain, "Use the page itself.");
+                string line;
+                try { line = (JsonSerializer.Deserialize<string>(body) ?? "").Trim(); }
+                catch (JsonException) { return ("400 Bad Request", plain, "That is not text."); }
+                if (line.Length is 0 or > 1000 || line.Any(char.IsControl)) return ("400 Bad Request", plain, "That is not a command.");
+                return ("200 OK", plain, command(line));
             case ["GET", var place, _] when place.StartsWith("/report/") && int.TryParse(place[8..], out int number) && report?.Invoke(number) is { } text: return ("200 OK", plain, text);
             case ["POST", var path, _] when choices.TryGetValue(path, out var choice):
                 if (!origin.Equals("http://" + host, StringComparison.OrdinalIgnoreCase)) return ("403 Forbidden", plain, "Use the page itself.");

@@ -256,7 +256,7 @@ public sealed class NearMobTemplate
         {
             // The disk cache is reusable, but the packed scene is disposed below.
             // Keep this load independent of resources still leaving the previous world.
-            var packed = ResourceLoader.Load<PackedScene>(userRel, cacheMode: ResourceLoader.CacheMode.Ignore);
+            var packed = Pace.Share("scene files", () => ResourceLoader.Load<PackedScene>(userRel, cacheMode: ResourceLoader.CacheMode.Ignore));
             if (packed != null)
             {
                 template = packed.Instantiate();
@@ -311,7 +311,7 @@ public sealed class NearMobTemplate
         }
 
         SleeperLook.Mend(template, mob.Code);
-        WorldTextures.FollowModel(template);
+        Pace.Share("pictures", () => { WorldTextures.FollowModel(template); return true; });
         var templateInfo = new NearMobTemplate
         {
             Template = template,
@@ -321,7 +321,7 @@ public sealed class NearMobTemplate
         // Beside the scene, and as old as that: a scene made anew just now may be another one.
         var meshes = FindAll<MeshInstance3D>(template).Select(part => part.Mesh).OfType<Mesh>().Distinct().ToArray();
         string shapesFile = Path.ChangeExtension(userAbs, ".shapes");
-        var shapes = BodyShape.Stored(shapesFile, meshes, anew: !fromCache);
+        var shapes = Pace.Share("shapes", () => BodyShape.Stored(shapesFile, meshes, anew: !fromCache));
         for (int i = 0; i < meshes.Length; i++) templateInfo._shapes[meshes[i].GetInstanceId()] = shapes[i];
         templateInfo.Inspect();
         log($"Near mob '{mob.Code}': {(fromCache ? "scene cache" : "glTF import")}, " +
@@ -379,8 +379,9 @@ public sealed class NearMobTemplate
         var copy = Copy();
         dress(copy);
         foreach (var part in FindAll<Node>(copy)) if (part != copy && part.Owner == null) part.Owner = copy;
-        var result = new NearMobTemplate { Template = copy, SourcePath = SourcePath };
-        result.Inspect();
+        // The movements are shared, and were set up with this model.
+        var result = new NearMobTemplate { Template = copy, SourcePath = SourcePath, Animations = Animations, AnimationName = AnimationName, _clips = _clips };
+        result.Measure();
         return result;
     }
 
@@ -427,15 +428,26 @@ public sealed class NearMobTemplate
         }
         Animations = allAnimations.ToArray();
         AnimationName = ChooseClip(Animations, AvatarAnimState.Idle);
-        MeshInstanceCount = FindAll<MeshInstance3D>(Template).Count();
-        SkeletonCount = FindAll<Skeleton3D>(Template).Count();
-        MeasureRestBounds();
+        Measure();
 
         foreach (AnimationPlayer player in FindAll<AnimationPlayer>(Template))
         {
             ConfigureClips(player);
             if (PickClip(player, AvatarAnimState.Fall, out _) is { } fall) EvenLoop(player.GetAnimation(fall));
         }
+    }
+
+    private System.Collections.Concurrent.ConcurrentDictionary<(int Player, AvatarAnimState State), string?> _clips = new();
+
+    /// <summary>The clip for a state, looked up once for all copies of this model. Asking every clip for its length takes milliseconds.</summary>
+    /// <param name="number">Which of the model's players this is.</param>
+    internal string? ClipFor(int number, AnimationPlayer player, AvatarAnimState state) => _clips.GetOrAdd((number, state), _ => PickClip(player, state, out double _));
+
+    private void Measure()
+    {
+        MeshInstanceCount = FindAll<MeshInstance3D>(Template).Count();
+        SkeletonCount = FindAll<Skeleton3D>(Template).Count();
+        MeasureRestBounds();
     }
 
     private void MeasureRestBounds()

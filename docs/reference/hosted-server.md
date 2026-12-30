@@ -1,0 +1,67 @@
+# The hosted server
+
+A rented machine at Amazon (AWS) runs the server day and night, so nobody has to leave a computer on. Claude manages it from cloud sessions with `tools/hosting/server.sh`. For a server on your own computer, see [host a server](../hosting.md). The host has a window of its own for it, see [the control panel](control-panel.md).
+
+## Managing it
+
+`server.sh` needs the variables `GAME_AWS_KEY_ID` and `GAME_AWS_SECRET`, which the cloud environment of the project has. It finds the machine by its name tag, so no address or id is in the repository.
+
+| Command | What it does |
+| --- | --- |
+| `server.sh deploy` | Builds the latest commit of this folder for Linux, installs it and starts it. Refuses while somebody plays, unless `--now` follows |
+| `server.sh status` | Machine, emergency stops, credit left, build, memory, dropped packets, players and load |
+| `server.sh say "who"` | Types any [server command](../hosting.md#commands) and prints the answer |
+| `server.sh on "uptime"` | Runs a shell command on the machine |
+| `server.sh backup` | Makes a backup and copies it to the private storage |
+| `server.sh start`, `server.sh stop` | Turns the machine on or off. It starts the server by itself |
+
+| `server.sh resize m7i-flex.large` | Moves the server to a machine of another size, which takes some minutes, and adjusts the budget. The address and the files stay |
+| `server.sh servers` | All servers with state, address and cost, and the kept backups of removed ones |
+| `server.sh create beta "Beta"`, `server.sh remove beta beta` | Makes or removes a server |
+
+`EQ_SERVER=beta` before a command picks another server than `main`, the first one.
+
+**Deploy after every change that raises `Wire.Protocol`**, right after the push. `play.cmd` always fetches the latest game, and a game cannot join a server with another protocol.
+
+A build that does not open its port within 90 seconds is replaced by the one before it.
+
+## On the machine
+
+- `eq-server.service` runs the exported game as the user `eq`, who has no other rights. It restarts after a crash. `systemctl stop eq-server` saves first.
+- Commands go into the pipe `/run/eq-console`. The answers are in `journalctl -u eq-server`.
+- Builds are in `/srv/eq/builds`, the server's files in `/srv/eq/data`, and the zones in `/srv/eq/data/world`.
+- The zones come from EverQuest's files. They are only in the private storage and on the machine, never on GitHub. After a change to the converter, `server-files.cmd` has to gather them again.
+
+## How much it can take
+
+Measured with the real zones: about 680 MB at the start, and about 75 MB more for each zone or raid copy that is awake (30 to 300, large outdoor zones most). The machine has 2 GB, so about ten zones may be awake at the same time before it starts to use the disk as memory. A zone sleeps five minutes after the last player has left. For more, change the type of the machine while it is off (`aws ec2 modify-instance-attribute`), which takes some minutes.
+
+**When it needs a bigger machine:** the machine reports the metric `NeedsBigger` in the namespace `EverQuest`, 1 or 0. The alarm `eq-server-needs-bigger` passes a 1 on to the topic `eq-server-news`, and so do the emergency stops. Whoever has confirmed an email subscription there gets a mail.
+
+## Several servers
+
+Each server has its own machine, address, accounts, world and backups. They only share the private storage and the budget.
+
+- The function `eq-servers` at Amazon (`tools/hosting/fleet`) makes and removes them. The control panel may call this function and has no right to rent anything itself. After a change to it, run `fleet/setup.sh`.
+- It allows three servers at most, and only small machines. Those limits are in the function and in its role.
+- A new server starts with the build of the last `server.sh deploy` and is ready after some minutes. With the key of a kept backup it continues a removed one.
+- Removing closes the game, makes a last backup, checks it, and only then deletes the machine and its address. The backup stays in `removed/` without an end date. If it fails, the server stays.
+
+| State of a server | A month |
+| --- | --- |
+| On, 2 GB | About $21. Closing only the game changes nothing |
+| Machine off | About $6, for its disk and address |
+| Removed | Nothing |
+
+## Protection
+
+| Threat | What stops it |
+| --- | --- |
+| Somebody logs in to the machine | There is no way in from the internet: SSH is off, and only the game's UDP port is open. Commands arrive through Amazon's own signed service |
+| A break-in through the game | The game's user cannot reach the internet, the machine's keys or other files (`nftables.conf`, `eq-server.service`) |
+| A flood of packets | One address may send 1,500 packets a second and start 120 connections a minute. The game has [limits of its own](server-attacks.md) |
+| A flood that costs money | Only outgoing traffic costs anything. It is capped at 20 Mbit/s, and the machine turns itself off above 5 GB in an hour or 25 GB in a day |
+| Costs that creep up | A budget turns all servers off, at $40 in a month for one server and at a third above the expected cost for more. Amazon's figures are some hours late, so the traffic limits come first |
+| A stolen or misused key | It works in one region only, cannot rent large machines, buy anything or switch the account to the paid plan. It is still an administrator's key, so keep it secret |
+
+A large flood can still make the server unreachable while it lasts. The limits decide what it costs, not whether it is felt.

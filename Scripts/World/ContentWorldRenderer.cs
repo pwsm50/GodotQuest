@@ -353,7 +353,7 @@ public partial class ContentWorldRenderer : Node3D
         modelRoot.Scale = Vector3.One * scale;
         modelRoot.Position = new Vector3(0f, yOffset, 0f);
 
-        Node instance = template.Copy();
+        Node instance = Pace.Share("copies", template.Copy);
         modelRoot.AddChild(instance);
         var animPlayers = new List<ActorPlayer>();
         AvatarAnimState[] actorStates =
@@ -362,14 +362,14 @@ public partial class ContentWorldRenderer : Node3D
             AvatarAnimState.Cast, AvatarAnimState.Damage, AvatarAnimState.Death, AvatarAnimState.Sit, AvatarAnimState.Swim,
         };
 
-        foreach (AnimationPlayer player in NearMobTemplate.FindAll<AnimationPlayer>(instance))
+        foreach (var (number, player) in NearMobTemplate.FindAll<AnimationPlayer>(instance).Index())
         {
             var actorPlayer = new ActorPlayer { Player = player };
             // Clips leave out whatever equals the rest pose, so blend those bones to rest instead of leaving them behind.
             player.Deterministic = true;
             foreach (AvatarAnimState state in actorStates)
             {
-                string? stateClip = NearMobTemplate.PickClip(player, state, out _);
+                string? stateClip = template.ClipFor(number, player, state);
                 if (stateClip == null) continue;
                 // Do not map a non-idle state onto the idle clip (the model has no clip for that state).
                 if (state != AvatarAnimState.Idle && actorPlayer.Clips.TryGetValue(AvatarAnimState.Idle, out string? idleClip) && stateClip == idleClip) continue;
@@ -427,7 +427,7 @@ public partial class ContentWorldRenderer : Node3D
             Rig = NearMobTemplate.FindFirst<Skeleton3D>(instance), Template = template, AnimPlayers = animPlayers, LastX = npc.WorldX, LastY = npc.WorldY, LastZ = npc.WorldZ, HasLastPosition = true,
             CenterY = height * .58f, Span = height, LootSeed = npc.LootSeed, Gifts = npc.Gifts.Count
         };
-        FillHands(actor, held ?? LootTables.InHands(_models.Zone, npc));
+        Pace.Share("hands", () => { FillHands(actor, held ?? LootTables.InHands(_models.Zone, npc)); return true; });
         if (CampCheck.Game.ArenaFight.Flies(npc.Id)) GiveWings(actor);
         GiveLegs(actor);
 

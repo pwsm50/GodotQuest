@@ -1,5 +1,27 @@
 # EverQuest changelog
 
+## Unreleased — A server that holds against attacks
+
+- A gate now stands in front of every server. It ignores whatever does not begin like the game, keeps strangers apart from players, and drops what is too much.
+- Wrong passwords are counted for each account too, so logging in to an account of one's own no longer clears guesses at another. Very common passwords are refused.
+- One player can no longer slow a server or fill its memory with floods of messages or oversized characters.
+- `block` closes a server to an internet address, and `load` shows what the gate turns away. See [attacks on a server](docs/reference/server-attacks.md).
+
+## Unreleased — A control panel for the server
+
+- `panel.cmd` opens a window that runs the hosted server without Claude: start, restart, close, update, messages, players, accounts, world settings, petitions, cheat reports, backups and every command. See [the control panel](docs/reference/control-panel.md).
+- The world, or one character alone, can go back to any hour of the last two days or any of the last 30 days.
+- The server counts its players every five minutes. The panel shows that as charts from a day to a year.
+- One panel runs several servers: choose one at the top, make a new one, or remove one for good with a last backup. It says what each way to stop a server still costs.
+- The panel says when the server needs a bigger machine, judged by the memory and processor it really used in the last seven days.
+- Two new commands of the host: `greeting` for a text that everybody reads who comes online, and `servername`.
+
+## Unreleased — Faster ports to crowded zones
+
+- A teleport spell now loads the creatures and windows of the destination from the start of the cast, not only the zone. Books and stones did so already when you came close.
+- Creatures load beside the zone instead of after it, and several at a time. This helps most where many different people stand, as in the Plane of Knowledge.
+- Zones with many banners, books and fences are read faster. On a computer with 8 cores, a later port into the Plane of Knowledge takes about 8 instead of 15.5 seconds with nothing loaded ahead.
+
 ## Unreleased — Portals one can see
 
 - Violet lights rise in the circles of the wizard spires that lead to the Nexus, and in those that lead back, brighter the longer you wait. They show only while the way is open.

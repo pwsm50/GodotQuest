@@ -13,7 +13,7 @@ namespace CampCheck.World;
 /// <param name="fallback">Stands in for a missing model. MobManager owns it.</param>
 internal sealed class ActorModels(string zone, NearMobTemplate fallback, string? assetsRoot)
 {
-    private readonly Dictionary<string, NearMobTemplate> _templates = new(StringComparer.OrdinalIgnoreCase) { ["hum"] = fallback, [""] = fallback };
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, NearMobTemplate> _templates = new(StringComparer.OrdinalIgnoreCase) { ["hum"] = fallback, [""] = fallback };
     private EqAssetsIndex? _index;
     private readonly Dictionary<string, Node3D?> _held = new();
     internal string Zone => zone;
@@ -39,13 +39,25 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
     /// <summary>Loads the models that the zone usually needs. Nothing else may use this object meanwhile.</summary>
     internal void Warm(IEnumerable<NpcDef> creatures, CancellationToken stop)
     {
-        foreach (var def in creatures)
+        // Everybody in a robe or armor is dressed from the plain body of their race, and two codes can mean the same file, so each file stays with one thread.
+        if (!string.IsNullOrWhiteSpace(assetsRoot)) _index ??= EqAssetsIndex.Load(assetsRoot);
+        var races = creatures.GroupBy(d => FileOf(d.ModelCode.Trim().ToLowerInvariant())).OrderByDescending(r => r.Count()).ToArray();
+        int next = -1;
+        Parallel.Invoke([.. Enumerable.Repeat(() =>
         {
-            if (stop.IsCancellationRequested) return;
-            var model = Get(def);
-            if (model != fallback) model.FitStandingPose(null!, _ => { });
-        }
+            while (!stop.IsCancellationRequested && Interlocked.Increment(ref next) is var i && i < races.Length)
+                foreach (var def in races[i])
+                {
+                    if (stop.IsCancellationRequested) return;
+                    var model = Get(def);
+                    if (model != fallback) Pace.Share("standing", () => { model.FitStandingPose(null!, _ => { }); return true; });
+                }
+        }, Threads)]);
     }
+
+    private string FileOf(string code) => code.Length > 0 && _index != null && ResolveActorModel(_index, code, false)?.FileFull is { Length: > 0 } file ? file : code;
+
+    private static readonly int Threads = Math.Clamp(System.Environment.ProcessorCount / 2, 1, 4);
 
     /// <summary>What has to be freed, for whoever does it bit by bit.</summary>
     internal List<Node> Release()
@@ -126,12 +138,12 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
             var plain = Get(new NpcDef { Name = "", ModelCode = def.ModelCode, HeightFeet = def.HeightFeet, Face = face, Look = (0, 0), GearType = 0 });
             // The fallback is the human man himself. For anyone else it only stands in.
             if (plain == fallback && code != "hum") return fallback;
-            return _templates[worn] = plain.Dressed(body =>
+            return _templates[worn] = Pace.Share("dressing", () => plain.Dressed(body =>
             {
                 var armor = new ArmorTextures();
                 armor.Apply(body, gear.At, face);
                 if (armor.Missing > 0) GD.PushWarning($"EverQuest: {armor.Missing} pieces of what {def.Name} wears are missing ({worn}).");
-            });
+            }));
         }
         if (shadow) key += ":shadow";
         bool sleeper = SleeperLook.Is(def), asleep = sleeper && SleeperLook.IsAsleep(def);
@@ -157,7 +169,7 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
                     HeightMeters = EqRaceHeights.HeightMetersForRace(mob.Code, mob.Name),
                 };
                 string? teacher = Teachers.TryGetValue(code, out string? other) && _index.Mobs.TryGetValue(other, out EqMobRef? moves) && File.Exists(moves.FileFull) ? moves.FileFull : null;
-                result = NearMobTemplate.Load(meta, assetsRoot!, _ => { },skin,face,teacher);
+                result = Pace.Share("models", () => NearMobTemplate.Load(meta, assetsRoot!, _ => { },skin,face,teacher));
                 if (shadow)
                     foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(result.Template))
                         (part.MaterialOverride, part.CastShadow) = (Ghostly.Value, GeometryInstance3D.ShadowCastingSetting.Off);

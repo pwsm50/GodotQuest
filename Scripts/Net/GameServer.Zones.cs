@@ -29,9 +29,9 @@ internal sealed partial class GameServer
         int count = CacheLayout.ListConvertedZones(_cache).Count;
         // Where this computer has the game's files, the start script has just made them again. Copied ones have to be copied again.
         int old = Directory.Exists(_cache) ? Directory.GetDirectories(_cache).Count(d => File.Exists(Path.Combine(d, CacheFormat.ZoneMetaFileName))) - count : 0;
-        if (count > 0 || old == 0) GD.Print(count > 0 ? $"{count} zones have shared creatures."
+        if (count > 0 || old == 0) Print(count > 0 ? $"{count} zones have shared creatures."
             : "No zones are here, so players do not share creatures yet. docs/reference/online.md says how to copy them.");
-        if (old > 0) GD.Print($"{old} zones are from an older version, so players do not share creatures there. Prepare them again with server-files.cmd on the computer that has the game's files, and copy the folder \"{WorldFolder}\" here once more.");
+        if (old > 0) Print($"{old} zones are from an older version, so players do not share creatures there. Prepare them again with server-files.cmd on the computer that has the game's files, and copy the folder \"{WorldFolder}\" here once more.");
     }
 
     /// <summary>Lets the player have the zone's creatures, as soon as it is awake.</summary>
@@ -103,7 +103,7 @@ internal sealed partial class GameServer
                 foreach (var guest in _guests.Values.Where(g => g.Playing && g.Zone == zone.Zone)) { guest.OwnCreatures = true; Send(guest, Msg.Zone, w => w.Write(false)); }
                 continue;
             }
-            if (zone.Empty < (ZoneCopy.Is(zone.Zone) ? CopySeconds : SleepSeconds)) continue;
+            if (ZoneCopy.Is(zone.Zone) ? zone.Empty < CopySeconds : zone.Empty < SleepSeconds && !IsOneTooMany(zone)) continue;
             _zones.Remove(zone.Zone);
             CloseZone(zone);
             ShortPauses.SweepSoon();
@@ -132,7 +132,7 @@ internal sealed partial class GameServer
 
     private void ListZones()
     {
-        if (_zones.Count == 0) GD.Print("Every zone sleeps.");
-        foreach (var zone in _zones.Values) GD.Print($"  {ZoneName(zone.Zone)}: {zone.Creatures} creatures, {_guests.Values.Count(g => g.Playing && g.Zone == zone.Zone)} players");
+        if (_zones.Count == 0) Print("Every zone sleeps.");
+        foreach (var zone in _zones.Values) Print($"  {ZoneName(zone.Zone)}: {zone.Creatures} creatures, {_guests.Values.Count(g => g.Playing && g.Zone == zone.Zone)} players");
     }
 }

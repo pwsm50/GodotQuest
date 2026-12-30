@@ -10,10 +10,18 @@ namespace CampCheck;
 /// </summary>
 internal static partial class Pace
 {
-    private const double MsPerFrame = 5;
+    private const double MsPerFrame = 5, OpeningTimes = 2, WaitingTimes = 3;
     private static readonly AsyncLocal<Budget?> Current = new();
     /// <summary>Set by the checks: steps on the main thread that take long are printed.</summary>
     internal static bool Report;
+
+    private static volatile bool _waiting;
+    /// <summary>Somebody is in the tunnel of a wormhole and waits for the zone behind it, so each frame may take more of it.</summary>
+    internal static bool Waiting { set => _waiting = value; }
+
+    private static volatile bool _opening;
+    /// <summary>A wormhole is open or opening. Its caster stands still and will go through in seconds.</summary>
+    internal static bool Opening { set => _opening = value; }
 
     private sealed class Budget { internal double Spent; internal ulong Frame; internal Func<bool>? Hurry; internal double Most = MsPerFrame; }
 
@@ -40,10 +48,42 @@ internal static partial class Pace
             ulong now = Engine.GetProcessFrames();
             if (now != budget.Frame) (budget.Frame, budget.Spent) = (now, 0);
             budget.Spent += ms;
-            if (budget.Spent < budget.Most) return;
+            if (budget.Spent < budget.Most * (_waiting ? WaitingTimes : _opening ? OpeningTimes : 1)) return;
             // The main thread may itself be waiting for this work, so never for long.
-            for (var clock = Stopwatch.StartNew(); Engine.GetProcessFrames() == now && clock.ElapsedMilliseconds < 60 && !EngineWork.Closing.IsCancellationRequested;) Thread.Sleep(1);
+            Share("waiting for frames", () => { for (var clock = Stopwatch.StartNew(); Engine.GetProcessFrames() == now && clock.ElapsedMilliseconds < 60 && !EngineWork.Closing.IsCancellationRequested;) Thread.Sleep(1); return true; });
         }
+    }
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (int Times, long Ticks)> Shares = new();
+
+    /// <summary>Adds up what kinds of loading take, on any thread. Work inside other work counts for both.</summary>
+    internal static T Share<T>(string kind, Func<T> work)
+    {
+        long start = Stopwatch.GetTimestamp();
+        try { return work(); }
+        finally { Add(kind, Stopwatch.GetTimestamp() - start); }
+    }
+
+    private static void Add(string kind, long took) => Shares.AddOrUpdate(kind, (1, took), (_, s) => (s.Times + 1, s.Ticks + took));
+
+    /// <summary>The same for steps that follow each other: each call adds the time since the last one.</summary>
+    internal static Action<string> SharesInTurn()
+    {
+        long last = Stopwatch.GetTimestamp();
+        return kind =>
+        {
+            long now = Stopwatch.GetTimestamp();
+            Add(kind, now - last);
+            last = now;
+        };
+    }
+
+    /// <summary>What was added up since the last call.</summary>
+    internal static string TakeShares()
+    {
+        var all = Shares.ToArray();
+        Shares.Clear();
+        return string.Join(", ", all.OrderByDescending(s => s.Value.Ticks).Select(s => $"{s.Key} {s.Value.Times} x {s.Value.Ticks * 1000 / Stopwatch.Frequency} ms"));
     }
 
     /// <summary>For finding out what a slow frame was busy with.</summary>
