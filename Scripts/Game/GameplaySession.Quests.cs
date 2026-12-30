@@ -706,6 +706,7 @@ public partial class GameplaySession
             var npc = Content.AddScripted(Scripted, kind, Plain(Floor(at)), Yaw(at.Heading), grid > 0 ? RouteOf(grid) : null);
             if (kind.Unseen) _unseen.Add(npc);
             else _game.PlaceCreated(npc);
+            if (_game.InTomb && Awakening.IsAwake(npc)) _game.WriteAwake();
             _game.Quests!.Arrive(npc);
             return npc;
         }
