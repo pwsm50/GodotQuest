@@ -319,7 +319,7 @@ public partial class GameplaySession
             npc.PathDirection = state.Direction < 0 ? -1 : 1;
             npc.WaitTimer = npc.Def.IsOfFaydark(_world.ZoneCode) && npc.Def.ModelCode=="bat" ? Math.Min(state.Wait,3f) : state.Wait;
             npc.IsAlive = !state.Dead;
-            npc.RespawnTimer = state.Respawn > 0f ? MathF.Max(0f, state.Respawn - slept) : state.Respawn;
+            npc.RespawnTimer = state.Respawn > 0f ? MathF.Max(0f, state.Respawn - slept * RespawnPace.Of(npc.Def)) : state.Respawn;
             // Another level means that the numbers of guards have changed since, and the wounds with them.
             npc.CurrentHp = state.Dead ? 0 : state.Level > 0 && state.Level != npc.Def.Level ? npc.MaxHp : Math.Clamp(state.Hp + (int)(npc.MaxHp * rested),1,Math.Max(1,npc.MaxHp));
             if (!_combatMobs.TryGetValue(id,out var mob)) continue;

@@ -77,7 +77,7 @@ internal sealed partial class BestiaryWindow
         Add("Attack delay", $"{low.AttackDelaySeconds:0.0} s");
         Add("Armor", Range(CombatEngine.MobMitigation(low.Level), CombatEngine.MobMitigation(high.Level)));
         if (_open.Places > 0) Add("Places", _open.Places.ToString());
-        if (_open.Sets.Where(s => s.Soonest > 0 && s.Event == null).ToList() is { Count: > 0 } timed) Add("Respawn", Between(timed.Min(s => s.Soonest), timed.Max(s => s.Latest)));
+        if (_open.Sets.Where(s => s.Soonest > 0 && s.Event == null).ToList() is { Count: > 0 } timed) Add("Respawn", Between(timed.Min(s => s.Soonest * s.Percent().Own / 100), timed.Max(s => s.Latest * s.Percent().Own / 100)));
         Add("Regards you", Regard(low), RegardTone(low));
         if (low.IsAttackable)
         {
@@ -140,8 +140,8 @@ internal sealed partial class BestiaryWindow
         {
             Head(set.Spots.Count switch { 0 => "No fixed place", 1 => set.Scripted ? "One place, not always taken" : "One place", var n => set.Scripted ? $"{n} places, not always taken" : $"{n} places" });
             if (set.Self is { } self && set.Event == null && !set.Scripted)
-                Line($"Respawn {Between(set.Soonest, set.Latest)}" + (self.High >= 99.95 && self.Low >= 99.95 ? "" : self.High <= 0 ? "" : $"  ·  {Book.Percent(self.Low, self.High)} chance each time"), Gold);
-            if (set.OtherLatest > 0) Line($"After one of the others has died there: {Between(set.OtherSoonest, set.OtherLatest)}.");
+                Line($"Respawn {Between(set.Soonest * set.Percent().Own / 100, set.Latest * set.Percent().Own / 100)}" + (self.High >= 99.95 && self.Low >= 99.95 ? "" : self.High <= 0 ? "" : $"  ·  {Book.Percent(self.Low, self.High)} chance each time"), Gold);
+            if (set.OtherLatest > 0) Line($"After one of the others has died there: {Between(set.OtherSoonest * set.Percent().Others / 100, set.OtherLatest * set.Percent().Others / 100)}.");
             foreach (string rule in set.Rules) Line(rule);
             if (set.Event == null && set.Occupants.Count > 1)
             {

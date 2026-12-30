@@ -172,7 +172,7 @@ public sealed partial class ContentRuntime
             foreach (var npc in group.Points)
             {
                 if (npc.IsAlive || npc.Off || npc.Cleared || npc.RespawnTimer < 0f) continue;
-                npc.RespawnTimer = MathF.Max(0f, npc.RespawnTimer - dt);
+                npc.RespawnTimer = MathF.Max(0f, npc.RespawnTimer - dt * RespawnPace.Of(npc.Def));
                 if (npc.RespawnTimer > 0f) continue;
                 npc.RespawnTimer = Idle;
                 group.Last = npc;
@@ -188,7 +188,7 @@ public sealed partial class ContentRuntime
                 if (point.Event != null)
                 {
                     if (npc.RespawnTimer < 0f) continue;
-                    npc.RespawnTimer = MathF.Max(0f, npc.RespawnTimer - dt);
+                    npc.RespawnTimer = MathF.Max(0f, npc.RespawnTimer - (point.Event.Cycle > 0 ? dt * RespawnPace.Of(npc.Def) : dt));
                     if (npc.RespawnTimer > 0f) continue;
                     npc.RespawnTimer = Idle;
                     if (point.Event.Cycle > 0) ReturnSet(point.Event);
@@ -197,7 +197,7 @@ public sealed partial class ContentRuntime
                 }
                 // Killed in a private copy.
                 if (_copy != null && npc.RespawnTimer < 0f) continue;
-                npc.RespawnTimer = MathF.Max(0f, npc.RespawnTimer - dt);
+                npc.RespawnTimer = MathF.Max(0f, npc.RespawnTimer - dt * RespawnPace.Of(npc.Def));
                 if (npc.RespawnTimer <= 0f && IsActive(point)) Roll(npc);
                 continue;
             }

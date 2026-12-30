@@ -146,7 +146,7 @@ internal sealed record SpawnCondition(int Id, string Name, int Boot, int Change,
 /// Every researched spawn of one zone, read from Populations/&lt;zone&gt;.json. tools/build-populations.cjs writes
 /// those files. Weights and timers come from a later emulator database, not from launch.
 /// </summary>
-internal sealed class ZonePopulation
+internal sealed partial class ZonePopulation
 {
     /// <summary>EverQuest speed 1.25, a creature's run, is an unbuffed player's running speed.</summary>
     private const float MetersPerSpeed = CharacterState.BaseRunSpeedMetersPerSecond / 1.25f;

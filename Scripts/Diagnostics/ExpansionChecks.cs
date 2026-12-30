@@ -245,7 +245,8 @@ internal static class ExpansionChecks
         while (next.TryDequeue(out string? zone))
             foreach (string to in ways.GetValueOrDefault(zone) ?? []) if (reached.Add(to)) next.Enqueue(to);
         var wanted = ZoneExits.Zones.Where(z => ZoneExits.Era(z) <= open).ToList();
-        var missed = wanted.Where(z => !reached.Contains(z) && !NoWay.Contains(z)).ToList();
+        // A joined zone on trial stands beside its old zones, and nothing leads there on purpose.
+        var missed = wanted.Where(z => !reached.Contains(z) && !NoWay.Contains(z) && JoinedZones.Find(z) is not { Trial: true }).ToList();
         check(missed.Count == 0, $"{Expansions.Describe(open)}: {reached.Count} of {wanted.Count} zones can be reached{(missed.Count > 0 ? ", not " + string.Join(", ", missed) : "")}");
         check(reached.All(z => ZoneExits.Era(z) <= open), "and none of a later expansion");
         check(AbilityDatabase.ForClass("WIZARD").Where(a => a.Destination != null).All(a => ZoneExits.Era(a.Destination!.Zone) <= open), "nor by a wizard's spells");
