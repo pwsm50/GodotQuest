@@ -70,7 +70,7 @@ internal static class SwayChecks
                 Indices = [.. sheets.SelectMany((s, n) => s.Indices.Select(i => i + n * 4))] }];
         }
         int all = TwinLeaves.Drop(forest, id => id == 1);
-        Check(all == 32000 && forest.Sum(c => c[0].TriangleCount) == 32000, $"of 32,000 leaves with a back, {all} backs go");
+        Check(all == 32000 && forest.Sum(c => c[0].TriangleCount) == 32000 && forest.All(c => c[0].VertexCount == c[0].Indices.Distinct().Count() && c[0].Uvs.Length == c[0].VertexCount * 2 && c[0].Sway.Length == c[0].VertexCount * 2), $"of 32,000 leaves with a back, {all} backs go");
         // As many as The Cabilis Reach has, in trees with 80 sheets each, a few of them pines with sheets 60 m long.
         var dice = new Random(5);
         var great = Enumerable.Range(0, 200).Select(_ => new List<CampCheck.Shared.MeshSurfaceData>()).ToArray();

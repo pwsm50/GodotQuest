@@ -91,12 +91,35 @@ internal static class TwinLeaves
                 for (int i = 0; i + 2 < s.Indices.Length; i += 3)
                     if (Of(s, i) is not { } leaf || Up(leaf.Way) || !Samples.All(w => places.Backs(w.X * leaf.A + w.Y * leaf.B + w.Z * leaf.C, leaf.Way, Uv(leaf, w))))
                         left.AddRange([s.Indices[i], s.Indices[i + 1], s.Indices[i + 2]]);
+                if (left.Count == s.Indices.Length) return;
                 Interlocked.Add(ref dropped, (s.Indices.Length - left.Count) / 3);
-                s.Indices = left.ToArray();
+                Keep(s, left);
             });
         });
         foreach (var surfaces in cells) surfaces.RemoveAll(s => s.Indices.Length == 0);
         return dropped;
+    }
+
+    /// <summary>Leaves only these triangles in the surface, and the corners that they use.</summary>
+    private static void Keep(MeshSurfaceData s, List<int> corners)
+    {
+        var places = new int[s.VertexCount];
+        var used = new List<int>();
+        for (int i = 0; i < corners.Count; i++)
+        {
+            int old = corners[i];
+            if (places[old] == 0) { used.Add(old); places[old] = used.Count; }
+            corners[i] = places[old] - 1;
+        }
+        float[] Of(float[] all, int each)
+        {
+            if (all.Length == 0) return all;
+            var some = new float[used.Count * each];
+            for (int i = 0; i < used.Count; i++) Array.Copy(all, used[i] * each, some, i * each, each);
+            return some;
+        }
+        (s.Positions, s.Normals, s.Uvs, s.Sway) = (Of(s.Positions, 3), Of(s.Normals, 3), Of(s.Uvs, 2), Of(s.Sway, 2));
+        s.Indices = corners.ToArray();
     }
 
     /// <summary>One of two opposite ways is up, always the same one, also for sheets that stand upright.</summary>
