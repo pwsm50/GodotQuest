@@ -92,6 +92,8 @@ public sealed class SpawnedNpc
     internal bool Veiled { get; set; }
     /// <summary>A player under any invisibility, who looks like a ghost to whoever sees them.</summary>
     internal bool Ghostly { get; set; }
+    /// <summary>A player whom the Sleeper's breastplate has turned prismatic.</summary>
+    internal bool Prismatic { get; set; }
     internal float HomeX { get; set; }
     internal float HomeZ { get; set; }
     internal float HomeYaw { get; set; }

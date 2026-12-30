@@ -148,7 +148,7 @@ public partial class GameplaySession
     private void WarnUnsaved(string why) => Say(ChatKind.System, "The server did not save your character. " + why);
 
     internal PlayerLook LookNow() => new(Character.Name, (byte)Character.Draft.Race, (byte)Character.Draft.Class, (byte)Character.Draft.Gender,
-        (byte)Character.Draft.FaceIndex, (byte)Character.Level, WornGear.Of(Character).Items, Character.IllusionRace, Size: _spellSize, Mount: Character.Mount?.Spell ?? 0, Red: Character.FollowsDiscord, Marks: Persona.Marks, Surname: Persona.Surname, Deity: (byte)Character.Draft.Deity, Light: (byte)ItemLight.Of(Character));
+        (byte)Character.Draft.FaceIndex, (byte)Character.Level, WornGear.Of(Character).Items, Character.IllusionRace, Size: _spellSize, Mount: Character.Mount?.Spell ?? 0, Red: Character.FollowsDiscord, Marks: Persona.Marks, Surname: Persona.Surname, Deity: (byte)Character.Draft.Deity, Light: (byte)ItemLight.Of(Character), Prismatic: Character.IsPrismatic);
 
     /// <summary>Before anything where it matters to the server where the player stands. It arrives, and before what is sent next.</summary>
     private void TellPlace() => Online?.Move(_sent = MoveNow(), steady: true);
@@ -211,7 +211,7 @@ public partial class GameplaySession
         if (!Enum.IsDefined((RaceId)look.Race) || !Enum.IsDefined((GenderId)look.Gender) || !Enum.IsDefined((ClassId)look.Class)) return;
         _peers.TryGetValue(id, out var old);
         bool targeted = old != null && Target == old.Actor;
-        if (old != null && look with { Level = old.Look.Level, Gear = old.Look.Gear, Guild = old.Look.Guild, Rank = old.Look.Rank, Mount = old.Look.Mount, Trades = old.Look.Trades, Red = old.Look.Red, Marks = old.Look.Marks, Surname = old.Look.Surname, Light = old.Look.Light, Deity = old.Look.Deity, Staff = old.Look.Staff } == old.Look)
+        if (old != null && look with { Level = old.Look.Level, Gear = old.Look.Gear, Guild = old.Look.Guild, Rank = old.Look.Rank, Mount = old.Look.Mount, Trades = old.Look.Trades, Red = old.Look.Red, Marks = old.Look.Marks, Surname = old.Look.Surname, Light = old.Look.Light, Deity = old.Look.Deity, Staff = old.Look.Staff, Prismatic = old.Look.Prismatic } == old.Look)
         {
             // The same body, only in other clothes.
             old.Look = look;
@@ -223,6 +223,7 @@ public partial class GameplaySession
             old.Actor.IsRed = look.Red;
             old.Actor.Light = look.Light;
             old.Actor.Staff = look.Staff;
+            old.Actor.Prismatic = look.Prismatic;
             (old.Actor.Marks, old.Actor.Surname) = (look.Marks, look.Surname);
             Actors.Dress(old.Actor);
             if (targeted) UpdateTargetFrame();
@@ -235,7 +236,7 @@ public partial class GameplaySession
         {
             Def = new NpcDef { Id = PeerPrefix + id, Name = look.Name, Kind = NpcKind.Npc, ModelCode = model, HeightFeet = size, Level = look.Level, MaxHp = 100, Face = look.Illusion == 0 ? look.Face : 0,
                 IsAttackable = IsHostile(id) },
-            CurrentHp = move.Health, IsPlayer = true, Gear = new(look.Gear, look.Face), Title = TitleOf(look), Mount = Mounts.Get(look.Mount), Trades = look.Trades, IsRed = look.Red, Marks = look.Marks, Surname = look.Surname, Light = look.Light, Staff = look.Staff,
+            CurrentHp = move.Health, IsPlayer = true, Gear = new(look.Gear, look.Face), Title = TitleOf(look), Mount = Mounts.Get(look.Mount), Trades = look.Trades, IsRed = look.Red, Marks = look.Marks, Surname = look.Surname, Light = look.Light, Staff = look.Staff, Prismatic = look.Prismatic,
         };
         if (old != null)
         {

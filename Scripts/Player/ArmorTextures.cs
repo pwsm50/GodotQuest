@@ -44,9 +44,9 @@ internal sealed class ArmorTextures
     /// <param name="worn">What is in each slot.</param>
     internal void Apply(Node root, Func<EquipSlot, ItemDef?> worn, int face)
     {
-        var ghost = GhostLook.Lift(root);
+        var cover = BodyCover.Lift(root);
         try { PutOn(root, worn, face); }
-        finally { GhostLook.Cover(ghost); }
+        finally { BodyCover.Cover(cover); }
     }
 
     private void PutOn(Node root, Func<EquipSlot, ItemDef?> worn, int face)
@@ -104,7 +104,7 @@ internal sealed class ArmorTextures
                 if (file == null) { if (!part.Value.StartsWith("ik", StringComparison.OrdinalIgnoreCase) || part.Groups[2].Value != "lg" || part.Groups[4].Value != "04") Missing++; continue; }
                 if (visual.Look >= 17 && VeliousFile(path, part, visual.Look) == null) Fallbacks++;
                 if (file == path && (IsWhite(visual.TintHex) || IsFur(part))) continue; // Plain cloth is what the body already wears, and fur has no dye.
-                Wear(body, index, original, file, visual.TintHex);
+                Wear(body, index, original, file, visual.TintHex, visual.Prism);
             }
 
             if (robeMesh != null)
@@ -208,10 +208,10 @@ internal sealed class ArmorTextures
         mesh.SetSurfaceOverrideMaterial(index, material);
     }
 
-    private void Wear(MeshInstance3D body, int index, BaseMaterial3D original, string file, string tint)
+    private void Wear(MeshInstance3D body, int index, BaseMaterial3D original, string file, string tint, bool prism = false)
     {
         if (Dressed(original, file, tint) is not { } material) { Missing++; return; }
-        Change(body, index, material);
+        Change(body, index, prism ? PrismLook.Armor(material) : material);
         Count++;
     }
 

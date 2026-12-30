@@ -366,6 +366,7 @@ public partial class CharacterSheetUI : CanvasLayer
         if (effect.HpPerTickGrowth != 0) parts.Add($"{effect.HpPerTickGrowth:+0;−0} more HP with every tick");
         if (effect.IsFearless) parts.Add("Cannot be frightened");
         if (effect.StopsScreech) parts.Add("Immune to screeches");
+        if (effect.IsPrismatic) parts.Add("Prismatic, with Kerafyrm's shadow, while the breastplate is on");
         if (effect.IsSpider) parts.Add("Webs do not hold you, no spells");
         if (effect.LendsVoice) parts.Add("Speaks for its owner");
         if (effect.MountSpell != 0) parts.Add("Mounted");
