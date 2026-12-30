@@ -86,7 +86,6 @@ public abstract partial class CampCheckApp
             if (world.Gameplay!.LandingHere(port.Place) is { } spot) ShowHere(world, _wormhole, spot.At, spot.Yaw);
             return;
         }
-        Pace.Opening = true;
         Load(world, port, middle);
         ShowDestination();
     }
@@ -95,7 +94,6 @@ public abstract partial class CampCheckApp
     {
         _wormhole?.Close();
         _wormhole = null;
-        Pace.Opening = false;
         if (_destination is { } ready) ready.KeptUntil = Clock + KeptSeconds;
     }
 
@@ -393,7 +391,7 @@ public abstract partial class CampCheckApp
         }
         finally
         {
-            Pace.Waiting = Pace.Opening = false;
+            Pace.Waiting = false;
             (_passing, _changingZone, _still) = (false, false, false);
         }
     }
