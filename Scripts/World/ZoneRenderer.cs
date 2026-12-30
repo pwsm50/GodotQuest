@@ -21,7 +21,7 @@ internal sealed record ZoneBlock(int X, int Z, ArrayMesh Mesh, int Triangles, bo
 public partial class ZoneRenderer : Node3D
 {
     /// <summary>The side of a block. Smaller ones hide more behind the camera, but make more draw calls.</summary>
-    internal const float BlockMeters = 512f;
+    internal static readonly float BlockMeters = float.TryParse(OS.GetEnvironment("CAMP_CHECK_BLOCK_METERS"), out float side) ? side : 512f;
 
     public int BlockCount { get; private set; }
     public int DrawCount { get; private set; }

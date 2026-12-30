@@ -26,6 +26,7 @@ internal static class WallGain
         game.SelectTarget(null);
         DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         Engine.MaxFps = 0;
+        if (DisplayServer.GetName() == "headless") root.Size = new Vector2I(3440, 1440);
         var rid = root.GetViewportRid();
         RenderingServer.ViewportSetMeasureRenderTime(rid, true);
 
@@ -41,8 +42,10 @@ internal static class WallGain
         }
         ulong begun = Time.GetTicksMsec();
         while (!world.Zone!.Culling.Ready && Time.GetTicksMsec() - begun < 60000) await Frames(1);
-        var total = new List<double[]>[Ways.Length];
-        for (int w = 0; w < Ways.Length; w++) total[w] = [];
+        // Only without it, to compare how the zone is cut: CAMP_CHECK_BLOCK_METERS.
+        int ways = OS.GetEnvironment("CAMP_CHECK_BLOCK_METERS") != "" ? 1 : Ways.Length;
+        var total = new List<double[]>[ways];
+        for (int w = 0; w < ways; w++) total[w] = [];
         foreach (var spot in spots)
         {
             float floor = world.ClosestFloor(spot.X, spot.Z, spot.Y, 1e5f, spot.Y);
@@ -51,10 +54,10 @@ internal static class WallGain
             for (int turn = 0; turn < 4; turn++)
             {
                 world.CameraRig.AddYaw(Mathf.Tau / 4);
-                var times = new List<double[]>[Ways.Length];
-                for (int w = 0; w < Ways.Length; w++) times[w] = [];
+                var times = new List<double[]>[ways];
+                for (int w = 0; w < ways; w++) times[w] = [];
                 for (int round = 0; round < 2; round++)
-                    for (int w = 0; w < Ways.Length; w++)
+                    for (int w = 0; w < ways; w++)
                     {
                         WallCulling.On = w > 0;
                         WallCulling.LimitForTest = w == 3 ? .1 : .2;
@@ -71,19 +74,19 @@ internal static class WallGain
                                 RenderingServer.ViewportGetMeasuredRenderTimeCpu(rid) + RenderingServer.GetFrameSetupTimeCpu(), RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid),
                                 RenderingServer.ViewportGetRenderInfo(rid, RenderingServer.ViewportRenderInfoType.Visible, RenderingServer.ViewportRenderInfo.DrawCallsInFrame),
                                 w == 0 ? 0 : world.Zone.Culling.Cost.Milliseconds, w == 0 ? 0 : world.Zone.Culling.DrawingForTest,
-                                i % 20 == 19 ? world.Zone.Culling.DrawnForTest(camera.GetFrustum().ToArray()).Count() : times[w].Count > 0 ? times[w][^1][7] : 0]);
+                                i % 20 == 19 ? world.Zone.Culling.TrianglesForTest(camera.GetFrustum().ToArray()).Now : times[w].Count > 0 ? times[w][^1][7] : 0]);
                         }
                     }
-                for (int w = 0; w < Ways.Length; w++) total[w].Add(Enumerable.Range(0, 8).Select(k => Middle(times[w].Select(t => t[k]))).ToArray());
+                for (int w = 0; w < ways; w++) total[w].Add(Enumerable.Range(0, 8).Select(k => Middle(times[w].Select(t => t[k]))).ToArray());
                 GD.Print($"WALLS {spot} view {turn}: frame " + string.Join(" / ", total.Select(t => $"{t[^1][0]:0.00}")) + $" ms, {string.Join(" / ", total.Select(t => $"{t[^1][4]:0}"))} draw calls");
             }
         }
         WallCulling.On = true;
         WallCulling.LimitForTest = .2;
         ZoneSky.InsideOffForTest = false;
-        GD.Print($"WALLS {world.ZoneCode}: {total[0].Count} views, {root.Size}");
-        for (int w = 0; w < Ways.Length; w++)
-            GD.Print($"WALLS {Ways[w],-32} frame {total[w].Average(t => t[0]):0.000}  game {total[w].Average(t => t[1]):0.000}  drawing, processor {total[w].Average(t => t[2]):0.000}  graphics card {total[w].Average(t => t[3]):0.000} ms  {total[w].Average(t => t[4]):0} draw calls  finding out {total[w].Average(t => t[5]):0.000}, at worst {total[w].Max(t => t[5]):0.000}, of it the walls {total[w].Average(t => t[6]):0.000}  {total[w].Average(t => t[7]):0.0} pieces of the zone  worst view {total[w].Max(t => t[0]):0.00}");
+        GD.Print($"WALLS {world.ZoneCode}: {total[0].Count} views, {root.Size}, blocks of {ZoneRenderer.BlockMeters} m, {world.Zone.BlockCount} blocks, {world.Zone.DrawCount} surfaces, {world.Zone.Triangles} triangles");
+        for (int w = 0; w < ways; w++)
+            GD.Print($"WALLS {Ways[w],-32} frame {total[w].Average(t => t[0]):0.000}  game {total[w].Average(t => t[1]):0.000}  drawing, processor {total[w].Average(t => t[2]):0.000}  graphics card {total[w].Average(t => t[3]):0.000} ms  {total[w].Average(t => t[4]):0} draw calls  finding out {total[w].Average(t => t[5]):0.000}, at worst {total[w].Max(t => t[5]):0.000}, of it the walls {total[w].Average(t => t[6]):0.000}  {total[w].Average(t => t[7]):0} triangles of the zone, {world.Zone.Culling.CoverForTest:0.00} covered  worst view {total[w].Max(t => t[0]):0.00}");
         check(total[0].Count > 0, "measured");
     }
 
@@ -112,9 +115,19 @@ internal static class WallGain
             for (int i = 0; block.Mesh is ArrayMesh mesh && i < mesh.GetSurfaceCount(); i++)
             {
                 using var arrays = mesh.SurfaceGetArrays(i);
-                var look = mesh.SurfaceGetMaterial(i) as BaseMaterial3D;
-                surfaces.Add(new(block, i, arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array(), arrays[(int)Mesh.ArrayType.Index].AsInt32Array(),
-                    look is { Transparency: BaseMaterial3D.TransparencyEnum.Disabled }, look?.CullMode == BaseMaterial3D.CullModeEnum.Disabled));
+                var (points, corners, painted) = (arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array(), arrays[(int)Mesh.ArrayType.Index].AsInt32Array(), mesh.SurfaceGetMaterial(i));
+                if (SwayingTrees.Is(painted))
+                {
+                    // Trunks are solid and show only their front. What the wind moves is not always where it is stored.
+                    bool trunk = SwayingTrees.PlainForTest(painted) is { Transparency: BaseMaterial3D.TransparencyEnum.Disabled };
+                    var give = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(arrays[(int)Mesh.ArrayType.Custom0].AsByteArray()).ToArray();
+                    foreach (var still in corners.Chunk(3).ToLookup(t => trunk && t.All(c => give[c * 2] == Half.Zero && give[c * 2 + 1] == Half.Zero)))
+                        surfaces.Add(new(block, i, points, still.SelectMany(t => t).ToArray(), still.Key, false));
+                    continue;
+                }
+                var look = painted as BaseMaterial3D;
+                bool ice = CrystalIce.Is(painted);
+                surfaces.Add(new(block, i, points, corners, ice || look is { Transparency: BaseMaterial3D.TransparencyEnum.Disabled }, look?.CullMode == BaseMaterial3D.CullModeEnum.Disabled));
             }
         return surfaces;
     }

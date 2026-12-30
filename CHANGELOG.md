@@ -5,6 +5,10 @@
 - Guilds on a server keep points for raiding: awards by zone, boss or time, items with winner and price, adjustments, decay and attendance, in a DKP tab of the guild window. Points can be hidden from members.
 - With the raid's loot set to DKP, items go up for bids in the loot window. When time is up, whoever keeps the points confirms who gets each item. See [DKP](docs/reference/dkp.md).
 
+## Unreleased — Large zones run faster
+
+- Creatures far away or out of view no longer cost what their skeletons did: 3 ms less for each frame in The Wilds of Faydwer and 5 ms less in The Cabilis Reach.
+
 ## Unreleased — The Desert of Ro
 
 - North Ro, the Oasis of Marr and South Ro are one zone, The Desert of Ro. Ships, travel spells, quests and zone lines lead there. See [joined zones](docs/reference/joined-zones.md).
@@ -28,6 +32,8 @@
 ## Unreleased — Four more joined zones to try out
 
 - The Cabilis Reach (Field of Bone, Warsliks Woods, Emerald Jungle, Swamp of No Hope), The Burning Dreadlands (Burning Woods, Dreadlands), The Overthere Frontier (Frontier Mountains, The Overthere) and The Wilds of Faydwer (Greater Faydark, Butcherblock, Lesser Faydark, Steamfont) can be walked through without zone lines.
+- In The Wilds of Faydwer the wall between Butcherblock and Lesser Faydark is gone. About 270 meters of open ground lead straight across, past the tower. The orc runner runs on from Greater Faydark into Butcherblock and back.
+- Heavy fog lies over the sea of The Cabilis Reach, so that the backs of far cliffs can't be seen from the islands.
 - They are on trial: only debug mode's list of zones leads to them, and the old zones stay as they are. No ships sail to them yet.
 - Each old zone in a joined one keeps its own light, fog, sky and weather, which change softly at the border. Only Greater and Lesser Faydark are dark in The Wilds of Faydwer. See [joined zones](docs/reference/joined-zones.md).
 

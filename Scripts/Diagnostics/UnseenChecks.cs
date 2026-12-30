@@ -52,6 +52,7 @@ internal static partial class UnseenChecks
                     foreach (var npc in Living())
                     {
                         var (rests, sleeps) = actors.RestOf(npc.Id);
+                        if (actors.IsRigBusy(npc.Id) == (rests || sleeps)) wrong += $" the skeleton of {npc.Name} rests {!rests && !sleeps}";
                         if (sleeps) continue;
                         bool active = actors.Animation(npc.Id).Player.Active;
                         if (active == rests) wrong += $" {npc.Name} active {active} rests {rests}";
