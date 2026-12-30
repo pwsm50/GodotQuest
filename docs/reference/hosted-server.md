@@ -40,6 +40,8 @@ Measured with the real zones: about 680 MB at the start, and about 75 MB more fo
 
 ## Several servers
 
+**Settings belong to the host.** The name, expansions and everything else set in the panel live in the server's own files. Deployments, restarts and machine changes never touch them, and nobody changes them without being asked. Amazon's label for the machine follows the name within five minutes.
+
 Each server has its own machine, address, accounts, world and backups. They only share the private storage and the budget.
 
 - The function `eq-servers` at Amazon (`tools/hosting/fleet`) makes and removes them. The control panel may call this function and has no right to rent anything itself. After a change to it, run `fleet/setup.sh`.
