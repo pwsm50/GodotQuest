@@ -22,8 +22,8 @@ public partial class GameplaySession
     {
         Me = () => Character.Name,
         Sure = () => _sure,
-        IsOnline = () => Online != null,
-        Ask = (act, text, more) => { if (Online is { } net) AskGuild(net, act, text, more); },
+        IsOnline = () => HasGuilds,
+        Ask = AskGuild,
         Whisper = name => { Chat.Begin($"/tell {name} "); UpdateInputState(); },
         Nearby = name => _persons.Values.Any(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase)),
         InviteToGroup = name => ChatInput("/invite " + name),
@@ -33,17 +33,24 @@ public partial class GameplaySession
 
     private void ShareGuilds(OnlineClient net)
     {
+        ShareGuilds();
+        net.Guilded += HearGuild;
+        WentOffline += () => net.Guilded -= HearGuild;
+    }
+
+    /// <summary>On a server and in a private world alike.</summary>
+    private void ShareGuilds()
+    {
         AddChild(GuildPrompt);
         GuildPrompt.Answered += AnswerGuild;
-        net.Guilded += HearGuild;
         ShareDkp();
-        WentOffline += () => net.Guilded -= HearGuild;
     }
 
     private void AnswerGuild(bool joins)
     {
         GuildPrompt.Hide();
-        Online?.Tell(Msg.GuildAnswer, w => w.Write(joins));
+        if (Online != null) Online.Tell(Msg.GuildAnswer, w => w.Write(joins));
+        else _hall?.Hear(Msg.GuildAnswer, w => w.Write(joins));
     }
 
     private void HearGuild(Msg kind, BinaryReader r)
@@ -79,6 +86,7 @@ public partial class GameplaySession
                 break;
             case Msg.DkpPage: if (r.ReadAs<DkpView>() is { } points) GuildPanel.SetDkp(points); break;
             case Msg.DkpPeople: if (r.ReadAs<DkpSheet>() is { } sheet) Awards.Set(sheet); break;
+            case Msg.DkpKill: Awards.Pop(r.ReadInt32()); break;
             case Msg.DkpLoot: if (r.ReadAs<List<DkpLots>>() is { } lots) HearLots(lots); break;
         }
     }
@@ -96,9 +104,11 @@ public partial class GameplaySession
         if (cmd == "/guild") { GuildPanel.Toggle(); return; }
         if (cmd == "/dkp") { DkpCommand(arg); return; }
         if (cmd == "/guildevents") { GuildPanel.Open(GuildTab.Events); return; }
-        if (Online is not { } net) { Say(ChatKind.System, "Guilds need a server. You are playing on your own."); return; }
-        if (cmd == "/guildrank") { GiveGuildRank(net, arg); return; }
-        if (cmd is "/guildwar" or "/guildpeace") { GuildWarCommand(net, cmd == "/guildwar", arg); return; }
+        if (cmd == "/testguild") { FillGuild(arg); return; }
+        if (!HasGuilds) return;
+        if (cmd is "/guildwar" or "/guildpeace" && Online == null) { Say(ChatKind.System, "There is nobody to be at war with. You are playing on your own."); return; }
+        if (cmd == "/guildrank") { GiveGuildRank(arg); return; }
+        if (cmd is "/guildwar" or "/guildpeace") { GuildWarCommand(cmd == "/guildwar", arg); return; }
         var act = cmd switch
         {
             "/guildcreate" => GuildAct.Create, "/guildinvite" => GuildAct.Invite, "/guildremove" or "/guildleave" => GuildAct.Remove,
@@ -115,44 +125,48 @@ public partial class GameplaySession
         }
         else if (act == GuildAct.Create && name == "") { Say(ChatKind.System, "Usage: /guildcreate name of the guild"); return; }
         _listGuild = act == GuildAct.List;
-        AskGuild(net, act, name);
+        AskGuild(act, name);
     }
 
     /// <summary>The days may come before the name or after it.</summary>
-    private void GuildWarCommand(OnlineClient net, bool war, string arg)
+    private void GuildWarCommand(bool war, string arg)
     {
-        if (!war || arg == "") { AskGuild(net, war ? GuildAct.War : GuildAct.Peace, arg, w => { if (war) w.Write((byte)0); }); return; }
+        if (!war || arg == "") { AskGuild(war ? GuildAct.War : GuildAct.Peace, arg, w => { if (war) w.Write((byte)0); }); return; }
         var words = arg.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
         int at = int.TryParse(words[0], out int days) ? 0 : int.TryParse(words[^1], out days) ? words.Count - 1 : -1;
         if (at < 0 || words.Count < 2) { Say(ChatKind.System, "Usage: /guildwar days name of the guild, with 1 to 14 days. /guildwar alone lists the wars."); return; }
         words.RemoveAt(at);
-        AskGuild(net, GuildAct.War, string.Join(' ', words), w => w.Write((byte)Math.Clamp(days, 0, 255)));
+        AskGuild(GuildAct.War, string.Join(' ', words), w => w.Write((byte)Math.Clamp(days, 0, 255)));
     }
 
     /// <summary>The ranks have names of the guild's own, so it takes a look at the guild to find the one that is meant.</summary>
-    private void GiveGuildRank(OnlineClient net, string arg)
+    private void GiveGuildRank(string arg)
     {
         string[] parts = arg.Split(' ', 2, StringSplitOptions.TrimEntries);
         if (parts.Length < 2 || parts[1] == "") { Say(ChatKind.System, "Usage: /guildrank name rank"); return; }
         GuildPanel.WithView(view =>
         {
             if (view.Ranks.FirstOrDefault(k => k.Name.Equals(parts[1], StringComparison.OrdinalIgnoreCase)) is { } rank)
-                AskGuild(net, GuildAct.SetRank, parts[0], w => w.Write(rank.Id));
+                AskGuild(GuildAct.SetRank, parts[0], w => w.Write(rank.Id));
             else Say(ChatKind.System, $"Your guild has these ranks: {string.Join(", ", view.Ranks.Select(k => k.Name))}.");
         });
     }
 
-    private static void AskGuild(OnlineClient net, GuildAct act, string text, Action<BinaryWriter>? more = null)
-        => net.Tell(Msg.GuildAsk, w => { w.Write((byte)act); w.Write(text.Length > Wire.MaxChat ? text[..Wire.MaxChat] : text); more?.Invoke(w); });
+    private void AskGuild(GuildAct act, string text, Action<BinaryWriter>? more = null)
+    {
+        void Body(BinaryWriter w) { w.Write((byte)act); w.Write(text.Length > Wire.MaxChat ? text[..Wire.MaxChat] : text); more?.Invoke(w); }
+        if (Online is { } net) net.Tell(Msg.GuildAsk, Body);
+        else _hall?.Hear(Msg.GuildAsk, Body);
+    }
 
     /// <summary>What the menu of another player offers about guilds: only what the player's rank may do.</summary>
     private IEnumerable<(string, Action)> GuildActions(Peer peer)
     {
-        if (Online is not { } net || GuildName == "") yield break;
+        if (Online == null || GuildName == "") yield break;
         string name = peer.Look.Name;
-        if (peer.Look.Guild == "" && GuildMay.HasFlag(GuildMay.Invite)) yield return ("Invite to guild", () => AskGuild(net, GuildAct.Invite, name));
+        if (peer.Look.Guild == "" && GuildMay.HasFlag(GuildMay.Invite)) yield return ("Invite to guild", () => AskGuild(GuildAct.Invite, name));
         if (peer.Look.Guild != GuildName || peer.Look.Rank <= GuildRank) yield break;
-        if (GuildMay.HasFlag(GuildMay.Promote) && peer.Look.Rank > GuildRank + 1) yield return ("Promote in guild", () => AskGuild(net, GuildAct.Promote, name));
+        if (GuildMay.HasFlag(GuildMay.Promote) && peer.Look.Rank > GuildRank + 1) yield return ("Promote in guild", () => AskGuild(GuildAct.Promote, name));
         if (GuildMay.HasFlag(GuildMay.Remove)) yield return ("Remove from guild", () => GuildPanel.AskRemove(name));
     }
 }

@@ -931,7 +931,7 @@ internal static class OnlineChecks
                 }
                 var third = await OnlineClient.LogInAsync(app, form with { Account = "third", Create = true, JoinPassword = "open sesame" });
                 Check(await third.EnterAsync(Guid.NewGuid().ToString("N"), zone, look with { Name = "Third" }, Now(at, AvatarAnimState.Idle)) == null, "a third player comes along");
-                await DkpChecks.RunAsync(app, friend, third, guest.Id, files, p => Now(p, AvatarAnimState.Idle), Restart, Check, Until, Wait, Picture);
+                await DkpChecks.RunAsync(app, friend, third, guest.Id, files, p => Now(p, AvatarAnimState.Idle), Restart, Tell, Check, Until, Wait, Picture);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "guilds")
@@ -2798,14 +2798,10 @@ internal static class OnlineChecks
         game.ChatInput("/summonraid best");
         var gathering = Stopwatch.StartNew();
         // Long, because the bodies take a while on a busy computer.
-        for (int i = 0; i < 600 && !(Theirs().Count == GameplaySession.MostBots && game.Parties.Raiders.Count() == GameplaySession.MostBots); i++) await Wait(.1);
-        Check(Theirs().Count == GameplaySession.MostBots && game.Parties.Raiders.Count() == GameplaySession.MostBots, $"23 test players in a raid, {gathering.Elapsed.TotalSeconds:0.0} s ({Theirs().Count} there, {game.Parties.Raiders.Count()} in the raid)");
+        for (int i = 0; i < 600 && !(Theirs().Count == GameplaySession.MostBots && game.Parties.Raiders.Count() == GameplaySession.MostBots + 1); i++) await Wait(.1);
+        Check(Theirs().Count == GameplaySession.MostBots && game.Parties.Raiders.Count() == GameplaySession.MostBots + 1 && game.Parties.RaidLeader == game.Character, $"23 test players in the player's raid, {gathering.Elapsed.TotalSeconds:0.0} s ({Theirs().Count} there, {game.Parties.Raiders.Count()} in the raid)");
         var full = game.TestPlayers.Select(t => t.State).ToList();
         moved.Clear();
-        game.ChatInput($"/tell {game.Parties.Groups[^1].Members[1].Name} invite please");
-        await Until(() => game.Invitation.Visible, "their invitation", 5);
-        game.Invitation.JoinForTest.EmitSignal(BaseButton.SignalName.Pressed);
-        await Until(() => game.Parties.InRaid(game.Character), "the player in their raid", 5);
         Check(game.Parties.Raiders.Count() == PartyRoster.MostRaiders && game.Parties.Groups.All(g => g.Members.Count == PartyRoster.GroupSize) && full.All(game.Parties.InRaid), "the server keeps a raid of four full groups");
         await Until(() => Theirs().Count(t => moved.ContainsKey(t.Id)) >= GameplaySession.MostBots / 2, "the steps of a raid", 15);
         await Picture("3q-full-raid", .5);

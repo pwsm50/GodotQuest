@@ -1291,6 +1291,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("TERRORANTULA failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "dkp")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-dkp", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Warrior),opts.Zone ?? "permafrost",null,"DKP");
+                if (_session?.Gameplay is null) { Leave(1); return; }
+                Begin(null);
+                try { Leave(await AloneDkpChecks.Run(this,DisplayServer.GetName()=="headless" ? (_,_) => Task.CompletedTask : CaptureAsync) ? 0 : 1); }
+                catch (Exception e) { GD.Print("DKP failed "+e); Leave(1); }
+                return;
+            }
             if (feel == "copies")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-copies", Guid.NewGuid().ToString("N"));

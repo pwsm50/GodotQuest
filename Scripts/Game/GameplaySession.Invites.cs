@@ -110,9 +110,9 @@ public partial class GameplaySession
     /// <summary>For the raid checks: a raid without a free spot, because one more test player takes it.</summary>
     internal void SummonWholeRaidForTest(bool small,string order,ClassId last)
     {
+        _playerWatches=true;
         SummonParty(true,(small ? "small " : "")+order);
         var leader=_bots[^5].State;
-        _playerWatches=true;
         BotCommand($"1 {order} {last}");
         _playerWatches=false;
         Parties.Quiet=true;
@@ -121,8 +121,12 @@ public partial class GameplaySession
         _bandsChanged=true;
     }
 
+    /// <summary>For checks: the test players lead their own raid, and the player is not in it.</summary>
+    internal static bool BotsLeadForTest;
+
     private void SummonParty(bool raid,string arg)
     {
+        bool leads=raid && !_playerWatches && !BotsLeadForTest;
         void Info(string text)=>Say(ChatKind.System,text);
         string command=raid ? "/summonraid" : "/summongroup";
         int groups=PartyRoster.RaidGroups;
@@ -135,8 +139,16 @@ public partial class GameplaySession
         int need=raid ? groups*PartyRoster.GroupSize-1 : 5;
         if(ReadOrder(arg,counted:false) is not {} order || order.Classes.Length>need)
         { Info($"Use {command} [{(raid ? "small · " : "")}{SummonHelp}], such as {command} best 50."); return; }
-        if(raid && (Parties.Own!=null || Parties.InRaid(Character)))
+        bool grouped=Parties.Own!=null || Parties.InRaid(Character);
+        if(raid && grouped && (Parties.Own?.Members??[]).Concat(Parties.InRaid(Character) ? Parties.Raiders : []).Any(m=>m!=Character && BotOf(m)==null))
         { Info("Leave your group with /leave before you summon a raid."); return; }
+        if(raid && grouped)
+        {
+            // Only their own test players, who go now anyway.
+            Parties.Quiet=true;
+            Parties.Leave(Character);
+            Parties.Quiet=false;
+        }
         if(raid) ClearBots();
         if(WhyNoBots(need) is {} full) { Info(full); return; }
         if(MostBots-_bots.Count<need) { Info("Too many test players are here already. Use /bot clear first."); return; }
@@ -144,28 +156,37 @@ public partial class GameplaySession
         // Classes that were asked for take the places of the least important ones.
         var mix=raid ? (groups==2 ? SmallRaidMix : RaidMix).ToList() : GroupMix().ToList();
         foreach(var cls in order.Classes) if(!mix.Remove(cls)) mix.RemoveAt(mix.Count-1);
-        SummonBots(order,order.Classes.Concat(mix).ToArray(),()=>GatherParty(raid,order,need));
+        SummonBots(order,order.Classes.Concat(mix).ToArray(),()=>GatherParty(raid,order,need,leads),raid);
     }
 
-    private void GatherParty(bool raid,SummonOrder order,int need)
+    /// <param name="leads">The player leads the raid, and the last five are in their group.</param>
+    private void GatherParty(bool raid,SummonOrder order,int need,bool leads)
     {
         void Info(string text)=>Say(ChatKind.System,text);
         var members=_bots.TakeLast(need).Select(b=>b.State).ToArray();
         Parties.Quiet=true;
         try
         {
-            foreach(var party in members.Chunk(6))
+            if(leads)
+            {
+                Parties.CreateGroup(Character);
+                foreach(var member in members[^5..]) Parties.Invite(Character,member);
+                Parties.CreateRaid(Character);
+            }
+            foreach(var party in (leads ? members[..^5] : members).Chunk(6))
             {
                 Parties.CreateGroup(party[0]);
                 foreach(var member in party.Skip(1)) Parties.Invite(party[0],member);
                 if(!raid) continue;
-                if(party[0]==members[0]) Parties.CreateRaid(party[0]);
+                if(leads) Parties.RaidInvite(Character,party[0]);
+                else if(party[0]==members[0]) Parties.CreateRaid(party[0]);
                 else Parties.RaidInvite(members[0],party[0]);
             }
         }
         finally { Parties.Quiet=false; }
         string kind=$"level {order.Level} with {GearName(order.Gear)}";
-        if(raid) Info($"{members[0].Name} leads a raid of {need}, {kind}. The group of {members[need-5].Name} has a free spot. " +
+        if(leads) Info($"You lead a raid of {need+1}: {need} test players{(_hall?.TestMembers.Count>0 ? " of your guild" : "")}, {kind}.");
+        else if(raid) Info($"{members[0].Name} leads a raid of {need}, {kind}. The group of {members[need-5].Name} has a free spot. " +
             $"/tell {members[need-5].Name} invite please asks for a group invite, /tell {members[1].Name} invite please for a raid invite.");
         else Info($"{members[0].Name} leads a group of five, {kind}: {string.Join(", ",members.Select(m=>$"{m.Name} ({m.ClassName})"))}. /tell {members[1].Name} invite please asks to join.");
     }

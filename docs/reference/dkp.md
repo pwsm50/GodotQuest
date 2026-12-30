@@ -1,6 +1,6 @@
 # DKP: points for raiding, and bidding for loot
 
-A guild on a server gives points (DKP) to those who raid, and its loot goes to whoever bids the most of them. The records follow [OpenDKP](https://opendkp.com/): raids with awards, items with winner and price, adjustments, and each member's share of the raids of the last 30 and 90 days.
+A guild gives points (DKP) to those who raid, and its loot goes to whoever bids the most of them. The records follow [OpenDKP](https://opendkp.com/): raids with awards, items with winner and price, adjustments, and each member's share of the raids of the last 30 and 90 days.
 
 ## For players
 
@@ -16,7 +16,13 @@ A guild on a server gives points (DKP) to those who raid, and its loot goes to w
 
 **The final say.** When the clock ends, or with "Close bidding", bids are cut off and the highest bidder is filled in with their bid as the price. Nothing is given before somebody presses Confirm. They can choose another raider or price first, add 30 seconds, let everybody bid again, or release the item for everybody. "Release unwanted" does that with all items nobody bid on. The item goes straight into the winner's bags, also after they left the zone or logged out.
 
-**Awards.** "Award DKP" in the loot window or the DKP tab, or `/dkp award`, lists everybody in the raid, ticked. The first page is for a zone, a start or a time, and can be used as often as needed. Each boss killed gets a page of its own, with those who were there and its own amount. Amounts are remembered for the next time that zone or boss comes up. A given award can be opened again to add latecomers or change the amount.
+**Awards.** "Award DKP" in the loot window or the DKP tab, or `/dkp award`, lists everybody in the raid, ticked. The first page is for a zone, a start or a time, and can be used as often as needed. Each boss killed gets a page of its own, with its own amount and those who took part ticked. Amounts are remembered for the next time that zone or boss comes up. A given award can be opened again to add latecomers or change the amount.
+
+**Bosses.** The Bosses page of the DKP tab says, zone by zone, which bosses earn points and how many. All count until somebody clicks them away. A boss without an amount of its own is worth "DKP for every boss without its own amount", or else what it was given last time. Changes there count at once.
+
+- "Award boss kills automatically" on: everybody in the guild who took part gets the points the moment the boss dies.
+- Off, or when the boss has no amount yet: the award window opens for whoever keeps the points, with that boss filled in. It closes after the award.
+- Whoever hurt, angered or healed against the boss took part, and so did every raider within 200 m, even for a moment. Dying, leaving the raid or losing the connection afterwards changes nothing.
 
 **The DKP tab** (G, or `/dkp`) shows everyone's points, what they earned and spent, and their attendance.
 
@@ -26,14 +32,24 @@ A guild on a server gives points (DKP) to those who raid, and its loot goes to w
 
 With hidden points, members see only their own. Others' prices are left out of the guild's messages too. The server never sends them.
 
-Not in a private world: there are no guilds there.
+## In a private world
+
+Guilds and DKP work the same way, so a raid leader can try everything alone:
+
+1. `/testguild` founds "Test Guild" (or `/testguild Name`) with 23 test players, each with some DKP, and 500 for you. If you have a guild already, they join that one.
+2. `/summonraid best 50` brings those same 23, with you as raid leader.
+3. `/raidloot dkp`, then kill a boss, for example one from `/summonmob`.
+
+One to four of the test players who can use an item bid for it. What they win lasts until they are dismissed. A Mythical item is not up for bids in a private world, it goes to whoever takes it. A server has no test guilds: test players there belong to no guild.
 
 ## For whoever changes the code
 
 - `Scripts/Net/Dkp.cs`: the book (`DkpBook`), the rules and what games get to see. `GameServer.Dkp.cs`: every wish is checked there (`ActOnDkp`). The buttons a game hides are only a courtesy.
 - One file per guild, `dkp-<guild>.json`, with rules, trackers, raids, entries, the items still up for bids and the kills. A balance is never stored: it is the sum of the entries.
 - `SharedZone.Auction` gets the loot of a kill before it belongs to anybody. `Deliver` sends it through the ledger ([duplication](duplication.md)). Who gets an item is written with the number of their ledger (`DkpLot.Sold`, `Due`) before it is sent, so `OpenDkp` can tell after a crash whether it was.
+- In a private world the game runs this same server code for itself, without a port or zones: `GameServer.Alone.cs`, and `GameplaySession.Hall.cs` for the talk between the two. Its files are in `guilds` beside the world's saves. Test players of a guild have ids that begin with `test-`.
+- `CountKill` settles what a dead boss earns. Who took part comes from `SharedZone.WatchFights` on a server and `GameplaySession.WatchBosses` alone, with the same rules. `_raidedWith` still knows raiders who are gone. `BossBook` lists the bosses of each zone.
 - Mythical items keep the records of `GameServer.Relic.cs`: `Auction` notes the kill with `Slain`, and confirming goes through `LootMythical`.
-- Windows: `LootWindow.Bids.cs`, `DkpWindow.cs`, `GuildWindow.Dkp.cs`. The game's side: `GameplaySession.Dkp.cs`.
+- Windows: `LootWindow.Bids.cs`, `DkpWindow.cs`, `GuildWindow.Dkp.cs`, `GuildWindow.Bosses.cs`. The game's side: `GameplaySession.Dkp.cs`.
 - One raid is one page in the book, across all zones. A raid that forms within three hours of the last entry continues that page, unless it belongs to another raid that is still together.
-- Check: `CAMP_CHECK_ONLINE_ONLY=dkp` with `--self-test --zone permafrost`, about a minute: three players, one evening from the first award to a killed server. `CAMP_CHECK_RELIC=dkp` with `CAMP_CHECK_ONLINE_ONLY=relic --zone sleeper` bids for the Sleeper's breastplate.
+- Check: `CAMP_CHECK_FEEL_ONLY=dkp` with `--self-test --zone permafrost` for a private world. `CAMP_CHECK_ONLINE_ONLY=dkp` with `--self-test --zone permafrost`, about a minute: three players, one evening from the first award to a killed server. `CAMP_CHECK_RELIC=dkp` with `CAMP_CHECK_ONLINE_ONLY=relic --zone sleeper` bids for the Sleeper's breastplate.

@@ -120,7 +120,9 @@ internal static class PartyWindowChecks
         game.Character.SetLevel(level);
         game.SelectTarget(null);
 
+        GameplaySession.BotsLeadForTest=true;
         game.ChatInput("/summonraid");
+        GameplaySession.BotsLeadForTest=false;
         game.ChatInput($"/tell {game.Parties.Groups[0].Members[1].Name} invite please");
         await Frames();
         await capture("party-raid-invite");

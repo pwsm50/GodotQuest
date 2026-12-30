@@ -12,6 +12,7 @@ internal sealed partial class GameServer
 
     private void Owe(Guest to, byte[] data)
     {
+        if (to.Gets is { } gets) { gets(data); return; }
         if (WatchMode > 0) { var record = RecordOf(to); record.Earned.Hear(Now, data, record.Last?.Who); }
         SendDue(to, _store.Owe(to.Character, data), data);
     }

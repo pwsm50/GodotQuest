@@ -62,6 +62,7 @@ internal static class BotFightChecks
 
     internal static bool Run(GameplaySession game,string part)
     {
+        GameplaySession.BotsLeadForTest=true;
         int wrong=0;
         bool Does(string name)=>part=="1" || part==name;
         void Check(bool ok,string name) { GD.Print($"BOTS {(ok?"ok":"ISSUE")} {name}"); if(!ok) wrong++; }

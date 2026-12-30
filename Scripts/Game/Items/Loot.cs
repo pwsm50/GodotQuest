@@ -177,9 +177,24 @@ internal sealed class LootLedger
     /// <summary>What a kill yields. Checks replace it to get a known result.</summary>
     internal Func<SpawnedNpc,LootRoll> Roll {get;set;}
 
+    /// <summary>The guild's points may have to do with what a raid has killed. Returns what lies free of it, or null when it is loot as usual.</summary>
+    internal Func<SpawnedNpc,LootRoll,List<InventoryItem>?>? Auction;
+
+    /// <summary>Things that nobody wanted for their points, on the body that they lay on.</summary>
+    internal void LayFree(Remains body,List<InventoryItem> things)
+    {
+        var what=body.Bare();
+        (what.Id,what.Drops)=(Guid.NewGuid().ToString("N"),things);
+        Pending.Add(what);
+        Created?.Invoke(what,true);
+        Changed?.Invoke();
+    }
+
     internal void Kill(SpawnedNpc npc)
     {
         var (copper,drops)=Roll(npc);
+        // The one mythical thing of a world is for whoever takes it, see GameplaySession.Relic.cs.
+        if(Roster?.InRaid(character)==true && Auction?.Invoke(npc,new(copper,drops)) is {} free) (copper,drops)=(0,[..free,..drops.Where(d=>Relic.Is(d.Id))]);
         var corpse=Remains.Of(zone,npc);
         (corpse.Copper,corpse.Drops)=(copper,drops);
         Pending.Add(corpse);

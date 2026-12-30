@@ -20,6 +20,9 @@ internal sealed partial class GameServer
     /// <summary>Guilds whose points or items look different now.</summary>
     private readonly HashSet<Guild> _dkpNews = [], _lotNews = [];
     private double _nextDkpNews;
+    /// <summary>Everybody who has been in each raid since it began, with their names, and by the number of their connection. Whoever has lost it is still in here.</summary>
+    private readonly Dictionary<PartyRoster, Dictionary<string, string>> _raidedWith = [];
+    private readonly Dictionary<ushort, string> _knownAs = [];
 
     private static long NowMs => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
     private bool KeepsDkp(Guild guild, string character) => MayOf(guild, character).HasFlag(GuildMay.Dkp) || _store.DkpOf(guild).Trackers.Contains(character) && IsIn(guild, character);
@@ -34,7 +37,7 @@ internal sealed partial class GameServer
             // Mythical items have a note of their own, see OpenRelic.
             foreach (var lot in _store.DkpOf(guild).Lots.Where(l => l.Sold != "" || Relic.Is(l.Item) && _relic.Taken(Relic.NumberOf(l.Item))).ToList())
             {
-                if (lot.Sold != "" && _store.NextDue(lot.Sold) <= lot.Due) _store.Owe(lot.Sold, Won(lot));
+                if (lot.Sold != "" && !IsTest(lot.Sold) && _store.NextDue(lot.Sold) <= lot.Due) _store.Owe(lot.Sold, Won(lot));
                 _store.DkpOf(guild).Lots.Remove(lot);
                 _store.SaveDkp(guild);
             }
@@ -111,15 +114,15 @@ internal sealed partial class GameServer
         var book = _store.DkpOf(guild);
         bool bids = parties.Mode == RaidLoot.Dkp, boss = npc.Def.IsRaidBoss;
         // A guild that has never touched its points hears nothing of them.
-        if (!bids && (!boss || book.Entries.Count == 0)) return null;
+        if (!bids && (!boss || book.Entries.Count == 0 && book.Rules == new DkpRules() && book.Bosses.Count == 0)) return null;
         var raiders = RaidersOf(parties);
         var all = raiders.Select(g => Note(book, g)).ToList();
         if (boss)
         {
-            book.Kills.Add(new DkpKill { Id = book.NewId, Raid = PageOf(guild, parties, zone).Id, Name = npc.Name, Zone = ZoneCopy.CodeOf(zone), At = Today, People = all });
-            if (book.Kills.Count > DkpBook.MostKills) book.Kills.RemoveAt(0);
-            DkpChanged(guild);
-            Tell(Keepers(guild).Where(raiders.Contains), $"You can award DKP for {npc.Name}: /dkp award");
+            var took = TookPart(parties, book, fought.Concat(shares));
+            // Whoever has died or lost the connection may have the loot too.
+            all = all.Union(took).ToList();
+            CountKill(guild, book, parties, npc, zone, raiders, took);
         }
         if (!bids || !boss && book.Rules.Scope == DkpScope.Bosses) return null;
         // Nobody would ever see the oldest ones again.
@@ -158,12 +161,65 @@ internal sealed partial class GameServer
         return things.Except(sold).ToList();
     }
 
+    /// <summary>Once a second, and when a boss dies: who is in which raid.</summary>
+    private void NoteRaiders()
+    {
+        foreach (var gone in _raidedWith.Keys.Except(_raids).ToList()) _raidedWith.Remove(gone);
+        foreach (var raid in _raids)
+        {
+            if (!_raidedWith.TryGetValue(raid, out var with)) _raidedWith[raid] = with = [];
+            foreach (var guest in RaidersOf(raid)) with[_knownAs[guest.Id] = guest.Character] = guest.Look!.Name;
+        }
+    }
+
+    /// <summary>The raiders among those who fought, wherever they are now.</summary>
+    private List<string> TookPart(PartyRoster parties, DkpBook book, IEnumerable<ushort> fought)
+    {
+        NoteRaiders();
+        var with = _raidedWith.GetValueOrDefault(parties) ?? [];
+        var took = fought.Select(id => _knownAs.GetValueOrDefault(id, "")).Where(with.ContainsKey).Distinct().ToList();
+        foreach (string character in took) book.Names[character] = with[character];
+        return took;
+    }
+
+    /// <summary>A boss that counts has died. The points go out at once, or whoever keeps them is asked.</summary>
+    private void CountKill(Guild guild, DkpBook book, PartyRoster parties, SpawnedNpc npc, string zone, List<Guest> raiders, List<string> took)
+    {
+        string here = ZoneCopy.CodeOf(zone), home = npc.Def.HomeZone ?? here;
+        if (!book.Counts(home, npc.Name)) return;
+        var kill = new DkpKill { Id = book.NewId, Raid = PageOf(guild, parties, zone).Id, Name = npc.Name, Zone = here, Home = home, At = Today, People = took };
+        book.Kills.Add(kill);
+        if (book.Kills.Count > DkpBook.MostKills) book.Kills.RemoveAt(0);
+        int worth = book.WorthOf(home, npc.Name);
+        var gets = took.Where(c => IsIn(guild, c)).ToList();
+        if (book.Rules.Auto && worth > 0 && gets.Count > 0)
+        {
+            var entry = new DkpEntry { Kind = DkpKind.Tick, Raid = kill.Raid, Title = kill.Name, Place = kill.Zone, Shares = gets.ToDictionary(c => c, _ => worth) };
+            Enter(guild, book, "", entry);
+            kill.Entry = entry.Id;
+            TellEarned(book, gets, worth, kill.Name);
+            Tell(Keepers(guild).Where(raiders.Contains), $"{Points(worth)} each for {gets.Count}, for {kill.Name}.");
+        }
+        else foreach (var keeper in Keepers(guild).Where(raiders.Contains).ToList())
+        {
+            Tell([keeper], $"You can award DKP for {npc.Name}: /dkp award");
+            Send(keeper, Msg.DkpKill, w => w.Write(kill.Id));
+        }
+        DkpChanged(guild);
+    }
+
+    private void TellEarned(DkpBook book, List<string> gets, int amount, string title)
+    {
+        foreach (string character in gets) if (GuestPlaying(character) is { } them) Tell([them], $"You earn {Points(amount)} for {title}. You have {book.BalanceOf(character)} now.");
+    }
+
     private static string Spell(int seconds) => seconds % 60 == 0 ? $"{seconds / 60} {(seconds == 60 ? "minute" : "minutes")}" : seconds < 60 ? $"{seconds} seconds" : $"{seconds / 60}:{seconds % 60:00} minutes";
 
     /// <summary>Once a second: bidding that is over, raids that are gone, and reminders.</summary>
     private void SweepDkp()
     {
         foreach (var gone in _dkpRaids.Where(d => !_raids.Contains(d.Key) || !_store.Guilds.Contains(d.Value.Guild)).Select(d => d.Key).ToList()) _dkpRaids.Remove(gone);
+        NoteRaiders();
         long now = NowMs;
         foreach (var guild in _store.Guilds)
         {
@@ -256,7 +312,7 @@ internal sealed partial class GameServer
             history.Add(new(e.Id, e.Kind, e.At, e.Title, pages.GetValueOrDefault(e.Raid, ""), e.Item, e.Shares[who], DkpBook.Clamped(balance), e.Void));
         }
         history.Reverse();
-        var view = new DkpView(book.Rules, keeps, MayOf(guild, me).HasFlag(GuildMay.DkpRules), people, raids, Name(who), history.Take(DkpView.MostLines).ToList());
+        var view = new DkpView(book.Rules, keeps, MayOf(guild, me).HasFlag(GuildMay.DkpRules), people, raids, Name(who), history.Take(DkpView.MostLines).ToList(), book.Bosses);
         Send(guest, Msg.DkpPage, w => w.WriteAs(view));
     }
 
@@ -283,7 +339,7 @@ internal sealed partial class GameServer
         foreach (var kill in book.Kills.Where(k => k.Raid == page).Reverse())
         {
             var given = book.Entries.Find(e => e.Id == kill.Entry && !e.Void);
-            parts.Add(new(kill.Id, given?.Id ?? 0, kill.Name, kill.Zone, kill.At, given?.Shares.Values.FirstOrDefault() ?? (book.Amounts.TryGetValue(kill.Name, out int last) ? last : book.Amounts.GetValueOrDefault("*boss")),
+            parts.Add(new(kill.Id, given?.Id ?? 0, kill.Name, kill.Zone, kill.At, given?.Shares.Values.FirstOrDefault() ?? (book.WorthOf(kill.Home, kill.Name) is > 0 and int worth ? worth : book.Amounts.GetValueOrDefault("*boss")),
                 given == null ? With(kill.People) : [.. given.Shares.Keys.Select(c => Person(c, true)).OrderBy(p => p.Name), .. With(kill.People).Where(p => !given.Shares.Keys.Any(c => Person(c, true).Name == p.Name)).Select(p => p with { Raids = false })]));
         }
         Send(guest, Msg.DkpPeople, w => w.WriteAs(new DkpSheet(parties == null ? "" : book.Raids.Find(r => r.Id == page)?.Name ?? place, parts)));
@@ -303,7 +359,7 @@ internal sealed partial class GameServer
                 if (guest.WatchesDkp != null) ShowDkp(guest, guild);
                 return null;
             case DkpAct.Bid: return Bid(guest, guild, book, r.ReadInt32(), r.ReadInt32());
-            case DkpAct.Rules or DkpAct.Tracker or DkpAct.Decay:
+            case DkpAct.Rules or DkpAct.Tracker or DkpAct.Decay or DkpAct.Boss:
                 return MayOf(guild, me.Character).HasFlag(GuildMay.DkpRules) ? ChangeDkpRules(guild, book, me, act, text, r) : "Your rank may not change the rules for DKP.";
         }
         if (!KeepsDkp(guild, me.Character)) return "You may not keep the guild's DKP.";
@@ -354,9 +410,10 @@ internal sealed partial class GameServer
     private static bool IsAmount(int points) => points is >= 0 and <= DkpRules.MostPoints;
 
     /// <summary>False when it is not on the disk.</summary>
-    private bool Enter(Guild guild, DkpBook book, GuildMember by, DkpEntry entry)
+    private bool Enter(Guild guild, DkpBook book, GuildMember by, DkpEntry entry) => Enter(guild, book, by.Name, entry);
+    private bool Enter(Guild guild, DkpBook book, string by, DkpEntry entry)
     {
-        (entry.Id, entry.At, entry.By) = (book.NewId, Today, by.Name);
+        (entry.Id, entry.At, entry.By) = (book.NewId, Today, by);
         book.Entries.Add(entry);
         if (book.Raids.Find(p => p.Id == entry.Raid) is { } page) page.Last = Today;
         return DkpChanged(guild);
@@ -373,6 +430,22 @@ internal sealed partial class GameServer
                 if (book.Rules == was) return null;
                 if (was.Open != book.Rules.Open) Tell(Present(guild), book.Rules.Open ? $"{me.Name} lets every member see everybody's DKP." : $"{me.Name} hides the DKP of others from the members.");
                 guild.Note($"{me.Name} changed the rules for DKP.");
+                break;
+            case DkpAct.Boss:
+                bool counts = r.ReadBoolean();
+                // Less than nothing leaves the amounts as they are.
+                int points = r.ReadInt32(), many = r.ReadUInt16();
+                if (many > 200 || points > DkpRules.MostPoints) throw new InvalidDataException("That is nothing to settle about bosses.");
+                for (; many > 0; many--)
+                {
+                    string key = DkpBoss.KeyOf(Short(text, 60), Short(r.ReadShort(Wire.MaxChat), 60));
+                    var known = book.Bosses.GetValueOrDefault(key) ?? new();
+                    (known.Skips, known.Amount) = (!counts, points < 0 ? known.Amount : points);
+                    if (counts && known.Amount == 0) book.Bosses.Remove(key);
+                    else if (book.Bosses.Count < DkpBook.MostBosses) book.Bosses[key] = known;
+                }
+                string line = $"{me.Name} changed which bosses count in {ZoneName(text)}, or for how much.";
+                if (guild.Deeds.LastOrDefault()?.Text != line) guild.Note(line);
                 break;
             case DkpAct.Tracker:
                 if (guild.Named(text) is not { } member) return $"{text} is not in your guild.";
@@ -436,7 +509,7 @@ internal sealed partial class GameServer
         else book.Amounts["*"] = amount;
         book.Amounts[kill?.Name ?? ZoneName(ZoneCopy.CodeOf(guest.Zone))] = amount;
         DkpChanged(guild);
-        foreach (string character in gets) if (GuestPlaying(character) is { } them) Tell([them], $"You earn {Points(amount)} for {title}. You have {book.BalanceOf(character)} now.");
+        TellEarned(book, gets, amount, title);
         return $"{Points(amount)} each for {gets.Count}, for {title}.";
     }
 
@@ -488,9 +561,9 @@ internal sealed partial class GameServer
         string name = guild.Members.Find(m => m.Character == winner)?.Name ?? book.NameOf(winner);
         if (!member && number > 0) return $"{name} is not in the guild and has no DKP. Set the price to 0.";
         if (number > 0 && number > book.BalanceOf(winner)) return $"{name} has only {Points(Math.Max(0, book.BalanceOf(winner)))}.";
-        if (!_store.Knows(winner)) return $"{name} no longer exists.";
+        if (!_alone && !_store.Knows(winner)) return $"{name} no longer exists.";
         var item = ItemDatabase.Get(lot.Item);
-        if (item?.IsLore == true && _store.HasOne(winner, lot.Item, Won(lot))) return $"{name} has one already, and can only have one.";
+        if (item?.IsLore == true && (_alone ? GuestPlaying(winner)?.Has?.Invoke(lot.Item) == true : _store.HasOne(winner, lot.Item, Won(lot)))) return $"{name} has one already, and can only have one.";
         // That one is written down by itself, and on its way when this comes back. Then the price follows.
         bool relic = Relic.Is(lot.Item);
         if (relic && !LootMythical(winner, name, Relic.NumberOf(lot.Item))) return "The server could not write that down. Nothing was given. Tell the host.";
@@ -541,6 +614,8 @@ internal sealed partial class GameServer
     private void Deliver(string character, byte[] data)
     {
         if (GuestPlaying(character) is { } here) { Owe(here, data); return; }
+        // Nobody keeps what test players have.
+        if (IsTest(character)) return;
         _store.Owe(character, data);
         // The watch begins anew with them and then knows of what is on its way.
         _records.Remove(character);
@@ -549,13 +624,17 @@ internal sealed partial class GameServer
     /// <summary>Leaves items where they fell, for whoever takes them first.</summary>
     private string? Release(Guild guild, DkpBook book, List<DkpLot> lots)
     {
-        var can = lots.Where(l => _zones.ContainsKey(l.Zone)).ToList();
+        var can = lots.Where(l => _alone ? l.Zone == _me?.Zone : _zones.ContainsKey(l.Zone)).ToList();
         if (can.Count == 0) return lots.Count == 0 ? "There is nothing without a bid." : $"Nobody is in {ZoneName(ZoneCopy.CodeOf(lots[0].Zone))} any more. Give it to somebody instead.";
         foreach (var lot in can) book.Lots.Remove(lot);
         // First the book, because a thing must not be there twice.
         DkpChanged(guild);
         foreach (var body in can.GroupBy(l => (l.Zone, l.From, l.At)))
-            _zones[body.Key.Zone].LayFree(body.First().Body, body.Select(l => new InventoryItem { Id = l.Item, Count = l.Count }).ToList());
+        {
+            var things = body.Select(l => new InventoryItem { Id = l.Item, Count = l.Count }).ToList();
+            if (_alone) LaysAlone?.Invoke(body.First().Body, things);
+            else _zones[body.Key.Zone].LayFree(body.First().Body, things);
+        }
         Tell(can.SelectMany(l => l.People).Distinct().Select(GuestPlaying).OfType<Guest>(), $"Free for everybody, on the corpse: {string.Join(", ", can.Select(LinkTo))}");
         return null;
     }

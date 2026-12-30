@@ -4,6 +4,8 @@
 
 - Guilds on a server keep points for raiding: awards by zone, boss or time, items with winner and price, adjustments, decay and attendance, in a DKP tab of the guild window. Points can be hidden from members.
 - With the raid's loot set to DKP, items go up for bids in the loot window. When time is up, whoever keeps the points confirms who gets each item. See [DKP](docs/reference/dkp.md).
+- Each zone's bosses can count or not, with an amount of their own. The points go out by themselves after a kill, or the award window opens. Whoever died or lost the connection gets them too.
+- Guilds and DKP also work in a private world. `/testguild` gives you a guild of 23 test players, and `/summonraid` brings them, with you as raid leader.
 
 ## Unreleased — Large zones run faster
 

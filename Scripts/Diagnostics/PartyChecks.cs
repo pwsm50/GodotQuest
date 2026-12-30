@@ -64,7 +64,7 @@ internal static class PartyChecks
         game.ChatInput("/raidloot roll 12");
         Check(r.Dice==12 && r.Raiders.Contains(r.Winner()),"roll");
         game.ChatInput("/raidloot dkp");
-        Check(r.Mode==RaidLoot.Roll && game.Chat.Texts.Any(t=>t.Contains("DKP needs a guild on a server")),"no points alone");
+        Check(r.Mode==RaidLoot.Roll && game.Chat.Texts.Any(t=>t.Contains("who is in a guild")),"no points alone");
         ui._Process(.2);
         game.ChatInput($"/bot {GameplaySession.MostBots-3}");
         foreach(var player in game.TestPlayers.Skip(3)) r.RaidInvite(me,player.State);
@@ -115,6 +115,14 @@ internal static class PartyChecks
         check(r.Own==null && r.Of(Named("Orlen"))?.Members.Count==4,"leave group");
 
         game.ChatInput("/summonraid");
+        check(game.TestPlayers.Count()==23 && r.RaidLeader==me && r.Raiders.Count()==24 && r.Own?.Leader==me && r.Groups.All(g=>g.Members.Count==6) && !game.Invitation.Visible,"summoned raid of the player");
+        game.ChatInput("/summonraid small");
+        check(game.TestPlayers.Count()==11 && r.RaidLeader==me && r.Raiders.Count()==12 && r.Groups.Select(g=>g.Members.Count).SequenceEqual([6,6,0,0]),"another, small one");
+        game.ChatInput("/bot clear");
+        game.ChatInput("/leave");
+        check(r.Own==null && r.RaidLeader==null,"end of the player's raid");
+        GameplaySession.BotsLeadForTest=true;
+        game.ChatInput("/summonraid");
         check(game.TestPlayers.Count()==23 && r.Raiders.Count()==23 && !r.InRaid(me) &&
             r.Groups.Select(g=>g.Members.Count).SequenceEqual([6,6,6,5]) && r.Groups.All(g=>g.Leader!=null),"summoned raid");
         var open=r.Groups[3];
@@ -144,5 +152,6 @@ internal static class PartyChecks
         check(r.Own==r.Groups[1] && r.Raiders.Count()==12,"join a small raid");
         game.ChatInput("/leave");
         game.ChatInput("/bot clear");
+        GameplaySession.BotsLeadForTest=false;
     }
 }

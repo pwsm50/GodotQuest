@@ -4,7 +4,7 @@ using static CampCheck.UI.Folio;
 
 namespace CampCheck.UI;
 
-internal enum DkpPart { History, Raids, Rules }
+internal enum DkpPart { History, Raids, Rules, Bosses }
 
 // The guild's points: what everybody has, where it came from, what each raid gave and who got which item for how much.
 internal sealed partial class GuildWindow
@@ -17,8 +17,8 @@ internal sealed partial class GuildWindow
     private DkpPart _dkpPart;
     private int _dkpSort = 2, _deed;
     private bool _dkpBack;
-    private readonly Button[] _dkpHeads = new Button[DkpColumns.Length], _dkpTabs = new Button[3];
-    private readonly Control[] _dkpPages = new Control[3];
+    private readonly Button[] _dkpHeads = new Button[DkpColumns.Length], _dkpTabs = new Button[4];
+    private readonly Control[] _dkpPages = new Control[4];
     private ScrollContainer _standScroll = null!, _lineScroll = null!, _raidScroll = null!;
     private VBoxContainer _standings = null!, _dkpLines = null!, _raidList = null!;
     private Label _dkpWho = null!, _deedName = null!;
@@ -58,10 +58,10 @@ internal sealed partial class GuildWindow
         _standScroll = Scroll(p, 60, 62, 780, PageHigh - 78, out _standings, 2);
 
         Box(p, 866, 0, 846, PageHigh);
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 4; i++)
         {
             var part = (DkpPart)i;
-            _dkpTabs[i] = Btn(p, part.ToString(), DkpX + i * 158, 14, 150, 52, () => { _dkpPart = part; Display(); }, size: 21);
+            _dkpTabs[i] = Btn(p, part.ToString(), DkpX + i * 153, 14, 147, 52, () => { _dkpPart = part; Display(); }, size: 21);
             _dkpPages[i] = PageOn(p);
         }
         _award = Btn(p, "Award DKP", DkpX + DkpWide - 190, 14, 190, 52, () => OpenAwards(null), true, 21);
@@ -86,6 +86,7 @@ internal sealed partial class GuildWindow
         _changeTick = Btn(r, "Change", DkpX + 478, 716, 160, 62, () => { if (Deed is { } deed) OpenAwards(deed); }, size: 20);
         _takeBack = Btn(r, "", DkpX + 648, 716, 166, 62, () => { int id = _deed; AskDkp(DkpAct.Void, "", w => w.Write(id)); }, size: 20);
 
+        BuildBosses(_dkpPages[3]);
         var s = _dkpPages[2];
         int y = 92;
         Button Switch(string text, Action flip)
@@ -138,7 +139,8 @@ internal sealed partial class GuildWindow
     internal void SetDkp(DkpView view)
     {
         _points = view;
-        if (_rulesNow == _rulesWas) _rulesNow = view.Rules;
+        // What was changed on the page for bosses counts at once, and leaves the rest of the rules as they are typed.
+        _rulesNow = _rulesNow == _rulesWas ? view.Rules : _rulesNow with { Auto = view.Rules.Auto, PerBoss = view.Rules.PerBoss };
         _rulesWas = view.Rules;
         if (Visible && _tab == GuildTab.Dkp) Display();
     }
@@ -182,10 +184,11 @@ internal sealed partial class GuildWindow
                 for (int i = 0; i < cells.Length; i++) Txt(row, cells[i], DkpColumns[i].X, 0, DkpColumns[i].Wide - 6, 48, 20, i == 2 ? Gold : i == 0 ? White : Muted, i is 0 or 2);
             }
         });
-        for (int i = 0; i < 3; i++) { Mark(_dkpTabs[i], i == (int)_dkpPart); _dkpPages[i].Visible = i == (int)_dkpPart; }
+        for (int i = 0; i < 4; i++) { Mark(_dkpTabs[i], i == (int)_dkpPart); _dkpPages[i].Visible = i == (int)_dkpPart; }
         _award.Visible = view.Keeps;
         if (_dkpPart == DkpPart.History) ShowLines(view);
         else if (_dkpPart == DkpPart.Raids) ShowRaids(view);
+        else if (_dkpPart == DkpPart.Bosses) ShowBosses(view);
         else ShowRules();
     }
 
@@ -252,7 +255,7 @@ internal sealed partial class GuildWindow
         _price.Visible = _savePrice.Visible = chosen is { Kind: DkpKind.Item };
         _changeTick.Visible = chosen is { Kind: DkpKind.Tick, Void: false };
         if (chosen == null) return;
-        _deedName.Text = chosen.Kind == DkpKind.Item ? $"{chosen.Title}, entered by {chosen.By}" : $"{chosen.Title}, by {chosen.By}";
+        _deedName.Text = chosen.Kind == DkpKind.Item ? $"{chosen.Title}, entered by {chosen.By}" : chosen.By == "" ? $"{chosen.Title}, by itself" : $"{chosen.Title}, by {chosen.By}";
         _takeBack.Text = chosen.Void ? "Put back" : "Take back";
         if (_shownDeed != (chosen.Id, chosen.Amount) && !_price.HasFocus()) _price.Text = chosen.Amount?.ToString() ?? "";
         _shownDeed = (chosen.Id, chosen.Amount);

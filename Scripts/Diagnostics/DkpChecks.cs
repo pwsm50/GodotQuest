@@ -46,7 +46,7 @@ internal static class DkpChecks
         internal bool Says(string text) => Heard.Any(h => h.Contains(text));
     }
 
-    internal static async Task RunAsync(CampCheckApp app, OnlineClient friend, OnlineClient third, string friendId, string files, Func<Vector3, PlayerMove> At, Func<Func<Task>, Task> restart,
+    internal static async Task RunAsync(CampCheckApp app, OnlineClient friend, OnlineClient third, string friendId, string files, Func<Vector3, PlayerMove> At, Func<Func<Task>, Task> restart, Action<string> server,
         Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
     {
         const string guildName = "Bidders of Test";
@@ -61,6 +61,7 @@ internal static class DkpChecks
         void Type(LineEdit field, string text) { field.Text = text; field.EmitSignal(LineEdit.SignalName.TextChanged, text); }
         async Task Refused(OnlineClient who, Ear ear, string why, Action ask) { ear.Heard.Clear(); ask(); await Until(() => ear.Says(why), "the refusal: " + why, 5); }
         int Balance(string name) => game.GuildPanel.PointsForTest!.People.Find(p => p.Name == name)!.Balance;
+        static DkpView Page(GameplaySession of) => of.GuildPanel.PointsForTest!;
         bool Shown(string text) => game.Chat.Texts.Any(t => t.Contains(text));
 
         // A guild from before there were points.
@@ -132,6 +133,10 @@ internal static class DkpChecks
         game.GuildPanel.Close();
         Hit(boss);
         await Until(() => !boss.IsAlive, "the death of " + boss.Name, 20);
+        await Wait(1);
+        await Until(() => game.Awards.Visible && game.Awards.TickedForTest.Contains("Second"), "the window for the boss", 5);
+        Check(!second.Says("/dkp award"), "the window for the boss comes up by itself for whoever keeps the points, and nothing is given yet");
+        game.Awards.Close();
         await Until(() => game.LootPanel.LotsForTest.Count == 1 && second.Lots.Count == 1 && outsider.Lots.Count == 1, "the items", 5);
         var lots = game.LootPanel.LotsForTest[0].All;
         GD.Print($"ONLINE      {boss.Name} leaves {string.Join(", ", lots.Select(l => l.Item))}");
@@ -202,7 +207,9 @@ internal static class DkpChecks
         await Until(() => game.Awards.SheetForTest is { Parts.Count: 2 }, "the boss in the list", 5);
         int kill = game.Awards.SheetForTest!.Parts[1].Kill;
         game.Awards.Choose(kill, 0);
+        Check(game.Awards.TickedForTest.SequenceEqual(["Second"]), "only who took part is ticked, and the leader far away is not");
         game.Awards.Tick("Second");
+        game.Awards.Tick("Firsty");
         Type(game.Awards.AmountForTest, "15");
         await Picture("dkp-5-boss", .4);
         Press(game.Awards.GiveForTest);
@@ -264,6 +271,54 @@ internal static class DkpChecks
         await Until(() => second.Lots[0].All.Find(l => l.Id == waiting.Id) is { LeftMs: 0, Bids.Count: 1 }, "the end by the clock", 15);
         Check(second.Says("bids the most: 3 DKP"), "the tracker starts bidding, and the clock ends it");
 
+        // Points for a boss go out by themselves, also to a member who has lost the connection in the fight.
+        await Refused(friend, second, "may not change the rules", () => Ask(friend, DkpAct.Boss, "permafrost", w => { w.Write(false); w.Write(-1); w.Write((ushort)1); w.Write(boss.Name); }));
+        game.GuildPanel.Open(GuildTab.Dkp);
+        game.GuildPanel.ChooseBossZone("permafrost");
+        await Until(() => game.GuildPanel.BossAmountForTest("Lady Vox") != null, "the bosses of the zone", 20);
+        Press(game.GuildPanel.AutoForTest);
+        void Amount(string text) { var field = game.GuildPanel.BossAmountForTest("Lady Vox")!; field.GrabFocus(); Type(field, text); field.ReleaseFocus(); }
+        Amount("20");
+        await Until(() => Page(game) is { Rules.Auto: true } p && p.Bosses.GetValueOrDefault("permafrost/lady vox") is { Amount: 20, Skips: false }, "the settled boss", 5);
+        async Task Again()
+        {
+            app.Online!.Tell(Msg.Repop, _ => { });
+            await Until(() => game.Content.Npcs.Any(n => n.IsAlive && n.Name == "Lady Vox"), "the boss once more", 10);
+            boss = game.Content.Npcs.First(n => n.IsAlive && n.Name == "Lady Vox");
+        }
+        void Strike(OnlineClient net, int damage) => net.Tell(Msg.Hit, w => { w.Write(boss.Number); w.Write(damage); w.Write(false); w.Write(false); w.Write(false); });
+        server("debug Paula");
+        await Until(() => app.Online!.MayDebug, "word of the debug tools", 5);
+        await Again();
+        Press(game.GuildPanel.NoBossesForTest);
+        await Until(() => Page(game).Bosses.GetValueOrDefault("permafrost/lady vox")?.Skips == true, "the boss that does not count", 5);
+        Hit(boss);
+        await Until(() => !boss.IsAlive, "its death", 20);
+        await Wait(1);
+        Check(Balance("Firsty") == 60 && Balance("Second") == 30 && !game.Awards.Visible, "a boss that does not count gives nothing and asks nothing");
+        Press(game.GuildPanel.AllBossesForTest);
+        await Until(() => Page(game).Bosses.GetValueOrDefault("permafrost/lady vox") is { Skips: false, Amount: 20 }, "the boss that counts again", 5);
+        await Again();
+        friend.Move(At(new Vector3(boss.WorldX, boss.WorldY, boss.WorldZ)));
+        Strike(friend, 5);
+        Strike(third, 5);
+        await Wait(1);
+        friend.Close();
+        await Until(() => !game.OtherPlayers.Any(p => p.Name == "Second"), "the end of the member's connection", 30);
+        await Wait(1.5);
+        third.Move(At(new Vector3(boss.WorldX, boss.WorldY, boss.WorldZ)));
+        Strike(third, 5_000_000);
+        await Until(() => !boss.IsAlive, "the boss's death", 20);
+        await Until(() => Balance("Second") == 50, "the points of the one who is gone", 5);
+        await Wait(.5);
+        Check(!game.Awards.Visible && Page(game).Raids.SelectMany(r => r.Deeds).Count(d => d is { By: "", Amount: 20 }) == 1, "with the switch on whoever took part gets the points at once, also after losing the connection");
+        bool too = Balance("Firsty") == 80;
+        GD.Print("ONLINE      the leader, who only stood by, " + (too ? "gets them too" : "does not"));
+        int mine = Balance("Firsty");
+        server("debug Paula");
+        await Until(() => !app.Online!.MayDebug, "the end of the debug tools", 5);
+        game.GuildPanel.Close();
+
         // The server stops after it wrote down who gets it, and before it has sent it.
         int due = JsonNode.Parse(File.ReadAllText(ledger))!["Last"]!.GetValue<int>();
         string relic = DroppedItems.FindId(Relic.Number)!, own = Path.GetFileNameWithoutExtension(Directory.GetFiles(Path.Combine(files, "characters"), "*.json").First(f => File.ReadAllText(f).Contains("Firsty"))), lore = ItemDatabase.All.First(i => i.IsLore && !i.IsMythical && !Relic.Is(i.Id)).Id;
@@ -289,7 +344,7 @@ internal static class DkpChecks
         Check(JsonNode.Parse(File.ReadAllText(ledger))!["Last"]!.GetValue<int>() == due + 1 && !File.ReadAllText(book).Contains($"\"Sold\":\"{friendId}\""), "after a crash in that moment the winner still gets it, once");
         game.GuildPanel.Open(GuildTab.Dkp);
         await Until(() => game.GuildPanel.PointsForTest != null, "the page after the restart", 10);
-        Check(Balance("Firsty") == 60 && Balance("Second") == 30, "and all points are still there");
+        Check(Balance("Firsty") == mine && Balance("Second") == 50, "and all points are still there");
 
         // Only one of a Lore item for each player, and the winner may be offline.
         void Give(int lot, string name) => Ask(game.Online!, DkpAct.Give, name, Two(lot, 0));

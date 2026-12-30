@@ -356,7 +356,10 @@ internal sealed partial class GameServer
 
     private void OfferGuild(Guest to)
     {
-        if (_guildOffers.TryGetValue(to.Character, out var offer) && offer.Until > Now) Send(to, Msg.GuildOffer, w => { w.Write(offer.From); w.Write(offer.Guild); });
+        if (!_guildOffers.TryGetValue(to.Character, out var offer) || offer.Until <= Now) return;
+        // Test players always say yes.
+        if (to.Gets != null) AnswerGuild(to, true);
+        else Send(to, Msg.GuildOffer, w => { w.Write(offer.From); w.Write(offer.Guild); });
     }
 
     private void WithdrawGuild(string character)

@@ -260,14 +260,14 @@ internal sealed class PartyRoster(CharacterState local)
         Tell(message);
     }
 
-    /// <summary>Points need a guild and a server that keeps them. Only the server says yes, for a leader who has a guild.</summary>
+    /// <summary>Points need a guild. On a server only the server says yes, for a leader who has one.</summary>
     internal bool MayDkp;
 
     internal bool SetLoot(CharacterState sender,RaidLoot mode,int dice=100)
     {
         if(Far!=null) return Far(PartyAct.Loot,sender,null,mode.ToString(),dice);
         if(sender!=RaidLeader) return Fail("Only the raid leader can set loot.");
-        if(mode==RaidLoot.Dkp && !MayDkp) return Fail("DKP needs a guild on a server. You are playing on your own.");
+        if(mode==RaidLoot.Dkp && !MayDkp) return Fail("Only the leader of a raid who is in a guild can set DKP.");
         if(dice is <2 or >1000000) return Fail("Choose a roll maximum from 2 to 1000000.");
         Mode=mode;
         Dice=dice;

@@ -150,9 +150,10 @@ public partial class GameplaySession
     }
 
     /// <param name="then">What to do when they are here. On a server that takes a moment.</param>
-    private void SummonBots(SummonOrder order,IReadOnlyList<ClassId> classes,Action then)
+    /// <param name="guild">In a private world: all of the player's test guild comes first.</param>
+    private void SummonBots(SummonOrder order,IReadOnlyList<ClassId> classes,Action then,bool guild=false)
     {
-        if(Online==null) { if(BringBots(order,classes,null)) then(); return; }
+        if(Online==null) { if(BringBots(order,classes,null,guild)) then(); return; }
         if(!_zoneKnown || IsShared && !HasCreatures) { Say(ChatKind.System,"The zone is still waking up. Try again in a moment."); return; }
         if(BotHome() is not {} here || !float.IsFinite(here.Y)) { Say(ChatKind.System,NoGround); return; }
         // The server gives each an id and a name that nobody else there has.
@@ -170,21 +171,24 @@ public partial class GameplaySession
         return home;
     }
 
-    private bool BringBots(SummonOrder order,IReadOnlyList<ClassId> classes,IReadOnlyList<(ushort Id,string Name)>? granted)
+    private bool BringBots(SummonOrder order,IReadOnlyList<ClassId> classes,IReadOnlyList<(ushort Id,string Name)>? granted,bool guild=false)
     {
         if(BotHome() is not {} home) return false;
         if(!float.IsFinite(home.Y)) { Say(ChatKind.System,NoGround); return false; }
-        for(int i=0;i<classes.Count;i++) SpawnBot(home,classes[i],order.Gear,order.Level,granted?[i]??(0,BotNames.First(n=>_bots.All(b=>b.State.Name!=n))));
+        if(granted!=null) for(int i=0;i<classes.Count;i++) SpawnBot(home,classes[i],order.Gear,order.Level,granted[i]);
+        else foreach(var (name,cls) in ChooseBots(classes,guild)) SpawnBot(home,cls,order.Gear,order.Level,(0,name),_hall?.TestMembers.Any(m=>m.Name==name)==true);
         if(granted!=null) AnnounceBots(granted.Count);
         _bandsChanged=true;
         return true;
     }
 
-    private void SpawnBot(Vector3 home,ClassId cls,GearTier gear,int level,(ushort Id,string Name) who)
+    /// <param name="known">They come more than once, so they have the same race each time.</param>
+    private void SpawnBot(Vector3 home,ClassId cls,GearTier gear,int level,(ushort Id,string Name) who,bool known=false)
     {
         string name=who.Name;
         var def=ClassicCharacterData.GetClass(cls);
-        var race=Any(def.PlayableRaces.Where(r=>Expansions.Has(ClassicCharacterData.Era(r,cls))).DefaultIfEmpty(def.PlayableRaces[0]).ToArray());
+        var races=def.PlayableRaces.Where(r=>Expansions.Has(ClassicCharacterData.Era(r,cls))).DefaultIfEmpty(def.PlayableRaces[0]).ToArray();
+        var race=known ? races[name.Sum(c=>c)%races.Length] : Any(races);
         var draft=new CharacterDraft {Name=name,Race=race,Class=cls,Gender=Women.Contains(name)?GenderId.Female:GenderId.Male,
             Deity=CharacterCreationRules.GetAvailableDeities(race,cls)[0]};
         draft.SetBonus(SummonGear.Fights(cls)?StatId.Stamina:def.ManaStat??StatId.Stamina,CharacterCreationRules.BonusAttributePoints);

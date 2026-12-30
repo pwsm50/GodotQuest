@@ -105,6 +105,7 @@ public partial class GameplaySession
 
     internal void GoOffline()
     {
+        LeaveHall();
         if (Online is not { } net) return;
         Online = null;
         WentOffline?.Invoke();

@@ -35,6 +35,8 @@ internal enum DkpAct : byte
     /// <summary>The window for awards is open.</summary>
     Sheet,
     Award, EditTick, Adjust, Void, Price, Decay, Tracker,
+    /// <summary>Which bosses of a zone count for awards, and what they are worth.</summary>
+    Boss,
 }
 
 /// <summary>What a guild has settled about its points.</summary>
@@ -51,10 +53,14 @@ internal sealed record DkpRules
     public DkpScope Scope { get; init; }
     /// <summary>After so many minutes without an award the ones who give it are reminded. 0 for never.</summary>
     public int RemindMinutes { get; init; }
+    /// <summary>Whoever took part in the kill of a boss gets the points at once. Otherwise somebody has to confirm each.</summary>
+    public bool Auto { get; init; }
+    /// <summary>What a boss is worth that has no amount of its own, or 0.</summary>
+    public int PerBoss { get; init; }
 
     internal DkpRules Sound => this with
     {
-        Seconds = Math.Clamp(Seconds, 10, MostSeconds), LeastBid = Math.Clamp(LeastBid, 0, MostPoints), RemindMinutes = Math.Clamp(RemindMinutes, 0, MostMinutes),
+        Seconds = Math.Clamp(Seconds, 10, MostSeconds), LeastBid = Math.Clamp(LeastBid, 0, MostPoints), RemindMinutes = Math.Clamp(RemindMinutes, 0, MostMinutes), PerBoss = Math.Clamp(PerBoss, 0, MostPoints),
         Scope = Enum.IsDefined(Scope) ? Scope : DkpScope.Worthy,
     };
 }
@@ -120,6 +126,17 @@ internal sealed class DkpLot
     public int Due { get; set; }
 }
 
+/// <summary>What a guild has settled about one boss.</summary>
+internal sealed class DkpBoss
+{
+    /// <summary>Killing it earns nothing.</summary>
+    public bool Skips { get; set; }
+    /// <summary>What it is worth, or 0 for as much as the others.</summary>
+    public int Amount { get; set; }
+
+    internal static string KeyOf(string zone, string name) => $"{zone}/{name}".ToLowerInvariant();
+}
+
 /// <summary>A boss that a raid of the guild has killed.</summary>
 internal sealed class DkpKill
 {
@@ -128,7 +145,9 @@ internal sealed class DkpKill
     public string Name { get; set; } = "";
     public string Zone { get; set; } = "";
     public long At { get; set; }
-    /// <summary>The characters who were in the raid.</summary>
+    /// <summary>The zone that it belongs to. It may have been summoned elsewhere.</summary>
+    public string Home { get; set; } = "";
+    /// <summary>The raiders who took part, also if they died or lost the connection.</summary>
     public List<string> People { get; set; } = [];
     /// <summary>The award for it, or 0.</summary>
     public int Entry { get; set; }
@@ -137,12 +156,14 @@ internal sealed class DkpKill
 /// <summary>The points of one guild. docs/reference/dkp.md.</summary>
 internal sealed class DkpBook
 {
-    internal const int MostKills = 60, MostLots = 200;
+    internal const int MostKills = 60, MostLots = 200, MostBosses = 3000;
     public DkpRules Rules { get; set; } = new();
     /// <summary>Members who keep the points although their rank may not.</summary>
     public HashSet<string> Trackers { get; set; } = [];
     /// <summary>What was last given for a boss or a zone, by its name.</summary>
     public Dictionary<string, int> Amounts { get; set; } = [];
+    /// <summary>What was settled about bosses, by zone and name. All others count.</summary>
+    public Dictionary<string, DkpBoss> Bosses { get; set; } = [];
     /// <summary>Every character who ever had to do with it. The names stay readable after somebody has gone.</summary>
     public Dictionary<string, string> Names { get; set; } = [];
     public List<DkpRaid> Raids { get; set; } = [];
@@ -152,6 +173,9 @@ internal sealed class DkpBook
     public int LastId { get; set; }
 
     internal int NewId => ++LastId;
+    internal bool Counts(string zone, string boss) => Bosses.GetValueOrDefault(DkpBoss.KeyOf(zone, boss))?.Skips != true;
+    /// <summary>What the guild settled for this boss, or else for all, or else what it last gave for it. 0 if there is nothing.</summary>
+    internal int WorthOf(string zone, string boss) => Bosses.GetValueOrDefault(DkpBoss.KeyOf(zone, boss))?.Amount is > 0 and int own ? own : Rules.PerBoss > 0 ? Rules.PerBoss : Amounts.GetValueOrDefault(boss);
     internal string NameOf(string character) => Names.GetValueOrDefault(character, "somebody");
     internal IEnumerable<DkpEntry> Counting => Entries.Where(e => !e.Void);
     internal int BalanceOf(string character) => Clamped(Counting.Sum(e => (long)e.Shares.GetValueOrDefault(character)));
@@ -196,7 +220,7 @@ internal sealed class DkpBook
 /// <param name="Keeps">They enter awards, items and changes.</param>
 /// <param name="Changes">They may change the rules.</param>
 /// <param name="Who">Whose history it is.</param>
-internal sealed record DkpView(DkpRules Rules, bool Keeps, bool Changes, List<DkpView.Person> People, List<DkpView.Raid> Raids, string Who, List<DkpView.Line> History)
+internal sealed record DkpView(DkpRules Rules, bool Keeps, bool Changes, List<DkpView.Person> People, List<DkpView.Raid> Raids, string Who, List<DkpView.Line> History, Dictionary<string, DkpBoss> Bosses)
 {
     internal const int MostRaids = 60, MostLines = 600;
 

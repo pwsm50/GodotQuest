@@ -72,6 +72,10 @@ internal sealed partial class GameServer : Node
         internal bool Resumed;
         /// <summary>The zone is not on the server, so nobody but this game knows what happens there.</summary>
         internal bool OwnCreatures;
+        /// <summary>In a private world nothing goes over a network: the letters of the player, and what a test player does with a thing that they get.</summary>
+        internal Queue<byte[]>? Post;
+        internal Action<byte[]>? Gets;
+        internal Func<string, bool>? Has;
         internal bool Playing => Look != null && !Closing;
     }
 
@@ -252,7 +256,8 @@ internal sealed partial class GameServer : Node
     /// <summary>Two can leave in the same moment. The second is then already gone when the others are told about the first.</summary>
     private static void Send(Guest to, byte[] data, bool steady = true)
     {
-        if (to.Peer.GetState() != ENetPacketPeer.PeerState.Connected) return;
+        if (to.Post is { } post) { post.Enqueue(data); return; }
+        if (to.Peer == null || to.Peer.GetState() != ENetPacketPeer.PeerState.Connected) return;
         to.Peer.Send(steady ? Wire.Steady : Wire.Quick, data, steady ? (int)ENetPacketPeer.FlagReliable : 0);
     }
 

@@ -152,6 +152,7 @@ internal sealed partial class GuildWindow : CanvasLayer, ILook
     public override void _Process(double delta)
     {
         if (_wordFor > 0 && (_wordFor -= delta) <= 0) _word.Text = "";
+        WaitForBosses();
     }
 
     private bool May(GuildMay what) => (_may & what) != 0;
@@ -203,7 +204,7 @@ internal sealed partial class GuildWindow : CanvasLayer, ILook
         _foundField.Visible = _found.Visible = online;
         _name.Text = member ? $"<{_guildName}>{(_view == null ? "" : Wars(_view))}" : "You are not in a guild";
         _badge.Text = _view != null && member ? $"{_view.Ranks[_rank < _view.Ranks.Count ? _rank : 0].Name}   •   {Count(_view.Members.Count, "member")}, {_view.Members.Count(m => m.Online)} online" : Me();
-        _nobody.Text = online ? "Found a guild of your own, or let somebody invite you to theirs." : "Guilds need a server. You are playing on your own.";
+        _nobody.Text = online ? "Found a guild of your own, or let somebody invite you to theirs." : "";
         if (!member) return;
         for (int i = 0; i < _tabs.Length; i++)
         {

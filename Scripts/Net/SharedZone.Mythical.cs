@@ -45,9 +45,12 @@ internal sealed partial class SharedZone
         }
     }
 
+    /// <summary>For a raid boss a guild can give points to everybody who took part, see GameServer.Dkp.cs.</summary>
+    private bool IsWatched(SpawnedNpc npc) => npc.Def.IsRaidBoss || _game.MythicalOf(npc).Count > 0;
+
     private void TakesPart(ushort id, SpawnedNpc npc)
     {
-        if (_game.MythicalOf(npc).Count == 0) return;
+        if (!IsWatched(npc)) return;
         if (!_fought.TryGetValue(npc.Id, out var fight)) _fought[npc.Id] = fight = new();
         fight.Who.Add(id);
         fight.Last = _age;
@@ -58,7 +61,7 @@ internal sealed partial class SharedZone
     {
         foreach (var npc in _game.Content.Npcs)
         {
-            if (!npc.IsAlive || _game.MythicalOf(npc).Count == 0 || _game.MobOf(npc) is not { } mob) continue;
+            if (!npc.IsAlive || !IsWatched(npc) || _game.MobOf(npc) is not { } mob) continue;
             var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             var fighters = _game.Fighters.Values.Where(f => mob.Threat.ContainsKey(f.Engine) || mob.PetThreat.ContainsKey(f.Engine)).Select(f => f.Id).ToList();
             foreach (ushort id in fighters)

@@ -436,7 +436,7 @@ internal sealed partial class OnlineClient : Node
             // On the way between two zones nobody listens, and an item or a death must not get lost.
             case >= Msg.RivalFall and <= Msg.RivalGift when Quarrelled == null: _unheard.Add(data); break;
             case >= Msg.Rivals and <= Msg.RivalGift: Quarrelled?.Invoke(kind, r); break;
-            case >= Msg.GuildAsk and <= Msg.DkpPeople: Guilded?.Invoke(kind, r); break;
+            case >= Msg.GuildAsk and <= Msg.DkpKill: Guilded?.Invoke(kind, r); break;
             case >= Msg.Party and <= Msg.Aid: Partied?.Invoke(kind, r); break;
         }
     }

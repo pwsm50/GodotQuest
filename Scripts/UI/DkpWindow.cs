@@ -24,6 +24,8 @@ internal sealed partial class DkpWindow : CanvasLayer
     /// <summary>What the player has changed in each part and not sent yet.</summary>
     private readonly Dictionary<(int, int), Draft> _drafts = [];
     private double _wordFor, _pause;
+    /// <summary>Bosses for which the window came up by itself, until somebody has given the points for them.</summary>
+    private readonly List<int> _popped = [];
 
     private sealed class Draft
     {
@@ -75,6 +77,7 @@ internal sealed partial class DkpWindow : CanvasLayer
 
     internal void Close()
     {
+        _popped.Clear();
         if (!Visible) return;
         foreach (var field in new[] { _title, _amount }) field.ReleaseFocus();
         Hide();
@@ -84,7 +87,26 @@ internal sealed partial class DkpWindow : CanvasLayer
     internal void Set(DkpSheet sheet)
     {
         _sheet = sheet;
-        if (Visible) Display();
+        if (!Visible) return;
+        // Somebody has given the points, here or in another game. The next boss that waits comes up, or nothing is left to do.
+        bool waited = _popped.Contains(_chosen.Kill);
+        _popped.RemoveAll(k => sheet.Parts.Exists(p => p.Kill == k && p.Entry != 0));
+        if (waited && !_popped.Contains(_chosen.Kill))
+        {
+            _drafts.Remove((_chosen.Kill, 0));
+            if (_popped.Count == 0) { Close(); return; }
+            _chosen = (_popped[0], 0);
+        }
+        else if (!waited && _editing == null && _popped.Find(k => sheet.Parts.Exists(p => p.Kill == k)) is not 0 and int next) _chosen = (next, 0);
+        Display();
+    }
+
+    /// <summary>A boss has died, and its points wait for a word from this player.</summary>
+    internal void Pop(int kill)
+    {
+        if (!Visible) Open(null);
+        _popped.Add(kill);
+        if (_sheet?.Parts.Exists(p => p.Kill == kill) == true) Set(_sheet);
     }
 
     internal void Notice(string text) => (_word.Text, _wordFor) = (text, 8);
@@ -172,7 +194,7 @@ internal sealed partial class DkpWindow : CanvasLayer
                 others = true;
                 var line = new Control { CustomMinimumSize = new(0, 46), MouseFilter = Control.MouseFilterEnum.Ignore };
                 _people.AddChild(line);
-                Txt(line, part.Kill == 0 && part.Entry == 0 ? "Not in the raid" : "Did not get it", 14, 6, 500, 40, 20, Muted);
+                Txt(line, part.Entry != 0 ? "Did not get it" : part.Kill == 0 ? "Not in the raid" : "Did not take part", 14, 6, 500, 40, 20, Muted);
             }
             bool may = MayGet(part, who), on = Ticked(part, who);
             var row = Row(_people, 50, () => Tick(who.Name));

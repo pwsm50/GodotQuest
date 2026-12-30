@@ -88,7 +88,7 @@ The host appoints characters who help and keep order: see [game masters](game-ma
 - The guild shows as `<Name>` under a player's name and in `/who`. `/gu` reaches it in every zone.
 - Commands: `/guildlist`, `/guildevents`, `/guildinvite`, `/guildremove`, `/guildleave`, `/guildpromote` and `/guilddemote` (one rank), `/guildrank name rank`, `/guildleader`, `/guildmotd` (`-` clears it), `/guildstatus`, `/guildcreate`, `/guilddelete`, `/guildwar` and `/guildpeace`. A name can be of somebody who is offline. Without a name the target is meant. The same permissions hold.
 - **War.** Two leaders can put their guilds at war for 1 to 14 days, see [player killing](player-killing.md#guild-wars). The window shows it next to the name of the guild.
-- Each server has guilds of its own, and there are none in the private world.
+- Each server has guilds of its own, and so has the private world. `/testguild` fills one with test players there, see [DKP](dkp.md#in-a-private-world).
 
 ## Trading
 
