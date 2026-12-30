@@ -23,7 +23,7 @@ A rented machine at Amazon (AWS) runs the server day and night, so nobody has to
 
 `EQ_SERVER=beta` before a command picks another server than `main`, the first one.
 
-**Deploy after every change that raises `Wire.Protocol`**, right after the push. `play.cmd` always fetches the latest game, and a game cannot join a server with another protocol.
+**The first server is updated only when its host asks for it**, with the panel's button that also makes the players' setup file, because a game cannot join a server with another `Wire.Protocol`. `deploy`, `login-update`, `stop` and `resize` refuse on `main` without `EQ_RELEASE="the host asked for it"`. Changes go to `main` on GitHub as always and reach the players with the next release. To try one on a real server, make a trial one with `create` and remove it afterward.
 
 A build that does not open its port within 90 seconds is replaced by the one before it.
 
