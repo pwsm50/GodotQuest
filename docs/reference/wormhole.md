@@ -24,7 +24,11 @@ A zone that has never been visited must be converted first, which takes up to a 
 
 `WorldSession.MakeArrival` builds the surroundings of the landing spot on another thread, `CompleteAsync` adds the rest of the zone. Both happen in a 3D world of their own next to the one being played. `CampCheckApp.Wormhole.cs` decides what happens when. The old zone is emptied a little at a time while the camera is in the tunnel.
 
-What other threads make for the graphics card and the physics engine is carried over by the main thread all at once. `Pace` therefore makes them stop when there is enough for one frame. The ground is split into squares for the same reason. `EffectShaders` prepares shaders and noise behind the first loading screen.
+What other threads make for the graphics card and the physics engine is carried over by the main thread all at once. `Pace` therefore makes them stop when there is enough for one frame. The ground is split into squares for the same reason. `EffectShaders` prepares shaders and noise behind the first loading screen. While somebody waits in the tunnel (`Pace.Waiting`), each frame may take three times as much.
+
+Creatures and windows are made ahead too, for a cast as for a [zone line](zone-lines.md#loading-ahead) (`WorldSession.FillAheadAsync`). In a crowded zone the creature models take the longest: the Plane of Knowledge has 260 people in 89 looks. `WarmUp` therefore starts as soon as the surroundings are there and runs beside the rest of the zone, on up to four threads, one model file to a thread (`ActorModels.Warm`). Someone in armor or a robe is a copy of the plain body and shares its animations (`NearMobTemplate.Dressed`).
+
+The log line "`<zone>` made:" says what each kind of work took (`Pace.Share`). Kinds that run inside others or side by side count in full, so they add up to more than the whole.
 
 ## For other players
 

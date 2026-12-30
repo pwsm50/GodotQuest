@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Faster ports to crowded zones
+
+- A teleport spell now loads the creatures and windows of the destination from the start of the cast, not only the zone. Books and stones did so already when you came close.
+- Creatures load beside the zone instead of after it, and several at a time. This helps most where many different people stand, as in the Plane of Knowledge.
+
 ## Unreleased — Portals one can see
 
 - Violet lights rise in the circles of the wizard spires that lead to the Nexus, and in those that lead back, brighter the longer you wait. They show only while the way is open.
