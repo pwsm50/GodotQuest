@@ -188,6 +188,43 @@ internal static class WallGain
         }
     }
 
+    /// <summary>
+    /// How much of one point of a view, of 31 x 31 places in it, shows something no nearer than this. Two walls that only just
+    /// meet can leave a point between them open by the rounding of numbers, with nothing around it.
+    /// </summary>
+    internal static int Open(Camera3D camera, List<Surface> surfaces, int point, float depth)
+    {
+        const int Fine = 31;
+        var look = camera.GetCameraTransform();
+        float zoom = High / 2f / MathF.Tan(Mathf.DegToRad(camera.Fov) / 2);
+        var open = new bool[Fine * Fine];
+        Parallel.For(0, open.Length, i =>
+        {
+            float x = point % Wide + (i % Fine + .5f) / Fine, y = point / Wide + (i / Fine + .5f) / Fine;
+            var way = look.Basis * new Vector3((x - Wide / 2f) / zoom, (High / 2f - y) / zoom, -1f);
+            foreach (var (_, _, points, corners, opaque, both) in surfaces)
+            {
+                if (!opaque) continue;
+                for (int t = 0; t + 2 < corners.Length; t += 3)
+                {
+                    Vector3 a = points[corners[t]], b = points[corners[t + 1]] - a, c = points[corners[t + 2]] - a, from = look.Origin - a;
+                    var p = way.Cross(c);
+                    float area = b.Dot(p);
+                    if (Math.Abs(area) < 1e-12f || !both && b.Cross(c).Dot(from) >= 0f) continue;
+                    float u = from.Dot(p) / area;
+                    if (u < 0f || u > 1f) continue;
+                    var q = from.Cross(b);
+                    float v = way.Dot(q) / area;
+                    if (v < 0f || u + v > 1f) continue;
+                    float far = c.Dot(q) / area;
+                    if (far > .05f && 1f / far > depth * 1.02f) return;
+                }
+            }
+            open[i] = true;
+        });
+        return open.Count(o => o);
+    }
+
     internal static bool Behind(Camera3D camera, float[] depth, Vector3 center, float height)
     {
         var look = camera.GetCameraTransform().AffineInverse();
