@@ -20,7 +20,7 @@ var app = setup.Build();
 // Whoever opens the page needs this word, which only the window that the panel opens has. Other programs and sites on this computer do not.
 string word = Option("word", Environment.GetEnvironmentVariable(Self.WordKey) ?? Convert.ToHexString(RandomNumberGenerator.GetBytes(24)));
 Environment.SetEnvironmentVariable(Self.WordKey, null);
-var self = new Self(project, Option("godot", ""), word, Option("own", "") is { Length: > 0 } own ? own : null);
+var self = new Self(project, Option("godot", ""), port, word, Option("own", "") is { Length: > 0 } own ? own : null);
 if (await self.HandOverAsync(args)) return 0;
 string site = $"http://localhost:{port}";
 using var desk = new Desk(new Builder(project, Option("godot", "")));

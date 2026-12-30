@@ -19,6 +19,7 @@ internal sealed partial class Self
     [GeneratedRegex("^[0-9a-f]{40}$")] private static partial Regex Commit();
 
     private readonly string _project, _godot, _word;
+    private readonly int _port;
     private readonly string? _own;
     private readonly string _id = Guid.NewGuid().ToString("N");
     private readonly Lock _lock = new();
@@ -28,7 +29,7 @@ internal sealed partial class Self
     private DateTime _asked;
 
     /// <param name="own">The commit that this copy was built from, or null in the project's folder.</param>
-    internal Self(string project, string godot, string word, string? own) => (_project, _godot, _word, _own) = (project, godot, word, own);
+    internal Self(string project, string godot, int port, string word, string? own) => (_project, _godot, _port, _word, _own) = (project, godot, port, word, own);
 
     internal bool Busy => _doing.Busy;
 
@@ -57,7 +58,7 @@ internal sealed partial class Self
 
     private void Begin(string copy, string[] more)
     {
-        var start = new ProcessStartInfo("dotnet", [Path.Combine(copy, Dll), "--project", _project, "--godot", _godot, "--own", Path.GetFileName(copy), "--after", Environment.ProcessId.ToString(), .. more]) { WorkingDirectory = _project, CreateNoWindow = true };
+        var start = new ProcessStartInfo("dotnet", [Path.Combine(copy, Dll), "--project", _project, "--godot", _godot, "--port", _port.ToString(), "--own", Path.GetFileName(copy), "--after", Environment.ProcessId.ToString(), .. more]) { WorkingDirectory = _project, CreateNoWindow = true };
         start.Environment[WordKey] = _word;
         try { Process.Start(start)!.Dispose(); }
         catch (System.ComponentModel.Win32Exception) { throw new Problem("The new panel could not be started. This one goes on."); }
