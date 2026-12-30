@@ -1902,7 +1902,7 @@ internal static class OnlineChecks
     /// <summary>Half of the roaming hornets of the Burning Woods live in its burned forests, for both players. Needs the real zone.</summary>
     private static async Task Hornets(CampCheckApp app, OnlineClient friend, Func<string, Task<string?>> enter, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait)
     {
-        const string zone = "burningwood";
+        const string zone = "burningdread";
         // Groups with a range of this game's own: tools/move-spawns.cjs.
         const int firstMoved = 1_000_000_000;
         var told = new Dictionary<string, System.Numerics.Vector3>();

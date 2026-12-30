@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — The Burning Dreadlands
+
+- Burning Woods and the Dreadlands are one zone, The Burning Dreadlands. Travel spells, quests, zone lines, the spires and Gorenaire's private hunting ground lead there. See [joined zones](docs/reference/joined-zones.md).
+- The meteorite smolders in the joined zone too. On trial it was only the painted dome.
+
 ## Unreleased — DKP and bidding for loot
 
 - Guilds on a server keep points for raiding: awards by zone, boss or time, items with winner and price, adjustments, decay and attendance, in a DKP tab of the guild window. Points can be hidden from members.
@@ -35,9 +40,9 @@
 - Only players who took part in the kill can loot a Mythical item, also those who died in the fight. Whoever lost the connection asks a game master. See [the rules](docs/reference/mythical-items.md).
 - It can be traded and sold to other players. No merchant takes it. See [its page](docs/reference/sleepers-breastplate.md).
 
-## Unreleased — Four more joined zones to try out
+## Unreleased — More joined zones to try out
 
-- The Cabilis Reach (Field of Bone, Warsliks Woods, Emerald Jungle, Swamp of No Hope), The Burning Dreadlands (Burning Woods, Dreadlands), The Overthere Frontier (Frontier Mountains, The Overthere) and The Wilds of Faydwer (Greater Faydark, Butcherblock, Lesser Faydark, Steamfont) can be walked through without zone lines.
+- The Cabilis Reach (Field of Bone, Warsliks Woods, Emerald Jungle, Swamp of No Hope), The Overthere Frontier (Frontier Mountains, The Overthere) and The Wilds of Faydwer (Greater Faydark, Butcherblock, Lesser Faydark, Steamfont) can be walked through without zone lines.
 - In The Wilds of Faydwer the wall between Butcherblock and Lesser Faydark is gone. About 270 meters of open ground lead straight across, past the tower.
 - The orc runner is in Butcherblock only. He starts by the first tree at the Greater Faydark line and runs to the docks and back west. The extra one in Greater Faydark is gone.
 - Heavy fog lies over the sea of The Cabilis Reach, so that the backs of far cliffs can't be seen from the islands.

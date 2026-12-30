@@ -176,8 +176,9 @@ internal static class RaidGates
     /// </summary>
     private static RaidGate Lair(string key, string zone, string name, Spot crystal, Spot front, Spot? inside = null)
     {
-        SpellDestination At(Spot s) => new(zone, s.X, s.Y, s.Z, 0);
-        return new(key, zone, name, At(inside ?? front), At(front)) { Crystal = At(crystal) };
+        // A lair in a zone that is a part of a joined one now lies there.
+        SpellDestination At(Spot s) => new SpellDestination(zone, s.X, s.Y, s.Z, 0).Now();
+        return new(key, JoinedZones.Now(zone), name, At(inside ?? front), At(front)) { Crystal = At(crystal) };
     }
 
     private static RaidGate WholeZone(string key, string zone, string name, SpellDestination front)

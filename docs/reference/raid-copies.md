@@ -57,7 +57,7 @@ Until December 29, 2026 these bosses had lairs of their own, behind doors, rocks
 | Zone | Bosses | Remarks |
 |---|---|---|
 | Trakanon's Teeth | Emperor Ganak | |
-| Dreadlands, Emerald Jungle, Skyfire | Gorenaire, Severilous, Talendor | At least 850 units from the whole route of the dragon, which notices players from 600. In the copy from 150 |
+| Dreadlands (now The Burning Dreadlands), Emerald Jungle, Skyfire | Gorenaire, Severilous, Talendor | At least 850 units from the whole route of the dragon, which notices players from 600. In the copy from 150 |
 | Timorous Deep | Faydedar | In the water, 500 units from his route |
 | Cobalt Scar, Western Wastes, Wakening Land, Iceclad | Kelorek`Dar, Klandicar, Sontalak, Wuoshi, Lodizal | Clear of their routes |
 | Umbral Plains | Zelnithak | |

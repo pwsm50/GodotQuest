@@ -28,7 +28,7 @@ internal sealed partial class Meteorite
     internal void Register(MaterialMeta meta, Texture2D? painted, string zone)
     {
         // Without its picture the rock stays as the zone has it.
-        if (zone == Zone && painted != null && Name().IsMatch(meta.Name.Trim().ToLowerInvariant())) (_id, _painted) = (meta.Id, painted);
+        if (JoinedZones.Holds(zone, Zone) && painted != null && Name().IsMatch(JoinedZones.Bare(meta.Name.Trim().ToLowerInvariant(), zone))) (_id, _painted) = (meta.Id, painted);
     }
 
     /// <summary>True when the surface belongs to the rock and must not be drawn with the zone. Called once per cell surface, off the main thread.</summary>

@@ -188,7 +188,7 @@ internal static class CopyChecks
 
             // Half an hour later.
             foreach (string file in Directory.GetFiles(WorldSave.DirectoryPath, place + ".json*")) File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddMinutes(-31));
-            await app.TravelAsync(app.World!, gate.Zone == "skyfire" ? "dreadlands" : "skyfire", null);
+            await app.TravelAsync(app.World!, gate.Zone == "skyfire" ? "burningdread" : "skyfire", null);
             await Wait(1);
             Check(File.Exists(Path.Combine(WorldSave.DirectoryPath, place + ".json")), "a copy that nobody has been in for half an hour is kept, because the player is locked to it");
             await Outside();
@@ -205,7 +205,7 @@ internal static class CopyChecks
                 File.WriteAllText(file, System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(file), "\"KeptUntilMs\":\\d+", "\"KeptUntilMs\":1"));
                 File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddMinutes(-31));
             }
-            await app.TravelAsync(app.World!, gate.Zone == "skyfire" ? "dreadlands" : "skyfire", null);
+            await app.TravelAsync(app.World!, gate.Zone == "skyfire" ? "burningdread" : "skyfire", null);
             await Wait(1);
             Check(!File.Exists(Path.Combine(WorldSave.DirectoryPath, place + ".json")), "after the lockout it is gone");
             Check(Game().Graves.All.Any() && Game().Graves.All.All(c => !ZoneCopy.Is(c.Zone)), "its corpses are outside");
