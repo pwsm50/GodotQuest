@@ -192,7 +192,7 @@ internal static class OnlineChecks
                 Tell("expansions kunark"); // the Burning Woods, Chardok, Firiona Vie and the City of Mist are closed on a new server
                 await Until(() => friend.Expansion == Expansions.Kunark, "word of the opened expansion", 10);
             }
-            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "tomb")
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "tomb" or "relic")
             {
                 Tell("expansions velious");
                 await Until(() => friend.Expansion == Expansions.Velious, "word of the opened expansion", 10);
@@ -240,7 +240,7 @@ internal static class OnlineChecks
                 change(guest);
                 friend.Writer(guest)();
                 // A busy computer answers late, which is no sign of having let it in.
-                for (int i = 0; i < 100 && refusal == "" && !ServerSaves().Contains("Second"); i++) await Wait(.1);
+                for (int i = 0; i < 100 && refusal == "" && !ServerSaves().Contains("\"Second\""); i++) await Wait(.1);
                 return refusal;
             }
             Check((await Offer(g => g.World = "")).Contains("another server"), "a character of single player is refused");
@@ -504,6 +504,18 @@ internal static class OnlineChecks
             {
                 Check(await TempleChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "the slime and the orb of Cazic-Thule work on a server");
                 Check(game.OtherPlayers.Any(), "with another player in the zone");
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "relic")
+            {
+                async Task Restart(Func<Task> between)
+                {
+                    server!.Kill();
+                    await server.WaitForExitAsync();
+                    await between();
+                    await StartServer();
+                }
+                await RelicChecks.Online(app, friend, files, at => Now(at, AvatarAnimState.Idle), Restart, Check, Until, Wait);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "tomb")

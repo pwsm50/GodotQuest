@@ -165,6 +165,9 @@ public partial class GameplaySession
         {
             if (!striker.IsAlive || !foe.IsAlive) continue;
             var (min, max) = _combatMobs.TryGetValue(striker.Id, out var mob) ? (mob.DamageMin, mob.DamageMax) : (striker.Def.DamageMin, striker.Def.DamageMax);
+            // Nothing that lives in his way holds him up for long, and hardly anything hurts him.
+            if (Awakening.IsAwake(striker)) (min, max) = (min * AwakeBlows, max * AwakeBlows);
+            else if (Awakening.IsAwake(foe)) (min, max) = (1, Math.Max(1, max / AwakeShrugs));
             _striker = striker;
             if (mob != null) Combat.Reveal(mob);
             if (_combatMobs.TryGetValue(foe.Id, out var target)) { Combat.GuardStrike(target, striker.Name, striker.Def.Level, min, max, shares: striker.Def.Kind != NpcKind.Guard); continue; }

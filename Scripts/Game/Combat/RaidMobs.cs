@@ -48,12 +48,22 @@ public sealed record RaidRules(int TypeId, string Name)
     public IReadOnlyList<RaidTimer> Timed { get; init; } = Array.Empty<RaidTimer>();
     /// <summary>Can only be stunned that long after the fight began. 0 for the usual rules.</summary>
     public float StunnableSeconds { get; init; }
+    /// <summary>What it resists every kind of spell with, instead of its own, or 0.</summary>
+    public int Resists { get; init; }
+    /// <summary>The most players that count in full against it. With more of them everybody does less, so that a crowd is no faster. 0 for no such rule.</summary>
+    public int CrowdOf { get; init; }
+    /// <summary>What it heals by whenever somebody falls near it, in percent of its health.</summary>
+    public int FeedsPercent { get; init; }
+    /// <summary>After so long a fight everything it does hurts more, and every minute as much again. 0 for never.</summary>
+    public float FurySeconds { get; init; }
+    public string FuryNoise { get; init; } = "";
     /// <summary>The one class whose taunts it ignores. Everybody else's work.</summary>
     public ClassId? IgnoresTauntsOf { get; init; }
 }
 
 /// <summary>A spell at fixed times: that many seconds after the fight began, and then every so many. The fight begins anew when the creature has nobody left to hate.</summary>
-public sealed record RaidTimer(MobSpell Spell, float First, float Every);
+/// <param name="Below">Only while it has at most this percent of its health.</param>
+public sealed record RaidTimer(MobSpell Spell, float First, float Every, int Below = 100);
 
 /// <summary>
 /// The raid bosses of the launch zones, as they fought around March 2000, just before Kunark.
@@ -64,6 +74,8 @@ public static class RaidMobs
     public const int CazicThule = 72005;
     /// <summary>EverQuest II's raid spider of the desert, in place of the named one. docs/reference/terrorantula.md.</summary>
     public const int Terrorantula = 35144;
+    /// <summary>Kerafyrm, awake or asleep. docs/reference/sleepers-tomb.md.</summary>
+    public const int Sleeper = 128094;
     private const int CazicTouchId = 982, AvatarPowerId = 808, LifeDrainId = 931;
     // The December 2000 patch notes call these new.
     private static readonly MobSpecial[] LaterAbilities = { MobSpecial.Rampage, MobSpecial.AreaRampage, MobSpecial.Flurry };
@@ -110,6 +122,16 @@ public static class RaidMobs
             Timed = [new(RaidSpells.Cloud, 12f, 30f), new(RaidSpells.Venom, 5f, 45f)],
             ForgetsNoise = "rears up and shrieks: SKREEEEEAAAAGH!",
         },
+        new RaidRules(Sleeper, "Kerafyrm")
+        {
+            Level = 75, AggroMeters = 40f, LeashMeters = 100_000f, Resists = 150, CrowdOf = 24, FeedsPercent = 1, ForgetsSeconds = 50f, FurySeconds = 900f,
+            Gains = [MobSpecial.Flurry, MobSpecial.Rampage],
+            Spells = [new(RaidSpells.Nova, MobSpellUse.Nuke, 0, 255, 0, 0, 40, 0), new(RaidSpells.Rift, MobSpellUse.Nuke, 0, 255, 0, 0, 40, 0),
+                new(RaidSpells.Blight, MobSpellUse.Nuke, 0, 255, 0, 0, 40, 0), new(RaidSpells.Gaze, MobSpellUse.Nuke, 0, 255, 0, 0, 20, 0)],
+            Timed = [new(RaidSpells.Nova, 15f, 40f), new(RaidSpells.Rift, 35f, 40f, Below: 85), new(RaidSpells.Blight, 48f, 40f, Below: 50), new(RaidSpells.Gaze, 5f, 20f)],
+            ForgetsNoise = "tosses his head and looks for new prey: RRRAAAAUGH!",
+            FuryNoise = "remembers all that was done to him: THIS ENDS NOW!",
+        },
     }.ToDictionary(r => r.TypeId);
 
     public static IReadOnlyCollection<RaidRules> All => ByType.Values;
@@ -130,6 +152,7 @@ public static class RaidMobs
             LifeDrainId when rules.TypeId == 76006 => e with { Spell = e.Spell with { Resist = ResistType.Poison, TargetType = MobSpell.LifetapTarget } },
             _ => e,
         }).ToArray();
+        if (rules.Resists > 0) profile = profile with { Resists = profile.Resists.Keys.Concat([ResistType.Magic, ResistType.Fire, ResistType.Cold, ResistType.Poison, ResistType.Disease]).Distinct().ToDictionary(r => r, _ => rules.Resists) };
         return profile with { Specials = specials, Spells = profile.Spells with { Entries = rules.Spells.Count > 0 ? rules.Spells : entries } };
     }
 }
@@ -155,7 +178,41 @@ public static class RaidSpells
         Effects = [new(Damage, -80, 0, 100), new(PoisonCounter, 1, 0, 100)],
     });
 
-    public static IReadOnlyList<MobSpell> All => [Venom, Cloud];
+    // The Sleeper's. Resistances do not help, places do: out of his light when he draws it in, close to him when he spreads it out.
+    private const int NoResisting = -1000;
+
+    /// <summary>Whoever is near him when it bursts loses most of their health, and the one he fights half as much.</summary>
+    public static readonly MobSpell Nova = Make(new MobSpell
+    {
+        Id = 9003, Name = "Prismatic Nova", CastSeconds = 4.5f, HealthPercentAtOnce = 85, Warning = "draws in every color of the light! Get away from him!", Noise = "draws in the light: HHHHHRRRRRMMMMMM!",
+        RecoverySeconds = .5f, RecastSeconds = 40f, AreaMeters = 25f, TargetType = 4, Resist = ResistType.Magic, ResistAdjust = NoResisting, IgnoresWalls = true,
+        OnYou = "Every color there is burns through you.", OnOther = " is burned by every color there is.", Effects = [new(Damage, -1, 0, 100)],
+    });
+
+    /// <summary>The opposite: only those close to him are spared.</summary>
+    public static readonly MobSpell Rift = Make(new MobSpell
+    {
+        Id = 9004, Name = "Shattered Light", CastSeconds = 5f, HealthPercentAtOnce = 85, SafeMeters = 14f, Warning = "spreads his wings, and the light breaks! Get close to him!", Noise = "spreads his wings: KRRRAAAAASSSSSHHHH!",
+        RecoverySeconds = .5f, RecastSeconds = 40f, AreaMeters = 150f, TargetType = 4, Resist = ResistType.Magic, ResistAdjust = NoResisting, IgnoresWalls = true,
+        OnYou = "Splinters of light tear through you.", OnOther = " is torn by splinters of light.", Effects = [new(Damage, -1, 0, 100)],
+    });
+
+    /// <summary>For everybody around, wherever they stand: a poison that has to be cured, or healed through.</summary>
+    public static readonly MobSpell Blight = Make(new MobSpell
+    {
+        Id = 9005, Name = "Blight of Ages", CastSeconds = 2.5f, HealthPercent = 10, Warning = "breathes out the rot of ages!", Noise = "breathes out: HAAAAAAAAAHHHH!", RecoverySeconds = .5f, RecastSeconds = 40f, AreaMeters = 100f,
+        TargetType = 4, Resist = ResistType.Poison, ResistAdjust = NoResisting, IgnoresWalls = true, DurationFormula = 7, DurationLimit = 5,
+        OnYou = "The rot of ages creeps into your lungs.", OnOther = " breathes the rot of ages.", Effects = [new(Damage, -80, 0, 100), new(PoisonCounter, 1, 0, 100)],
+    });
+
+    /// <summary>For the one he fights.</summary>
+    public static readonly MobSpell Gaze = Make(new MobSpell
+    {
+        Id = 9006, Name = "Gaze of the Prismatic One", CastSeconds = 2f, HealthPercentAtOnce = 35, Noise = "fixes his gaze: GRRRRRRROOOOH!", RecoverySeconds = .5f, RecastSeconds = 20f, RangeMeters = 60f, TargetType = 5,
+        Resist = ResistType.Magic, ResistAdjust = NoResisting, OnYou = "His gaze burns into your mind.", OnOther = " staggers under his gaze.", Effects = [new(Damage, -1, 0, 100)],
+    });
+
+    public static IReadOnlyList<MobSpell> All => [Venom, Cloud, Nova, Rift, Blight, Gaze];
 
     private static MobSpell Make(MobSpell spell) => spell with { Look = MobClassDatabase.LookOf(spell) };
 }

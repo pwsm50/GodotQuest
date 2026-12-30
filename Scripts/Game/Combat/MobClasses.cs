@@ -104,6 +104,10 @@ public sealed record MobSpell
     public int Push { get; init; }
     /// <summary>A share of the player's whole health that each tick takes, instead of points. Gear and the tuning of the boss make no difference.</summary>
     public int HealthPercent { get; init; }
+    /// <summary>The same, all at once. Of an area spell the one it fights feels half.</summary>
+    public int HealthPercentAtOnce { get; init; }
+    /// <summary>An area spell that spares whoever stands that near to the caster.</summary>
+    public float SafeMeters { get; init; }
     /// <summary>The chat line that comes with the start of this spell, always the same words, so that players' own programs can count on it.</summary>
     public string Noise { get; init; } = "";
     /// <summary>What stands on the screen while it is cast, so that everybody can get away. Blows do not stop such a spell.</summary>

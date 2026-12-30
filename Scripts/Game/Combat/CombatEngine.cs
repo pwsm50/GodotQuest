@@ -1119,6 +1119,7 @@ public sealed partial class CombatEngine
         mob.HitsWhileCasting++;
         Reveal(mob);
         if (mob.IsRemote) { HitFar(mob, amount, source, kind, melee, by != null, jolts); return; }
+        amount = ShareOfCrowd(mob, amount);
         if (melee || kind == "Pet") amount = SoakWithRune(mob.Effects, amount);
         if (amount <= 0) { if (by != null) AngerAtPet(mob, LeastThreat); else Anger(mob); Show(mob, "Absorbed", 0, source); return; }
         // Practice targets still trigger aggro, combat text and hit reactions.
@@ -1258,6 +1259,7 @@ public sealed partial class CombatEngine
             LosePet();
         }
         Message?.Invoke($"{_player.Name} has died.");
+        FeedBosses();
         PassOnFights();
         _servants.Clear();
         PlayerDied?.Invoke();
@@ -1309,6 +1311,7 @@ public sealed partial class CombatEngine
     private void DamagePlayerSide(CombatMob mob, int damage, bool melee = false, bool magic = false, string? with = null)
     {
         if (damage <= 0 || !_player.IsAlive) return;
+        damage = (int)MathF.Min(1_000_000f, damage * FuryOf(mob));
         (_hurtBy, _hurtAt) = (mob, Environment.TickCount64);
         if (PetGuards(mob) is { } pet)
         {

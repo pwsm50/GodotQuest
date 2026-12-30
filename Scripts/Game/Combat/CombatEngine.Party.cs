@@ -21,6 +21,7 @@ public sealed partial class CombatMob
             if (value) return;
             FightSeconds = 0f;
             TimersDone.Clear();
+            Crowd.Clear();
             Holder = null;
             Threat.Clear();
             PetThreat.Clear();
@@ -146,6 +147,7 @@ public sealed partial class CombatEngine
             Take(mob, pet);
         }
         hate[this] = Math.Max(LeastThreat, hate.GetValueOrDefault(this) + threat);
+        if (mob.Raid is { CrowdOf: > 0 }) mob.Crowd[this] = (_world ?? this)._clock;
         float mine = HateFor(mob, pet);
         // Whoever sends a pet has to answer for it once the pet is gone.
         if (pet && CanFight) mob.Threat.TryAdd(this, LeastThreat);

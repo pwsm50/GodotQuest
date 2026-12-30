@@ -58,10 +58,12 @@ public partial class GameplaySession
     /// <summary>For checks of the raids that are not EverQuest's. New ones have never heard of the rules: they let the dragons bleed unevenly, and with Terrorantula they
     /// stay in his cloud, cure no poison and leave him to somebody whose taunts he ignores.</summary>
     internal enum Lore { Usual, New }
+    /// <summary>For checks: how often, from 0 to 1, somebody misses the warning of a timed attack and stays where they are.</summary>
+    internal static float MistakesForTest;
     internal static Lore LoreForTest;
     /// <summary>For the raid checks: the boss that the raid gets ready for before it is there.</summary>
     internal static int ExpectedForTest;
-    private static bool Drilled(CombatMob? foe)=>LoreForTest!=Lore.New && foe?.Raid?.TypeId==RaidMobs.Terrorantula;
+    private static bool Drilled(CombatMob? foe)=>LoreForTest!=Lore.New && foe?.Raid?.TypeId is RaidMobs.Terrorantula or RaidMobs.Sleeper;
     /// <summary>Just outside of the cloud, and still near enough to heal those who fight him.</summary>
     private const float OutOfCloud=27f;
     private double _botClock;
@@ -260,6 +262,8 @@ public partial class GameplaySession
             engine.PlayerSitting=false;
             Think(b,band);
         }
+        // Whoever knows him drops everything when he begins, and runs.
+        if(InDanger(b,band.Focus) && engine.IsCasting && !engine.IsSongCasting) engine.CancelCast();
         // A spell needs a caster who stands still. Songs do not.
         if((band.WithPlayer || _decks.ContainsKey(b.Actor)) && !band.Fighting && KeepAboard(b.Actor,b.Place)) { }
         else if(!engine.IsFeigned && !(engine.IsCasting && !engine.IsSongCasting)) Move(b,band,at,dt);
@@ -276,6 +280,17 @@ public partial class GameplaySession
         b.Revive=ReviveSeconds;
         Nearby(b.Actor,ChatKind.Combat,$"{b.Actor.Name} has fallen.");
     }
+
+    private bool Misses(TestPlayer b,CombatMob foe)
+    {
+        if(MistakesForTest<=0f) return false;
+        if(foe.Casting!=b.Heard) { b.Heard=foe.Casting; b.Asleep=_botRandom.NextSingle()<MistakesForTest; }
+        return b.Asleep;
+    }
+
+    /// <summary>In the wrong place for the spell that is coming.</summary>
+    private bool InDanger(TestPlayer b,CombatMob? foe)
+        =>foe!=null && Drilled(foe) && !Misses(b,foe) && foe.Holder!=b.Engine && foe.Casting is {Warning:not "",HealthPercentAtOnce:>0} spell && (spell.SafeMeters>0 ? Away(b,foe)>spell.SafeMeters-1f : Away(b,foe)<spell.AreaMeters+1f);
 
     /// <summary>Whoever is wounded sits when there is nothing to do. Mana comes back as fast standing.</summary>
     private static bool Sits(TestPlayer b,Band band)
@@ -313,8 +328,15 @@ public partial class GameplaySession
             if(b.Engine.Target is {IsAlive:true,Aggroed:true} own && IsTank(b.Class)) target=new Vector3(own.X,own.Y,own.Z);
             bool held=foe.Holder==b.Engine;
             if(band.Dragon>=0 && StandAtDragon(b,foe,held,at) is {} spot) { Go(spot,1.2f,speed); Face(b.Actor,target); return; }
+            // The other way when only those are spared who stand close.
+            if(Drilled(foe) && foe.Casting is {SafeMeters:>0} light && !Misses(b,foe))
+            {
+                Go(target,light.SafeMeters*.7f,speed);
+                Face(b.Actor,target);
+                return;
+            }
             // Out of the cloud before it bursts, all but the one he is after.
-            if(Drilled(foe) && !held && foe.Casting is {Warning:not ""} && at.DistanceTo(target)<OutOfCloud)
+            if(Drilled(foe) && !held && !Misses(b,foe) && foe.Casting is {Warning:not "",AreaMeters:<OutOfCloud} && at.DistanceTo(target)<OutOfCloud)
             {
                 Go(target+((at-target) with {Y=0f}).Normalized()*(OutOfCloud+1f),0f,speed);
                 return;
@@ -360,7 +382,7 @@ public partial class GameplaySession
     {
         var engine=b.Engine;
         if(engine.IsFeigned && engine.HasLainLong) engine.StopFeigning();
-        if(b.State.IsHelpless || engine.IsFeigned) return;
+        if(b.State.IsHelpless || engine.IsFeigned || InDanger(b,band.Focus)) return;
         // Area spells and songs reach the mobs of the fight and no others.
         // Whoever a creature is after keeps the time of its spells, also when it has run out of sight.
         foreach(var stranger in engine.Mobs.Where(m=>!band.Foes.Contains(m) && !engine.Holds(m) && m.DefId!=band.Prey?.Id).ToList()) engine.RemoveMob(stranger.Id);

@@ -256,11 +256,11 @@ public partial class GameplaySession
         else if (!mob.Aggroed)
         {
             // A boss that has given up ignores the player until it is home.
-            bool retreating = p?.ReturningAfterExit==true || npc.Def.IsRaidBoss && npc.Busy || mob.StaysOut;
+            bool retreating = p?.ReturningAfterExit==true || npc.Def.IsRaidBoss && npc.Busy && !Awakening.IsAwake(npc) || mob.StaysOut;
             if (!retreating && (mob.AttacksOnSight || mob.Wary)) TryAggro(npc, mob, at, player);
             if (!retreating && !mob.Aggroed && mob.AttacksOnSight && _bots.Count > 0) NoticeBots(npc, mob, at);
         }
-        else if (npc.Def.IsRaidBoss && !ArenaFight.Flies(npc.Id) && !NoLeashForTest && at.DistanceTo(Engage(npc).Home) > LeashOf(mob))
+        else if (npc.Def.IsRaidBoss && !Awakening.IsAwake(npc) && !ArenaFight.Flies(npc.Id) && !NoLeashForTest && at.DistanceTo(Engage(npc).Home) > LeashOf(mob))
         {
             mob.Aggroed = false;
             mob.Effects.Clear();
@@ -315,6 +315,8 @@ public partial class GameplaySession
             p.SwingTimer = MathF.Max(0.5f, mob.AttackDelaySeconds);
             Act(npc.Id, AvatarAnimState.Attack);
         }
+        // He has no home any more and goes on from where he stands.
+        else if (npc.Busy && Awakening.IsAwake(npc)) EndPursuit(npc);
         else if (npc.Busy && mob.CanMove && mob.Casting == null) GoHome(npc, Engage(npc), ChaseSpeedOf(mob), dt);
     }
 
@@ -360,7 +362,7 @@ public partial class GameplaySession
         int own = mob.Profile.Setting(MobSpecial.FleesAt, 0, 0);
         if (!npc.Def.RunsWhenHurt && own == 0 || mob.DebugUnkillable || mob.Owner != null || mob.Profile.Has(MobSpecial.NeverFlees)) return false;
         // A boss that ran past its leash would come back unhurt.
-        if (npc.Def.IsRaidBoss && at.DistanceTo(Engage(npc).Home) > LeashOf(mob) * .6f) return false;
+        if (npc.Def.IsRaidBoss && !Awakening.IsAwake(npc) && at.DistanceTo(Engage(npc).Home) > LeashOf(mob) * .6f) return false;
         float from = own > 0 ? own / 100f : FleeHealth;
         float health = (float)mob.Hp / Math.Max(1, mob.MaxHp);
         if (mob.Fleeing) return health <= from + 0.1f;

@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — The Sleeper awakens
+
+- When the last of the four warders dies, the Sleeper always wakes. The sphere breaks, Kerafyrm kills his way out of the tomb and goes on to Skyshrine, which stays empty for a day. In the open world this happens once, and the warders never come back.
+- A private copy of the tomb starts with everybody asleep each time.
+- Kerafyrm is a raid fight for 24 players in the best gear, with attacks that must be answered in the right way. More players don't make it easier, and every death heals him.
+- He drops the Breastplate of the Sleeper. Only one can ever be looted in a world, and it can be traded. See [the Sleeper's Tomb](docs/reference/sleepers-tomb.md).
+
 ## Unreleased — The Breastplate of the Sleeper
 
 - A black breastplate with cracks of light in every color, one for each server. Used while worn, it turns the wearer prismatic for 20 minutes: a film of color over the whole body, sunshine through ice crystals in the air, footprints of frost, and Kerafyrm's shadow in place of their own. Everybody nearby sees it.

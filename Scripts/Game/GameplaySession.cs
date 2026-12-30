@@ -1433,6 +1433,7 @@ public partial class GameplaySession : Node
         if (_world.Player is { } bearer) CarriedLight.On(bearer, bearer.IsDead ? 0 : ItemLight.Of(Character), bearer.VisualHeightMeters);
         _ghost.Step(player, Combat.IsGhostly, GhostWetForTest ?? player?.Water?.Contains(player.GlobalPosition + Vector3.Up * .1f) == true, step);
         TickOnline(step);
+        TickRelic(step);
         Pace.Lap("light, ghost, online");
         TickFollowing(step);
         TickCorpseView(step);

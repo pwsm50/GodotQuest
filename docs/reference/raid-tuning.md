@@ -49,6 +49,19 @@ Measured with 12 test players of level 50, "new" are the slower ones described u
 
 Slower reactions cost little in these fights. What a new raid has to learn is the castle: whoever wakes both lords loses. The test players fight one group on open ground, so how often a new raid of people does that is not measured.
 
+## Kerafyrm
+
+He is the exception: tuned by hand for 24 players in the best gear up to the Planes of Power, to be nearly impossible. About 380 test fights led to 600,000 health and 3.5 times EverQuest's blows. The last ones:
+
+| Raid in the best gear | Won | Left of him when it died |
+|---|---|---|
+| knows it and misses no warning | 4 of 10 | |
+| misses 5% of the warnings | 1 of 10 | 15 to 32% |
+| misses 15% | 0 of 10 | 31 to 45% |
+| new, slow and without his rules | 0 of 6 | 81 to 93%, after 1.5 to 3.5 minutes |
+
+With 660,000 health the first raid won 1 of 10, with 720,000 none. `RAID_SIZE_MISTAKES=0.05` is the share of warnings that each test player misses. No people have tried him.
+
 ## Rules for every tuned boss
 
 - **Crowd control works where it worked in EverQuest.** Each boss has the immunities of the TAKP database, one by one: stun, sleep, charm, fear, root and snare. What it is not immune to can still be resisted, and most such spells do nothing above their own highest level. The sources list no immunity at all for Master Yael, Gorgalosk, the Protector of Sky, Oracle Vauris, Brother Balatin, Emperor Ganak, The Seer and King Raja Kerrath. Terrorantula can be stunned in the first ten seconds of a fight, as in EverQuest II.

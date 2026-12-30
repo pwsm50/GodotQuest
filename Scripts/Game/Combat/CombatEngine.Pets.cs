@@ -501,6 +501,7 @@ public sealed partial class CombatEngine
     /// <summary>A creature's spell reaches the pet it fights.</summary>
     private bool LandMobSpellOnPet(CombatMob mob, MobSpell spell, PetState pet, int resistAdjust)
     {
+        if (spell.SafeMeters > 0f && (pet.Stands ? mob.DistanceTo(pet.X, pet.Y, pet.Z) : DistanceToPlayer(mob)) <= spell.SafeMeters) return false;
         int resist = pet.Creature?.Resist(spell.Resist) ?? pet.Profile.Resists.GetValueOrDefault(spell.Resist, BaseResist);
         int strength = SpellStrength(spell.Resist, resist, mob.Level, pet.Level, spell.ResistAdjust + resistAdjust, spell.IsDirectDamage, targetIsPlayer: false, spell.IsLifetap);
         if (strength <= 0) { PetText?.Invoke(pet, "Resist", 0); return false; }
@@ -511,6 +512,7 @@ public sealed partial class CombatEngine
             int value = fx.Value(mob.Level, _rng);
             if (fx.Kind is 0 or 79 && value < 0 && (spell.DurationFormula == 0 || fx.Kind == 79)) damage += Math.Max(1, (int)(-value * mob.SpellPower * strength / 100));
         }
+        if (spell.HealthPercentAtOnce > 0) damage = Math.Max(1, pet.MaxHp * spell.HealthPercentAtOnce / (spell.IsAroundCaster && PetGuards(mob) == pet ? 200 : 100));
         if (SpellEffects.Build(spell, mob.Level, pet.Level, onPlayer: false, _rng) is { } lasting)
         {
             lasting.IsCharm = false;

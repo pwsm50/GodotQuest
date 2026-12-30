@@ -100,6 +100,7 @@ internal sealed partial class GameServer : Node
         (_cache, _assets) = ZoneFolders(store.Folder, opts);
         OpenParties();
         LoadCopies();
+        OpenRelic();
     }
 
     private static void Log(string text) => GD.Print($"{DateTime.Now:HH:mm:ss}  {text}");
@@ -291,9 +292,12 @@ internal sealed partial class GameServer : Node
                 if (Strays(guest, move) || !Believes(guest, move)) break;
                 // It was overtaken on the way. Without this the player would jump back for a moment.
                 if (guest.Move is { } known && unchecked(known.Time - move.Time) is > 0 and < 5000) break;
+                bool fell = move.Health == 0 && guest.Move is { Health: > 0 };
                 guest.Move = move;
                 guest.Moved = true;
-                if (_zones.TryGetValue(guest.Zone, out var there)) there.Move(guest.Id, guest.Move.Value);
+                _zones.TryGetValue(guest.Zone, out var there);
+                there?.Move(guest.Id, guest.Move.Value);
+                if (fell) there?.Fell(guest.Id);
                 break;
             case Msg.Gesture:
                 byte gesture = r.ReadByte();
@@ -329,6 +333,7 @@ internal sealed partial class GameServer : Node
             case >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive or Msg.PetGift or Msg.Push or Msg.Drag or Msg.Drain or Msg.Row or Msg.Egg or Msg.Proven or Msg.Repop:
                 if (guest.Look != null && _zones.TryGetValue(guest.Zone, out var zone)) zone.Handle(guest.Id, kind, r);
                 break;
+            case Msg.Relic: ClaimRelic(guest); break;
             case Msg.RainEnds:
                 if (guest.Look == null) break;
                 Weather.End(ZoneCopy.CodeOf(guest.Zone), _rainEnds[ZoneCopy.CodeOf(guest.Zone)] = GameClock.Exact);
@@ -520,6 +525,7 @@ internal sealed partial class GameServer : Node
         JoinParties(guest);
         SendDues(guest);
         OfferRaise(guest);
+        TellRelic(guest);
         TellRain(guest);
         TellWaits(guest);
         JoinGuild(guest, arrives);

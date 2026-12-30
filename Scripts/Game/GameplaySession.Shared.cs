@@ -204,7 +204,7 @@ public partial class GameplaySession
         }
         if (npc == null && state.Id.StartsWith(ContentRuntime.QuestPrefix, StringComparison.Ordinal))
         {
-            if (!state.Alive || Content.Zone.Scripted is not { } zone || zone.Types.GetValueOrDefault(state.Type) is not { Unseen: false } kind) return;
+            if (!state.Alive || Content.Zone.Scripted is not { } zone || (zone.Types.GetValueOrDefault(state.Type) ?? Awakening.Visitor(zone.ZoneCode, state.Type)) is not { Unseen: false } kind) return;
             npc = Content.AddScripted(zone, kind, new(state.X, state.Y, state.Z), state.Yaw, null, state.Id, state.Level);
             PlaceCreated(npc);
         }
