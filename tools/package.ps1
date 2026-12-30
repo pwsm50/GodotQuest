@@ -2,10 +2,6 @@
 # Started by package.cmd, or: run.cmd package. docs/reference/packaging.md
 param(
     [Parameter(Mandatory)] [string]$Godot,
-    # Where players find the server, and its password if the host has set one. Asked for when left out.
-    [string]$Address,
-    [string]$ServerPassword,
-    [string]$ServerName,
     [string]$Output = "",
     [string]$MakeNsis = "",
     [switch]$KeepFolder
@@ -26,28 +22,9 @@ function Fetch([string]$url, [string]$file) {
     Check "The download of $url"
 }
 
-# ---- the server that players will find
-# The servers that players pick by name, a line for each: address = name. Git leaves this folder out.
-$list = Join-Path $root "eq-files\servers.txt"
-# With a common login, players log in there and get the list from it. Nothing has to be asked then.
+# Players only get in through the common login: their build has no private world and takes no addresses (Scripts/App/ProjectCopy.cs).
 $login = Join-Path $root "eq-files\login.json"
-$config = if ($onWindows) { Join-Path $env:APPDATA "CampCheck\server.txt" } else { Join-Path $Output "server.txt" }
-if (-not $PSBoundParameters.ContainsKey("Address") -and -not (Test-Path -LiteralPath $login)) {
-    $known = @{}
-    if (Test-Path -LiteralPath $config) { Get-Content -LiteralPath $config -Encoding UTF8 | ForEach-Object { $a, $b = $_ -split '=', 2; if ($b) { $known[$a.Trim()] = $b.Trim() } } }
-    # The first server of the list comes before what was typed in last time.
-    $first = if (Test-Path -LiteralPath $list) { Get-Content -LiteralPath $list -Encoding UTF8 | Where-Object { $_ -match '^\s*[^#\s]' } | Select-Object -First 1 }
-    if ($first) { $a, $b = $first -split '=', 2; $known['address'] = $a.Trim(); $known['name'] = "$b".Trim() }
-    Write-Host "Players find your server without typing anything when you fill this in. Press Enter to keep what is in brackets."
-    $Address = Read-Host "Address of your server, such as my-name.duckdns.org [$($known['address'])]"
-    if (-not $Address) { $Address = $known['address'] }
-    if ($Address) {
-        $ServerName = Read-Host "Name of the server [$($known['name'])]"
-        if (-not $ServerName) { $ServerName = $known['name'] }
-        $ServerPassword = Read-Host "Server password. Only if you have set one; a - removes it [$($known['password'])]"
-        if ($ServerPassword -eq "-") { $ServerPassword = "" } elseif (-not $ServerPassword) { $ServerPassword = $known['password'] }
-    }
-}
+if (-not (Test-Path -LiteralPath $login)) { throw "eq-files\login.json is missing. Without it nobody could log in with this setup. docs/reference/login-server.md says what is in it." }
 
 New-Item -ItemType Directory -Force -Path $Output | Out-Null
 $stage = Join-Path $Output "files"
@@ -112,16 +89,7 @@ $zip = [System.IO.Compression.ZipFile]::Open((Join-Path $licenses "quest-scripts
 try { if (-not $zip.GetEntry("LICENSE")) { [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Join-Path $root "Quests/LICENSE"), "LICENSE") | Out-Null } } finally { $zip.Dispose() }
 New-Item -ItemType Directory -Path (Join-Path $stage "host") | Out-Null
 foreach ($file in "Host a server.cmd", "host.ps1") { Copy-Item -LiteralPath (Join-Path $root "tools/setup/$file") -Destination (Join-Path $stage "host") }
-if ($Address) {
-    $lines = "address = $Address", "name = $ServerName"
-    if ($ServerPassword) { $lines += "password = $ServerPassword" }
-    Set-Content -LiteralPath (Join-Path $stage "server.txt") -Value $lines -Encoding UTF8
-    # Kept outside the project, so that it can never reach GitHub.
-    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $config) | Out-Null
-    Set-Content -LiteralPath $config -Value $lines -Encoding UTF8
-}
-if (Test-Path -LiteralPath $login) { Copy-Item -LiteralPath $login -Destination (Join-Path $stage "login.json") }
-elseif (Test-Path -LiteralPath $list) { Copy-Item -LiteralPath $list -Destination (Join-Path $stage "servers.txt") }
+Copy-Item -LiteralPath $login -Destination (Join-Path $stage "login.json")
 $commit = & git -C $root rev-parse --short HEAD
 $day = Get-Date -Format "yyyy-MM-dd-HHmm"
 Set-Content -LiteralPath (Join-Path $stage "version.txt") -Value "$day $commit" -Encoding ASCII
@@ -139,4 +107,3 @@ if (-not $KeepFolder) { Remove-Item -LiteralPath $stage -Recurse -Force }
 Get-ChildItem -LiteralPath $Output -Filter "EverQuest-Setup-*.exe" | Where-Object { $_.FullName -ne $setup } | Remove-Item -Force
 Write-Host ""
 Write-Host ("Done: {0} ({1:0} MB)" -f $setup, ((Get-Item -LiteralPath $setup).Length / 1MB)) -ForegroundColor Green
-if ($Address) { Write-Host "It knows your server $Address$(if ($ServerPassword) { " and its password" }), so give it only to people you want there." }

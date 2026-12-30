@@ -48,7 +48,7 @@ internal sealed partial class DeleteCharacterPage : Control
         _keep.Name = "KeepCharacter";
         void Arrange()
         {
-            box.Scale = Vector2.One * Math.Min(1.2f, Math.Min((Size.X - 40) / W, (Size.Y - 40) / H));
+            box.Scale = Vector2.One * Math.Min(.85f * TitleArt.Scale(Size), Math.Min((Size.X - 40) / W, (Size.Y - 40) / H));
             box.Position = (Size - box.Size * box.Scale) / 2;
         }
         Resized += Arrange;

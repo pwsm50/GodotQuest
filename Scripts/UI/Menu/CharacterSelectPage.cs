@@ -106,6 +106,7 @@ internal sealed partial class CharacterSelectPage : ScenePage
         Select(0);
     }
 
+    protected override float PanelSize => .8f;
     private readonly Action _ready;
     public override void _Ready()
     {

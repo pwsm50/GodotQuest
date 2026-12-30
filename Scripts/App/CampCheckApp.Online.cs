@@ -28,7 +28,7 @@ public abstract partial class CampCheckApp
         page.Closed += CloseLogin;
         page.Quit += () => _frontChoice?.TrySetResult(false);
         page.LoggedOut += LogOutOfAll;
-        page.PrivateChosen += () =>
+        if (ProjectCopy.Is) page.PrivateChosen += () =>
         {
             CloseLogin();
             _private = true;
@@ -53,9 +53,6 @@ public abstract partial class CampCheckApp
         var choice = _frontChoice = new();
         _front = new CanvasLayer { Name = "Front", Layer = 60 };
         AddChild(_front);
-        var dark = new ColorRect { Color = new Color(.018f, .025f, .040f) };
-        _front.AddChild(dark);
-        dark.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _reselect = () => choice.TrySetResult(true);
         OpenLogin(notice ?? "");
         bool goes = await choice.Task;
@@ -137,6 +134,7 @@ public abstract partial class CampCheckApp
     /// <summary>Back to the private world of this computer.</summary>
     internal void LogOut()
     {
+        if (!ProjectCopy.Is) return;
         _private = true;
         if (_online == null || _reselect == null) return;
         ForgetServer();

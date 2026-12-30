@@ -13,11 +13,16 @@ internal sealed partial class OnlinePage : Control
 {
     private enum View { LogIn, List, Other }
 
-    private const int W = 980, Tallest = 970, FieldsAt = 482, ArtHigh = 262;
+    private const int W = 980, Tallest = 970, FieldsAt = 482;
+    /// <summary>How large the window is on a screen of 1440 lines.</summary>
+    private const float Small = .74f;
     private int H = Tallest;
     private View _view = View.Other;
     private readonly Panel _box;
-    private readonly Control? _art;
+    private readonly Control _name, _notice;
+    private readonly bool _painted;
+    /// <summary>Offers the private world and servers by address beside the common login: play.cmd -Private, never in the game that players get.</summary>
+    internal static bool SideDoors { get; set; }
     private readonly ScrollContainer _list;
     private readonly CheckBox _remember;
     private readonly ColorRect _line;
@@ -40,7 +45,7 @@ internal sealed partial class OnlinePage : Control
     private const string Common = "*";
     private readonly Button _login, _create, _back, _out;
     private readonly Label _title;
-    private readonly bool _common = LoginPlace.Read() != null;
+    private readonly bool _common = LoginPlace.Read() != null || !ProjectCopy.Is;
     private static LoginSession? Session => LoginSession.Current;
     /// <summary>Another server than before answers at the address, and the player has been told.</summary>
     private bool _another;
@@ -57,15 +62,13 @@ internal sealed partial class OnlinePage : Control
     {
         Name = "OnlinePage";
         MouseFilter = MouseFilterEnum.Stop;
-        var dim = new ColorRect { Color = new Color(.012f, .016f, .026f, .72f), MouseFilter = MouseFilterEnum.Ignore };
-        AddChild(dim);
-        dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        if (front)
-        {
-            _art = At(this, new Control { MouseFilter = MouseFilterEnum.Ignore }, 0, 0, W, ArtHigh);
-            At(_art, CourtTheme.Seal(), 240, 0, 500, 160);
-            Txt(_art, "EverQuest", 0, 158, W, 92, 64, Gold, true, Center, space: 10);
-        }
+        var dark = Skin.Alone(new ColorRect { Color = new Color("05070b"), MouseFilter = MouseFilterEnum.Ignore });
+        AddChild(dark);
+        dark.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _painted = TitleArt.Paint(this, .7f);
+        if (!_painted) TitleArt.Night(this);
+        _name = TitleArt.Name(this);
+        _notice = TitleArt.Warn(this);
         var box = _box = Box(this, 0, 0, W, H, "101219", "433a2c", 16);
         _title = Txt(box, "Choose a Server", 60, 36, 500, 72, 48, Gold, true);
         Btn(box, "Anti-Cheat Measures", W - 400, 40, 340, 60, ShowMeasures, size: 25).Name = "AntiCheat";
@@ -103,11 +106,12 @@ internal sealed partial class OnlinePage : Control
         _play = Btn(box, "Play", 60, H - 116, 330, 72, () => Enter(_chosen), true, 28);
         _play.Name = "Play";
         _line = At(box, new ColorRect { Color = new Color("2a251f"), MouseFilter = MouseFilterEnum.Ignore }, 60, 0, W - 120, 2);
-        _here = Btn(box, "This Computer", 60, 0, 270, 56, () => PrivateChosen?.Invoke(), size: 22);
+        _here = Btn(box, "This Computer", 60, 0, 270, 56, () => { if (ProjectCopy.Is) PrivateChosen?.Invoke(); }, size: 22);
         _here.Name = "ThisComputer";
-        _elsewhere = Btn(box, "Another Server", 345, 0, 270, 56, () => { Report(""); Turn(View.Other); Choose(""); AskServers(); }, size: 22);
+        _elsewhere = Btn(box, "Another Server", 345, 0, 270, 56, () => { if (!ProjectCopy.Is) return; Report(""); Turn(View.Other); Choose(""); AskServers(); }, size: 22);
         _elsewhere.Name = "AnotherServer";
         _front = front;
+        StoneLook.Wear(_box);
         Resized += Arrange;
         if (_common)
         {
@@ -128,14 +132,14 @@ internal sealed partial class OnlinePage : Control
 
     private void Arrange()
     {
-        int above = _art != null ? ArtHigh : 0;
-        float scale = Math.Min(1.3f, Math.Min((Size.X - 40) / W, (Size.Y - 40) / (H + above)));
-        var at = new Vector2((Size.X - W * scale) / 2, (Size.Y - (H + above) * scale) / 2);
+        float unit = TitleArt.Scale(Size), wide = TitleArt.NameWide * unit, middle = TitleArt.Middle(Size, _painted, wide);
+        _name.Scale = Vector2.One * unit;
+        _name.Position = new Vector2(middle - wide / 2, 44 * unit);
+        // Between the name and the notice, low enough for the star on the lady's staff where there is room.
+        float top = _name.Position.Y + (TitleArt.NameHigh + 24) * unit, end = Size.Y - _notice.Size.Y - 30 * unit;
+        float scale = Math.Min(Small * unit, Math.Min((Size.X - 40) / W, (end - top) / H));
         _box.Scale = Vector2.One * scale;
-        _box.Position = at + new Vector2(0, above * scale);
-        if (_art == null) return;
-        _art.Scale = _box.Scale;
-        _art.Position = at;
+        _box.Position = new Vector2(middle - W * scale / 2, Math.Min(top + (_painted ? 330 : 150) * unit, Math.Max(top, end - H * scale)));
     }
 
     /// <summary>The login, or the list for whoever is logged in.</summary>
@@ -162,7 +166,7 @@ internal sealed partial class OnlinePage : Control
     private void Fit()
     {
         bool small = _common && _view != View.Other, list = _view == View.List;
-        int own = _view == View.Other && _common ? Math.Min(3, Own().Count + 1) : 5;
+        int own = _view == View.Other && _common ? Math.Min(3, Own().Count + 1) : list ? Math.Clamp(Session?.Servers.Count ?? 0, 2, 5) : 5;
         // Nothing to choose from: only the address is asked for.
         if (_view == View.Other && _common && own == 1) own = 0;
         int rows = own == 0 ? 0 : own * RowHeight + (own - 1) * 8, fields = _view switch { View.LogIn => 160, View.List => 140 + rows + 12, _ => _common ? 140 + rows + 24 : FieldsAt };
@@ -187,7 +191,8 @@ internal sealed partial class OnlinePage : Control
         _out.Position = new Vector2(410, buttons);
         _login.Visible = _view == View.LogIn || _view == View.Other;
         _create.Visible = _login.Visible;
-        _line.Visible = _here.Visible = _elsewhere.Visible = small;
+        _line.Visible = small;
+        _here.Visible = _elsewhere.Visible = small && SideDoors && ProjectCopy.Is;
         _line.Position = new Vector2(60, height - 110);
         foreach (var button in new[] { _here, _elsewhere }) button.Position = new Vector2(button.Position.X, height - 82);
         _back.Text = _front && small ? "Quit" : "Back";
@@ -198,7 +203,7 @@ internal sealed partial class OnlinePage : Control
             _box.Size = new Vector2(W, H);
             _corners?.QueueFree();
             _corners = At(_box, new Control { MouseFilter = MouseFilterEnum.Ignore }, 0, 0, W, H);
-            Corners(_corners, W, H);
+            if (Skin.Current != null) Corners(_corners, W, H);
         }
         Arrange();
     }
@@ -245,6 +250,7 @@ internal sealed partial class OnlinePage : Control
             Entry(name, about, where.Equals(_chosen, StringComparison.OrdinalIgnoreCase), () => Choose(where), list ? () => Enter(where) : null);
         }
         if (!list) Entry(_common ? "New Address" : "Another Server", "", _chosen == "", () => Choose(""));
+        StoneLook.Wear(_rows);
         _play.Disabled = _login.Disabled || Listed(_chosen) == null;
     }
 
@@ -347,6 +353,8 @@ internal sealed partial class OnlinePage : Control
 
     private void ShowList()
     {
+        // The list may have become longer or shorter.
+        Fit();
         ShowServers();
         AskServers();
         if (_view == View.List && Session is { Servers.Count: 0 }) Report("No server is open to your account right now.");

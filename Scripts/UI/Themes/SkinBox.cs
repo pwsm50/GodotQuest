@@ -12,16 +12,19 @@ internal sealed partial class SkinBox : StyleBox
     internal StyleBoxFlat Own { get; }
     private readonly string _state;
     private readonly bool _button, _nested, _dim;
-    private readonly Action _changed;
+    private readonly Action? _changed;
+    /// <summary>This one whatever the player has chosen, see <see cref="StoneLook"/>.</summary>
+    private readonly Skin? _always;
 
     public SkinBox() : this(new StyleBoxFlat(), "", false, false, false) { }
 
     /// <param name="state">Under which name the control has the box, such as "hover".</param>
     /// <param name="nested">It lies in another frame, so it is no window.</param>
-    internal SkinBox(StyleBoxFlat own, string state, bool button, bool nested, bool dim)
+    internal SkinBox(StyleBoxFlat own, string state, bool button, bool nested, bool dim, Skin? always = null)
     {
-        (Own, _state, _button, _nested, _dim) = (own, state, button, nested, dim);
+        (Own, _state, _button, _nested, _dim, _always) = (own, state, button, nested, dim, always);
         Measure();
+        if (always != null) return;
         _changed = () => { Measure(); EmitChanged(); };
         own.Changed += _changed;
     }
@@ -81,7 +84,7 @@ internal sealed partial class SkinBox : StyleBox
 
     public override void _Draw(Rid item, Rect2 rect)
     {
-        if (Skin.Current is { } skin) Paint(skin, item, rect);
+        if ((_always ?? Skin.Current) is { } skin) Paint(skin, item, rect);
         else Own.Draw(item, rect);
     }
 

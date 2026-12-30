@@ -203,6 +203,7 @@ internal sealed partial class OnlineClient : Node
     /// <summary>Connects and logs in. The node is in the scene afterwards. Failure is an exception whose message is for the player.</summary>
     internal static async Task<OnlineClient> LogInAsync(Node parent, LoginForm form)
     {
+        if (!ProjectCopy.Is && form.Fingerprint == "") throw new OnlineException("Choose a server from the list.", final: true);
         var known = KnownServer.Read().Find(s => s.Address.Equals(form.Address, StringComparison.OrdinalIgnoreCase) && s.Port == form.Port);
         var server = new KnownServer { Address = form.Address, Port = form.Port, Account = form.Account, Certificate = form.Trust ? "" : known?.Certificate ?? "" };
         if (form.Fingerprint != "" && Ticket.Fingerprint(server.Certificate) != form.Fingerprint) server.Certificate = "";

@@ -10,6 +10,8 @@ param(
     [string]$Assets = "",
     [switch]$Rebake,
     [switch]$NoQuit,
+    # The login page also offers this computer's private world and servers by address.
+    [switch]$Private,
     # Draws on a thread of its own: much faster in large zones, but the game froze with it while it loaded a zone.
     [switch]$DrawThread,
     # Started by Windows after signing in. For the server.
@@ -183,7 +185,9 @@ if ($Mode -eq "game" -and (-not (Test-Path -LiteralPath (Join-Path $Assets "mani
     & dotnet build (Join-Path $root "tools\EqExtractor") -c Release --nologo -v:minimal
     if ($LASTEXITCODE -ne 0) { Fail "Extractor build failed." }
     Write-Step "Starting the game. It asks where its files are."
-    & $godotExe --path $root "res://Scenes/Main.tscn" -- --zone $Zone --mobs "$Mobs"
+    $first = @("--zone", $Zone, "--mobs", "$Mobs")
+    if ($Private) { $first += "--private" }
+    & $godotExe --path $root "res://Scenes/Main.tscn" -- @first
     if ($LASTEXITCODE -ne 0) { Fail "Game exited with code $LASTEXITCODE" }
     exit 0
 }
@@ -250,6 +254,7 @@ if (($Mode -in @("game", "visual", "bake")) -and -not ($furArmor | Where-Object 
 }
 
 $common = @("--zone", $Zone, "--mobs", "$Mobs", "--assets", $Assets, "--cache", $Cache)
+if ($Private) { $common += "--private" }
 
 function Invoke-Bake {
     Write-Step "Baking zone '$Zone' with mob '$Mob' (first run or stale cache only)"

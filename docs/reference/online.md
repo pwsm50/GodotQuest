@@ -42,8 +42,8 @@ Everyone sees the [pets](pets.md) of all players walk and fight.
 ## The list of servers
 
 - Players log in once at the [login server](login-server.md) and pick a server by its name. The list shows how many play on each. Every server has its own characters.
-- The game knows that login from `login.json`. Without one, the login page offers the servers of `server.txt` and `servers.txt` beside an installed game, or of `eq-files/servers.txt` in the project, with a line for each, `address = name`, and each has its own accounts. Git leaves that folder out, so no address gets into the repository. `package.cmd` puts these files into the setup.
-- **Another Server** takes the address of a server that somebody else runs.
+- The game knows that login from `login.json`. Git leaves the folder it is in out, so no address gets into the repository. `package.cmd` puts it into the setup. In the project, without that file, the login page offers the servers of `eq-files/servers.txt`, with a line for each, `address = name`, and each has its own accounts.
+- **Another Server** takes the address of a server without the common login. It and the private world (**This Computer**) are only in the game from the project folder, after `play.cmd -Private` ([why](packaging.md#what-only-the-project-has)).
 - Each server says itself what it is called and how many play there, before anybody logs in.
 - A server that has moved keeps its certificate. The game then takes the account name and the zones it has seen along to the new address.
 - Code: `Scripts/Net/ServerList.cs`. Checks: `CAMP_CHECK_ONLINE_ONLY=servers` and `login`.
@@ -119,7 +119,7 @@ A server makes the characters that play on it, and they never leave it. It has a
 
 - The server takes a new character only at level 1 with [starting gear](character-select.md#create-a-character) and nothing else, on them or in their bags, and only with its own id.
 - The game shows only characters of the world it is on, even if somebody copies a file into the folder.
-- **This computer** in the server list is the private world of that computer. Characters without an id belong to it, which is every character made before online play.
+- **This Computer** on the login page is the private world of that computer. Characters without an id belong to it, which is every character made before online play.
 - Servers know nothing about each other. Accounts, names and zones are separate.
 
 ## Set up, join and look after a server

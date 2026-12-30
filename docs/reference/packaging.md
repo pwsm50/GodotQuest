@@ -6,11 +6,19 @@
 
 - `tools/package.ps1` downloads Godot's export templates and NSIS once, with fixed checksums, exports the game with `export_presets.cfg`, publishes the two tools, and runs `tools/setup/setup.nsi`.
 - It stops when it finds an EverQuest file type in the result.
-- `-Address`, `-ServerName` and `-ServerPassword` (only for a server that has one) go into `server.txt` beside the game. They are remembered in `%APPDATA%\CampCheck\server.txt`, never in the repository.
-- With `eq-files/login.json` in the project, the setup brings the [common login](login-server.md) and asks for no address.
+- It needs `eq-files/login.json` in the project, the place of the [common login](login-server.md), and stops without it.
 - Files the game reads at run time must be embedded in `CampCheckGodot.csproj` or be Godot resources. The project folder does not exist in the packaged game.
 - `EqTools` starts the extractor and the converter: from `tools` beside the packaged game, otherwise from their build folders.
 - Licences are in `licenses`. The quest scripts are GPLv3, so their text goes along as `quest-scripts.zip`.
+
+## What only the project has
+
+The private world, servers by address (**Another Server**), the checks and the benchmark belong to the game from the project folder. They are for development (Paul, 2026-12-30). `Scripts/App/ProjectCopy.cs` is a constant: true in the project's Debug build, false in an exported one, so the way there is not in the players' game at all.
+
+- In the project, the login page shows **This Computer** and **Another Server** only after `play.cmd -Private` (`--private`).
+- A player's game always begins with the common login and connects to no server that the login did not offer. It refuses `--private`, `--skip-menu`, `--self-test`, `--visual-test` and the benchmark.
+- It can still run a server (**Host a server**). Players reach that one only when the login lists it.
+- New ways into a world without the login go behind `ProjectCopy.Is`.
 
 ## Host a server
 
@@ -23,7 +31,7 @@
 
 ## The first launch
 
-`SetupPage` asks for a folder, and if wanted a second one, before the character and server pages, when there are no prepared files or the chosen folder is gone. `AssetFolder.Look` decides what it is:
+`SetupPage` asks for a folder, and if wanted a second one, before the login page, when there are no prepared files or the chosen folder is gone. `AssetFolder.Look` decides what it is:
 
 | In the folder, or directly below it | What happens |
 | --- | --- |
@@ -62,4 +70,4 @@
 
 To try the server of an installed game without a question from the Windows firewall, set `CAMP_CHECK_LOCAL_SERVER=1`. Then only this computer reaches it.
 
-`CAMP_CHECK_FIRST_LAUNCH=<folder with prepared files>` plays the first launch in an installed game and ends with 0 when the menu came up. Set `APPDATA` and `CAMPCHECK_EQ_ASSETS` to empty folders with it, so that nobody's settings are touched.
+`CAMP_CHECK_FIRST_LAUNCH=<folder with prepared files>` plays the first launch in an installed game and ends with 0 when the login page came up. Set `APPDATA` and `CAMPCHECK_EQ_ASSETS` to empty folders with it, so that nobody's settings are touched.

@@ -7,7 +7,7 @@ namespace CampCheck.Diagnostics;
 
 /// <summary>
 /// Plays the first launch in an installed game: "Game Files" comes before anything else, takes the folder in CAMP_CHECK_FIRST_LAUNCH and
-/// leads to the menu. Start it with a separate APPDATA and an empty CAMPCHECK_EQ_ASSETS. CAMP_CHECK_PICTURES gets the pictures.
+/// leads to the login. Start it with a separate APPDATA and an empty CAMPCHECK_EQ_ASSETS. CAMP_CHECK_PICTURES gets the pictures.
 /// </summary>
 internal static class FirstLaunchCheck
 {
@@ -34,19 +34,16 @@ internal static class FirstLaunchCheck
         }
         try
         {
-            await Soon(() => Page() != null || app.Menu != null, 60);
-            Check(Page() != null && app.Menu == null, "the game asks for its files before there is a menu");
+            await Soon(() => Page() != null || app.LoginPage != null, 60);
+            Check(Page() != null && app.LoginPage == null, "the game asks for its files before the login");
             if (Page() is { } page)
             {
                 page.Use(Folder);
                 Check(page.Found is { Ready: not null }, $"{page.Status} {string.Join(", ", page.Found!.Has)}");
                 await Picture("first-folder");
                 page.FindChild("UseFolder", true, false).EmitSignal(BaseButton.SignalName.Pressed);
-                Check(await Soon(() => Page() == null && app.Menu != null, 90), "Use This Folder leads to the menu");
+                Check(await Soon(() => Page() == null && app.LoginPage != null, 90), "Use This Folder leads to the login");
                 Check(EqAssetsIndex.ChosenFolder == Path.GetFullPath(Folder), "the folder is remembered");
-                await Picture("first-menu");
-                app.OpenLogin();
-                await Soon(() => app.LoginPage != null, 5);
                 await Picture("first-login");
                 app.LoginPage!.FindChild("AntiCheat", true, false).EmitSignal(BaseButton.SignalName.Pressed);
                 await Picture("first-anti-cheat");

@@ -12,6 +12,8 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);eq-files/**</DefaultItemExcludes>
     <!-- The game always runs as a Debug build. Without this, .NET leaves all of its code slow. -->
     <Optimize>true</Optimize>
+    <!-- What only the project has stands behind a constant, and one side of it is always unreachable. Scripts/App/ProjectCopy.cs -->
+    <NoWarn>$(NoWarn);CS0162</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Scripts\**\*.cs" />

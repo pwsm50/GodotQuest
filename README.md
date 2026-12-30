@@ -97,7 +97,7 @@ To also pull updates from GitHub before launching, use:
 .\play.cmd
 ```
 
-`play.cmd` checks that the repository is on `main`, runs `git pull --ff-only origin main`, then starts `run.cmd game`. If the update or the game fails, it shows the reason and waits for a key press. Extra options go to `run.ps1`, for example `.\play.cmd -Mobs 200`.
+`play.cmd` checks that the repository is on `main`, runs `git pull --ff-only origin main`, then starts `run.cmd game`. If the update or the game fails, it shows the reason and waits for a key press. Extra options go to `run.ps1`, for example `.\play.cmd -Mobs 200`. `.\play.cmd -Private` adds **This Computer** (the private world) and **Another Server** (by address) to the login page, for development.
 
 `panel.cmd` opens the [control panel](docs/reference/control-panel.md) of the hosted server.
 

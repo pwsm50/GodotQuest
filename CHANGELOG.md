@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — A title screen like EverQuest's
+
+- The login and the list of servers stand on EverQuest's own login painting, in windows of grey stone. Without the painting there are mountains and firs at night. The sword on the violet disc is gone.
+- Below the name it says that this is a fan-made remake. Red lines at the bottom say that Daybreak Games neither made nor endorses it, and that no money or offers are accepted.
+- The windows before the world are smaller, character select too.
+- **This Computer** and **Another Server** are only there for development, with `play.cmd -Private`. The game that players install has neither.
+
 ## Unreleased — Wolves on the ground
 
 - Black wolves, young coyotes and other small wolves stand on the ground. They hung a hand's breadth above it in every zone.

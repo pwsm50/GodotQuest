@@ -189,6 +189,13 @@ public abstract partial class CampCheckApp : Node3D
             return;
         }
 
+        if (!ProjectCopy.Is && (benchmark || opts.SelfTest || opts.VisualTest || opts.SkipMenu))
+        {
+            GD.PrintErr("EverQuest: checks only run in the project folder.");
+            Leave(2);
+            return;
+        }
+        UI.OnlinePage.SideDoors = opts.Private;
         // The first loading screen has a bar already.
         Gauge.Look = GameSettings.Mine.BarLook;
 

@@ -10,6 +10,8 @@ public sealed class CmdLineOptions
     public bool Fullscreen { get; set; }
     public bool NoQuit { get; set; }
     public bool SkipMenu { get; set; }
+    /// <summary>The login page also offers the private world and servers by address. Only in the project.</summary>
+    public bool Private { get; set; }
     public bool VisualTest { get; set; }
     public bool Help { get; set; }
     public bool AssetAudit { get; set; }
@@ -72,6 +74,7 @@ public sealed class CmdLineOptions
                 case "fullscreen": o.Fullscreen = ParseOptionalBool(inlineValue, true, "--fullscreen"); break;
                 case "no-quit": o.NoQuit = ParseOptionalBool(inlineValue, true, "--no-quit"); break;
                 case "skip-menu": o.SkipMenu = ParseOptionalBool(inlineValue, true, "--skip-menu"); break;
+                case "private" when ProjectCopy.Is: o.Private = true; break;
                 case "visual-test": o.VisualTest = true; break;
                 case "shadows": o.Shadows = ParseBool(Require("shadows", TakeValue()), "--shadows"); break;
                 case "vsync": o.Vsync = ParseBool(Require("vsync", TakeValue()), "--vsync"); break;
@@ -119,6 +122,7 @@ K UI edit mode, X sit, Z crouch, Escape menu (Options sliders + Copy Diagnostics
   --self-test            Load the cache headlessly, tick the simulation, validate, then quit.
   --asset-audit          Audit the local EQ asset folder, write <cache>/asset-audit.txt, then quit.
   --skip-menu            Skip the main menu and start with a default Wood Elf Warrior (testing/quick start).
+  --private              The login page also offers this computer's private world and servers by address (project only).
   --visual-test          Capture title, creation, world, Escape and character screens, then exit.
   --zone <code>          Converted zone code in the cache (default: last baked zone).
   --cache <dir>          Local cache root (default: CAMPCHECK_GODOT_CACHE or godot-cache beside the default eq-assets).

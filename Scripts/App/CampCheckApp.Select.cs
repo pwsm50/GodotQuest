@@ -130,9 +130,10 @@ public abstract partial class CampCheckApp
     /// <param name="ready">Their characters and the menu, when those were made during the swing back.</param>
     private async Task SelectCharacterAsync(CmdLineOptions opts, CharacterSave? playing = null, Task<(IReadOnlyList<CharacterSave>, MainMenuScreen)>? ready = null, string? notice = null)
     {
-        if (playing == null && _online == null && !_private && Net.LoginPlace.Read() != null)
+        if (_online == null && (!ProjectCopy.Is || playing == null && !_private && Net.LoginPlace.Read() != null))
         {
             if (!await WelcomeAsync(notice)) { Leave(0); return; }
+            if (!ProjectCopy.Is && _online == null) { Leave(1); return; }
             notice = null;
         }
         var (saves, menu) = ready != null ? await ready : MakeMenu(opts, null);

@@ -6,7 +6,7 @@ This guide is for somebody who has never done this. It has four parts: [set up t
 
 **The idea.** One computer runs the server: a plain window with text, no game. It holds the world and the characters, so they are there whether the host plays or not. Everybody plays on their own computer and connects to it. A spare laptop is enough. With two zones in use the server took about 400 MB of memory and 6% of one processor core on a gaming laptop.
 
-**Players install one file.** It has the game and everything it needs to run, about 70 MB, with the server's address already in it. It has none of EverQuest's files: on the first launch the player chooses the folder that has them.
+**Players install one file.** It has the game and everything it needs to run, about 70 MB, with the login's address already in it. It has none of EverQuest's files: on the first launch the player chooses the folder that has them.
 
 ## 1. Set up the server
 
@@ -69,8 +69,8 @@ A new server has only the classic game open.
 Do this on the computer that has the project.
 
 1. Double-click `package.cmd`. The first time it downloads two free tools, about 1.2 GB. 🔸
-2. It asks for the address and the name of your server, and for its password if you have set one. It remembers them outside the project. With them, players do not have to type anything. Leave the address empty for a setup without a server.
-3. A folder opens with `EverQuest-Setup-<date>.exe`. Hand it out yourself. Anybody who has it also has the address, and the password if there is one.
+2. It takes the place of the [login server](reference/login-server.md) from `eq-files/login.json` and stops without that file. Players only get to servers that this login lists.
+3. A folder opens with `EverQuest-Setup-<date>.exe`. Hand it out yourself. Anybody who has it can make an account.
 
 [Packaging](reference/packaging.md) explains what is in it.
 
@@ -84,12 +84,10 @@ Do this on the computer that has the project.
    - **Files that are ready for this game.** These are used at once.
 
    The window lists what it found and what is missing. EverQuest Legends has the zones up to Kunark. Velious, Luclin and the Planes of Power come from the older client. **Game Files** on the first screen changes the folder later.
-3. The game starts with the login page. Choose an account name and a password, and press **Create Account**. Without a server in the setup, press **Change Server**, then **Another Server**, and enter the address. If the host has set a server password, the page asks for it.
+3. The game starts with the login page. Choose an account name and a password, and press **Create Account**. Then choose the server in the list and press **Play**. If the host has set a server password, the page asks for it.
 4. Make a character and enter the world. It lives on this server only.
 
-At home, a router may not let you use your own outside address. Then use the address that `ipconfig` shows on the server computer, such as `192.168.1.20`.
-
-After that, choose the server in the list, enter the password and press **Log In**. **This computer** in the same list leads back to your private world and the characters there. Everybody needs an account of their own. Two people cannot play on one account at the same time. **Change Password** stands above the list of your characters.
+Everybody needs an account of their own. Two people cannot play on one account at the same time. **Change Password** stands above the list of your characters.
 
 The first things to try: `/who` shows who is there, `/tell name hello` reaches them anywhere, and `/invite name` makes a group. [Online play](reference/online.md) explains groups, trading, loot and corpses.
 

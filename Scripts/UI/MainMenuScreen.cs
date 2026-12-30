@@ -79,24 +79,32 @@ public partial class MainMenuScreen : CanvasLayer
 
     private Control Welcome()
     {
-        var page = At(_root, new Control { Name = "Welcome" }, 0, 0, 900, 530);
+        var screen = new Control { Name = "Welcome", MouseFilter = Control.MouseFilterEnum.Ignore };
+        _root.AddChild(screen);
+        screen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        bool painted = TitleArt.Paint(screen, .7f);
+        if (!painted) TitleArt.Night(screen);
+        var name = TitleArt.Name(screen);
+        // The buttons stand on a dark ground, because the painting is bright there.
+        var page = Box(screen, 0, 0, 900, 262, "101219", "433a2c", 16);
         void CenterWelcome()
         {
-            page.Scale = Vector2.One * Math.Min(1, Math.Min(_root.Size.X / 960, _root.Size.Y / 580));
-            page.Position = (_root.Size - page.Size * page.Scale) / 2;
+            float unit = TitleArt.Scale(screen.Size), wide = TitleArt.NameWide * unit, middle = TitleArt.Middle(screen.Size, painted, wide);
+            name.Scale = Vector2.One * unit;
+            name.Position = new Vector2(middle - wide / 2, 44 * unit);
+            page.Scale = Vector2.One * .74f * unit;
+            page.Position = new Vector2(middle - page.Size.X * page.Scale.X / 2, 660 * unit);
         }
-        _root.Resized += CenterWelcome;
-        CenterWelcome();
-        At(page, CourtTheme.Seal(), 200, 0, 500, 160);
-        Txt(page, "EverQuest", 0, 168, 900, 92, 64, Gold, true, Center, space: 10);
-        Rule(page, 155, 300, 590);
-        if (_server != null) Txt(page, _server, 0, 306, 900, 44, 25, "d9b468", align: Center, bold: true);
-        Btn(page, "Create Character", 230, 362, 440, 82, ShowCreation, true, 30);
-        Btn(page, "Change Server", 120, 462, 210, 60, () => OnlineRequested?.Invoke(), size: 24);
-        _settings = Btn(page, "World Settings", 570, 462, 210, 60, () => ExpansionsRequested?.Invoke(), size: 24);
+        screen.Resized += CenterWelcome;
+        if (_server != null) Txt(page, _server, 0, 16, 900, 44, 25, "d9b468", align: Center, bold: true);
+        Btn(page, "Create Character", 230, 70, 440, 82, ShowCreation, true, 30);
+        Btn(page, "Change Server", 120, 172, 210, 60, () => OnlineRequested?.Invoke(), size: 24);
+        _settings = Btn(page, "World Settings", 570, 172, 210, 60, () => ExpansionsRequested?.Invoke(), size: 24);
         _settings.Name = "Expansions";
-        Btn(page, "Game Files", 345, 462, 210, 60, () => FilesRequested?.Invoke(), size: 24).Name = "GameFiles";
-        return page;
+        Btn(page, "Game Files", 345, 172, 210, 60, () => FilesRequested?.Invoke(), size: 24).Name = "GameFiles";
+        StoneLook.Wear(page);
+        CenterWelcome();
+        return screen;
     }
 
     private Button? _settings;
@@ -110,7 +118,7 @@ public partial class MainMenuScreen : CanvasLayer
             if (_settings!.Visible == value) return;
             _settings.Visible = value;
             // The other two of the first page stay in the middle.
-            if (Select == null) foreach (var other in _titlePage.GetChildren().OfType<Button>().Where(b => b.Position.Y == _settings.Position.Y && b != _settings)) other.Position += new Vector2(value ? -112 : 112, 0);
+            if (Select == null) foreach (var other in _settings.GetParent().GetChildren().OfType<Button>().Where(b => b.Position.Y == _settings.Position.Y && b != _settings)) other.Position += new Vector2(value ? -112 : 112, 0);
         }
     }
 

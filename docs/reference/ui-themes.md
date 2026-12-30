@@ -8,6 +8,8 @@ The choice belongs to the computer (`settings.cfg`, `theme`), so the menus befor
 
 `EverQuest` is the default and is drawn exactly as before the themes. `Skin.Current` is null then, `Skin.Ink`, `Ground`, `Lines` and `Face` return what they are given, and the `Dresser` listens to nothing. Keep it that way: a theme must never need a change to the default look.
 
+The title screen is the one exception: its windows are the stone of Old Norrath in the game's own look (`StoneLook.cs`), and dressed like all others in a theme.
+
 ## How it works
 
 Windows are written for the default look only.
