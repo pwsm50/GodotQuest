@@ -233,6 +233,25 @@ internal static class AheadChecks
         // In play, the character select has done this.
         foreach (var noise in EffectShaders.Noises) noise();
         await EffectShaders.DrawSmallAsync(app);
+        if (zones[0] == "churn")
+        {
+            // Runs into the way and out again very fast, so that loading is dropped at every point of it: pace:churn,butcher,60
+            var dice = new Random(zones.Length > 3 ? int.Parse(zones[3]) : 1);
+            var (by, off) = (Off(app.World!, zones[1], 20), Off(app.World!, zones[1], 180));
+            CampCheckApp.AheadStage = 3;
+            for (int i = 0; i < int.Parse(zones[2]); i++)
+            {
+                app.World!.Player!.TeleportTo(by);
+                await Until(() => app.AheadForTest != null, "loading", 10);
+                double stay = dice.NextDouble() switch { < .5 => dice.NextDouble(), < .9 => dice.NextDouble() * 8, _ => dice.NextDouble() * 25 };
+                for (ulong end = Time.GetTicksMsec() + (ulong)(stay * 1000); Time.GetTicksMsec() < end;) await Frame();
+                string at = app.AheadForTest ?? "gone";
+                app.World.Player.TeleportTo(off);
+                await Until(() => app.AheadForTest == null, "it to go", 10);
+                GD.Print($"PACE churn {i + 1}: dropped after {stay:0.00} s, {at}");
+            }
+            return true;
+        }
         if (zones[0] == "memory")
         {
             // To the zone and back, many times. What stays behind each time adds up.

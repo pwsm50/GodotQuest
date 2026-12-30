@@ -33,6 +33,36 @@ internal static class SwayChecks
         Check(moving > 0, $"{moving} parts of the zone sway on a server");
     }
 
+    /// <summary>Leaves that EverQuest gave a back of their own keep one sheet, and all others stay.</summary>
+    private static void Twins(Action<bool, string> Check)
+    {
+        Vector3[] square = [new(0, 0, 0), new(2, .3f, 0), new(2, .3f, 2), new(0, 0, 2)];
+        CampCheck.Shared.MeshSurfaceData Sheet(Vector3 at, bool turned, int first, float picture = 0f, float size = 1f)
+        {
+            // Another diagonal, too: EverQuest does not cut the two alike.
+            int[] order = first == 0 ? [0, 1, 2, 0, 2, 3] : [1, 2, 3, 1, 3, 0];
+            if (turned) Array.Reverse(order);
+            return new()
+            {
+                MaterialId = 1, Indices = order, Sway = new float[8], Normals = new float[12],
+                Positions = [.. square.SelectMany(p => new[] { p.X * size + at.X, p.Y * size + at.Y, p.Z * size + at.Z })],
+                Uvs = [picture, 0, picture + 1, 0, picture + 1, 1, picture, 1],
+            };
+        }
+        int Left(params CampCheck.Shared.MeshSurfaceData[] sheets)
+        {
+            var cells = sheets.Select(s => new List<CampCheck.Shared.MeshSurfaceData> { s }).ToArray();
+            TwinLeaves.Drop(cells, id => id == 1);
+            return cells.Sum(c => c.Sum(s => s.TriangleCount));
+        }
+        Vector3 gap = new(0, -.1f, 0), far = new(0, -.6f, 0);
+        Check(Left(Sheet(default, false, 0), Sheet(default, true, 0)) == 2 && Left(Sheet(default, false, 0), Sheet(gap, true, 1)) == 2 && Left(Sheet(gap, false, 0), Sheet(default, true, 1)) == 2,
+            "of two leaves back to back one is left, also when they are cut differently and lie apart");
+        Check(Left(Sheet(default, false, 0)) == 2 && Left(Sheet(default, true, 0)) == 2 && Left(Sheet(default, false, 0), Sheet(gap, false, 0)) == 4 && Left(Sheet(default, false, 0), Sheet(far, true, 0)) == 4
+            && Left(Sheet(default, false, 0), Sheet(gap, true, 0, .4f)) == 4 && Left(Sheet(default, false, 0, 0, .5f), Sheet(gap, true, 0)) == 4,
+            "single leaves stay, and so do those that face the same way, lie farther apart, show something else or stick out");
+    }
+
     internal static async Task<bool> Run(GameplaySession game, WorldSession world, Func<string, double, Task>? capture)
     {
         bool ok = true;
@@ -45,6 +75,7 @@ internal static class SwayChecks
         string[] trees = ["nekpine1", "jntree103", "islandpalm", "date102", "trunk9", "ppine400", "dstree311", "rcedar1", "jngrass101"], others = ["streetlamp", "kstump", "ftrunk", "palfungus302", "jnlog104", "palstlgts301", "gfoutpost01", "erplant3", "fpotplant301"];
         Check(trees.All(ZoneTrees.IsTree) && !others.Any(ZoneTrees.IsTree), "trees are known by their names: " + string.Join(", ", trees.Where(t => !ZoneTrees.IsTree(t)).Concat(others.Where(ZoneTrees.IsTree))));
 
+        Twins(Check);
         string folder = ZoneCacheReader.ZoneDir(world.CacheRoot, world.ZoneCode);
         var forest = ZoneTrees.Read(folder, world.Meta);
         if (forest == null || forest.Trees.Length == 0) { Check(world.ZoneCode == "testzone", "no trees here"); return ok; }
