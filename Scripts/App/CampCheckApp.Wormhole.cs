@@ -152,6 +152,8 @@ public abstract partial class CampCheckApp
             next.World = world;
             world.Hurry = () => next.Hurry;
             if (next.Dropped || _ending) return;
+            // In crowded zones the creatures take longer than everything else.
+            if (AheadStage >= 3) world.WarmUp();
             var player = world.Player!;
             var spot = player.Position;
             world.Sky.Aside = true;
@@ -232,10 +234,8 @@ public abstract partial class CampCheckApp
     private static void Discard(Destination gone)
     {
         if (gone.Used || !IsInstanceValid(gone.Holder)) return;
-        if (gone.World is { } world && (gone.Ahead || gone.Stamp != null)) { _ = world.DismantleAsync(gone.Holder); return; }
-        gone.World?.DropRest();
-        gone.World?.DisposeWorld();
-        gone.Holder.QueueFree();
+        if (gone.World is { } world) _ = world.DismantleAsync(gone.Holder);
+        else gone.Holder.QueueFree();
     }
 
     private void ForgetOldDestination()

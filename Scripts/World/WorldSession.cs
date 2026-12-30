@@ -816,9 +816,10 @@ public sealed partial class WorldSession
         Hud?.QueueFree();
         if (_parked) FreePlayerTemplate();
         StopWarming();
-        if (_models is { } unused) _warming!.ContinueWith(_ => unused.Free());
-        // MobManager frees the shared model once there are mobs.
-        if (Mobs == null && NearTemplate != null && GodotObject.IsInstanceValid(NearTemplate.Template)) NearTemplate.Template.QueueFree();
+        // MobManager frees the shared model once there are mobs. Creatures that still load may be copying it.
+        var shared = Mobs == null ? NearTemplate?.Template : null;
+        if (_models is { } unused) _warming!.ContinueWith(_ => { unused.Free(); if (GodotObject.IsInstanceValid(shared)) shared!.QueueFree(); });
+        else if (GodotObject.IsInstanceValid(shared)) shared!.QueueFree();
         WorldRoot?.QueueFree();
     }
 
