@@ -1,8 +1,6 @@
 local CONTROLLER_TYPE = 128134; -- StaticShoutOne
 local SLEEPER_TYPE = 128094; -- #The_Sleeper
-local GUARDIAN_TYPE = 114508; -- A_Guardian_of_the_Shrine in skyshrine
 local WARDER_TYPES = { 128090, 128091, 128092, 128093 };
-local SIGNAL_TYPES = { 119112, 120084, 32040, 73057, 108510, 123011 }; -- nag, vox, klandicar etc
 local GRID = {
 	-1487.00, -2149.00, -1049.80,
 	-1489.00, -2017.00, -990.30,
@@ -65,12 +63,7 @@ function ControllerSignal(e)
 			eq.debug("Sleeper NPC is missing; aborting");
 			return;
 		end
-		local rng = math.random(33); -- 3% chance to wake
-		if ( rng > 1 ) then
-			eq.debug("All warders killed and Sleeper roll failed. ("..rng..")");
-			return;
-		end
-
+		-- He always wakes, once in a world. GameplaySession.Awakening.cs has the rest: whom he attacks, the other zones, and Skyshrine.
 		local kerafyrm = eq.spawn2(SLEEPER_TYPE, 0, 0, sleeper:GetX(), sleeper:GetY(), sleeper:GetZ(), sleeper:GetHeading(), "Kerafyrm"):CastToNPC();
 		sleeper:Depop();
 		kerafyrm:SetSpecialAbility(24, 0); -- will not aggro
@@ -97,18 +90,6 @@ function ControllerSignal(e)
 				npc:SetNPCAggro(true);
 			end			
 		end
-		
-		for _, t in ipairs(SIGNAL_TYPES) do
-			eq.signal(t, 1);
-		end
-
-	end
-end
-
-function WaypointArrive(e)
-	if ( e.wp == e.self:GetMaxWp() - 1 ) then
-		eq.signal(GUARDIAN_TYPE, 1);
-		eq.debug("Sleeper at end waypoint");
 	end
 end
 
@@ -128,5 +109,4 @@ function event_encounter_load(e)
 	end
 	
 	eq.register_npc_event("Sleeper", Event.signal, CONTROLLER_TYPE, ControllerSignal);
-	eq.register_npc_event("Sleeper", Event.waypoint_arrive, SLEEPER_TYPE, WaypointArrive);
 end

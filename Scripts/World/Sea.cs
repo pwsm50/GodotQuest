@@ -35,7 +35,7 @@ internal sealed partial class Sea : Node3D
         Name = "Sea";
         // Before anybody who floats on it.
         ProcessPriority = -100;
-        _waves = new SeaWaves(code);
+        _waves = new SeaWaves(WaterSurface.SeaArea(code));
         _pools = zone.Waters.Select(w => w.Look).ToList();
         var tops = zone.Waters.Select(w => w.Tops).ToList();
         _work = EngineWork.Run(() =>

@@ -67,7 +67,7 @@ public sealed record JoinedZone(string Code, string Name, ZonePart[] Parts, floa
 public static class JoinedZones
 {
     /// <summary>Raise this when the converter joins them differently. They are converted again then.</summary>
-    public const int Version = 1;
+    public const int Version = 2;
     /// <summary>The folder among the extracted files that holds the joined ones.</summary>
     public const string Folder = "joined";
 
@@ -97,7 +97,7 @@ public static class JoinedZones
             new("nro", 0f, 0f, new Land(MinY: -1447f)),
             new("oasis", 0f, -4432f, new Land(MinY: -5798f, MaxY: -1447f), new Land(MaxX: -841f, MinY: -6275f, MaxY: -5798f), new Land(MaxX: -941f, MinY: -6900f, MaxY: -6275f)),
             new("sro", 0f, -7879f, new Land(MinX: -841f, MinY: -6275f, MaxY: -5798f), new Land(MaxY: -6275f)),
-        ], 250f, true),
+        ], 250f),
         new("cabilisreach", "The Cabilis Reach",
         [
             new("fieldofbone", 0f, 0f, new Land(JungleSeam, WarsliksSeam, SwampSeam)),
@@ -141,6 +141,26 @@ public static class JoinedZones
 
     /// <summary>The zone whose sky, weather, music and the like a joined zone has. Any other zone is itself.</summary>
     public static string Like(string zone) => Find(zone)?.Parts[0].Code ?? zone;
+
+    /// <summary>The name of a picture or material without the zone that EverQuest often puts before it. In a joined zone that is one of the old ones.</summary>
+    public static string Bare(string name, string zone)
+    {
+        if (Find(zone) is { } joined)
+        {
+            foreach (var part in joined.Parts)
+                if (name.StartsWith(part.Code + "_", StringComparison.OrdinalIgnoreCase)) return name[(part.Code.Length + 1)..];
+        }
+        return name.StartsWith(zone + "_", StringComparison.OrdinalIgnoreCase) ? name[(zone.Length + 1)..] : name;
+    }
+
+    /// <summary>A name for one old zone's part of a joined zone, for the weather there: "faydwer/butcher".</summary>
+    public static string AreaOf(string zone, string part) => zone + "/" + part;
+
+    /// <summary>The old zone in the name of an area. Any other name stays.</summary>
+    public static string PartOf(string area) => area[(area.IndexOf('/') + 1)..];
+
+    /// <summary>The joined zone in the name of an area. Any other name stays.</summary>
+    public static string WholeOf(string area) => area.IndexOf('/') is >= 0 and var end ? area[..end] : area;
 
     /// <summary>Whether a zone is this one or a part of it.</summary>
     public static bool Holds(string zone, string other) => zone.Equals(other, StringComparison.OrdinalIgnoreCase) || Find(zone)?.Part(other) != null;

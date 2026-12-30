@@ -9,6 +9,7 @@ public partial class GameplaySession
     internal void GiveItem(ItemDef item, int count)
     {
         if (!Escape.DebugEnabled || count < 1) return;
+        if (Online != null && Relic.Is(item.Id)) { DebugTools?.Report($"There is only one {item.Name} on a server."); return; }
         bool owned = Character.Inventory.Refuses(item.Id);
         int given = count - Character.Inventory.Gain(item.Id, count);
         string message = owned ? item.AlreadyOwned : given == 0 ? $"Your inventory has no room for {item.Name}."

@@ -19,7 +19,7 @@ internal sealed partial class ZoneSky
     // From what can be seen. The solid surfaces have invisible floors too: one lies 60 meters below all of Toxxulia.
     private void Crown(ZoneRenderer? zone)
     {
-        if (Mood.Canopy == null || zone == null) return;
+        if (_areas.All(a => a.Mood.Canopy == null) || zone == null) return;
         var ground = zone.Ground;
         _low = EngineWork.Run(() => LowGround.Of([.. ground.SelectMany(g => g)]));
     }
@@ -28,13 +28,11 @@ internal sealed partial class ZoneSky
     {
         if (_low is not { IsCompleted: true } done) return;
         _low = null;
-        if (!done.IsCompletedSuccessfully || done.Result is not { } ground || Mood.Canopy is not { } crowns) return;
+        if (!done.IsCompletedSuccessfully || done.Result is not { } ground) return;
         if (_crown == null)
         {
             _crown = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/canopy.gdshader"), RenderPriority = (int)Material.RenderPriorityMin };
             _crown.SetShaderParameter("crown_noise", Noise);
-            _crown.SetShaderParameter("begins", crowns.From);
-            _crown.SetShaderParameter("closed", crowns.Closed);
             AddChild(_crownSheet = Everywhere(new MeshInstance3D { Name = "Canopy", Mesh = new QuadMesh { Size = Vector2.One, Material = _crown } }));
         }
         _crown.SetShaderParameter("ground_tex", ground.Texture);
@@ -49,9 +47,14 @@ internal sealed partial class ZoneSky
     private void Darken(SkyLook look)
     {
         // Hot air shows a copy of the screen without the sheet, and lays it over that by itself. Under water there is none.
-        if (!_aside && (_hills == null || _murk != null)) RenderingServer.GlobalShaderParameterSet("crown_layer", Vector4.Zero);
+        var here = Crowns();
+        if (!_aside && (_hills == null || _murk != null || here == null)) RenderingServer.GlobalShaderParameterSet("crown_layer", Vector4.Zero);
         if (_crown == null) return;
-        _crownSheet!.Visible = _murk == null;
+        _crownSheet!.Visible = _murk == null && here != null;
+        if (here is not var (crowns, share)) return;
+        _crown.SetShaderParameter("begins", crowns.From);
+        _crown.SetShaderParameter("closed", crowns.Closed);
+        _crown.SetShaderParameter("share", share);
         var air = look.Fog.SrgbToLinear() * _env.FogLightEnergy;
         _crown.SetShaderParameter("haze_color", new Vector3(air.R, air.G, air.B));
         // Half gray, or Toxxulia's yellow air would still glow up there. In zones with dark air it would be plain black, not fog.
@@ -59,7 +62,7 @@ internal sealed partial class ZoneSky
         var dark = air.Lerp(new Color(gray, gray, gray), .5f) * Mathf.Max(1f, day / Mathf.Max(gray, .001f));
         _crown.SetShaderParameter("dark_color", new Vector3(dark.R, dark.G, dark.B));
         _crown.SetShaderParameter("haze", look.FogDensity);
-        if (_aside || _murk != null || _hills is not { } hills || Mood.Canopy is not { } crowns) return;
+        if (_aside || _murk != null || _hills is not { } hills) return;
         if (_shared != hills)
         {
             RenderingServer.GlobalShaderParameterSet("crown_ground", hills.Texture);
@@ -69,6 +72,7 @@ internal sealed partial class ZoneSky
         }
         RenderingServer.GlobalShaderParameterSet("crown_haze", new Vector3(air.R, air.G, air.B));
         RenderingServer.GlobalShaderParameterSet("crown_dark", new Vector3(dark.R, dark.G, dark.B));
+        RenderingServer.GlobalShaderParameterSet("crown_share", share);
         RenderingServer.GlobalShaderParameterSet("crown_layer", new Vector4(hills.Lowest, crowns.From, crowns.Closed, look.FogDensity));
     }
 }

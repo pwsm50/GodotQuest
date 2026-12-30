@@ -18,7 +18,10 @@ internal sealed record Ladder(string Zone, Vector3 Foot, Vector3 Top, Vector3 To
 
     private static ILookup<string, Ladder>? _all;
 
-    internal static IReadOnlyList<Ladder> In(string zone) => [.. (_all ??= Load())[zone]];
+    internal static IReadOnlyList<Ladder> In(string zone) => Shared.JoinedZones.Find(zone) is not { } joined ? [.. (_all ??= Load())[zone]]
+        : [.. joined.Parts.SelectMany(p => In(p.Code).Select(l => (Part: p, Ladder: l.Moved(zone, new Vector3(-p.ShiftY, p.ShiftZ, p.ShiftX) * .3048f)))).Where(l => joined.At(l.Ladder.Foot.Z / .3048f, l.Ladder.Foot.X / -.3048f) == l.Part).Select(l => l.Ladder)];
+
+    private Ladder Moved(string zone, Vector3 by) => new(zone, Foot + by, Top + by, Toward, Half, Off + by);
 
     private static ILookup<string, Ladder> Load()
     {

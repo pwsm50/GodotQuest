@@ -49,7 +49,7 @@ public partial class GameplaySession
         // Away from home a script's places and helpers do not exist, so there it only talks and trades.
         // Nagafen and Vox send away whoever is too strong, and that only their scripts know.
         bool OnlyTalks(SpawnedNpc npc, string happening) => npc.Def.HomeZone is { } home && home != _world.ZoneCode || raised.Contains(npc.Def.NpcTypeId)
-            || RaidMobs.Find(npc.Def.NpcTypeId) is { } boss && !(boss.PicksFights && happening is ("spawn" or "enter" or "combat" or "timer"));
+            || RaidMobs.Find(npc.Def.NpcTypeId) is { TypeId: not RaidMobs.Sleeper } boss && !(boss.PicksFights && happening is ("spawn" or "enter" or "combat" or "timer"));
         bool Ignored(SpawnedNpc npc) => DataZone(npc.Def) == _world.ZoneCode && speakers.Contains(npc.Def.NpcTypeId);
         Quests = new QuestEngine(_questWorld) { OnlyTalks = OnlyTalks, Ignored = Ignored };
         _questTrial = new QuestEngine(_questStage, rehearses: true) { OnlyTalks = OnlyTalks, Ignored = Ignored };
@@ -72,6 +72,7 @@ public partial class GameplaySession
                 if (DroppedItems.FindId(item) is { } id) loot.Drops.Add(new InventoryItem { Id = id });
             return loot;
         };
+        BeginRelic();
     }
 
     /// <summary>The scripts run here. On a server's zone they run on the server, and a game only asks them.</summary>
@@ -86,6 +87,7 @@ public partial class GameplaySession
         {
             if (!_questsRun) return;
             _questWorld.Fell(npc);
+            if (Awakening.IsAwake(npc)) EndAwakening(npc);
             _questWorld.Died(npc);
         };
     }
@@ -105,6 +107,7 @@ public partial class GameplaySession
         _questWorld.BringUnseen();
         _questWorld.LayGround();
         WakeHelpers();
+        BeginAwakening();
         if (!IsServer) Quests!.Later(() => Quests.FirePlayer("enter_zone"));
     }
 
@@ -156,6 +159,7 @@ public partial class GameplaySession
             Quests.Tick(dt);
             _questWorld.ShowReshaped();
             _questWorld.Clear(dt);
+            TickAwakening(dt);
             if (_startsOverMs > 0 && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() >= _startsOverMs) StartOver();
         }
         if (IsServer) return;
@@ -698,10 +702,11 @@ public partial class GameplaySession
 
         public override SpawnedNpc? Spawn(int type, int grid, EqPlace at)
         {
-            if (Scripted!.Types.GetValueOrDefault(type) is not { } kind) { Log($"{Zone}: no creature {type}"); return null; }
+            if ((Scripted!.Types.GetValueOrDefault(type) ?? Awakening.Visitor(Zone, type)) is not { } kind) { Log($"{Zone}: no creature {type}"); return null; }
             var npc = Content.AddScripted(Scripted, kind, Plain(Floor(at)), Yaw(at.Heading), grid > 0 ? RouteOf(grid) : null);
             if (kind.Unseen) _unseen.Add(npc);
             else _game.PlaceCreated(npc);
+            if (_game.InTomb && Awakening.IsAwake(npc)) _game.WriteAwake();
             _game.Quests!.Arrive(npc);
             return npc;
         }

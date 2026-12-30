@@ -101,6 +101,20 @@ internal sealed partial class SharedZone : IZoneEar
     internal Action<ushort, SpawnedNpc, ActiveEffect> JudgeEffect = (_, _, _) => { };
     /// <summary>Somebody has honestly come by something: a creature's experience and loot, goods of a merchant, a stolen purse.</summary>
     internal Action<SpawnedNpc, IReadOnlyCollection<ushort>, ushort, IReadOnlyList<int>, LootRoll> Credit = (_, _, _, _, _) => { };
+    /// <summary>The one breastplate of the server: lets a player take it off a corpse, and whether they may. docs/reference/sleepers-tomb.md.</summary>
+    internal Func<ushort, bool> OfferRelic = _ => false, IsOfferedRelic = _ => false;
+    internal bool HasRelic => _game.Dropped.Values.Any(d => Relic.Is(d.What?.Id) || d.What?.Contents().Any(i => Relic.Is(i.Id)) == true);
+
+    /// <summary>Somebody has it.</summary>
+    internal void StripRelic()
+    {
+        foreach (var corpse in _game.FreeCorpses.Values.Where(Relic.Strip).ToList())
+        {
+            _game.Changed = true;
+            if (corpse.Drops.Count == 0 && corpse.Copper == 0) Bury(corpse.Id);
+        }
+    }
+
     internal Action<ushort, string, int> Bought = (_, _, _) => { };
     internal Action<ushort, int, string> Stole = (_, _, _) => { };
 
@@ -109,6 +123,9 @@ internal sealed partial class SharedZone : IZoneEar
 
     /// <summary>Whether the staff keeps a player apart: hidden or frozen. Creatures leave them alone.</summary>
     internal Func<ushort, bool> IsApart = _ => false;
+
+    /// <summary>A player has died here, by the word of their game.</summary>
+    internal void Fell(ushort id) { if (_game.Fighters.TryGetValue(id, out var fighter)) fighter.Engine.FeedBosses(); }
 
     internal void StandApart(ushort id)
     {
@@ -556,6 +573,7 @@ internal sealed partial class SharedZone : IZoneEar
             if (_game.FreeCorpses.ContainsKey(name) || _bodies.TryGetValue(name, out var known) && known.Owner != id) return;
             if (body.Free)
             {
+                if (body.What.Drops.Any(d => Relic.Is(d.Id)) && !IsOfferedRelic(id)) Relic.Strip(body.What);
                 _bodies.Remove(name);
                 _game.FreeCorpses[name] = body.What;
                 _game.Changed = true;
@@ -579,6 +597,7 @@ internal sealed partial class SharedZone : IZoneEar
         else if (_game.FreeCorpses.Remove(wanted, out var what))
         {
             _game.Changed = true;
+            if (what.Drops.Any(d => Relic.Is(d.Id)) && !OfferRelic(id)) Relic.Strip(what);
             Send(id, Msg.Granted, FreeBody(what).Write);
             var shown = new SharedBody { What = what.Bare() };
             _bodies[wanted] = (id, shown);
@@ -737,6 +756,7 @@ internal sealed partial class SharedZone : IZoneEar
         ushort most = Looter(damage, _here);
         var extra = _game.QuestLootOf(npc);
         Credit(npc, shares, most, extra, _game.LeftOn(npc));
+        if (most != 0 && _game.HoldsRelic(npc) && OfferRelic(most)) extra = [.. extra, Relic.Number];
         foreach (ushort id in _here)
             Send(id, Msg.Died, w =>
             {

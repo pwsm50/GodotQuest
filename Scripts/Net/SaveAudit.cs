@@ -71,7 +71,7 @@ internal sealed class Earnings
         {
             case Msg.Granted:
                 var body = SharedBody.Read(r).What;
-                foreach (var drop in body.Drops) Things(now, drop);
+                foreach (var drop in body.Drops.Where(d => !Relic.Is(d.Id))) Things(now, drop);
                 Coins(now, body.Copper);
                 break;
             case Msg.Dropped:
@@ -179,7 +179,8 @@ internal static class SaveAudit
         foreach (var body in save.ZoneLoot?.Values.SelectMany(b => b ?? []) ?? [])
         {
             coins += Math.Max(0, body.Copper);
-            foreach (var drop in body.Drops ?? []) Put(drop);
+            // The one breastplate is nobody's until the server says so.
+            foreach (var drop in (body.Drops ?? []).Where(d => !Relic.Is(d.Id))) Put(drop);
         }
         foreach (var corpse in save.Corpses ?? [])
         {

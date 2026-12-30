@@ -36,6 +36,8 @@ public sealed partial class CombatMob
     [System.Text.Json.Serialization.JsonIgnore] internal float FightSeconds { get; set; }
     /// <summary>How often each spell at fixed times has had its turn in this fight, by the spell's number.</summary>
     [System.Text.Json.Serialization.JsonIgnore] internal Dictionary<int, int> TimersDone { get; } = new();
+    /// <summary>When each of those who fight it did something last, for a boss that a crowd must not make easy.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] internal Dictionary<CombatEngine, double> Crowd { get; } = new();
     /// <summary>Some bosses reel only at the very start.</summary>
     internal bool ShrugsOffStuns => Profile.Has(MobSpecial.StunImmune) || Raid is { StunnableSeconds: > 0f and var early } && FightSeconds > early;
 }
@@ -101,6 +103,7 @@ public sealed partial class CombatEngine
         if (!mob.Aggroed || mob.Raid is not { } rules) return;
         float before = mob.FightSeconds;
         mob.FightSeconds += dt;
+        if (rules.FurySeconds > 0f && before < rules.FurySeconds && mob.FightSeconds >= rules.FurySeconds && !mob.IsRemote) (_world ?? this).RaidNoise?.Invoke(mob, $"{mob.Name} {rules.FuryNoise}");
         if (mob.IsRemote || rules.ForgetsSeconds <= 0f || (int)(before / rules.ForgetsSeconds) == (int)(mob.FightSeconds / rules.ForgetsSeconds)) return;
         foreach (CombatEngine who in mob.Threat.Keys.ToList()) mob.Threat[who] = LeastThreat;
         foreach (CombatEngine who in mob.PetThreat.Keys.ToList()) mob.PetThreat[who] = LeastThreat;
@@ -117,6 +120,7 @@ public sealed partial class CombatEngine
         if (mob.Raid is not { Timed.Count: > 0 } rules || mob.IsControlled || mob.IsCharmed) return false;
         foreach (RaidTimer timer in rules.Timed)
         {
+            if (mob.Hp > mob.MaxHp * (timer.Below / 100f)) continue;
             int turn = TurnOf(timer, mob.FightSeconds);
             if (turn <= mob.TimersDone.GetValueOrDefault(timer.Spell.Id) || mob.FightSeconds - timer.First - (turn - 1) * timer.Every > TimerPatience) continue;
             if (!timer.Spell.IsAroundCaster && DistanceToFoe(mob) > timer.Spell.ReachMeters + mob.BodyRadius) continue;
@@ -134,6 +138,31 @@ public sealed partial class CombatEngine
     }
 
     private static int TurnOf(RaidTimer timer, float seconds) => seconds < timer.First ? 0 : 1 + (int)((seconds - timer.First) / timer.Every);
+
+    /// <summary>Whoever did something in the last two minutes is still one of the crowd, so that taking turns does not help.</summary>
+    private const double CrowdSeconds = 120;
+    private const float FeedMeters = 200f;
+
+    /// <summary>What is left of a blow when more fight a boss than it is made for.</summary>
+    private int ShareOfCrowd(CombatMob mob, int amount)
+    {
+        if (mob.Raid is not { CrowdOf: > 0 and var most }) return amount;
+        mob.Crowd[this] = (_world ?? this)._clock;
+        double now = (_world ?? this)._clock;
+        int many = mob.Crowd.Count <= most ? 0 : mob.Crowd.Values.Count(at => at > now - CrowdSeconds);
+        return many <= most ? amount : Math.Max(1, (int)((long)amount * most / many));
+    }
+
+    /// <summary>How much harder a boss strikes that has been fought for too long.</summary>
+    private static float FuryOf(CombatMob mob) => mob.Raid is { FurySeconds: > 0f and var from } && mob.FightSeconds > from ? 2f + (mob.FightSeconds - from) / 60f : 1f;
+
+    /// <summary>This character has fallen, and some bosses live on that. On a server only the server counts it.</summary>
+    internal void FeedBosses()
+    {
+        foreach (CombatMob mob in AllMobs)
+            if (mob is { IsAlive: true, Aggroed: true, IsRemote: false, Raid.FeedsPercent: > 0 } && DistanceToPlayer(mob) <= FeedMeters)
+                HealMob(mob, Math.Max(1, mob.MaxHp * mob.Raid.FeedsPercent / 100), "Death");
+    }
 
     private void CallZone(CombatMob mob, RaidRules rules)
     {

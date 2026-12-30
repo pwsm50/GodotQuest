@@ -43,7 +43,7 @@ internal static class Lightning
     private static int Mix(string zone, long slot)
     {
         uint hash = 2166136261;
-        foreach (char c in zone) hash = (hash ^ c) * 16777619;
+        foreach (char c in Shared.JoinedZones.WholeOf(zone)) hash = (hash ^ c) * 16777619;
         return (int)((hash ^ (uint)slot * 2654435761) & 0x7fffffff);
     }
 }

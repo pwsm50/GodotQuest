@@ -115,9 +115,10 @@ public partial class GameplaySession
 
     /// <summary>Brings back every dead creature of the zone at once. Raid lockouts stay as they are.</summary>
     /// <returns>What to tell whoever asked for it.</returns>
-    internal string Repopulate()
+    internal string Repopulate(bool all = true)
     {
-        ForgetFallen();
+        if (all) ForgetFallen();
+        if (all) ForgetAwakening();
         int count = Content.Repopulate(npc => Quests != null && _questWorld.KeepsAway(npc));
         if (Quests != null) _questWorld.CameBack();
         WorldChanged?.Invoke();

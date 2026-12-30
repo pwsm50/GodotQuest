@@ -192,7 +192,7 @@ internal static class OnlineChecks
                 Tell("expansions kunark"); // the Burning Woods, Chardok, Firiona Vie and the City of Mist are closed on a new server
                 await Until(() => friend.Expansion == Expansions.Kunark, "word of the opened expansion", 10);
             }
-            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "tomb")
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "tomb" or "relic")
             {
                 Tell("expansions velious");
                 await Until(() => friend.Expansion == Expansions.Velious, "word of the opened expansion", 10);
@@ -240,7 +240,7 @@ internal static class OnlineChecks
                 change(guest);
                 friend.Writer(guest)();
                 // A busy computer answers late, which is no sign of having let it in.
-                for (int i = 0; i < 100 && refusal == "" && !ServerSaves().Contains("Second"); i++) await Wait(.1);
+                for (int i = 0; i < 100 && refusal == "" && !ServerSaves().Contains("\"Second\""); i++) await Wait(.1);
                 return refusal;
             }
             Check((await Offer(g => g.World = "")).Contains("another server"), "a character of single player is refused");
@@ -504,6 +504,18 @@ internal static class OnlineChecks
             {
                 Check(await TempleChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "the slime and the orb of Cazic-Thule work on a server");
                 Check(game.OtherPlayers.Any(), "with another player in the zone");
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "relic")
+            {
+                async Task Restart(Func<Task> between)
+                {
+                    server!.Kill();
+                    await server.WaitForExitAsync();
+                    await between();
+                    await StartServer();
+                }
+                await RelicChecks.Online(app, friend, files, at => Now(at, AvatarAnimState.Idle), Restart, Check, Until, Wait);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "tomb")
@@ -1059,15 +1071,15 @@ internal static class OnlineChecks
             Check(bank is { Busy: false, Stamp: 0 }, "the server opens the bank's shared places");
 
             // The host opens an expansion while they play.
-            Check(friend.Expansion == Expansions.Classic && !ZoneExits.IsOpen("oasis", "timorous"), "a new server has only the classic game open");
+            Check(friend.Expansion == Expansions.Classic && !ZoneExits.IsOpen("desertofro", "timorous"), "a new server has only the classic game open");
             Tell("expansions kunark");
             await Until(() => friend.Expansion == Expansions.Kunark && Expansions.Open == Expansions.Kunark, "word of the opened expansion", 10);
-            Check(ZoneExits.IsOpen("oasis", "timorous") && !ZoneExits.IsOpen("nro", "iceclad"), "the host opens Kunark for everybody at once, and nothing later");
+            Check(ZoneExits.IsOpen("desertofro", "timorous") && !ZoneExits.IsOpen("desertofro", "iceclad"), "the host opens Kunark for everybody at once, and nothing later");
             await Until(() => heard.Any(h => h.Contains("has opened The Ruins of Kunark")), "the line in the chat", 5);
             Check(ServerSaves().Contains("\"Expansions\": 1"), "and the server remembers it");
             Tell("expansions classic");
             await Until(() => Expansions.Open == Expansions.Classic, "word of the closed expansion", 10);
-            Check(!ZoneExits.IsOpen("oasis", "timorous"), "it can be closed again");
+            Check(!ZoneExits.IsOpen("desertofro", "timorous"), "it can be closed again");
 
             float longest = 0;
             var before = PlaceOf(game);
@@ -1986,7 +1998,7 @@ internal static class OnlineChecks
             r.ReadBoolean();
             for (int n = r.ReadUInt16(); n > 0; n--) { var c = CreatureState.Read(r); if (c.Alive) told[c.Id] = new(c.X, c.Y, c.Z); }
         };
-        foreach (string zone in new[] { "oasis", "butcher" })
+        foreach (string zone in new[] { "desertofro", "butcher" })
         {
             await app.TravelAsync(app.World!, zone, null);
             told.Clear();

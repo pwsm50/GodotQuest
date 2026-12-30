@@ -24,6 +24,19 @@ The clock starts when he begins to fight. It starts anew only when he has nobody
 
 If he is stunned or busy, an attack waits up to 8 seconds, and after that it is left out. The later ones keep their times. A kick or bash can break off the venom, but not the cloud.
 
+## Kerafyrm
+
+The clock starts with the fight. [What to do](sleepers-tomb.md#the-fight) against each.
+
+| Line | Attack | First | Then every |
+| --- | --- | --- | --- |
+| `Kerafyrm fixes his gaze: GRRRRRRROOOOH!` | Gaze of the Prismatic One on whoever holds him, 2 seconds later | 5 s | 20 s |
+| `Kerafyrm draws in the light: HHHHHRRRRRMMMMMM!` | Prismatic Nova, 4.5 seconds later | 15 s | 40 s |
+| `Kerafyrm spreads his wings: KRRRAAAAASSSSSHHHH!` | Shattered Light, 5 seconds later, below 85% health | 35 s | 40 s |
+| `Kerafyrm breathes out: HAAAAAAAAAHHHH!` | Blight of Ages, 2.5 seconds later, below 50% health | 48 s | 40 s |
+| `Kerafyrm tosses his head and looks for new prey: RRRAAAAUGH!` | He forgets whom he hates, at once | 50 s | 50 s |
+| `Kerafyrm remembers all that was done to him: THIS ENDS NOW!` | His blows double, and grow with every minute | 15 min | |
+
 ## Nagafen and Vox in the Arena
 
 The clock starts when the [fight in the Arena](dragon-flight.md) begins, and anew when nobody has fought them for 10 seconds. Vox does each move 2 seconds after Nagafen.

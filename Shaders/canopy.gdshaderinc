@@ -1,6 +1,6 @@
 // The dark air among the crowns of giant trees: a layer that follows the ground, thicker with height until it closes. Whoever
 // includes this names what it looks like: ground_tex, crown_noise, ground_from, ground_size, ground_low, begins, closed, haze_color,
-// dark_color and haze.
+// dark_color, haze and share.
 const int STEPS = 10;
 uniform float edge_light = 0.085; // of dark_color, where the layer begins
 uniform float deep_light = 0.022; // where it is closed
@@ -58,5 +58,5 @@ vec4 crown_air(vec3 eye, vec3 ray, float reach) {
 	// Far away the air below the crowns lies before it,
 	// but only in part, because no sun reaches it.
 	vec3 color = mix(haze_color, dark_color * light / solid, exp(-max(first, 0.0) * haze * 0.4));
-	return vec4(color, solid);
+	return vec4(color, solid * share);
 }

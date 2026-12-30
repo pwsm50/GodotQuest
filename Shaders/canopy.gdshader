@@ -13,6 +13,7 @@ uniform float closed = 85.0;
 uniform vec3 haze_color = vec3(0.1); // the zone's own fog, linear
 uniform vec3 dark_color = vec3(0.1); // the same, grayer, and never as good as black by day
 uniform float haze = 0.003;
+uniform float share = 1.0; // less near the edge of a forest
 #include "res://Shaders/canopy.gdshaderinc"
 
 void vertex() {

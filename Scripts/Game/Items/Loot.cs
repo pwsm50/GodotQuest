@@ -84,6 +84,16 @@ internal sealed class LootLedger
     /// <summary>What the player wants from a free corpse, by its id. Without an item it is everything.</summary>
     private readonly Dictionary<string,(string? Item,LootRule Rule,int Most)> _wanted=[];
 
+    /// <summary>The player reaches for the one thing that a world has a single one of. Whether they get it is decided elsewhere, and it comes from there.</summary>
+    internal event Action? Claims;
+
+    /// <summary>Somebody has it, so nothing that lies here is it.</summary>
+    internal void StripRelic()
+    {
+        foreach(var corpse in Pending.Concat(Free).Where(Relic.Strip).ToArray()) Finish(corpse);
+        Changed?.Invoke();
+    }
+
     internal void SetFree(List<Remains> all) { Free=all; Changed?.Invoke(); }
 
     private void Reach(Remains corpse,string? item=null,LootRule rule=LootRule.Loot,int most=int.MaxValue)
@@ -137,7 +147,7 @@ internal sealed class LootLedger
         {
             wallet.AddCoins(corpse.Copper);
             corpse.Copper=0;
-            foreach(var drop in corpse.Drops.ToArray())
+            foreach(var drop in corpse.Drops.Where(d=>!Relic.Is(d.Id)).ToArray())
             {
                 drop.Count=member.Inventory.Gain(drop.Id,drop.Count);
                 if(drop.Count==0) corpse.Drops.Remove(drop);
@@ -268,7 +278,7 @@ internal sealed class LootLedger
                 var (count,coins)=Move(corpse,drop,item,rule,wanted);
                 done+=count;
                 paid+=coins;
-                full|=count<wanted;
+                full|=count<wanted && !Relic.Is(id);
             }
             Finish(corpse);
         }
@@ -283,7 +293,7 @@ internal sealed class LootLedger
         =>item.IsNoDrop || item.ValueCopper<=0 ? 0 : Math.Max(1,(long)item.ValueCopper*count/2);
 
     /// <summary>What the player marked as not for sale stays on the corpse, like No Drop items.</summary>
-    internal bool CanAutoSell(ItemDef item)=>AutoPrice(item)>0 && !character.NotForSale.Contains(item.Id);
+    internal bool CanAutoSell(ItemDef item)=>AutoPrice(item)>0 && !Relic.Is(item.Id) && !character.NotForSale.Contains(item.Id);
 
     private void Transfer(Remains corpse,InventoryItem drop,LootRule rule)
     {
@@ -297,6 +307,7 @@ internal sealed class LootLedger
     private (int Count,long Paid) Move(Remains corpse,InventoryItem drop,ItemDef item,LootRule rule,int most)
     {
         corpse.Touched=true;
+        if(rule==LootRule.Loot && Relic.Is(drop.Id)) { Claims?.Invoke(); return (0,0); }
         int count=most;
         long paid=0;
         if(rule==LootRule.Loot) count-=character.Inventory.Gain(drop.Id,most);
@@ -338,7 +349,7 @@ internal sealed class LootLedger
     /// <summary>Lore items that stay behind had a message of their own.</summary>
     private void TellNoRoom(IEnumerable<InventoryItem> left,string text)
     {
-        if(left.Any(d=>!character.Inventory.Refuses(d.Id))) Message?.Invoke(text);
+        if(left.Any(d=>!Relic.Is(d.Id) && !character.Inventory.Refuses(d.Id))) Message?.Invoke(text);
     }
 
     /// <summary>Collects an item into the slot it was dragged to, as many as go in there.</summary>
@@ -350,6 +361,7 @@ internal sealed class LootLedger
         if(character.Inventory.Refuses(id)) { Message?.Invoke(item.AlreadyOwned); return false; }
         int done=0;
         var own=Pending.Where(c=>!NeedsLeader(c) && c.Drops.Any(d=>d.Id==id)).ToArray();
+        if(own.Length>0 && Relic.Is(id)) { Claims?.Invoke(); return false; }
         foreach(var corpse in own)
         {
             bool full=false;

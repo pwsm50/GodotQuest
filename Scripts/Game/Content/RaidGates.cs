@@ -181,7 +181,7 @@ internal static class RaidGates
     }
 
     private static RaidGate WholeZone(string key, string zone, string name, SpellDestination front)
-        => new(key, zone, name, ZoneExits.SafePoint(zone) ?? new(zone, 0, 0, 0, 0), front) { Whole = true, Big = true };
+        => new(key, zone, name, ZoneExits.SafePoint(zone) ?? new(zone, 0, 0, 0, 0), front.Now()) { Whole = true, Big = true };
 
     /// <summary>A dungeon goes by the code of its zone. Without raid bosses it has none.</summary>
     private static RaidGate Dungeon(string zone, params int[] bosses)

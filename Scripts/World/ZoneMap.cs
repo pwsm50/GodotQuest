@@ -462,7 +462,7 @@ internal sealed partial class ZoneMap
     private static (Ground, bool Leaf, bool Skip) Classify(MaterialMeta m, string zone, string zoneDir)
     {
         string name = Prefix().Replace(m.Name.Trim().ToLowerInvariant(), "");
-        if (name.StartsWith(zone + "_", StringComparison.Ordinal)) name = name[(zone.Length + 1)..];
+        name = CampCheck.Shared.JoinedZones.Bare(name, zone);
         if (name.Contains("invis")) return (Ground.None, false, true);
         if (WaterSurface.IsSlime(m.Name)) return (Ground.Slime, false, false);
         if (WaterSurface.Classify(m.Name, zone) != WaterSurface.Kind.None) return (Ground.Water, false, false);
