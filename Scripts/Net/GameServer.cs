@@ -113,7 +113,7 @@ internal sealed partial class GameServer : Node
         OpenDkp();
     }
 
-    private static void Log(string text) => GD.Print($"{DateTime.Now:HH:mm:ss}  {text}");
+    private static void Log(string text) => Print($"{DateTime.Now:HH:mm:ss}  {text}");
 
     /// <summary>Opens the port. Returns what went wrong, or null.</summary>
     internal string? Open()
@@ -184,7 +184,7 @@ internal sealed partial class GameServer : Node
             Sweep(now);
             if (now >= _nextName) UpdateName();
             if (now >= _nextBackup) Backup();
-            if (File.Exists(UpdateFile)) { File.Delete(UpdateFile); GD.Print("A newer version is being installed."); Stop(ForUpdate); }
+            if (File.Exists(UpdateFile)) { File.Delete(UpdateFile); Print("A newer version is being installed."); Stop(ForUpdate); }
         }
         CountFrame();
         if (_stopAt is not { } end || now < end && _guests.Count > 0) return;
@@ -835,69 +835,69 @@ internal sealed partial class GameServer : Node
         switch (parts[0].ToLowerInvariant())
         {
             case "help":
-                GD.Print("who                      Who is playing\nserverpassword <words>   Ask new players for this password. \"off\" asks for none, as at first\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nban <name> [reason]      Send a player away for good. The name of the account or a character\nunban <name>             Let them play again\ndebug <name>             Give a player the debug tools, or take them away. Without a name: who has them\nbans                     List who is banned\ngm <character> [rank]    Make a character a game master: guide, senior or gm. \"off\" ends it\ngms                      List the game masters\ngmlog [lines]            What the game masters have done\npetitions [number]       Read what players ask for. After the number: take, reply <text>, up or close [text]\nwarn <name> <text>       A warning that they read at once, or when they come back\nmute <name> <time>       They cannot talk for a while, such as 30m, 2h or 3d. unmute ends it\nfreeze <name>            They have to stand still. unfreeze ends it\nsuspend <name> <time>    They cannot log in for a while. unsuspend ends it\nfind <name>              Where somebody is\nhistory <name>           What the game masters and you have done about somebody\nnote <name> <text>       Write something down in it\ngmgive <name> <item>     Give a character an item that they have lost\ngmfought <name>          Let somebody who lost the connection loot the mythical item of the last kill\nreports [number]         Show the reports about cheating, or read one\nreports <number> <what>  Decide: dismiss, warn [text], kick, undo or ban\nreports copies           Show which copy of the game each player has\ncheating [mode]          What to do about cheating: off, report or prevent\nalerts <name>            Let a player hear of reports in the game and decide there, or not\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nweather [zone]           The storm there now, or when the next one comes\nraidwait <hours>         How long whoever beats a raid boss in private waits before the next time. \"clear\" ends every wait\ncopywait <hours>         How long whoever enters a private dungeon or raid is locked to that copy\ncopies <number>          At most so many private raids at once. \"off\" for no limit, as at first\nload                     Show how busy the server is\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nbackup                   Make a backup now. One is made every day\nsetup                    Ask the questions of the first start again\nstop                     Save and stop the server");
+                Print("who                      Who is playing\nserverpassword <words>   Ask new players for this password. \"off\" asks for none, as at first\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nban <name> [reason]      Send a player away for good. The name of the account or a character\nunban <name>             Let them play again\ndebug <name>             Give a player the debug tools, or take them away. Without a name: who has them\nbans                     List who is banned\ngm <character> [rank]    Make a character a game master: guide, senior or gm. \"off\" ends it\ngms                      List the game masters\ngmlog [lines]            What the game masters have done\npetitions [number]       Read what players ask for. After the number: take, reply <text>, up or close [text]\nwarn <name> <text>       A warning that they read at once, or when they come back\nmute <name> <time>       They cannot talk for a while, such as 30m, 2h or 3d. unmute ends it\nfreeze <name>            They have to stand still. unfreeze ends it\nsuspend <name> <time>    They cannot log in for a while. unsuspend ends it\nfind <name>              Where somebody is\nhistory <name>           What the game masters and you have done about somebody\nnote <name> <text>       Write something down in it\ngmgive <name> <item>     Give a character an item that they have lost\ngmfought <name>          Let somebody who lost the connection loot the mythical item of the last kill\nreports [number]         Show the reports about cheating, or read one\nreports <number> <what>  Decide: dismiss, warn [text], kick, undo or ban\nreports copies           Show which copy of the game each player has\ncheating [mode]          What to do about cheating: off, report or prevent\nalerts <name>            Let a player hear of reports in the game and decide there, or not\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nweather [zone]           The storm there now, or when the next one comes\nraidwait <hours>         How long whoever beats a raid boss in private waits before the next time. \"clear\" ends every wait\ncopywait <hours>         How long whoever enters a private dungeon or raid is locked to that copy\ncopies <number>          At most so many private raids at once. \"off\" for no limit, as at first\nload                     Show how busy the server is\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nbackup                   Make a backup now. One is made every day\nsetup                    Ask the questions of the first start again\nstop                     Save and stop the server");
                 break;
             case "who":
-                GD.Print($"{Playing} playing.");
-                foreach (var g in _guests.Values.Where(g => g.Playing)) GD.Print($"  {g.Look!.Name}, level {g.Look.Level}, in {ZoneName(g.Zone)}, account {g.Account!.Name}, {g.Peer.GetStatistic(ENetPacketPeer.PeerStatistic.RoundTripTime):0} ms");
+                Print($"{Playing} playing.");
+                foreach (var g in _guests.Values.Where(g => g.Playing)) Print($"  {g.Look!.Name}, level {g.Look.Level}, in {ZoneName(g.Zone)}, account {g.Account!.Name}, {g.Peer.GetStatistic(ENetPacketPeer.PeerStatistic.RoundTripTime):0} ms");
                 break;
             case "serverpassword": SetJoinPassword(arg); break;
             case "accounts":
-                foreach (var a in _store.Accounts) GD.Print($"  {a.Name}: {string.Join(", ", _store.Of(a).Select(c => $"{c.Draft.Name} ({c.Level})"))}");
-                if (_store.Accounts.Count == 0) GD.Print("No accounts yet.");
+                foreach (var a in _store.Accounts) Print($"  {a.Name}: {string.Join(", ", _store.Of(a).Select(c => $"{c.Draft.Name} ({c.Level})"))}");
+                if (_store.Accounts.Count == 0) Print("No accounts yet.");
                 break;
             case "password":
                 string[] words = arg.Split(' ', 2);
-                if (words.Length < 2 || _store.Find(words[0]) is not { } account) GD.Print("Use: password <account> <new password>");
-                else if (ServerStore.WhyNotAccount(account.Name, words[1]) is { } wrong) GD.Print(wrong);
-                else { _store.ChangePassword(account, words[1]); GD.Print($"{account.Name} has a new password."); }
+                if (words.Length < 2 || _store.Find(words[0]) is not { } account) Print("Use: password <account> <new password>");
+                else if (ServerStore.WhyNotAccount(account.Name, words[1]) is { } wrong) Print(wrong);
+                else { _store.ChangePassword(account, words[1]); Print($"{account.Name} has a new password."); }
                 break;
-            case "gm": Appoint(arg, GD.Print); break;
-            case "gms": ListStaff(GD.Print); break;
-            case "gmlog": StaffCommand(null, "log", arg, 0, GD.Print); break;
-            case "gmgive": StaffCommand(null, "restore", arg, 0, GD.Print); break;
-            case "gmfought": StaffCommand(null, "fought", arg, 0, GD.Print); break;
-            case "broadcast": StaffCommand(null, "announce", arg, 0, GD.Print); break;
-            case "petition": StaffCommand(null, "petitions", arg, 0, GD.Print); break;
+            case "gm": Appoint(arg, Print); break;
+            case "gms": ListStaff(Print); break;
+            case "gmlog": StaffCommand(null, "log", arg, 0, Print); break;
+            case "gmgive": StaffCommand(null, "restore", arg, 0, Print); break;
+            case "gmfought": StaffCommand(null, "fought", arg, 0, Print); break;
+            case "broadcast": StaffCommand(null, "announce", arg, 0, Print); break;
+            case "petition": StaffCommand(null, "petitions", arg, 0, Print); break;
             case "petitions" or "warn" or "mute" or "unmute" or "freeze" or "unfreeze" or "suspend" or "unsuspend" or "find" or "history" or "note" or "revive" or "heal":
-                StaffCommand(null, parts[0].ToLowerInvariant(), arg, 0, GD.Print);
+                StaffCommand(null, parts[0].ToLowerInvariant(), arg, 0, Print);
                 break;
             case "kick":
                 var gone = _guests.Values.Where(g => g.Account != null && (arg.Equals(g.Look?.Name, StringComparison.OrdinalIgnoreCase) || arg.Equals(g.Account.Name, StringComparison.OrdinalIgnoreCase))).ToList();
-                if (gone.Count == 0) GD.Print("Nobody of that name is here.");
+                if (gone.Count == 0) Print("Nobody of that name is here.");
                 foreach (var g in gone) { NoteDeed(null, "sends away", g.Account, g.Look?.Name ?? g.Account!.Name, ""); Close(g, "The host has sent you away."); }
                 break;
             case "ban": BanSomebody(arg); break;
             case "unban":
-                if (_store.Owner(arg) is not { Banned: true } free) GD.Print("Nobody of that name is banned.");
-                else { _store.Ban(free, false); NoteDeed(null, "unbans", free, free.Name, ""); GD.Print($"{free.Name} may play here again."); }
+                if (_store.Owner(arg) is not { Banned: true } free) Print("Nobody of that name is banned.");
+                else { _store.Ban(free, false); NoteDeed(null, "unbans", free, free.Name, ""); Print($"{free.Name} may play here again."); }
                 break;
             case "debug": LetDebug(arg); break;
-            case "reports" or "report": Reports(arg, GD.Print); break;
+            case "reports" or "report": Reports(arg, Print); break;
             case "cheating": SetWatch(arg); break;
             case "alerts": SetAlerts(arg); break;
             case "bans":
-                foreach (var a in _store.Accounts.Where(a => a.Banned)) GD.Print($"  {a.Name}{(a.BanReason == "" ? "" : ": " + a.BanReason)}");
-                if (!_store.Accounts.Any(a => a.Banned)) GD.Print("Nobody is banned.");
+                foreach (var a in _store.Accounts.Where(a => a.Banned)) Print($"  {a.Name}{(a.BanReason == "" ? "" : ": " + a.BanReason)}");
+                if (!_store.Accounts.Any(a => a.Banned)) Print("Nobody is banned.");
                 break;
             case "internet": SetInternet(arg); break;
             case "expansions" or "expansion": SetExpansion(arg); break;
             case "recovery" or "regen": SetRecovery(arg); break;
             case "killing" or "pvp": SetKilling(arg); break;
             case "settings":
-                if (_page == null) GD.Print("The settings page could not be opened when the server started. Use the command expansions.");
-                else { GD.Print(_page.Address); OS.ShellOpen(_page.Address); }
+                if (_page == null) Print("The settings page could not be opened when the server started. Use the command expansions.");
+                else { Print(_page.Address); OS.ShellOpen(_page.Address); }
                 break;
             case "duckdns":
                 string[] duck = arg.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-                if (duck.Length < 2) { GD.Print("Use: duckdns <name> <token>"); break; }
+                if (duck.Length < 2) { Print("Use: duckdns <name> <token>"); break; }
                 (_store.Settings.DuckName, _store.Settings.DuckToken) = (duck[0].ToLowerInvariant().Replace(".duckdns.org", ""), duck[1]);
                 _store.SaveSettings();
                 UpdateName(true);
                 break;
             case "zones": ListZones(); break;
             case "weather":
-                foreach (string zone in arg != "" ? [arg.ToLowerInvariant()] : _zones.Keys.Select(ZoneCopy.CodeOf).Distinct().ToArray()) GD.Print($"  {zone}: {Weather.Outlook(zone, GameClock.Exact)}");
+                foreach (string zone in arg != "" ? [arg.ToLowerInvariant()] : _zones.Keys.Select(ZoneCopy.CodeOf).Distinct().ToArray()) Print($"  {zone}: {Weather.Outlook(zone, GameClock.Exact)}");
                 break;
             case "raidwait": SetRaidWait(arg); break;
             case "copywait": SetVisitHours(arg); break;
@@ -907,7 +907,7 @@ internal sealed partial class GameServer : Node
             case "setup": Stop(ForSetup); break;
             case "say": if (arg != "") Tell(_guests.Values.Where(g => g.Playing), "The host says, “" + arg + "”"); break;
             case "stop": case "exit": case "quit": Stop(); break;
-            default: GD.Print("Unknown command. Type help."); break;
+            default: Print("Unknown command. Type help."); break;
         }
     }
 
@@ -915,11 +915,11 @@ internal sealed partial class GameServer : Node
 
     private void SetInternet(string arg)
     {
-        if (arg is not ("on" or "off")) { GD.Print($"The internet is {(_store.Settings.Internet ? "on" : "off")}. Use: internet on, or internet off"); return; }
+        if (arg is not ("on" or "off")) { Print($"The internet is {(_store.Settings.Internet ? "on" : "off")}. Use: internet on, or internet off"); return; }
         _store.Settings.Internet = arg == "on";
         _store.SaveSettings();
         if (_store.Settings.Internet) OpenDoor();
-        else { CloseDoor(); GD.Print("Only players in your home can come in now, unless the port was opened on the router by hand."); }
+        else { CloseDoor(); Print("Only players in your home can come in now, unless the port was opened on the router by hand."); }
     }
 
     private const double NameSeconds = 600;
@@ -937,7 +937,7 @@ internal sealed partial class GameServer : Node
             _due.Enqueue(() =>
             {
                 if (problem != null ? show || !_nameTrouble : show || _nameTrouble)
-                    GD.Print(problem ?? $"Players find this server at {name}.duckdns.org{(_store.Settings.Port == Wire.DefaultPort ? "" : ":" + _store.Settings.Port)}");
+                    Print(problem ?? $"Players find this server at {name}.duckdns.org{(_store.Settings.Port == Wire.DefaultPort ? "" : ":" + _store.Settings.Port)}");
                 _nameTrouble = problem != null;
             });
         });
@@ -947,8 +947,8 @@ internal sealed partial class GameServer : Node
     private void OpenDoor()
     {
         int port = _store.Settings.Port;
-        GD.Print("Asking the router to let players in…");
-        _door = _door.ContinueWith(_ => { string says = FrontDoor.Open(port); _due.Enqueue(() => GD.Print(says)); });
+        Print("Asking the router to let players in…");
+        _door = _door.ContinueWith(_ => { string says = FrontDoor.Open(port); _due.Enqueue(() => Print(says)); });
     }
 
     private void CloseDoor()
@@ -962,7 +962,7 @@ internal sealed partial class GameServer : Node
         if (arg != "")
         {
             string wanted = arg.Equals("off", StringComparison.OrdinalIgnoreCase) ? "" : arg;
-            if (ServerStore.WhyNotJoinPassword(wanted) is { } wrong) { GD.Print(wrong); return; }
+            if (ServerStore.WhyNotJoinPassword(wanted) is { } wrong) { Print(wrong); return; }
             AskNewPlayers(wanted);
         }
         ShowJoining();
@@ -975,7 +975,7 @@ internal sealed partial class GameServer : Node
         _store.SaveSettings();
     }
 
-    internal void ShowJoining() => GD.Print(_store.Settings.JoinPassword is { Length: > 0 } password
+    internal void ShowJoining() => Print(_store.Settings.JoinPassword is { Length: > 0 } password
         ? $"New players need the server password: {password}\nType serverpassword off to let in everybody who has the address."
         : "Everybody who has the address can make an account here. To ask new players for a password, type serverpassword and the password.");
 
@@ -1002,14 +1002,14 @@ internal sealed partial class GameServer : Node
             StayAwake();
             server.Stopped += leave;
             host.AddChild(server);
-            GD.Print($"\n{server._store.Settings.Name} is open on UDP port {server._store.Settings.Port}. Protocol {Wire.Protocol}.\nFiles: {folder}");
+            Print($"\n{server._store.Settings.Name} is open on UDP port {server._store.Settings.Port}. Protocol {Wire.Protocol}.\nFiles: {folder}");
             server.ShowJoining();
             server.CountZones();
             if (server._store.Settings.Internet) server.OpenDoor();
             server.UpdateName(true);
             server.WarmWatch();
             server.OpenPage();
-            GD.Print("Type help for commands, stop to end.\n");
+            Print("Type help for commands, stop to end.\n");
             new System.Threading.Thread(() =>
             {
                 while (Console.In.ReadLine() is { } line) server.Command(line);
