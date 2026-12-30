@@ -11,7 +11,8 @@ from botocore.config import Config
 from botocore.exceptions import ClientError
 
 BUCKET, KEY, LIMIT = os.environ["BUCKET"], os.environ["KEY"], int(os.environ["LIMIT"])
-NAME = re.compile(r"CampCheck-Setup-[0-9A-Za-z-]+\.exe")
+NAME = re.compile(r"CampCheck-Setup-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*\.exe")
+RELEASE = re.compile(r"(beta-)?v\d+\.\d+\.\d+")
 REGION = os.environ.get("AWS_REGION", "us-east-2")
 s3 = boto3.client("s3", region_name=REGION, endpoint_url=f"https://s3.{REGION}.amazonaws.com", config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}))
 
@@ -92,8 +93,9 @@ def handler(event, context):
     if made.tzinfo is None: made = made.replace(tzinfo=datetime.timezone.utc)
     try: made = made.astimezone(ZoneInfo("America/New_York"))
     except Exception: pass
-    fresh = news(latest.get("news"))
-    return answer(200, f"<p>Version of {made:%B} {made.day}, {made.year}</p>"
+    fresh, day = news(latest.get("news")), f"{made:%B} {made.day}, {made.year}"
+    release = str(latest.get("version", ""))
+    return answer(200, (f"<p><b>{release}</b>, {day}</p>" if RELEASE.fullmatch(release) else f"<p>Version of {day}</p>")
         + ("<p><b>Everybody needs this version.</b> Older ones can't join the server any more.</p>" if latest.get("needed") else "")
         + f'<form method="post"><button>Download for Windows</button></form><small>{latest["bytes"] / 1e6:.0f} MB. The steps are in #how-to-install on Discord.</small>'
         + (f"<h2>What's new</h2>{fresh}" if fresh else ""))
