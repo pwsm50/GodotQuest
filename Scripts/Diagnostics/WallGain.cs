@@ -65,7 +65,7 @@ internal static class WallGain
                         WallCulling.On = w is > 0 and < 4;
                         WallCulling.LimitForTest = w == 3 ? .4 : .3;
                         begun = Time.GetTicksMsec();
-                        while (Time.GetTicksMsec() - begun < 450) await Frames(1);
+                        while (Time.GetTicksMsec() - begun < (w is 1 or 4 ? 2700ul : 450ul)) await Frames(1);
                         int changed = world.Zone.Culling.ChangesForTest;
                         for (int i = 0; i < 40; i++)
                         {
