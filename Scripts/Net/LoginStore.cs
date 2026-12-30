@@ -43,9 +43,11 @@ internal sealed class LoginStore
         public string Digest { get; set; } = "";
         public string Account { get; set; } = "";
         public DateTime Until { get; set; }
+        /// <summary>The player wants this computer to remember them. It starts anew with every use.</summary>
+        public bool Kept { get; set; }
     }
 
-    private const int SessionsEach = 5, SessionDays = 2, BackupsKept = 72;
+    private const int SessionsEach = 5, SessionDays = 2, KeptDays = 90, BackupsKept = 72;
     private const string ImportFile = "import.json", BackupFolder = "backups";
     private static readonly JsonSerializerOptions Readable = new() { WriteIndented = true };
     private readonly Dictionary<string, Account> _accounts = new(StringComparer.OrdinalIgnoreCase);
@@ -111,8 +113,8 @@ internal sealed class LoginStore
 
     private static string DigestOf(string key) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key)));
 
-    /// <summary>The key with which a game asks for tickets. It only lives in the memory of that game. Somebody may be logged in on a few computers.</summary>
-    internal string Begin(Account account, string address)
+    /// <summary>The key with which a game asks for tickets. It only lives in the memory of that game, unless the player wants to be remembered. Somebody may be logged in on a few computers.</summary>
+    internal string Begin(Account account, string address, bool kept = false)
     {
         string key = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         account.Address = address;
@@ -120,7 +122,7 @@ internal sealed class LoginStore
         _sessions.RemoveAll(s => s.Until < DateTime.UtcNow);
         var own = _sessions.Where(s => s.Account.Equals(account.Name, StringComparison.OrdinalIgnoreCase)).OrderBy(s => s.Until).ToList();
         foreach (var old in own.SkipLast(SessionsEach - 1)) _sessions.Remove(old);
-        _sessions.Add(new() { Digest = DigestOf(key), Account = account.Name, Until = DateTime.UtcNow.AddDays(SessionDays) });
+        _sessions.Add(new() { Digest = DigestOf(key), Account = account.Name, Until = DateTime.UtcNow.AddDays(kept ? KeptDays : SessionDays), Kept = kept });
         Put("sessions", _sessions);
         return key;
     }
@@ -130,6 +132,14 @@ internal sealed class LoginStore
     {
         string digest = DigestOf(key);
         return _sessions.Find(s => s.Digest == digest && s.Until > DateTime.UtcNow) is { } session && Find(session.Account) is { Banned: false } account ? account : null;
+    }
+
+    internal bool IsKept(string key)
+    {
+        string digest = DigestOf(key);
+        if (_sessions.Find(s => s.Digest == digest) is not { Kept: true } session) return false;
+        if (session.Until < DateTime.UtcNow.AddDays(KeptDays - 1)) { session.Until = DateTime.UtcNow.AddDays(KeptDays); Put("sessions", _sessions); }
+        return true;
     }
 
     private void EndSessions(Account account)

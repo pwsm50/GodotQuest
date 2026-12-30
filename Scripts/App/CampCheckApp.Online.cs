@@ -22,12 +22,57 @@ public abstract partial class CampCheckApp
 
     internal void OpenLogin(string notice = "")
     {
-        if (_menu == null || _loginPage != null) return;
-        var page = _loginPage = new OnlinePage(notice, _online?.Server);
+        CanvasLayer? under = _front ?? _menu;
+        if (under == null || _loginPage != null) return;
+        var page = _loginPage = new OnlinePage(notice, _online?.Server, front: _front != null);
         page.Closed += CloseLogin;
-        page.PrivateChosen += () => { CloseLogin(); LogOut(); };
+        page.Quit += () => _frontChoice?.TrySetResult(false);
+        page.LoggedOut += LogOutOfAll;
+        page.PrivateChosen += () =>
+        {
+            CloseLogin();
+            _private = true;
+            if (_frontChoice != null) _frontChoice.TrySetResult(true);
+            else LogOut();
+        };
         page.Submitted += form => _ = LogInAsync(page, form);
-        _menu.AddChild(page);
+        under.AddChild(page);
+    }
+
+    /// <summary>The player wants the private world of this computer, which needs no login.</summary>
+    private bool _private;
+    private CanvasLayer? _front;
+    private TaskCompletionSource<bool>? _frontChoice;
+    internal bool AtFront => _front != null;
+
+    /// <summary>The first page of a game that has a common login: log in and choose a server, before any character is seen.</summary>
+    /// <returns>False when the player wants to quit.</returns>
+    private async Task<bool> WelcomeAsync(string? notice)
+    {
+        if (DisplayServer.GetName() != "headless") GameSettings.Mine.Apply();
+        var choice = _frontChoice = new();
+        _front = new CanvasLayer { Name = "Front", Layer = 60 };
+        AddChild(_front);
+        var dark = new ColorRect { Color = new Color(.018f, .025f, .040f) };
+        _front.AddChild(dark);
+        dark.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _reselect = () => choice.TrySetResult(true);
+        OpenLogin(notice ?? "");
+        bool goes = await choice.Task;
+        _reselect = null;
+        CloseLogin();
+        _front.QueueFree();
+        (_front, _frontChoice) = (null, null);
+        return goes;
+    }
+
+    /// <summary>Whoever was on a server of the common login goes back to the first page.</summary>
+    private void LogOutOfAll()
+    {
+        if (_online?.Server.Common != true || _reselect == null) return;
+        CloseLogin();
+        ForgetServer();
+        _reselect();
     }
 
     private void CloseLogin()
@@ -39,7 +84,7 @@ public abstract partial class CampCheckApp
     private void OpenExpansions()
     {
         if (_menu == null || _menu.FindChild("ExpansionsPage", true, false) != null) return;
-        var page = new ExpansionsPage(_online?.Server.Name);
+        var page = new ExpansionsPage(_online?.Server.Name, _online is { MaySetWorld: true } net ? net.SetWorld : null);
         page.Closed += page.QueueFree;
         _menu.AddChild(page);
     }
@@ -63,6 +108,8 @@ public abstract partial class CampCheckApp
         CloseLogin();
         ForgetServer();
         _online = client;
+        _private = false;
+        client.SettingsChanged += ShowSettings;
         WorldSave.OnlineFolder = client.ZoneFolder;
         GameClock.Ahead = client.ClockAhead;
         Expansions.Set(client.Expansion);
@@ -76,9 +123,21 @@ public abstract partial class CampCheckApp
         _reselect();
     }
 
+    /// <summary>The host has just let the player change the world's settings, or no longer.</summary>
+    private void ShowSettings()
+    {
+        if (_menu == null) return;
+        _menu.OffersSettings = _online is not { MaySetWorld: false };
+        // A page that is open shows the other kind now.
+        if (_menu.FindChild("ExpansionsPage", true, false) is not { } open) return;
+        Folio.Discard(open);
+        if (_menu.OffersSettings) OpenExpansions();
+    }
+
     /// <summary>Back to the private world of this computer.</summary>
     internal void LogOut()
     {
+        _private = true;
         if (_online == null || _reselect == null) return;
         ForgetServer();
         _reselect();

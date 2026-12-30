@@ -88,19 +88,54 @@ internal sealed partial class GameServer
     /// <summary>Gives a player the debug tools or takes them away.</summary>
     private void LetDebug(string name)
     {
+        // With "on" or "off" a second click on an old page changes nothing.
+        bool? wish = null;
+        if (name.Split(' ', StringSplitOptions.RemoveEmptyEntries) is [var who, var how] && how.ToLowerInvariant() is "on" or "off") (name, wish) = (who, how.Equals("on", StringComparison.OrdinalIgnoreCase));
         if (name == "")
         {
             foreach (var a in _store.Accounts.Where(a => a.Debug)) Print($"  {a.Name}");
-            Print("Use: debug <account or character>. It gives them the debug tools, or takes them away again.");
+            Print("Use: debug <account or character> [on or off]. It gives them the debug tools, or takes them away again.");
             return;
         }
         var account = _guests.Values.FirstOrDefault(g => g.Look?.Name.Equals(name, StringComparison.OrdinalIgnoreCase) == true)?.Account ?? _store.Owner(name);
         if (account == null) { Print("There is nobody of that name."); return; }
+        if (wish == account.Debug) { Print($"{account.Name} {(account.Debug ? "already has" : "does not have")} the debug tools."); return; }
         // Their last save may be older than what they have just given themselves.
         if (account.Debug) foreach (var guest in _guests.Values.Where(g => g.Account == account && g.Playing)) _store.MarkGifted(account, guest.Character, true);
         _store.LetDebug(account, !account.Debug);
         foreach (var guest in _guests.Values.Where(g => g.Account == account)) Send(guest, Msg.Debugging, w => w.Write(account.Debug));
         Log($"{account.Name} {(account.Debug ? "now has" : "no longer has")} the debug tools.");
+    }
+
+    /// <summary>Lets an account change the world's settings from the game, or no longer.</summary>
+    private void LetSettings(string name)
+    {
+        if (name == "")
+        {
+            foreach (var a in _store.Accounts.Where(a => a.WorldSettings)) Print($"  {a.Name}");
+            Print("Use: worldsettings <account or character> on|off. On lets them change the expansions and the regeneration rates from their game.");
+            return;
+        }
+        string[] words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        bool? wanted = words.Length < 2 ? null : words[^1].ToLowerInvariant() switch { "on" => true, "off" => false, _ => null };
+        if (wanted != null) name = string.Join(' ', words[..^1]);
+        var account = _guests.Values.FirstOrDefault(g => g.Look?.Name.Equals(name, StringComparison.OrdinalIgnoreCase) == true)?.Account ?? _store.Owner(name);
+        if (account == null) { Print($"{name} has never been on this server. They have to log in to it once first."); return; }
+        _store.LetSettings(account, wanted ?? !account.WorldSettings);
+        foreach (var guest in _guests.Values.Where(g => g.Account == account)) TellSettings(guest);
+        Log($"{account.Name} {(account.WorldSettings ? "may now" : "may no longer")} change the world settings.");
+    }
+
+    private void TellSettings(Guest guest) => Send(guest, Msg.WorldSettings, w => w.Write(guest.Account!.WorldSettings));
+
+    /// <summary>A change from a game. Only the server knows who may, so a game that asks without the right gets nothing but the answer that it has none.</summary>
+    private void ChangeSettings(Guest guest, int which, int value)
+    {
+        if (guest.Account!.WorldSettings != true) { TellSettings(guest); return; }
+        if (which == 0 && value == Expansions.Clean(value)) Unlock(value);
+        else if (which >= 1 && which <= RecoveryRates.Names.Length && RecoveryRates.IsRate(value)) ChangeRecovery(RecoveryRates.Current.With(which - 1, value));
+        else throw new InvalidDataException("There is no such setting.");
+        LogOften($"{guest.Account.Name} has changed the world settings from their game.");
     }
 
     private void Unlock(int open)

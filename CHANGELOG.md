@@ -7,7 +7,9 @@
 
 ## Unreleased — One account for all servers
 
-- Log in once, then pick a server from the list. Each server has its own characters.
+- The game begins with the login. Then comes one list of servers, **Play**, and the characters of that server. **This Computer** leads to the private world without a login.
+- **Remember Me** fills in the login the next time. The password itself is never saved.
+- **World Settings** is only there in the private world, and on a server for accounts that the host has given that right (`worldsettings <account> on`). They can change expansions and recovery from the game.
 - A server can be hidden: only chosen accounts see it and get in.
 - Accounts and characters from before stay.
 - Servers that somebody hosts at home keep their own accounts and are under **Another Server**. The private world needs no login.
@@ -31,6 +33,8 @@
 - `panel.cmd` opens a window that runs the hosted server without Claude: start, restart, close, update, messages, players, accounts, world settings, petitions, cheat reports, backups and every command. See [the control panel](docs/reference/control-panel.md).
 - The world, or one character alone, can go back to any hour of the last two days or any of the last 30 days.
 - The server counts its players every five minutes. The panel shows that as charts from a day to a year.
+- The settings for health and mana recovery are called regeneration everywhere.
+- The panel has a page Rights, which gives and takes game master ranks, debug tools and world settings.
 - The panel hides a server from the list and chooses which accounts see it. Its page Accounts knows the shared accounts: new passwords and bans count for all servers.
 - The panel updates itself with one button, apart from updates of the game server.
 - One panel runs several servers: choose one at the top, make a new one, or remove one for good with a last backup. It says what each way to stop a server still costs.
