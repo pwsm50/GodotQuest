@@ -11,16 +11,107 @@ internal sealed class BodyShape
     internal readonly record struct Surface(Vector3[] Points, int[] Corners, int[] Bones, float[] Weights);
 
     internal readonly List<Surface> Surfaces = new();
-    private Transform3D[] _pose = [];
+    private static Transform3D[] _pose = [];
+    private static (Rid Skeleton, ulong Frame) _posed;
     private Vector3[] _moved = [];
+
+    // A sword is the same mesh in every hand. The entry goes when nobody uses the shape any more.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<ulong, WeakReference<BodyShape>> Known = new();
+
+    /// <summary>The shape of a mesh, read only when nothing in the game has it yet.</summary>
+    internal static BodyShape Of(Mesh mesh)
+    {
+        ulong id = mesh.GetInstanceId();
+        if (Known.TryGetValue(id, out var known) && known.TryGetTarget(out var there)) return there;
+        var shape = Read(mesh);
+        Keep(id, shape);
+        return shape;
+    }
+
+    private static void Keep(ulong id, BodyShape shape)
+    {
+        Known[id] = new(shape);
+        if (Known.Count % 500 == 0) foreach (var (old, held) in Known) if (!held.TryGetTarget(out _)) Known.TryRemove(old, out _);
+    }
+
+    private const int FileKind = 0x31485342;
+
+    /// <summary>Takes the shapes of a model's meshes from a file, or reads them and writes it.</summary>
+    internal static BodyShape[] Stored(string path, IReadOnlyList<Mesh> meshes, bool anew)
+    {
+        var shapes = anew ? null : Load(path, meshes);
+        if (shapes == null)
+        {
+            shapes = meshes.Select(Read).ToArray();
+            Save(path, shapes);
+        }
+        for (int i = 0; i < shapes.Length; i++) Keep(meshes[i].GetInstanceId(), shapes[i]);
+        return shapes;
+    }
+
+    private static BodyShape[]? Load(string path, IReadOnlyList<Mesh> meshes)
+    {
+        if (!File.Exists(path)) return null;
+        try
+        {
+            using var file = new BinaryReader(new System.IO.Compression.DeflateStream(new BufferedStream(File.OpenRead(path), 1 << 16), System.IO.Compression.CompressionMode.Decompress));
+            if (file.ReadInt32() != FileKind || file.ReadInt32() != meshes.Count) return null;
+            var shapes = new BodyShape[meshes.Count];
+            for (int m = 0; m < shapes.Length; m++)
+            {
+                shapes[m] = new();
+                int count = file.ReadInt32(), triangles = Triangles(meshes[m]).Count();
+                if (count != triangles) return null;
+                for (int i = 0; i < count; i++) shapes[m].Surfaces.Add(new(Take<Vector3>(), Take<int>(), Take<int>(), Take<float>()));
+            }
+            return shapes;
+
+            T[] Take<T>() where T : unmanaged
+            {
+                var all = new T[file.ReadInt32()];
+                file.BaseStream.ReadExactly(System.Runtime.InteropServices.MemoryMarshal.AsBytes(all.AsSpan()));
+                return all;
+            }
+        }
+        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException or InvalidDataException or OverflowException or OutOfMemoryException) { return null; }
+    }
+
+    private static void Save(string path, BodyShape[] shapes)
+    {
+        // Another game or thread may write the same one at this moment.
+        string part = $"{path}.{System.Environment.ProcessId}_{System.Environment.CurrentManagedThreadId}.part";
+        try
+        {
+            using (var file = new BinaryWriter(new System.IO.Compression.DeflateStream(File.Create(part), System.IO.Compression.CompressionLevel.Fastest)))
+            {
+                file.Write(FileKind);
+                file.Write(shapes.Length);
+                foreach (var shape in shapes)
+                {
+                    file.Write(shape.Surfaces.Count);
+                    foreach (var (points, corners, bones, weights) in shape.Surfaces) { Put(points); Put(corners); Put(bones); Put(weights); }
+                }
+
+                void Put<T>(T[] all) where T : unmanaged
+                {
+                    file.Write(all.Length);
+                    file.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(all.AsSpan()));
+                }
+            }
+            File.Move(part, path, true);
+        }
+        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException) { try { File.Delete(part); } catch (IOException) { } }
+    }
+
+    private static IEnumerable<int> Triangles(Mesh mesh)
+        => Enumerable.Range(0, mesh.GetSurfaceCount()).Where(i => mesh is not ArrayMesh made || made.SurfaceGetPrimitiveType(i) == Mesh.PrimitiveType.Triangles);
 
     /// <summary>Reads the mesh back from the graphics card. Slow, so do it while loading.</summary>
     internal static BodyShape Read(Mesh mesh)
     {
         var shape = new BodyShape();
-        for (int i = 0; i < mesh.GetSurfaceCount(); i++)
+        foreach (int i in Triangles(mesh))
         {
-            if (mesh is ArrayMesh made && made.SurfaceGetPrimitiveType(i) != Mesh.PrimitiveType.Triangles) continue;
             using var arrays = mesh.SurfaceGetArrays(i);
             Variant points = arrays[(int)Mesh.ArrayType.Vertex], corners = arrays[(int)Mesh.ArrayType.Index];
             Variant bones = arrays[(int)Mesh.ArrayType.Bones], weights = arrays[(int)Mesh.ArrayType.Weights];
@@ -39,9 +130,15 @@ internal sealed class BodyShape
         if (part.Skin == null || surface.Bones.Length == 0 || surface.Weights.Length != surface.Bones.Length
             || part.GetSkinReference()?.GetSkeleton() is not { IsValid: true } skeleton) return points;
         // These are the bones as drawn, with swings and instruments. Skeleton3D only gives them without.
-        int count = RenderingServer.SkeletonGetBoneCount(skeleton);
-        if (_pose.Length < count) _pose = new Transform3D[count];
-        for (int i = 0; i < count; i++) _pose[i] = RenderingServer.SkeletonBoneGetTransform(skeleton, i);
+        // Each question waits for the thread that draws, so once for all surfaces and parts of a body.
+        var now = (skeleton, Engine.GetProcessFrames());
+        if (_posed != now)
+        {
+            _pose = new Transform3D[RenderingServer.SkeletonGetBoneCount(skeleton)];
+            for (int i = 0; i < _pose.Length; i++) _pose[i] = RenderingServer.SkeletonBoneGetTransform(skeleton, i);
+            _posed = now;
+        }
+        int count = _pose.Length;
         if (_moved.Length < points.Length) _moved = new Vector3[points.Length];
         int stride = surface.Bones.Length / points.Length;
         for (int i = 0; i < points.Length; i++)
