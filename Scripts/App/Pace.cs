@@ -10,7 +10,7 @@ namespace CampCheck;
 /// </summary>
 internal static partial class Pace
 {
-    private const double MsPerFrame = 5, WaitingTimes = 3;
+    private const double MsPerFrame = 5, OpeningTimes = 2, WaitingTimes = 3;
     private static readonly AsyncLocal<Budget?> Current = new();
     /// <summary>Set by the checks: steps on the main thread that take long are printed.</summary>
     internal static bool Report;
@@ -18,6 +18,10 @@ internal static partial class Pace
     private static volatile bool _waiting;
     /// <summary>Somebody is in the tunnel of a wormhole and waits for the zone behind it, so each frame may take more of it.</summary>
     internal static bool Waiting { set => _waiting = value; }
+
+    private static volatile bool _opening;
+    /// <summary>A wormhole is open or opening. Its caster stands still and will go through in seconds.</summary>
+    internal static bool Opening { set => _opening = value; }
 
     private sealed class Budget { internal double Spent; internal ulong Frame; internal Func<bool>? Hurry; internal double Most = MsPerFrame; }
 
@@ -44,7 +48,7 @@ internal static partial class Pace
             ulong now = Engine.GetProcessFrames();
             if (now != budget.Frame) (budget.Frame, budget.Spent) = (now, 0);
             budget.Spent += ms;
-            if (budget.Spent < budget.Most * (_waiting ? WaitingTimes : 1)) return;
+            if (budget.Spent < budget.Most * (_waiting ? WaitingTimes : _opening ? OpeningTimes : 1)) return;
             // The main thread may itself be waiting for this work, so never for long.
             Share("waiting for frames", () => { for (var clock = Stopwatch.StartNew(); Engine.GetProcessFrames() == now && clock.ElapsedMilliseconds < 60 && !EngineWork.Closing.IsCancellationRequested;) Thread.Sleep(1); return true; });
         }
