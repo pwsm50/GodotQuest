@@ -2,7 +2,9 @@
 
 ## Unreleased — One account for all servers
 
-- Log in once, then pick a server from the list. Each server has its own characters.
+- The game begins with the login. Then comes one list of servers, **Play**, and the characters of that server. **This Computer** leads to the private world without a login.
+- **Remember Me** fills in the login the next time. The password itself is never saved.
+- **World Settings** is only there in the private world, and on a server for accounts that the host has given that right (`worldsettings <account> on`). They can change expansions and recovery from the game.
 - A server can be hidden: only chosen accounts see it and get in.
 - Accounts and characters from before stay.
 - Servers that somebody hosts at home keep their own accounts and are under **Another Server**. The private world needs no login.

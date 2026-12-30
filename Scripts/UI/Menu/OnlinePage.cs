@@ -163,7 +163,9 @@ internal sealed partial class OnlinePage : Control
     {
         bool small = _common && _view != View.Other, list = _view == View.List;
         int own = _view == View.Other && _common ? Math.Min(3, Own().Count + 1) : 5;
-        int rows = own * RowHeight + (own - 1) * 8, fields = _view switch { View.LogIn => 160, View.List => 140 + rows + 12, _ => _common ? 140 + rows + 24 : FieldsAt };
+        // Nothing to choose from: only the address is asked for.
+        if (_view == View.Other && _common && own == 1) own = 0;
+        int rows = own == 0 ? 0 : own * RowHeight + (own - 1) * 8, fields = _view switch { View.LogIn => 160, View.List => 140 + rows + 12, _ => _common ? 140 + rows + 24 : FieldsAt };
         foreach (var (name, edit) in _fields)
         {
             name.Visible = edit.Visible;
@@ -171,7 +173,7 @@ internal sealed partial class OnlinePage : Control
             (name.Position, edit.Position) = (new(name.Position.X, fields), new(edit.Position.X, fields));
             fields += 68;
         }
-        _list.Visible = _view != View.LogIn;
+        _list.Visible = own > 0 && _view != View.LogIn;
         _list.Size = new Vector2(_list.Size.X, rows);
         _remember.Visible = _view == View.LogIn;
         _remember.Position = new Vector2(320, fields);
