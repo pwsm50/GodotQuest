@@ -9,6 +9,8 @@ string Option(string name, string otherwise) => Array.IndexOf(args, "--" + name)
 string project = Option("project", Directory.GetCurrentDirectory());
 int port = int.Parse(Option("port", "27990"));
 bool quiet = args.Contains("--no-window");
+if (args.Contains("--check")) return (await PageAsync("panel.html")).Length > 0 && (await PageAsync("HostPage.html")).Length > 0 ? 0 : 1;
+if (Option("after", "") is { Length: > 0 } before) Self.WaitFor(before);
 
 var setup = WebApplication.CreateSlimBuilder(new WebApplicationOptions { Args = [] });
 setup.Logging.ClearProviders();
@@ -16,7 +18,10 @@ setup.WebHost.ConfigureKestrel(k => { k.ListenLocalhost(port); k.Limits.MaxReque
 var app = setup.Build();
 
 // Whoever opens the page needs this word, which only the window that the panel opens has. Other programs and sites on this computer do not.
-string word = Option("word", Convert.ToHexString(RandomNumberGenerator.GetBytes(24)));
+string word = Option("word", Environment.GetEnvironmentVariable(Self.WordKey) ?? Convert.ToHexString(RandomNumberGenerator.GetBytes(24)));
+Environment.SetEnvironmentVariable(Self.WordKey, null);
+var self = new Self(project, Option("godot", ""), port, word, Option("own", "") is { Length: > 0 } own ? own : null);
+if (await self.HandOverAsync(args)) return 0;
 string site = $"http://localhost:{port}";
 using var desk = new Desk(new Builder(project, Option("godot", "")));
 
@@ -60,7 +65,18 @@ static async Task Json(HttpContext http, object? what)
 static string Shown(HttpContext http) => http.Request.Headers["X-Server"].ToString();
 
 app.MapGet("/", async http => { http.Response.ContentType = "text/html; charset=utf-8"; await http.Response.WriteAsync(await PageAsync("panel.html")); });
-app.MapGet("/api/state", async http => await Json(http, desk.State(long.TryParse(http.Request.Query["after"], out long after) ? after : 0)));
+app.MapGet("/api/state", async http => {
+    self.Look();
+    var state = desk.State(long.TryParse(http.Request.Query["after"], out long after) ? after : 0);
+    state["self"] = self.State();
+    await Json(http, state);
+});
+app.MapPost("/api/self", async http =>
+{
+    if (desk.IsBuilding) throw new Problem("An update of the game server is being prepared. Wait for it, or call it off.");
+    self.Update(() => app.StopAsync());
+    await Json(http, true);
+});
 app.MapPost("/api/do/{verb}", async (HttpContext http, string verb) => await Json(http, await desk.DoAsync(Shown(http), verb, await BodyAsync(http), http.RequestAborted)));
 app.MapPost("/api/power", async http => { await desk.SwitchAsync(Shown(http), (await BodyAsync(http))?.GetValue<bool>() == true); await Json(http, true); });
 app.MapPost("/api/key", async http => { var body = await BodyAsync(http); await desk.UseKeyAsync(body?["id"]?.GetValue<string>() ?? "", body?["secret"]?.GetValue<string>() ?? ""); await Json(http, true); });
@@ -68,7 +84,7 @@ app.MapPost("/api/choose", async http => { desk.Choose((await BodyAsync(http))?.
 app.MapPost("/api/fleet", async http => { await desk.FleetAsync(await BodyAsync(http), http.RequestAborted); await Json(http, true); });
 app.MapPost("/api/forget", async http => { desk.ForgetKey(); await Json(http, true); });
 app.MapGet("/api/news", async http => await Json(http, await desk.NewsAsync(http.RequestAborted)));
-app.MapPost("/api/update", async http => { desk.Update(Shown(http), await BodyAsync(http)); await Json(http, true); });
+app.MapPost("/api/update", async http => { if (self.Busy) throw new Problem("The panel is updating itself. Try again in a moment."); desk.Update(Shown(http), await BodyAsync(http)); await Json(http, true); });
 app.MapPost("/api/update/cancel", async http => { desk.CancelBuild(); await Json(http, true); });
 
 // The server's own settings page, as it is there. Its requests go to the server, and come back without private tells.
@@ -84,6 +100,7 @@ app.MapPost("/host/{server}/{**path}", async (HttpContext http, string server, s
 
 try { await app.StartAsync(); }
 catch (IOException) { Console.WriteLine($"The control panel is open already, or another program uses port {port}. Close the other window first."); return 1; }
+await self.ReadyAsync();
 string address = $"{site}/?word={word}";
 Console.WriteLine("The control panel is open. It closes by itself a little after its window does.");
 if (quiet) Console.WriteLine(address);

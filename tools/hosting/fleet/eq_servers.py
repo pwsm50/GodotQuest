@@ -19,7 +19,8 @@ LEAST = 40
 REGION, ACCOUNT, BUCKET = os.environ["AWS_REGION"], os.environ["ACCOUNT"], os.environ["BUCKET"]
 GROUP, SUBNET, NEWS = os.environ["GROUP"], os.environ["SUBNET"], os.environ["NEWS"]
 ID = re.compile(r"[a-z][a-z0-9-]{0,14}[a-z0-9]")
-NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9 \-]{0,30}")
+# It goes into a script, so only signs that mean nothing there.
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ().,!'&:+\-]{0,39}")
 ec2, ssm, watch, s3 = (boto3.client(x, region_name=REGION) for x in ("ec2", "ssm", "cloudwatch", "s3"))
 budgets = boto3.client("budgets", region_name="us-east-1")
 
@@ -154,7 +155,7 @@ def create(id, name, old):
     if not isinstance(id, str) or not ID.fullmatch(id):
         raise Problem("The short name needs 2 to 16 lowercase letters, digits or hyphens, and begins with a letter.")
     if not isinstance(name, str) or not NAME.fullmatch(name):
-        raise Problem("The name may have up to 31 letters, digits, spaces and hyphens.")
+        raise Problem("The name may have up to 40 letters, digits, spaces and simple punctuation, and begins with a letter or digit.")
     if old and not any(r["key"] == old for r in read("removed/index.json") or []):
         raise Problem("That backup of a removed server is not there.")
     there = servers()

@@ -13,7 +13,7 @@ internal sealed partial class Builder(string project, string godot)
 
     [GeneratedRegex(@"int Protocol = (\d+)")] private static partial Regex ProtocolLine();
 
-    private static async Task<string> RunAsync(string program, IEnumerable<string> words, string folder, CancellationToken stop, Action<string>? hear = null)
+    internal static async Task<string> RunAsync(string program, IEnumerable<string> words, string folder, CancellationToken stop, Action<string>? hear = null)
     {
         var start = new ProcessStartInfo(program, words) { WorkingDirectory = folder, RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true, CreateNoWindow = true };
         // Git must never wait for a password that nobody can type.
