@@ -30,16 +30,17 @@ void fragment() {
 	float tall = 0.17 + 0.04 * drift;
 	float band = across * smoothstep(tall, 0.0, abs(UV.y - band_at)) * 0.78;
 
-	// Frost from the edges, further in with every omen.
+	// Frost from the edges, a little further in with every omen. Hardly more than a breath on the glass: soft, dark and pale.
 	vec2 near = min(px, screen / screen.y - px);
 	float edge = min(near.x, near.y);
-	float reach = mix(0.10, 0.34, dire) * shown;
-	float frost = smoothstep(reach, 0.0, edge + (drift - 0.5) * reach * 1.1);
-	float vein = smoothstep(0.045, 0.0, abs(cloud(px * 9.0 + drift) - 0.5));
-	float hue = drift * 1.6 + px.x * 0.4 + TIME * 0.04;
-	vec3 light = 0.55 + 0.45 * cos(TAU * (hue + vec3(0.0, 0.33, 0.67)));
-	vec3 ice = mix(vec3(0.10, 0.12, 0.24), mix(vec3(0.62, 0.74, 1.0), light, 0.2 + 0.25 * dire), 0.2 + 0.6 * vein);
-	float cold = frost * mix(0.5, 0.85, dire);
+	float reach = mix(0.08, 0.20, dire) * shown;
+	float frost = smoothstep(reach, 0.0, edge + (drift - 0.5) * reach * 0.7);
+	frost *= frost;
+	float vein = smoothstep(0.03, 0.0, abs(cloud(px * 9.0 + drift) - 0.5)) * frost;
+	float hue = drift * 0.9 + px.x * 0.3 + TIME * 0.03;
+	vec3 light = 0.6 + 0.4 * cos(TAU * (hue + vec3(0.0, 0.33, 0.67)));
+	vec3 ice = mix(vec3(0.07, 0.09, 0.16), mix(vec3(0.60, 0.70, 0.90), light, 0.3 + 0.4 * dire), 0.32 + 0.3 * vein);
+	float cold = frost * mix(0.32, 0.55, dire);
 
 	vec3 dark = vec3(0.015, 0.02, 0.045);
 	float a = max(band, cold);
