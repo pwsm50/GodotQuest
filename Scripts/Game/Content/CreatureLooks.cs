@@ -1,3 +1,4 @@
+using CampCheck.Shared;
 using System.Text.Json;
 using CampCheck.World;
 
@@ -42,7 +43,8 @@ internal static class CreatureLooks
 
     internal const int Standing = 0, Sitting = 1, Crouching = 2, Lying = 3, Kneeling = 4;
     /// <summary>How somebody at a spawn point holds themselves, by EverQuest's numbers.</summary>
-    internal static int PoseAt(string zone, int point) => Loaded.Value.Poses.TryGetValue(zone, out var points) ? points.GetValueOrDefault(point) : Standing;
+    internal static int PoseAt(string zone, int point) => JoinedZones.Find(zone) is { } joined ? joined.Parts.Max(p => PoseAt(p.Code, point))
+        : Loaded.Value.Poses.TryGetValue(zone, out var points) ? points.GetValueOrDefault(point) : Standing;
 
     internal static AvatarAnimState? Show(int pose) => pose switch
     {

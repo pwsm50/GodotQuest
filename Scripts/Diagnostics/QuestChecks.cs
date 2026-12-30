@@ -24,7 +24,7 @@ internal static class QuestChecks
         {
             Memory = memory ?? new();
             Zone = zone;
-            ZoneId = Ids.GetValueOrDefault(zone);
+            ZoneId = Ids.GetValueOrDefault(Shared.JoinedZones.Like(zone));
             Scripted = ZonePopulation.Load(zone) ?? ZonePopulation.LoadQuests(zone);
         }
 
@@ -77,6 +77,7 @@ internal static class QuestChecks
 
         public override string Zone { get; }
         public override int ZoneId { get; }
+        public override int NumberOf(string zone) => IdOf(zone);
         public override ZonePopulation? Scripted { get; }
         public override IEnumerable<SpawnedNpc> Living => _living.Where(n => n.IsAlive);
         public override double Now => Time;
@@ -126,11 +127,19 @@ internal static class QuestChecks
             npc.CurrentHp = npc.MaxHp;
             _living.Add(npc);
             _places[npc] = at;
+            Done.Add(("comes", type, grid, at));
             Came?.Invoke(npc);
             return npc;
         }
 
         public override void Remove(SpawnedNpc npc, bool timer) => npc.IsAlive = false;
+
+        /// <summary>Everything that a script did at a place or with a route.</summary>
+        internal readonly HashSet<(string What, int Number, int Route, EqPlace At)> Done = [];
+        public override void MoveTo(SpawnedNpc npc, EqPlace to, bool facing, bool stays) => Done.Add(("goes to", npc.Def.NpcTypeId, 0, to));
+        public override void Put(SpawnedNpc npc, EqPlace to) => Done.Add(("is put", npc.Def.NpcTypeId, 0, to));
+        public override void Walk(SpawnedNpc npc, int grid) => Done.Add(("walks", npc.Def.NpcTypeId, grid, default));
+        public override void Drop(int item, EqPlace at, float seconds) => Done.Add(("item", item, 0, at));
     }
 
     internal static (List<string> Errors, string Summary) RunScripts(Func<string, bool>? only = null)

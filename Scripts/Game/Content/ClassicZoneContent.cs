@@ -112,6 +112,7 @@ public static partial class ClassicZoneContentDatabase
             ["freporte"] = "East Freeport",
             ["ecommons"] = "East Commonlands",
             ["commons"] = "West Commonlands",
+            ["commonlands"] = "The Commonlands",
             ["nro"] = "Northern Desert of Ro",
             ["oot"] = "Ocean of Tears",
             ["erudsxing"] = "Erud's Crossing",

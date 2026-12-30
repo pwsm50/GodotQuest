@@ -15,7 +15,7 @@ static class Collision
 {
     static string Key(string n) => n.ToLowerInvariant().Replace("_dmspritedef", "").Replace("_actordef", "");
 
-    static WldFileZone Load(string archivePath, string wldName, WldType type, ILogger log, Settings s)
+    internal static WldFileZone Load(string archivePath, string wldName, WldType type, ILogger log, Settings s)
     {
         if (!File.Exists(archivePath)) return null;
         var arc = ArchiveFactory.GetArchive(archivePath, log);

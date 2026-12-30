@@ -464,6 +464,24 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("BATTLES failed "+e); Leave(1); }
                 return;
             }
+            string joined = OS.GetEnvironment("CAMP_CHECK_JOINED_ONLY");
+            if (joined != "")
+            {
+                try
+                {
+                    if (joined.StartsWith("pictures:") || joined.StartsWith("frames:"))
+                    {
+                        await StartWorldAsync(opts,false,CreateDefaultDraft(),joined[(joined.IndexOf(':')+1)..],null,"Joined zones");
+                        if (_session?.Gameplay is not {} joinedGame) { Leave(1); return; }
+                        await JoinedZoneChecks.Look(joinedGame, _session, joined.StartsWith("pictures:") ? CaptureAsync : null);
+                        Leave(0);
+                        return;
+                    }
+                    Leave(JoinedZoneChecks.Run(joined, CacheForTest, AssetsForTest) ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("JOINED failed "+e); Leave(1); }
+                return;
+            }
             string shapes = OS.GetEnvironment("CAMP_CHECK_SHAPES_ONLY");
             if (shapes != "")
             {
@@ -1447,8 +1465,8 @@ public abstract partial class CampCheckApp : Node3D
             }
             if (feel != "")
             {
-                if (feel is "glass" or "fearportal" or "glassfire" or "moving" or "sludge" or "ice" or "skybehind") CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-glass", Guid.NewGuid().ToString("N"));
-                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "banners" or "falls" ? opts.Zone ?? "chardok" : feel is "fire" or "shadows" or "ambience" or "smoke" or "rainbow" or "click" or "kill" or "lava" or "slime" or "sludge" or "liquid" or "waves" or "climbout" or "swimmers" or "jump" ? opts.Zone ?? "gfaydark" : feel is "glass" or "moving" ? opts.Zone ?? "potorment" : feel is "skybehind" ? opts.Zone ?? "fearplane" : feel is "ice" ? opts.Zone ?? "permafrost" : feel is "glassfire" ? opts.Zone ?? "poearthb" : feel is "fearportal" ? opts.Zone ?? "feerrott" : feel is "meteorite" ? opts.Zone ?? "burningwood" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
+                if (feel is "glass" or "fearportal" or "glassfire" or "moving" or "sludge" or "ice" or "crystals" or "skybehind") CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-glass", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "crystals" ? opts.Zone ?? "crystal" : feel is "floors" ? opts.Zone ?? "freportn" : feel is "banners" or "falls" ? opts.Zone ?? "chardok" : feel is "fire" or "shadows" or "ambience" or "smoke" or "rainbow" or "click" or "kill" or "lava" or "slime" or "sludge" or "liquid" or "waves" or "climbout" or "swimmers" or "jump" ? opts.Zone ?? "gfaydark" : feel is "glass" or "moving" ? opts.Zone ?? "potorment" : feel is "skybehind" ? opts.Zone ?? "fearplane" : feel is "ice" ? opts.Zone ?? "permafrost" : feel is "glassfire" ? opts.Zone ?? "poearthb" : feel is "fearportal" ? opts.Zone ?? "feerrott" : feel is "temple" ? opts.Zone ?? "cazicthule" : feel is "meteorite" ? opts.Zone ?? "burningwood" : feel is "skylights" ? opts.Zone ?? "hole" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
                 if (_session?.Gameplay is not {} feelGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 if (feel=="dive") { Leave(await CheckDivingAsync() ? 0 : 1); return; }
@@ -1502,10 +1520,22 @@ public abstract partial class CampCheckApp : Node3D
                     catch (Exception e) { GD.Print("FEARPORTAL failed "+e); Leave(1); }
                     return;
                 }
+                if (feel=="temple")
+                {
+                    try { Leave(await TempleChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("TEMPLE failed "+e); Leave(1); }
+                    return;
+                }
                 if (feel=="meteorite")
                 {
                     try { Leave(await MeteoriteChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
                     catch (Exception e) { GD.Print("METEORITE failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel=="skylights")
+                {
+                    try { Leave(await SkylightChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("SKYLIGHTS failed "+e); Leave(1); }
                     return;
                 }
                 if (feel=="moving")
@@ -1518,6 +1548,12 @@ public abstract partial class CampCheckApp : Node3D
                 {
                     try { Leave(await SkyBehindChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
                     catch (Exception e) { GD.Print("SKYBEHIND failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel=="crystals")
+                {
+                    try { Leave(await CrystalChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("CRYSTAL failed "+e); Leave(1); }
                     return;
                 }
                 if (feel=="ice")
@@ -2711,6 +2747,7 @@ public abstract partial class CampCheckApp : Node3D
     {
         try
         {
+            await ZoneRestorer.RestoreAsync(assetsRoot, zone);
             var start = EqTools.Converter("--zone", zone.Code, "--mob", "hum", "--assets", assetsRoot, "--cache", cacheRoot);
             using var job = System.Diagnostics.Process.Start(start)!;
             if (ahead) { SetPriority(job, System.Diagnostics.ProcessPriorityClass.BelowNormal); _aheadJob = job; }

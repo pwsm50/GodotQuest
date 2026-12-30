@@ -15,7 +15,7 @@ namespace CampCheck.World;
 internal static partial class ZoneTrees
 {
     // Goes up when the file is written differently, or other models count as trees.
-    private const int Version = 2;
+    private const int Version = 3;
     /// <summary>Corners closer than this are the same one, in meters.</summary>
     private const float Same = .04f;
 
@@ -238,7 +238,9 @@ internal static partial class ZoneTrees
         foreach (var material in meta.Materials)
         {
             if (Path.GetDirectoryName(Path.GetDirectoryName(material.OriginalTexturePath ?? "")) is not { Length: > 0 } folder) continue;
-            string file = Path.Combine(folder, EqAssetsIndex.CleanKey(meta.ZoneCode) + ".gltf");
+            string code = EqAssetsIndex.CleanKey(meta.ZoneCode);
+            // A joined zone uses the pictures of its parts and lies beside their folders: <assets>/world/<part>/Zone and <assets>/joined/<zone>/Zone.
+            string file = JoinedZones.Find(code) != null ? Path.GetFullPath(Path.Combine(folder, "..", "..", "..", JoinedZones.Folder, code, "Zone", code + ".gltf")) : Path.Combine(folder, code + ".gltf");
             if (File.Exists(file)) return file;
         }
         return null;
@@ -250,7 +252,7 @@ internal static partial class ZoneTrees
         var root = doc.RootElement;
         var (meshes, nodes) = (root.GetProperty("meshes").EnumerateArray().ToArray(), root.GetProperty("nodes"));
         JsonElement[]? accessors = null, views = null;
-        byte[] data = [];
+        var data = new Dictionary<int, byte[]>();
         var models = new List<Model>();
         var numbers = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         var trees = new List<Tree>();
@@ -267,26 +269,29 @@ internal static partial class ZoneTrees
                 {
                     accessors = root.GetProperty("accessors").EnumerateArray().ToArray();
                     views = root.GetProperty("bufferViews").EnumerateArray().ToArray();
-                    data = File.ReadAllBytes(Path.Combine(Path.GetDirectoryName(file)!, Uri.UnescapeDataString(root.GetProperty("buffers")[0].GetProperty("uri").GetString()!)));
                 }
                 var corners = new HashSet<Vector3>();
-                foreach (var part in mesh.GetProperty("primitives").EnumerateArray()) Corners(accessors[part.GetProperty("attributes").GetProperty("POSITION").GetInt32()], views!, data, corners);
+                foreach (var part in mesh.GetProperty("primitives").EnumerateArray()) Corners(accessors[part.GetProperty("attributes").GetProperty("POSITION").GetInt32()], views!, Bytes, corners);
                 numbers[name] = number = models.Count;
                 models.Add(new Model(name, [.. corners], corners.Count == 0 ? 0 : corners.Max(c => c.Y), corners.Count == 0 ? 0 : corners.Max(c => new Vector2(c.X, c.Z).Length())));
             }
             if (models[number].Top > 0) trees.Add(new Tree(number, Place(node, unitScale)));
         }
         return new Forest([.. models], [.. trees]);
+
+        byte[] Bytes(int buffer) => data.TryGetValue(buffer, out var known) ? known
+            : data[buffer] = File.ReadAllBytes(Path.Combine(Path.GetDirectoryName(file)!, Uri.UnescapeDataString(root.GetProperty("buffers")[buffer].GetProperty("uri").GetString()!)));
     }
 
     [GeneratedRegex(@"\.\d+$")] private static partial Regex Number();
 
-    private static void Corners(JsonElement accessor, JsonElement[] views, byte[] data, HashSet<Vector3> to)
+    private static void Corners(JsonElement accessor, JsonElement[] views, Func<int, byte[]> bytes, HashSet<Vector3> to)
     {
         if (accessor.GetProperty("componentType").GetInt32() != 5126) throw new InvalidDataException("corners that are no floats");
         var view = views[accessor.GetProperty("bufferView").GetInt32()];
         int Whole(JsonElement of, string name, int otherwise) => of.TryGetProperty(name, out var value) ? value.GetInt32() : otherwise;
         int start = Whole(view, "byteOffset", 0) + Whole(accessor, "byteOffset", 0), step = Whole(view, "byteStride", 12);
+        byte[] data = bytes(Whole(view, "buffer", 0));
         for (int i = 0, count = accessor.GetProperty("count").GetInt32(); i < count; i++) to.Add(MemoryMarshal.Read<Vector3>(data.AsSpan(start + i * step, 12)));
     }
 

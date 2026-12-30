@@ -85,7 +85,7 @@ internal static class AssetFolder
             if (ready != null)
             {
                 var index = EqAssetsIndex.Load(ready);
-                int zones = index.Zones.Values.Count(z => System.IO.File.Exists(z.FileFull));
+                int zones = index.Zones.Values.Count(z => z.Parts.Length == 0 && z.IsHere);
                 bool people = EqRaceModels.Resolve(ready, "hum") != null;
                 if (zones == 0 || !people)
                 {
@@ -111,7 +111,7 @@ internal static class AssetFolder
             {
                 has.Clear(); missing.Clear();
                 var archives = installs.SelectMany(i => Directory.EnumerateFiles(i, "*.s3d")).Select(f => Path.GetFileNameWithoutExtension(f)!).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                var known = UI.ZoneNames.Codes;
+                var known = UI.ZoneNames.Codes.Where(z => JoinedZones.Find(z) == null).ToList();
                 int zones = known.Count(archives.Contains);
                 has.Add($"{zones} zones");
                 if (zones < known.Count) missing.Add($"{known.Count - zones} zones of other expansions");

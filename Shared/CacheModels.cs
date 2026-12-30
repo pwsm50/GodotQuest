@@ -131,15 +131,27 @@ public sealed class BakeStatsMeta
     public long BakeMs { get; set; }
 }
 
+public sealed class LeftOutMeta
+{
+    public string Model { get; set; } = "";
+    public float X { get; set; }
+    public float Y { get; set; }
+    public float Z { get; set; }
+}
+
 public sealed class ZoneCacheMeta
 {
     public int FormatVersion { get; set; } = CacheFormat.Version;
     /// <summary>How the ground was rounded, 0 when it was not. See OutdoorZones.</summary>
     public int GroundVersion { get; set; }
+    /// <summary>See RestoredZones.</summary>
+    public int ObjectsVersion { get; set; }
     public string ZoneCode { get; set; } = "";
     public string ZoneName { get; set; } = "";
     public string ZoneEra { get; set; } = "";
     public string ConvertedUtc { get; set; } = "";
+    /// <summary>Objects of the zone's glTF that were left out, by model and place. Whoever reads the glTF again must skip them.</summary>
+    public List<LeftOutMeta> LeftOut { get; set; } = new();
     public string SourceStamp { get; set; } = "";
     public float UnitScale { get; set; } = 0.3f;
     public float CellSize { get; set; } = 64f;

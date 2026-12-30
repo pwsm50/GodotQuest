@@ -1,3 +1,4 @@
+using CampCheck.Shared;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Items;
@@ -56,7 +57,8 @@ internal sealed class Workshop
     /// <summary>The kind of tool each container is, by item number.</summary>
     internal IReadOnlyDictionary<int,int> BagTypes => _bags;
 
-    internal IEnumerable<Station> Stations(string zone) => Book.Objects.Where(s=>s.Zone==zone &&
+    internal IEnumerable<Station> Stations(string zone) => JoinedZones.Find(zone) is { } joined
+        ? joined.Parts.SelectMany(p => Stations(p.Code).Select(s=>s with { Zone=zone, X=s.X+p.ShiftX, Y=s.Y+p.ShiftY }).Where(s=>joined.At(s.X,s.Y)==p)) : Book.Objects.Where(s=>s.Zone==zone &&
         ByTool.ContainsKey(s.Type) && s.From<=Era && (s.To<0 || s.To>=Era) && s.Required=="");
 
     internal static string StationName(int type) => type switch

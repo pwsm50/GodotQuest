@@ -32,7 +32,7 @@ internal static class TwoSides
     internal static int Part(List<MeshSurfaceData>[] cells, List<Material> materials)
     {
         var both = materials.Select(m => m is StandardMaterial3D { CullMode: BaseMaterial3D.CullModeEnum.Disabled, Transparency: not BaseMaterial3D.TransparencyEnum.Alpha }).ToArray();
-        bool Both(MeshSurfaceData s) => s.MaterialId >= 0 && s.MaterialId < both.Length && both[s.MaterialId] && s.Sway.Length == 0;
+        bool Both(MeshSurfaceData s) => s.MaterialId >= 0 && s.MaterialId < both.Length && both[s.MaterialId] && s.Sway.Length == 0 && s.Ice.Length == 0;
         bool Solid(MeshSurfaceData s) => s.MaterialId >= 0 && s.MaterialId < both.Length && materials[s.MaterialId] is StandardMaterial3D { Transparency: not BaseMaterial3D.TransparencyEnum.Alpha };
 
         var sheets = cells.SelectMany(c => c).Where(Both).SelectMany(Sheets).ToList();
@@ -156,7 +156,7 @@ internal static class TwoSides
 
     private static (int, int, int) Key(Vector3 at) => (Mathf.FloorToInt(at.X / Bucket), Mathf.FloorToInt(at.Y / Bucket), Mathf.FloorToInt(at.Z / Bucket));
 
-    private static MeshSurfaceData Take(MeshSurfaceData s, List<int> triangles, int material)
+    internal static MeshSurfaceData Take(MeshSurfaceData s, List<int> triangles, int material)
     {
         int count = triangles.Count * 3;
         var (positions, normals, uvs) = (new float[count * 3], new float[count * 3], new float[count * 2]);

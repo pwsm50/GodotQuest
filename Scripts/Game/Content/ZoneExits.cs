@@ -1,14 +1,15 @@
+using CampCheck.Shared;
 using System.Text.Json;
 using CampCheck.Game.Combat;
 
 namespace CampCheck.Game.Content;
 
 /// <summary>Where a zone line leads, in server coordinates. A missing coordinate or heading stays what it was.</summary>
-internal sealed record ZoneExit(string To, float? X = null, float? Y = null, float? Z = null, float? H = null, float ShiftX = 0f)
+internal sealed record ZoneExit(string To, float? X = null, float? Y = null, float? Z = null, float? H = null, float ShiftX = 0f, float ShiftY = 0f)
 {
     /// <summary>The arrival for someone who leaves from the given server coordinates.</summary>
     internal SpellDestination From(float x, float y, float z, float heading)
-        => new(To, X ?? x + ShiftX, Y ?? y, Z ?? z, H ?? heading, AnyHeight: Z == null);
+        => new(To, X ?? x + ShiftX, Y ?? y + ShiftY, Z ?? z, H ?? heading, AnyHeight: Z == null);
 }
 
 /// <summary>A circle that takes whoever stands in it to another zone: the spires on Norrath and the platforms of the Nexus. Lengths are in EverQuest units.</summary>
@@ -28,8 +29,22 @@ internal static class ZoneExits
     private static readonly Lazy<Table> Data = new(() =>
     {
         using var stream = typeof(ZoneExits).Assembly.GetManifestResourceStream("ZoneLines.json") ?? throw new InvalidOperationException("ZoneLines.json is not embedded");
-        return JsonSerializer.Deserialize<Table>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+        var table = JsonSerializer.Deserialize<Table>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+        foreach (var joined in JoinedZones.All) Join(table, joined);
+        return table;
     });
+
+    /// <summary>A joined zone has the ways out of all its parts, except those from one to the other.</summary>
+    private static void Join(Table table, JoinedZone zone)
+    {
+        var rows = zone.Parts.Select(p => (Part: p, Row: table.Zones[p.Code])).ToArray();
+        var lines = rows.SelectMany(r => (r.Row.Lines ?? []).Where(l => zone.Part(l.Value.To) == null)
+            .Select(l => (Number: zone.Number(r.Part, l.Key), Exit: l.Value with { ShiftX = l.Value.ShiftX - r.Part.ShiftX, ShiftY = l.Value.ShiftY - r.Part.ShiftY }))).ToDictionary(l => l.Number, l => l.Exit);
+        float[]? safe = rows[0].Row.Safe is [var x, var y, var z] ? [x + rows[0].Part.ShiftX, y + rows[0].Part.ShiftY, z] : null;
+        table.Zones[zone.Code] = new ZoneRow(zone.Name, rows.Max(r => r.Row.Era), lines, safe);
+        foreach (var portal in table.Portals.ToList())
+            if (zone.Part(portal.Zone) is { } part) table.Portals.Add(portal with { Zone = zone.Code, At = [portal.At[0] + part.ShiftX, portal.At[1] + part.ShiftY, .. portal.At.Skip(2)] });
+    }
 
     internal static IReadOnlyList<Portal> Portals => Data.Value.Portals;
     internal static IReadOnlyList<TravelSpell> Spells => Data.Value.Spells;

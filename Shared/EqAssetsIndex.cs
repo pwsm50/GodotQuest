@@ -10,6 +10,10 @@ public sealed class EqZoneRef
     public string FileFull { get; set; } = "";
     public string? CollisionFull { get; set; }
     public string? RegionsFull { get; set; }
+    /// <summary>The zones that a joined zone is made of. Its own files are made from theirs when it is converted.</summary>
+    public EqZoneRef[] Parts { get; set; } = [];
+    /// <summary>Whether everything is there that converting it takes.</summary>
+    public bool IsHere => Parts.Length > 0 ? Parts.All(p => p.IsHere) : File.Exists(FileFull);
 }
 
 public sealed class EqMobRef
@@ -183,6 +187,17 @@ public sealed class EqAssetsIndex
             }
         }
 
+        foreach (var joined in JoinedZones.All)
+        {
+            if (!joined.Parts.All(p => index.Zones.ContainsKey(p.Code))) continue;
+            string In(string ending) => Path.Combine(assetsRoot, JoinedZones.Folder, joined.Code, "Zone", joined.Code + ending);
+            var parts = joined.Parts.Select(p => index.Zones[p.Code]).ToArray();
+            index.Zones[joined.Code] = new EqZoneRef
+            {
+                Code = joined.Code, Name = joined.Name, Era = parts[0].Era, FileFull = In(".gltf"), CollisionFull = In("_collision.obj"), RegionsFull = In("_regions.json"), Parts = parts,
+            };
+        }
+
         JsonElement mobsElement = default;
         if (hasMobs && !root.TryGetProperty("mobs", out mobsElement) && world.HasValue)
             mobsElement = world.Value.GetProperty("mobs");
@@ -273,10 +288,13 @@ public sealed class EqAssetsIndex
     /// <summary>Where the objects of a zone give off flames and other particles. Null when none do.</summary>
     public static string? EmittersFile(string? assetsRoot, string code) => ZoneFile(assetsRoot, code, "_emitters.json");
 
-    private static string? ZoneFile(string? assetsRoot, string code, string ending)
+    /// <summary>EverQuest's list of what stands where in a zone. Null when there is none.</summary>
+    public static string? ObjectsFile(string? assetsRoot, string code) => ZoneFile(assetsRoot, code, "object_instances.txt", named: false);
+
+    private static string? ZoneFile(string? assetsRoot, string code, string ending, bool named = true)
     {
         if (string.IsNullOrWhiteSpace(assetsRoot) || !Directory.Exists(assetsRoot)) return null;
-        string In(string folder) => Path.Combine(folder, code, "Zone", code + ending);
+        string In(string folder) => Path.Combine(folder, code, "Zone", named ? code + ending : ending);
         string main = In(Path.Combine(assetsRoot, "world"));
         return File.Exists(main) ? main : Directory.EnumerateDirectories(assetsRoot).Select(In).FirstOrDefault(File.Exists);
     }
@@ -326,7 +344,8 @@ public static class CacheLayout
             return doc.RootElement.TryGetProperty("formatVersion", out JsonElement version)
                 && version.ValueKind == JsonValueKind.Number
                 && version.GetInt32() == CacheFormat.Version
-                && (doc.RootElement.TryGetProperty("groundVersion", out JsonElement ground) ? ground.GetInt32() : 0) == OutdoorZones.GroundVersionOf(zoneCode);
+                && (doc.RootElement.TryGetProperty("groundVersion", out JsonElement ground) ? ground.GetInt32() : 0) == OutdoorZones.GroundVersionOf(zoneCode)
+                && (doc.RootElement.TryGetProperty("objectsVersion", out JsonElement objects) ? objects.GetInt32() : 0) == RestoredZones.VersionOf(zoneCode);
         }
         catch
         {

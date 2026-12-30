@@ -120,7 +120,7 @@ internal partial class DebugWindow : CanvasLayer, ILook
             Add(new NpcDef {Name=label, ModelCode=model.Code, Kind=NpcKind.Mob, IsAttackable=true,
                 HeightFeet=sizes.TryGetValue(model.Code,out float usual) ? usual : EqRaceHeights.HeightMetersForRace(model.Code,label)/EqRaceHeights.CharacterMetersPerFoot});
         }
-        var zones=index.Zones.Values.Where(z=>File.Exists(z.FileFull)).OrderBy(z=>z.Name).ToList();
+        var zones=index.Zones.Values.Where(z=>z.IsHere).OrderBy(z=>z.Name).ToList();
         var mobNames=variants.Keys.OrderBy(n=>n,StringComparer.OrdinalIgnoreCase).ToList();
         Button Protection(string caption, int x, int width)
         {
