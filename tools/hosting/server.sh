@@ -43,6 +43,8 @@ build() {
   work=$(mktemp -d); git -C "$root" archive HEAD | tar -x -C "$work"; mkdir "$work/out"; touch "$work/out/.gdignore"
   "$godot" --headless --path "$work" --export-release "Linux server" "$work/out/eq-server" > /tmp/eq-export.log 2>&1 || { grep -E 'ERROR|error CS' /tmp/eq-export.log | sort -u | head; exit 1; }
   [ -f "$work/out/data_CampCheckGodot_linuxbsd_x86_64/CampCheckGodot.dll" ] || { echo "The export has no game code, see /tmp/eq-export.log"; exit 1; }
+  # Without it the engine keeps its lines back until many have gathered, and the log and the answers to commands come late.
+  printf '[application]\nrun/flush_stdout_on_print=true\n' > "$work/out/override.cfg"
   cp -r "$work/tools/hosting" "$work/out/hosting"; rm "$work/out/.gdignore"
   tar -cz -C "$work/out" . | aws s3 cp --only-show-errors - "s3://$bucket/builds/$version.tar.gz"
   rm -rf "$work"; echo "$version"
