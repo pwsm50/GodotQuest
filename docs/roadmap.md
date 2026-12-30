@@ -104,7 +104,8 @@ Done: the headless server, accounts, bans, [game masters](reference/game-masters
 | **A first evening on two computers.** The setup file and the hosting script were tried on one PC. Joining from another computer, the router, the firewall rule and starting with Windows were not. | in progress | S | Paul's laptop |
 | **Player killing** works through the Priest of Discord or for a whole server, with teams and item taking as settings, see [player killing](reference/player-killing.md). Charmed creatures of a rival and test players cannot be attacked. | partial | S | None |
 | **Traps, arrows and mounted gestures** only show, or only hurt, in the player's own game. | partial | S | None |
-| **Cheating** that stays below the limits, a changed game that takes no damage, and forged items that anybody could have bought are not noticed. Closing that needs the character rules on the server. A banned player with another computer, address and name is not recognized. Looking for Cheat Engine inside the game and telling computers apart were not tried on Windows yet. See [cheating](reference/anti-cheat.md#what-still-gets-through). | partial | L | None |
+| **The server owns the characters.** Today each player's game keeps its own health, items, skills and experience, and the server only checks what it is told. The server has to keep these and work out every change itself, so that a modified game cannot cheat. Needed before the game is opened to strangers. Paul wants it to wait until the weekly token usage has reset (2026-12-30). | not started | L | Paul's go-ahead |
+| **Cheating** that stays below the limits, a changed game that takes no damage, and forged items that anybody could have bought are not noticed. Closing that needs the row above. A banned player with another computer, address and name is not recognized. Looking for Cheat Engine inside the game and telling computers apart were not tried on Windows yet. See [cheating](reference/anti-cheat.md#what-still-gets-through). | partial | L | None |
 | **Game masters** cannot rename characters, move a character to another account, reset factions or run events as a creature (`/becomenpc`), which EverQuest's could. See [what is not there](reference/game-masters.md#what-is-not-there). | partial | S | None |
 | **Automatic coin split and group buffs on others' groups** (`/autosplit`, `/tgb`) are missing. | missing | S | None |
 | **Bazaar search** has no race, stat or price fields, and prices cannot change while a stall is open. | partial | S | None |
@@ -131,7 +132,7 @@ Made on 2026-12-27.
 
 ## Order to v1
 
-Nothing large is left to build.
+Nothing large is left to build for play among people Paul knows. Before strangers are let in, the server has to own the characters ([online play](#8-online-play)).
 
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
 2. **The medium rows.** The missing objects of the later zones.
