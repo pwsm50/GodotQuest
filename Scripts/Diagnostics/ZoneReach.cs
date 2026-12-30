@@ -42,7 +42,7 @@ internal static class ZoneReach
                 for (int s = 0; s < surfaces.Count; s++)
                 {
                     var block = surfaces[s].Block;
-                    if (!CullWatch.Touches(planes, block.GlobalTransform * block.GetAabb())) continue;
+                    if (block.GlobalTransform * block.GetAabb() is var box && (!CullWatch.Touches(planes, box) || !CullWatch.InRange(block, box, eye))) continue;
                     byKind[kinds[s]] = byKind.GetValueOrDefault(kinds[s]) + centers[s].Length;
                     for (int t = 0; t < centers[s].Length; t++)
                     {

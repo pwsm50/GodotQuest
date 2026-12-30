@@ -150,6 +150,7 @@ internal sealed partial class WallCulling : Node3D
                 // The block that it belongs to goes on throwing the shadow.
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             });
+            ZoneRenderer.Limit(part.Node);
         }
         Ready = _hanging.Count == 0;
         return true;
@@ -477,7 +478,7 @@ internal sealed partial class WallCulling : Node3D
         long now = 0, without = 0;
         foreach (var block in _blocks)
         {
-            if (!CullWatch.Touches(planes, block.Box)) continue;
+            if (!CullWatch.Touches(planes, block.Box) || !CullWatch.InRange(block.Node, block.Box, GetViewport().GetCamera3D().GlobalPosition)) continue;
             without += block.Made.Triangles;
             if (!block.Split) now += block.Hidden ? 0 : block.Made.Triangles;
             else foreach (var part in block.Parts) if (!part.Hidden && CullWatch.Touches(planes, part.Box)) now += Enumerable.Range(0, part.Surfaces).Sum(i => part.Mesh!.SurfaceGetArrayIndexLen(i) / 3);

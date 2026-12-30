@@ -64,6 +64,7 @@ public partial class ZoneRenderer : Node3D
                 ExtraCullMargin = 3f,
                 CastShadow = block.Solid ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
             });
+            Limit(drawn);
             Culling.Take(drawn, block);
             BlockCount++;
             DrawCount += block.Mesh.GetSurfaceCount();
@@ -71,4 +72,36 @@ public partial class ZoneRenderer : Node3D
         }
         AddChild(Culling);
     }
+
+    /// <summary>
+    /// How far the view goes. The camera's own limit is a flat plane, so toward the sides of a wide picture it lets through what is
+    /// up to twice as far away, and what is gone as soon as one looks at it.
+    /// </summary>
+    internal static float Reach
+    {
+        get => _reach;
+        set
+        {
+            if (_reach == value) return;
+            _reach = value;
+            foreach (var zone in InWorld) zone.LimitAll();
+        }
+    }
+    private static float _reach = CampCheck.UI.GameSettings.DefaultViewDistanceMeters;
+    private static readonly List<ZoneRenderer> InWorld = new();
+    private float _limited = _reach;
+    public override void _EnterTree() { InWorld.Add(this); if (_limited != _reach) LimitAll(); }
+    public override void _ExitTree() => InWorld.Remove(this);
+
+    private void LimitAll()
+    {
+        _limited = _reach;
+        // Other things hang here too, and have limits of their own.
+        foreach (var drawn in GetChildren().Concat(Culling.GetChildren()).OfType<MeshInstance3D>()) if (drawn.VisibilityRangeEnd > 0f) Limit(drawn);
+    }
+
+    /// <summary>Godot measures to the middle of a piece, so everything within reach stays for sure.</summary>
+    internal static void Limit(MeshInstance3D drawn) => drawn.VisibilityRangeEnd = RoundForTest ? RangeOf(drawn.Mesh.GetAabb(), _reach) : 0f;
+    private static float RangeOf(Aabb box, float reach) => reach + box.Size.Length() / 2f + 5f;
+    internal static readonly bool RoundForTest = OS.GetEnvironment("CAMP_CHECK_REACH") != "flat";
 }
