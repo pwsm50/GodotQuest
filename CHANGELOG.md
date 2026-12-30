@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Streams run downhill
+
+- The stream in Firiona Vie was a flat, dark sheet above eye level, and below it so clear that its bed looked dry. It runs downhill now: ripples and streaks follow its bends, it gets fast and white where it is steep, breaks at rocks and banks, and sprays where it falls.
+- The same goes for the streams of the Lake of Ill Omen, Warsliks Woods, the Stonebrunt Mountains, the Great Divide, Hollowshade Moor and the Plane of Growth. See [streams](docs/reference/water.md#streams).
+- No zone has to be prepared again, and servers don't change.
+
 ## Unreleased — Light and clear pools in the Hole
 
 - Light falls in through the skylights of the Hole: a bright opening, a beam with dust in it down to the floor, and real light on what it meets. The painted blue funnels are gone. See [skylights](docs/reference/skylights.md).

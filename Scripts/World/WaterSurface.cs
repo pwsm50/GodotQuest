@@ -22,7 +22,17 @@ internal static partial class WaterSurface
     [GeneratedRegex(@"^(d|tm|ta|tau|t\d+)_")]
     private static partial Regex Prefix();
 
-    private const string PoolMark = "pool", FallMark = "fall";
+    private const string PoolMark = "pool", FallMark = "fall", StreamMark = "stream";
+    /// <summary>Water that runs downhill, see <see cref="Streams"/>.</summary>
+    internal static bool IsStream(Material? material) => material is ShaderMaterial && material.HasMeta(StreamMark);
+    /// <summary>The running look of still water, in the same color.</summary>
+    internal static ShaderMaterial Running(ShaderMaterial pool)
+    {
+        var material = new ShaderMaterial { ResourceName = pool.ResourceName, Shader = GD.Load<Shader>("res://Shaders/stream.gdshader") };
+        foreach (string name in new[] { "ripple_a", "ripple_b", "foam_tex", "deep_color", "absorption" }) material.SetShaderParameter(name, pool.GetShaderParameter(name));
+        material.SetMeta(StreamMark, true);
+        return material;
+    }
     /// <summary>A waterfall that <see cref="Waterfalls"/> prepares. Those with a painting of their own run along that.</summary>
     internal static bool IsFall(Material? material) => material is ShaderMaterial && material.HasMeta(FallMark);
     /// <summary>Still water, which can have waves.</summary>
