@@ -147,8 +147,18 @@ public static class TextureFactory
         return textures;
     }
 
+    /// <summary>
+    /// Surfaces that EverQuest's artists marked as see-through with a stand-in picture that was never meant to be seen: the solid
+    /// magenta one under the bone fountain of Cazic-Thule, and "TRANSPARENT" written on blue along a floor in the Tower of Frozen
+    /// Shadow. docs/reference/cutout-textures.md
+    /// </summary>
+    internal static bool IsStandIn(string material) => FireVolumes.Clean(material, "*").ToLowerInvariant() is "translayer" or "1transp";
+
     public static StandardMaterial3D CreateMaterial(MaterialMeta m, Texture2D? texture)
     {
+        if (IsStandIn(m.Name))
+            return new StandardMaterial3D { ResourceName = m.Name, AlbedoColor = Colors.Transparent, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+
         float fr = m.BaseColorFactor.Length > 0 ? m.BaseColorFactor[0] : 1f;
         float fg = m.BaseColorFactor.Length > 1 ? m.BaseColorFactor[1] : 1f;
         float fb = m.BaseColorFactor.Length > 2 ? m.BaseColorFactor[2] : 1f;
