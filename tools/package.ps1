@@ -73,7 +73,7 @@ if (-not $MakeNsis) {
 }
 
 Step "Building the game"
-& $Godot --headless --path $root --export-release Windows (Join-Path $stage "CampCheck.exe") | Where-Object { $_ -match "ERROR|error CS|warning CS" } | ForEach-Object { Write-Host $_ }
+& $Godot --headless --path $root --export-release Windows (Join-Path $stage "CampCheck.exe") | Where-Object { $_ -cmatch "ERROR:|error CS|warning CS" } | ForEach-Object { Write-Host $_ }
 Check "The export"
 foreach ($file in "CampCheck.exe", "CampCheck.console.exe", "CampCheck.pck", "data_CampCheckGodot_windows_x86_64/CampCheckGodot.dll") {
     if (-not (Test-Path -LiteralPath (Join-Path $stage $file))) { throw "The export made no $file. Run it again, or look at the messages above." }
