@@ -221,6 +221,7 @@ public partial class GameplaySession : Node
         MakeGuildWindow();
         MakeSocial();
         Bank = new BankWindow(Sheet, () => Combat.CoinsCopper);
+        Keys = new KeyringWindow(Sheet, Character, () => QuestRecord.Memory.Keys);
         Skills = new SkillsWindow(Character, () => Combat.CoinsCopper);
         PetItems = new UI.PetInventoryWindow(Sheet, () => Combat.Pet, GiveToPet);
         LoadFerries();

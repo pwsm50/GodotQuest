@@ -116,10 +116,10 @@ public partial class GameplaySession
         return Travel(new SpellDestination(to.Zone, to.X, to.Y, to.Z, to.Heading), onFoot);
     }
 
-    private bool Unlock(DoorDef door)
+    internal bool Unlock(DoorDef door)
     {
         if (!door.IsLocked) return true;
-        if (door.Keys is { } keys && keys.Any(k => QuestRecord.Memory.Keys.Contains(k) || DroppedItems.FindId(k) is { } id && Character.Inventory.AllIds().Contains(id))) return true;
+        if (door.Keys is { } keys && keys.Any(k => QuestRecord.Memory.Keys.Contains(k) || DroppedItems.FindId(k) is { } id && (Character.Inventory.AllIds().Contains(id) || Character.EquippedItemIds.Values.Contains(id)))) return true;
         if (door.Lock > 0 && SkillDatabase.IsUsable(Character, SkillDatabase.PickLock)
             && Lockpicks.FirstOrDefault(p => DroppedItems.FindId(p.Item) is { } id && Character.Inventory.AllIds().Contains(id)) is { Item: > 0 } tool)
         {

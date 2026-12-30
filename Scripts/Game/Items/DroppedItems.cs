@@ -136,6 +136,7 @@ internal static class DroppedItems
         known.RunSpeedPct = 0;
         known.AllowedClasses = source.AllowedClasses;
         known.EqNumber = source.EqNumber;
+        known.IsKeyInSource = source.IsKeyInSource;
         (known.LevelRequirement, known.RecommendedLevel) = (source.LevelRequirement, source.RecommendedLevel);
         (known.Element, known.Bane, known.FocusSpell, known.Tune) = (source.Element, source.Bane, source.FocusSpell, source.Tune);
         known.ValueCopper = source.ValueCopper;
@@ -192,6 +193,7 @@ internal static class DroppedItems
             IsStaffOnly = flags.Contains("No Drop") && StaffShops.Has(row.Eq),
             IsLore = flags.Contains("Lore"),
             IsNoRent = flags.Contains("No Rent"),
+            IsKeyInSource = row.Type is 33 or 39,
             Races = row.Races?.Split(", ", StringSplitOptions.RemoveEmptyEntries).Select(r => Enum.Parse<Characters.RaceId>(r.Replace(" ", ""))).ToHashSet(),
             Deities = row.Deity,
             Text = row.Text ?? "",

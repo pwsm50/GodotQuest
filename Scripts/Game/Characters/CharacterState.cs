@@ -514,6 +514,10 @@ public sealed partial class CharacterState
         Inventory=save.Pack??new();
         Vault = (save.Bank ?? new()).Settle();
         if(save.Pack==null) foreach(var id in save.Bag) Inventory.Keep(id);
+        // From before there was a keyring. Later on whatever is in the bank was put there on purpose.
+        if(Inventory.Ring==null) foreach(var bag in Inventory.Containers(Vault.Own,0).ToList()) Inventory.GatherKeys(bag);
+        Inventory.GatherKeys();
+        _=Inventory.KeyRing;
         _equipped.Clear();
         _equippedCounts.Clear();
         _equippedUsed.Clear();
@@ -824,6 +828,8 @@ public sealed partial class CharacterState
         Inventory.ReturnHanding();
         corpse.Pack = Inventory;
         Inventory = new();
+        // Nobody has to run back to a corpse behind the door that its key opens.
+        (Inventory.Ring, corpse.Pack.Ring) = (corpse.Pack.Ring, null);
         // The Silken Egg Sac stays with its owner.
         for (int i = 0; i < corpse.Pack.Root.Slots.Length && i < Inventory.Root.Slots.Length; i++)
             if (corpse.Pack.Root.Slots[i] is { } bag && DroppedItems.NumberOf(bag.Id) == RaidGear.EggSac) (Inventory.Root.Slots[i], corpse.Pack.Root.Slots[i]) = (bag, null);

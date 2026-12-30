@@ -115,7 +115,7 @@ internal sealed partial class ItemWindow : CanvasLayer
         if (!_sight.Mine) return (_sight.Stack, null, null);
         var (who, id) = (_sight.Who, _sight.Item.Id);
         var pack = who.Inventory;
-        var bags = Inventory.Containers(pack.Root, 0).SelectMany(bag => bag.Slots.Select((stack, i) => (bag, stack, i))).Where(s => s.stack?.Id == id).ToList();
+        var bags = pack.Places.SelectMany(bag => bag.Slots.Select((stack, i) => (bag, stack, i))).Where(s => s.stack?.Id == id).ToList();
         if (_stack != null && bags.Find(s => s.stack == _stack) is { stack: not null } same) return (_stack, null, ItemUse.Carried(pack, same.bag, same.i));
         // In the bank or in a trade.
         if (_stack != null && new[] { pack.Offer, pack.Vault?.Own, pack.Vault?.Shared }.Any(place => place?.Contents().Contains(_stack) == true)) return (_stack, null, null);

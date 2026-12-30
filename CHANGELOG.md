@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Keyring
+
+- Keys have a keyring of their own and take no place in the bags. Whatever opens a door, a zone or a teleporter goes there by itself, from loot, quests, trades and the ground. Keys that a character has now move there from the bags and the bank.
+- The key at the lower right of the character sheet opens it. A key can be picked up from there to give, trade, drop or destroy it.
+- The dead keep their keyring. See [the keyring](docs/reference/keyring.md).
+- The buttons of the character sheet stand in a footer as wide as the window.
+
 ## Unreleased — The Keeper of Souls comes sooner
 
 - The first creature killed on the Keeper of Souls' island in the Plane of Sky now brings him exactly 20 minutes later. Before, a tamer had to die, and he took 48 to 80 minutes. The time also passes while nobody is there.

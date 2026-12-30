@@ -28,7 +28,7 @@ public sealed record ItemUse(ItemDef Item, bool Worn, Func<int> Left, Action Spe
     {
         var pack = character.Inventory;
         var all = character.EquippedItemIds.Where(e => e.Value == id).Select(e => Equipped(character, e.Key))
-            .Concat(Inventory.Containers(pack.Root, 0).SelectMany(bag => bag.Slots.Select((s, i) => s?.Id == id ? Carried(pack, bag, i) : null)))
+            .Concat(pack.Places.SelectMany(bag => bag.Slots.Select((s, i) => s?.Id == id ? Carried(pack, bag, i) : null)))
             .OfType<ItemUse>().ToArray();
         return all.FirstOrDefault(u => u.Left() != 0) ?? all.FirstOrDefault();
     }

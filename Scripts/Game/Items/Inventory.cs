@@ -87,7 +87,7 @@ public sealed partial class Inventory
     internal int Waiting=>Overflow.Count+(Worn?.Count??0);
 
     internal int CountOf(string id)=>Contents().Where(x=>x.Id==id).Sum(x=>x.Count);
-    private IEnumerable<InventoryItem> Contents()=>Root.Contents().Concat(Hand?.Contents()??[]);
+    private IEnumerable<InventoryItem> Contents()=>Stock.Concat(Hand?.Contents()??[]);
 
     internal bool InHand(InventoryItem? container)=>container!=null && container==Hand;
     /// <summary>What came up from the ground and is still on the pointer.</summary>
@@ -185,7 +185,7 @@ public sealed partial class Inventory
     }
 
     /// <summary>Whether a bag takes something of that size. Slots that belong to no bag take everything. What lies in a bag that is too small stays there.</summary>
-    internal static bool Takes(InventoryItem container,string id)=>
+    internal static bool Takes(InventoryItem container,string id)=>container.Id==Keyring.RingId ? Keyring.IsKey(id) :
         ItemDatabase.Get(container.Id) is not {} bag || ItemDatabase.Get(id) is not {} item || item.Size<=bag.BagFits;
 
     /// <summary>Lies inside another bag, so it stays closed and nothing goes in. Older saves may still have things in one, which come out with the bag.</summary>
@@ -204,6 +204,7 @@ public sealed partial class Inventory
     internal bool HasRoom(IReadOnlyCollection<InventoryItem> items)=>HasRoom(items.Where(i=>!i.Contents().Any()).Select(i=>i.Id),items.Count(i=>i.Contents().Any()));
     private bool HasRoom(IEnumerable<string> ids,int filled)
     {
+        ids=ids.Where(id=>!Keyring.IsKey(id));
         int own=Root.Slots.Count(s=>s==null);
         if(filled>own) return false;
         // The largest goes where the largest fits, and so on down.
@@ -248,7 +249,7 @@ public sealed partial class Inventory
 
     private int Level(InventoryItem container)
     {
-        foreach(var place in new[]{Hand,Offer,Handing,Vault?.Own,Vault?.Shared})
+        foreach(var place in new[]{Hand,Ring,Offer,Handing,Vault?.Own,Vault?.Shared})
             if(place!=null && Depth(place,container) is >=0 and var d) return d;
         return Depth(Root,container);
     }
@@ -271,7 +272,7 @@ public sealed partial class Inventory
     internal int GainAt(InventoryItem to,int dest,string id,int quantity=1,int used=0)
     {
         int allowed=Allowed(id,quantity);
-        return allowed<=0 ? quantity : quantity-allowed+StoreAt(to,dest,id,allowed,used);
+        return allowed<=0 ? quantity : quantity-allowed+(Keyring.IsKey(id) && Depth(Root,to)>=0 ? Store(id,allowed,used) : StoreAt(to,dest,id,allowed,used));
     }
 
     /// <summary>Clears out what does not last. What was in a bag of that kind stays.</summary>
@@ -280,6 +281,7 @@ public sealed partial class Inventory
         var left=new List<InventoryItem>();
         Clear(Root,left);
         if(Hand!=null) Clear(Hand,left);
+        if(Ring!=null) Clear(Ring,left);
         foreach(var item in left) Receive(item);
         Overflow.RemoveAll(IsFleeting);
         Worn?.RemoveAll(x=>IsFleeting(x.Id));
@@ -300,6 +302,11 @@ public sealed partial class Inventory
 
     internal int Store(string id,int quantity=1,int used=0)
     {
+        if(Keyring.IsKey(id))
+        {
+            for(;quantity>0;quantity--) Hang(Create(id,1,used));
+            return 0;
+        }
         var def=ItemDatabase.Get(id);
         int limit=Math.Max(1,def?.StackLimit??1);
         if(limit>1)
@@ -370,7 +377,7 @@ public sealed partial class Inventory
         used=0;
         // A bag goes empty if there is one, so that nothing is lost with it.
         foreach(bool full in (ReadOnlySpan<bool>)[false,true])
-            foreach(var bag in Hand==null ? Containers(Root,0) : Containers(Root,0).Concat(Containers(Hand,0)))
+            foreach(var bag in Hand==null ? Places : Places.Concat(Containers(Hand,0)))
                 for(int i=0;i<bag.Slots.Length;i++)
                 {
                     if(bag.Slots[i] is not {} stack || stack.Id!=id || IsLocked(bag,i) || stack.Contents().Any()!=full) continue;
@@ -396,6 +403,7 @@ public sealed partial class Inventory
     internal void Keep(string id,int used=0)=>Await(id,Store(id,1,used),used);
     internal void Recover()
     {
+        GatherKeys();
         Overflow.RemoveAll(id=>Store(id)==0);
         Worn?.RemoveAll(x=>Store(x.Id,1,x.Used)==0);
         if(Worn?.Count==0) Worn=null;
