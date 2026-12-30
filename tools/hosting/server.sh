@@ -32,6 +32,12 @@ login() { which=main on "t=\$(date +%s); echo $(printf %q "$1") > /run/eq-login-
 # The function that knows all servers. docs/reference/hosted-server.md
 fleet() { local out; out=$(mktemp); aws lambda invoke --function-name eq-servers --cli-binary-format raw-in-base64-out --payload "$1" "$out" >/dev/null; python3 -m json.tool "$out"; rm "$out"; }
 
+nobody() {
+  local playing; playing=$(say who | grep -oE '^[0-9]+ playing' || true)
+  [ -z "$playing" ] || [ "$playing" = "0 playing" ] && return 0
+  echo "$playing. Tell them first with: server.sh say \"say We restart in 5 minutes\", then: server.sh deploy --now"; exit 2
+}
+
 build() {
   local godot=${GODOT:-} data=~/.local/share/godot/export_templates/4.8.stable.mono work version
   version=$(date -u +%Y%m%d-%H%M)-$(git -C "$root" rev-parse --short HEAD)
@@ -63,11 +69,10 @@ build() {
 
 case "${1:-}" in
   deploy)
-    # Players are asked to wait or to leave, never thrown out by accident.
-    if [ "${2:-}" != --now ] && playing=$(say who | grep -oE '^[0-9]+ playing' || true) && [ -n "$playing" ] && [ "$playing" != "0 playing" ]; then
-      echo "$playing. Tell them first with: server.sh say \"say We restart in 5 minutes\", then: server.sh deploy --now"; exit 2
-    fi
+    # Players are asked to wait or to leave, never thrown out by accident. Somebody may have come while it was built, so it looks twice.
+    [ "${2:-}" = --now ] || nobody
     version=$(build | tail -1); echo "Built $version"
+    [ "${2:-}" = --now ] || nobody
     on "set -e; . /etc/eq-server.env; /snap/bin/aws s3 cp --only-show-errors s3://\$BUCKET/builds/$version.tar.gz - | tar -xzO ./hosting/install.sh > /tmp/install.sh; bash /tmp/install.sh $version" ;;
   say) say "${2:?say what}" ;;
   on) on "${2:?which command}" ;;

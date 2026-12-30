@@ -26,6 +26,7 @@
 - `panel.cmd` opens a window that runs the hosted server without Claude: start, restart, close, update, messages, players, accounts, world settings, petitions, cheat reports, backups and every command. See [the control panel](docs/reference/control-panel.md).
 - The world, or one character alone, can go back to any hour of the last two days or any of the last 30 days.
 - The server counts its players every five minutes. The panel shows that as charts from a day to a year.
+- The panel has a page Rights, which gives and takes game master ranks, debug tools and world settings.
 - The panel hides a server from the list and chooses which accounts see it. Its page Accounts knows the shared accounts: new passwords and bans count for all servers.
 - The panel updates itself with one button, apart from updates of the game server.
 - One panel runs several servers: choose one at the top, make a new one, or remove one for good with a last backup. It says what each way to stop a server still costs.

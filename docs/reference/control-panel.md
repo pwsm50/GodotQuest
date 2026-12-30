@@ -17,6 +17,7 @@ The key stays on that computer (`%APPDATA%\CampCheck\panel-key.bin`), readable o
 | Server | Start, restart, close, restart or turn off the machine, a message to everybody, the greeting, the server's name, how busy it is, whether it needs a [bigger machine](#when-it-needs-a-bigger-machine), the credit left at Amazon |
 | Players | Who is online. Write to them, heal, call back to the corpse, give back an item, make a game master, mute, freeze, send away, suspend, ban, history and notes |
 | Player history | How many played over the last day, week, month, quarter or year, how many different people, and at which hours |
+| Rights | Who may do more than play on the shown server: the [game master](game-masters.md) rank of each character, and the debug tools and world settings of each account. An account appears once it has been on that server |
 | Accounts | Everybody, with their characters on the shown server. New passwords and bans for all servers, debug tools, and the same measures for this server |
 | World settings | [Expansions](expansions.md), server password, recovery, [player killing](player-killing.md), private raids, zones, weather |
 | Petitions and GMs, Cheating | As on the server's [settings page](../hosting.md) |
