@@ -33,7 +33,7 @@ internal static class ZoneEmitters
         if (JoinedZones.Find(zone) is { } joined)
         {
             var parts = joined.Parts.Select(p => (Part: p, Read: Read(folders, p.Code))).ToArray();
-            return ([.. parts.SelectMany(r => r.Read.All.Select(e => e with { At = e.At + new System.Numerics.Vector3(r.Part.ShiftX, r.Part.ShiftY, 0f) }).Where(e => joined.At(e.At.X, e.At.Y) == r.Part))],
+            return ([.. parts.SelectMany(r => r.Read.All.Select(e => e with { At = e.At + new System.Numerics.Vector3(r.Part.ShiftX, r.Part.ShiftY, r.Part.ShiftZ) }).Where(e => joined.At(e.At.X, e.At.Y) == r.Part))],
                 string.Join(", ", parts.Select(r => r.Read.From).Where(f => f != "")));
         }
         if (zone.Length == 0 || !zone.All(c => char.IsAsciiLetterOrDigit(c) || c == '_')) return ([], "");

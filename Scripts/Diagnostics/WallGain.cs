@@ -13,7 +13,7 @@ namespace CampCheck.Diagnostics;
 internal static class WallGain
 {
     internal const int Wide = 960, High = 402;
-    private static readonly string[] Ways = ["without", "with, camera at rest", "with, camera in motion", "the same, at most 0.3 ms", "the same, without light inside"];
+    private static readonly string[] Ways = ["without", "with, camera at rest", "with, camera in motion", "the same, at most 0.1 ms", "the same, without light inside"];
 
     internal sealed record Surface(MeshInstance3D Block, int Index, Vector3[] Points, int[] Corners, bool Opaque, bool Both);
 
@@ -57,7 +57,7 @@ internal static class WallGain
                     for (int w = 0; w < Ways.Length; w++)
                     {
                         WallCulling.On = w > 0;
-                        WallCulling.LimitForTest = w == 3 ? .3 : 1.0;
+                        WallCulling.LimitForTest = w == 3 ? .1 : .2;
                         ZoneSky.InsideOffForTest = w == 4;
                         begun = Time.GetTicksMsec();
                         while (Time.GetTicksMsec() - begun < 450) await Frames(1);
@@ -70,19 +70,20 @@ internal static class WallGain
                             times[w].Add([(Time.GetTicksUsec() - start) * .001, Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000,
                                 RenderingServer.ViewportGetMeasuredRenderTimeCpu(rid) + RenderingServer.GetFrameSetupTimeCpu(), RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid),
                                 RenderingServer.ViewportGetRenderInfo(rid, RenderingServer.ViewportRenderInfoType.Visible, RenderingServer.ViewportRenderInfo.DrawCallsInFrame),
-                                w == 0 ? 0 : world.Zone.Culling.Cost.Milliseconds]);
+                                w == 0 ? 0 : world.Zone.Culling.Cost.Milliseconds, w == 0 ? 0 : world.Zone.Culling.DrawingForTest,
+                                i % 20 == 19 ? world.Zone.Culling.DrawnForTest(camera.GetFrustum().ToArray()).Count() : times[w].Count > 0 ? times[w][^1][7] : 0]);
                         }
                     }
-                for (int w = 0; w < Ways.Length; w++) total[w].Add(Enumerable.Range(0, 6).Select(k => Middle(times[w].Select(t => t[k]))).ToArray());
+                for (int w = 0; w < Ways.Length; w++) total[w].Add(Enumerable.Range(0, 8).Select(k => Middle(times[w].Select(t => t[k]))).ToArray());
                 GD.Print($"WALLS {spot} view {turn}: frame " + string.Join(" / ", total.Select(t => $"{t[^1][0]:0.00}")) + $" ms, {string.Join(" / ", total.Select(t => $"{t[^1][4]:0}"))} draw calls");
             }
         }
         WallCulling.On = true;
-        WallCulling.LimitForTest = 1.0;
+        WallCulling.LimitForTest = .2;
         ZoneSky.InsideOffForTest = false;
         GD.Print($"WALLS {world.ZoneCode}: {total[0].Count} views, {root.Size}");
         for (int w = 0; w < Ways.Length; w++)
-            GD.Print($"WALLS {Ways[w],-32} frame {total[w].Average(t => t[0]):0.000}  game {total[w].Average(t => t[1]):0.000}  drawing, processor {total[w].Average(t => t[2]):0.000}  graphics card {total[w].Average(t => t[3]):0.000} ms  {total[w].Average(t => t[4]):0} draw calls  finding out {total[w].Average(t => t[5]):0.000}, at worst {total[w].Max(t => t[5]):0.000}  worst view {total[w].Max(t => t[0]):0.00}");
+            GD.Print($"WALLS {Ways[w],-32} frame {total[w].Average(t => t[0]):0.000}  game {total[w].Average(t => t[1]):0.000}  drawing, processor {total[w].Average(t => t[2]):0.000}  graphics card {total[w].Average(t => t[3]):0.000} ms  {total[w].Average(t => t[4]):0} draw calls  finding out {total[w].Average(t => t[5]):0.000}, at worst {total[w].Max(t => t[5]):0.000}, of it the walls {total[w].Average(t => t[6]):0.000}  {total[w].Average(t => t[7]):0.0} pieces of the zone  worst view {total[w].Max(t => t[0]):0.00}");
         check(total[0].Count > 0, "measured");
     }
 
@@ -216,7 +217,8 @@ internal static class WallGain
         return open.Count(o => o);
     }
 
-    internal static bool Behind(Camera3D camera, float[] depth, Vector3 center, float height)
+    /// <param name="gaps">Takes the points that show something farther away, and how near the box is.</param>
+    internal static bool Behind(Camera3D camera, float[] depth, Vector3 center, float height, List<(int Point, float Depth)>? gaps = null)
     {
         var look = camera.GetCameraTransform().AffineInverse();
         float zoom = High / 2f / MathF.Tan(Mathf.DegToRad(camera.Fov) / 2), half = height * .6f + .3f;
@@ -230,7 +232,11 @@ internal static class WallGain
         }
         for (int y = Math.Max(0, (int)top); y <= Math.Min(High - 1, (int)bottom); y++)
             for (int x = Math.Max(0, (int)left); x <= Math.Min(Wide - 1, (int)right); x++)
-                if (depth[y * Wide + x] <= 1 / close) return false;
-        return true;
+                if (depth[y * Wide + x] <= 1 / close)
+                {
+                    if (gaps == null) return false;
+                    gaps.Add((y * Wide + x, 1 / close));
+                }
+        return gaps is not { Count: > 0 };
     }
 }

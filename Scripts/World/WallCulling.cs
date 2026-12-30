@@ -14,15 +14,17 @@ internal sealed partial class WallCulling : Node3D
 {
     /// <summary>What is on this layer alone, the game's camera leaves out, and lights with shadows do not.</summary>
     internal const uint HiddenLayer = 1u << 16;
-    /// <summary>The checks turn it off to compare.</summary>
-    internal static bool On { get; set; } = true;
+    /// <summary>
+    /// Only in its checks for now: in the Burning Woods it left out things that show (2026-12-29). They turn it off to compare.
+    /// </summary>
+    internal static bool On { get; set; } = OS.GetEnvironment("CAMP_CHECK_FEEL_ONLY") != "" || OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") != "";
 
     /// <summary>Leave out only what has been hidden for so long, or some things would come and go at every step.</summary>
     private const float Patience = .3f;
     /// <summary>How many triangles a leaf holds, and how many a view looks at in any case.</summary>
-    private const int LeafTriangles = 64, Least = 800;
+    private const int LeafTriangles = 64, Least = 300;
     /// <summary>After this long the walls left over wait for the next frame, if the camera then still stands. Fewer walls leave out less, never too much.</summary>
-    private const double MostMilliseconds = 1.0;
+    private const double MostMilliseconds = .2;
     /// <summary>The checks try another limit.</summary>
     internal static double LimitForTest { get; set; } = MostMilliseconds;
     /// <summary>In how many boxes a part tells where it has anything.</summary>
@@ -32,7 +34,7 @@ internal sealed partial class WallCulling : Node3D
     private const int NodesPerFrame = 24;
 
     private readonly record struct Wall(Vector3 A, Vector3 B, Vector3 C, bool Both);
-    private readonly record struct Leaf(Aabb Box, int First, int Count);
+    private readonly record struct Leaf(Aabb Box, int First, int Count, float Area);
 
     private sealed class Part
     {
@@ -44,6 +46,7 @@ internal sealed partial class WallCulling : Node3D
         internal int Last;
         internal int Surfaces;
         internal float Covered;
+        internal int Asked;
         internal bool Hidden, InView;
     }
 
@@ -64,8 +67,9 @@ internal sealed partial class WallCulling : Node3D
     private readonly WallView _view = new();
     private Wall[] _walls = [];
     private Leaf[] _leaves = [];
-    private float[] _distances = [];
-    private int[] _order = [];
+    private int[] _order = [], _inView = [];
+    private Vector3 _arranged;
+    private Task<int[]>? _arranging;
     private Task<(Wall[], Leaf[])>? _making;
     private Queue<(Block Block, Part Part)>? _hanging;
     private float _age;
@@ -106,7 +110,7 @@ internal sealed partial class WallCulling : Node3D
         Look(camera);
         Works = true;
         DrawingForTest = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-        if (Ready) Sort(camera, (float)delta);
+        if (Ready) Sort((float)delta);
         Cost = (Stopwatch.GetElapsedTime(start).TotalMilliseconds, Cost.Triangles, Cost.Leaves);
     }
 
@@ -133,7 +137,8 @@ internal sealed partial class WallCulling : Node3D
         if (_hanging == null)
         {
             (_walls, _leaves) = _making.Result;
-            (_distances, _order) = (new float[_leaves.Length], new int[_leaves.Length]);
+            _inView = new int[_leaves.Length];
+            _order = Arrange(_arranged = GetViewport().GetCamera3D().GlobalPosition);
             _hanging = new(_blocks.SelectMany(b => b.Parts.Select(p => (b, p))));
         }
         for (int i = 0; i < NodesPerFrame && _hanging.TryDequeue(out var next); i++)
@@ -206,7 +211,7 @@ internal sealed partial class WallCulling : Node3D
             var middle = a + b + c;
             (least, most) = (least.Min(middle), most.Max(middle));
         }
-        if (count <= LeafTriangles) { into.Add(new Leaf(new Aabb(low, high - low).Grow(.01f), first, count)); return; }
+        if (count <= LeafTriangles) { into.Add(new Leaf(new Aabb(low, high - low).Grow(.01f), first, count, walls.AsSpan(first, count).ToArray().Sum(w => (w.B - w.A).Cross(w.C - w.A).Length() * .5f))); return; }
         int axis = (int)(most - least).MaxAxisIndex();
         var keys = new float[count];
         for (int i = 0; i < count; i++) keys[i] = walls[first + i].A[axis] + walls[first + i].B[axis] + walls[first + i].C[axis];
@@ -309,29 +314,50 @@ internal sealed partial class WallCulling : Node3D
         {
             // It stands still, so there is time for the walls that were left over.
             if (_view.Bands.All(b => b.Done)) return;
+            // There is more of it than while the camera moves, but not so much that a frame would be late.
+            _limit = LimitForTest * 3;
             Parallel.For(0, _view.Bands.Length, _work!);
             return;
         }
         _last = now;
+        _limit = LimitForTest;
         _view.Begin(at, camera.Fov, camera.Near, size.X, size.Y);
-        int n = 0;
-        var eye = at.Origin;
-        for (int i = 0; i < _leaves.Length; i++)
+        if (_arranging is { IsCompleted: true } done) (_order, _arranging) = (done.IsCompletedSuccessfully ? done.Result : _order, null);
+        if (_arranging == null && at.Origin.DistanceSquaredTo(_arranged) > 1f)
         {
-            var box = _leaves[i].Box;
-            float distance = eye.DistanceSquaredTo(eye.Clamp(box.Position, box.End));
-            if (distance > ReachMeters * ReachMeters || !CullWatch.Touches(_planes, box)) continue;
-            (_distances[n], _order[n++]) = (distance, i);
+            _arranged = at.Origin;
+            _arranging = EngineWork.Run(() => Arrange(at.Origin));
         }
-        Array.Sort(_distances, _order, 0, n);
-        _ahead = n;
+        _ahead = 0;
+        foreach (int i in _order) if (CullWatch.Touches(_planes, _leaves[i].Box)) _inView[_ahead++] = i;
         foreach (var band in _view.Bands) (band.Next, band.Done) = (0, false);
         Parallel.For(0, _view.Bands.Length, _work ??= Fill);
         int looked = _view.Bands.Max(b => b.Looked), leaves = _view.Bands.Max(b => b.Leaves);
         Cost = (0, looked, leaves);
     }
 
+    /// <summary>
+    /// The walls in the order in which they are likely to hide the most: by how much of the view they fill. It need not be exact,
+    /// so it is made on another thread and used until the next one is ready.
+    /// </summary>
+    private int[] Arrange(Vector3 eye)
+    {
+        var (sizes, order) = (new float[_leaves.Length], new int[_leaves.Length]);
+        int n = 0;
+        for (int i = 0; i < _leaves.Length; i++)
+        {
+            var box = _leaves[i].Box;
+            float distance = eye.DistanceSquaredTo(eye.Clamp(box.Position, box.End));
+            if (distance > ReachMeters * ReachMeters) continue;
+            // The middle too, or a large leaf around the camera would always come first.
+            (sizes[n], order[n++]) = (-_leaves[i].Area / (1f + distance + eye.DistanceSquaredTo(box.GetCenter()) * .25f), i);
+        }
+        Array.Sort(sizes, order, 0, n);
+        return order[..n];
+    }
+
     private long _start;
+    private double _limit;
     private int _ahead;
     private Action<int>? _work;
 
@@ -341,10 +367,9 @@ internal sealed partial class WallCulling : Node3D
         (band.Looked, band.Leaves) = (0, 0);
         while (band.Next < _ahead)
         {
-            if (band.Looked >= Least && Stopwatch.GetElapsedTime(_start).TotalMilliseconds > LimitForTest) return;
-            int k = band.Next++;
-            var leaf = _leaves[_order[k]];
-            if (_distances[k] > 1f && band.Skips(leaf.Box)) continue;
+            if (band.Looked >= Least && Stopwatch.GetElapsedTime(_start).TotalMilliseconds > _limit) return;
+            ref var leaf = ref _leaves[_inView[band.Next++]];
+            if (band.Skips(leaf.Box)) continue;
             for (int i = leaf.First; i < leaf.First + leaf.Count; i++) { ref var w = ref _walls[i]; band.Add(w.A, w.B, w.C, w.Both); }
             band.Looked += leaf.Count;
             band.Leaves++;
@@ -362,25 +387,31 @@ internal sealed partial class WallCulling : Node3D
         return true;
     }
 
-    private void Sort(Camera3D camera, float delta)
+    /// <summary>What is drawn is asked about only every so many frames, because it stays for a while anyway. What is hidden, in each.</summary>
+    private const int Turns = 6;
+    private int _frame;
+
+    private void Sort(float delta)
     {
+        _frame++;
+        int turn = 0;
         foreach (var block in _blocks)
         {
             if (!CullWatch.Touches(_planes, block.Box)) continue;
-            bool covered = _view.Hides(block.Box);
             if (block.Parts.Length == 0)
             {
                 // Water, glass and the like.
-                Wait(ref block.Covered, covered, delta);
+                if (!block.Hidden && (_frame + turn++) % Turns != 0) continue;
+                Wait(ref block.Covered, _view.Hides(block.Box), block.Hidden ? delta : delta * Turns);
                 bool hide = block.Covered >= Patience;
                 if (hide != block.Hidden) Hide(block, hide);
                 continue;
             }
+            bool covered = _view.Hides(block.Box);
             int surfaces = 0, away = 0;
             foreach (var part in block.Parts)
             {
-                part.InView = CullWatch.Touches(_planes, part.Box);
-                Wait(ref part.Covered, part.InView && (covered || Unseen(part)), delta);
+                if (part.Hidden || (_frame + turn++) % Turns == 0) Ask(part, covered, part.Hidden ? delta : delta * Turns);
                 if (!part.InView || part.Covered >= Patience) away++;
                 else surfaces += part.Surfaces;
             }
@@ -390,10 +421,19 @@ internal sealed partial class WallCulling : Node3D
             if (!split) continue;
             foreach (var part in block.Parts)
             {
+                // Nothing goes, or stays away, by an answer from an earlier frame.
+                if (part.Covered >= Patience && part.Asked != _frame) Ask(part, covered, 0f);
                 bool hide = part.Covered >= Patience;
                 if (hide != part.Hidden) Hide(part, hide);
             }
         }
+    }
+
+    private void Ask(Part part, bool covered, float delta)
+    {
+        part.Asked = _frame;
+        part.InView = CullWatch.Touches(_planes, part.Box);
+        Wait(ref part.Covered, part.InView && (covered || Unseen(part)), delta);
     }
 
     private static void Wait(ref float covered, bool now, float delta) => covered = now ? MathF.Min(covered + delta, Patience * 2f) : 0f;
@@ -447,6 +487,7 @@ internal sealed partial class WallCulling : Node3D
     internal Vector2I SizeForTest => _last.Size;
     internal double DrawingForTest { get; private set; }
     internal float CoverForTest => _view.Share;
+    internal string WhyForTest(Aabb box) => _view.WhyForTest(box);
     /// <summary>For the checks: whether the triangle with this middle is left out now.</summary>
     internal bool LeavesOut(MeshInstance3D node, Vector3 middle)
     {

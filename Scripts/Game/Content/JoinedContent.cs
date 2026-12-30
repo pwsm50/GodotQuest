@@ -55,23 +55,36 @@ internal static class JoinedContent
     private static void Move(JoinedZone zone, ZonePart part, JsonObject data)
     {
         void Shift(JsonArray at, int index, float by) { if (by != 0) at[index] = at[index]!.GetValue<float>() + by; }
-        void Place(JsonNode? at) { if (at is JsonArray p) { Shift(p, 0, part.ShiftX); Shift(p, 1, part.ShiftY); } }
+        void Place(JsonNode? at) { if (at is JsonArray p) { Shift(p, 0, part.ShiftX); Shift(p, 1, part.ShiftY); if (p.Count > 2) Shift(p, 2, part.ShiftZ); } }
+        bool Own(JsonNode at) => zone.At(at[0]!.GetValue<float>(), at[1]!.GetValue<float>()) == part;
         void Box(JsonNode? box) { if (box is JsonArray b) { Shift(b, 0, part.ShiftX); Shift(b, 1, part.ShiftX); Shift(b, 2, part.ShiftY); Shift(b, 3, part.ShiftY); } }
         void Number(JsonNode of, string name) { if (of[name] is JsonValue v) of[name] = zone.Number(part, v.GetValue<int>()); }
         IEnumerable<JsonNode> Rows(string name) => data[name] is JsonArray rows ? rows.Select(r => r!) : data[name] is JsonObject named ? named.Select(r => r.Value!) : [];
 
         foreach (var group in Rows("groups")) Box(group["box"]);
-        foreach (var route in Rows("grids")) foreach (var stop in route["w"]!.AsArray()) Place(stop);
+        foreach (var route in Rows("grids"))
+        {
+            var stops = route["w"]!.AsArray();
+            foreach (var stop in stops) Place(stop);
+            // Behind a rock wall there is no ground of this part any more.
+            if (zone.Cliffs && stops.Any(s => Own(s!)))
+                foreach (var stop in stops.Where(s => !Own(s!)).ToList()) stops.Remove(stop);
+        }
         if (data["grids"] is JsonObject routes)
             foreach (var (name, route) in routes.ToList()) { routes.Remove(name); routes[zone.Number(part, int.Parse(name)).ToString()] = route; }
         foreach (var condition in Rows("conditions")) Number(condition, "id");
         foreach (var point in Rows("points"))
         {
             Place(point["at"]);
+            if (part.ShiftZ != 0 && point["floor"] is JsonValue floor) point["floor"] = floor.GetValue<float>() + part.ShiftZ;
             Number(point, "grid");
             if (point["c"] is JsonArray when) when[0] = zone.Number(part, when[0]!.GetValue<int>());
         }
-        foreach (var thing in Rows("ground")) Box(thing["box"]);
+        foreach (var thing in Rows("ground"))
+        {
+            Box(thing["box"]);
+            if (part.ShiftZ != 0) thing["z"] = (thing["z"]?.GetValue<float>() ?? 0) + part.ShiftZ;
+        }
         foreach (var e in Rows("events"))
         {
             if (e["at"] is JsonArray places) foreach (var at in places) Place(at);
@@ -84,15 +97,18 @@ internal static class JoinedContent
 
     /// <summary>The zone that a creature of a joined zone comes from. Tables of loot, classes and scripts go by it. In any other zone it is that zone.</summary>
     internal static string HomeOf(string zone, int type)
-    {
-        if (JoinedZones.Find(zone) is not { } joined) return zone;
-        var known = Homes.GetOrAdd(joined.Code, _ =>
+        => JoinedZones.Find(zone) is not { } joined ? zone : Known(joined).GetValueOrDefault(type) ?? joined.Parts[0].Code;
+
+    /// <summary>For NpcDef.OldZone: Greater Faydark when a creature that its quests bring to a joined zone is from there.</summary>
+    internal static string? OwnListOf(string zone, int type)
+        => JoinedZones.Find(zone) is { } joined && joined.Part("gfaydark") != null && Known(joined).GetValueOrDefault(type) == "gfaydark" ? "gfaydark" : null;
+
+    private static Dictionary<int, string> Known(JoinedZone joined)
+        => Homes.GetOrAdd(joined.Code, _ =>
         {
             var found = new Dictionary<int, string>();
             foreach (var part in joined.Parts)
                 foreach (int id in (ZonePopulation.Load(part.Code) ?? ZonePopulation.LoadQuests(part.Code)).Types.Keys) found.TryAdd(id, part.Code);
             return found;
         });
-        return known.GetValueOrDefault(type) ?? joined.Parts[0].Code;
-    }
 }

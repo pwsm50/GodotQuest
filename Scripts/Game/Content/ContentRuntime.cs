@@ -370,7 +370,7 @@ public sealed partial class ContentRuntime
     {
         npc.WorldX = OriginX + npc.OffsetX;
         npc.WorldZ = OriginZ + npc.OffsetZ;
-        float hint = !initial && _zone.ZoneCode == "gfaydark" ? npc.WorldY : npc.Def.GroundHintY ?? _originY;
+        float hint = !initial && npc.Def.IsOfFaydark(_zone.ZoneCode) ? npc.WorldY : npc.Def.GroundHintY ?? _originY;
         npc.WorldY = GroundAt(npc.WorldX, npc.WorldZ, hint);
         if (initial)
         {

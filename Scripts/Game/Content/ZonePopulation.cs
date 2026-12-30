@@ -295,6 +295,7 @@ internal sealed class ZonePopulation
             };
             // A look for the point until its first roll.
             int first = point.Group.Entries.Select(e => e.Type).FirstOrDefault(t => t != 0);
+            def.OldZone = JoinedContent.OwnListOf(zone, first);
             if (first != 0) (result.Types[first].Unseen ? result.Triggers : result.Points).Add(def.As(result.Types[first], result.Types[first].Level));
         }
         if (root.TryGetProperty("ground", out var ground))
@@ -338,6 +339,7 @@ internal sealed class ZonePopulation
                 Id = $"{ZoneCode}_event_{number}_{i + 1}", HasEqCoords = true, EqX = p[0], EqY = p[1], EqZ = p[2],
                 SpawnYaw = p[3] * MathF.Tau / 512 - MathF.PI / 2, RoamPathId = route,
                 Point = new SpawnPoint { Id = -(number * 100 + i), Zone = this, Group = group, Event = made, RespawnSeconds = Math.Max(1, made.Cycle) },
+                OldZone = JoinedContent.OwnListOf(ZoneCode, types[0]),
             };
             def = def.As(Types[types[0]], Types[types[0]].Level);
             made.Points.Add(def);
@@ -383,7 +385,30 @@ internal sealed class ZonePopulation
             foreach (var npc in authored.Npcs) population.Adopt(npc, result, authored);
         }
         result.Npcs.AddRange(population.Points);
+        if (JoinedZones.Find(zone)?.Part("gfaydark") is { } faydark) AddFaydark(result, faydark);
         return result;
+    }
+
+    /// <summary>Greater Faydark has a list of its own instead of a file, so a joined zone takes its people from there.</summary>
+    private static void AddFaydark(ZoneContentDef result, ZonePart part)
+    {
+        if (part is not { ShiftX: 0, ShiftY: 0, ShiftZ: 0 }) throw new NotSupportedException("Greater Faydark can only be the first part of a joined zone.");
+        var own = ClassicZoneContentDatabase.GetZone(part.Code)!;
+        lock (own)
+        {
+            // Those that its quests bring are in the joined data already.
+            var known = own.Scripted?.Points.ToHashSet() ?? [];
+            foreach (var npc in own.Npcs.Where(n => !known.Contains(n)))
+            {
+                var copy = npc.Copy();
+                copy.OldZone = part.Code;
+                result.Npcs.Add(copy);
+            }
+            result.RoamPaths.AddRange(own.RoamPaths.Where(p => own.Scripted?.Routes.Contains(p) != true));
+            result.Dialogs.AddRange(own.Dialogs);
+            result.Quests.AddRange(own.Quests);
+            result.GuildHalls.AddRange(own.GuildHalls);
+        }
     }
 
     /// <summary>Everyone in a zone, without changing the zone's own record.</summary>

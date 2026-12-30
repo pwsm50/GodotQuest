@@ -239,7 +239,8 @@ public sealed class NearMobTemplate
             throw new FileNotFoundException($"Mob source glTF not found: {sourcePath}. Re-run the converter or point --assets at your EQ asset folder.");
 
         // Race scenes now retain the source image on each material for equipment changes.
-        string version = faceCode == null ? "v3" : "v4";
+        // Scenes older than v5 have normals that point the wrong way.
+        string version = faceCode == null ? "v5" : "v6";
         string stamp = $"{version}_{EqAssetsIndex.CleanKey(mob.Code)}_{mob.SourceSize}_{mob.SourceMtimeUtcTicks}" + (faceIndex > 0 ? $"_f{faceIndex}" : "");
         if (bodySkin > 0) stamp += $"_skin{bodySkin:00}";
         // Scenes from before the Vah Shir had armor show fur.
@@ -294,7 +295,11 @@ public sealed class NearMobTemplate
                 DirAccess.MakeDirRecursiveAbsolute(userDir);
                 var packed = new PackedScene();
                 if (packed.Pack(template) == Error.Ok && ResourceSaver.Save(packed, userRel) == Error.Ok)
+                {
                     log($"Near mob scene cached at {userRel}");
+                    // The same scene from before the normals were right would only take room.
+                    File.Delete(Path.Combine(Path.GetDirectoryName(userAbs)!, (faceCode == null ? "v3" : "v4") + stamp[version.Length..] + ".scn"));
+                }
                 else
                     log("Near mob scene cache could not be saved; glTF will be imported on each run.");
                 packed.Dispose();
@@ -393,6 +398,7 @@ public sealed class NearMobTemplate
         var doc = new GltfDocument();
         var state = new GltfState();
         Error err = doc.AppendFromFile(sourcePath, state);
+        if (err == Error.Ok) ModelNormals.Mend(state);
         Node? template = err == Error.Ok ? doc.GenerateScene(state) : null;
         doc.Dispose();
         state.Dispose();

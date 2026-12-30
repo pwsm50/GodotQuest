@@ -68,7 +68,7 @@ internal static partial class LootTables
     internal static Creature? Find(string zone, NpcDef npc)
     {
         if (NumberOf(zone, npc) is { } type && Creatures.TryGetValue(type, out Creature? known)) return known;
-        zone = JoinedContent.HomeOf(zone, npc.NpcTypeId);
+        zone = npc.OldZone ?? JoinedContent.HomeOf(zone, npc.NpcTypeId);
         string name = Plain(npc.Name);
         int Gap(Creature c) => Math.Max(0, Math.Max(c.MinLevel - npc.Level, npc.Level - c.MaxLevel));
         Creature? Nearest(IEnumerable<Creature> named) => named.OrderBy(Gap).ThenBy(c => c.Table == 0).ThenBy(c => c.Type).FirstOrDefault();
@@ -77,7 +77,7 @@ internal static partial class LootTables
 
     /// <summary>The number of its kind in the TAKP data, which Greater Faydark's creatures do not have.</summary>
     private static int? NumberOf(string zone, NpcDef npc)
-        => zone == "gfaydark" ? null : npc.OccupantType != 0 ? npc.OccupantType : npc.SourceType is > 0 and var type ? type : null;
+        => (npc.OldZone ?? zone) == "gfaydark" ? null : npc.OccupantType != 0 ? npc.OccupantType : npc.SourceType is > 0 and var type ? type : null;
 
     /// <summary>Everything a creature may drop now.</summary>
     internal static IEnumerable<int> Possible(string zone, NpcDef npc)

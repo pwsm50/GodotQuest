@@ -318,7 +318,7 @@ public abstract partial class CampCheckApp
     {
         if (UserFolder.Test != null) return;
         string cache = EqAssetsIndex.ResolveCacheRoot(opts.Cache);
-        foreach (string old in JoinedZones.All.SelectMany(z => z.Parts).Select(p => CacheLayout.ZoneDirectory(cache, p.Code)))
+        foreach (string old in JoinedZones.All.Where(z => !z.Trial).SelectMany(z => z.Parts).Select(p => CacheLayout.ZoneDirectory(cache, p.Code)))
         {
             if (!File.Exists(Path.Combine(old, CacheFormat.ZoneMetaFileName))) continue;
             try { Directory.Delete(old, true); }
