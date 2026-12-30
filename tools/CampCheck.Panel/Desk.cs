@@ -390,16 +390,8 @@ internal sealed class Desk : IDisposable
     private async Task<bool> CopyPostAsync(Release release)
     {
         if (!OperatingSystem.IsWindows() || _shelf.PostOf(release) == "") return false;
-        string file = Path.Combine(Path.GetTempPath(), $"campcheck-post-{Guid.NewGuid():N}.txt");
-        try
-        {
-            await File.WriteAllTextAsync(file, _shelf.PostOf(release).ReplaceLineEndings("\r\n"), _end.Token);
-            // Windows keeps the clipboard for whoever has a window, so a program of its own does it.
-            await Builder.RunAsync("powershell", ["-NoProfile", "-STA", "-Command", $"Set-Clipboard -Value ([IO.File]::ReadAllText('{file.Replace("'", "''")}'))"], Path.GetTempPath(), _end.Token);
-            return true;
-        }
+        try { await Builder.CopyAsync(_shelf.PostOf(release), _end.Token); return true; }
         catch (Exception ex) when (ex is Problem or IOException or UnauthorizedAccessException) { return false; }
-        finally { File.Delete(file); }
     }
 
     /// <summary>Tries once more to put the newest setup behind the download link.</summary>

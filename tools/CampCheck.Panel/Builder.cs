@@ -47,6 +47,18 @@ internal sealed partial class Builder(string project, string godot)
         return line.Length > 300 ? line[..300] + "…" : line;
     }
 
+    /// <summary>Puts a text on the clipboard of Windows, which keeps it only for programs with a window. So another program does it.</summary>
+    internal static async Task CopyAsync(string text, CancellationToken stop)
+    {
+        string file = Path.Combine(Path.GetTempPath(), $"campcheck-post-{Guid.NewGuid():N}.txt");
+        try
+        {
+            await File.WriteAllTextAsync(file, text.ReplaceLineEndings("\r\n"), stop);
+            await RunAsync("powershell", ["-NoProfile", "-STA", "-Command", $"Set-Clipboard -Value ([IO.File]::ReadAllText('{file.Replace("'", "''")}'))"], Path.GetTempPath(), stop);
+        }
+        finally { File.Delete(file); }
+    }
+
     private Task<string> GitAsync(CancellationToken stop, params string[] words) => RunAsync("git", words, project, stop);
 
     /// <summary>What has come to GitHub since the version that the server runs.</summary>

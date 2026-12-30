@@ -10,6 +10,19 @@ string project = Option("project", Directory.GetCurrentDirectory());
 int port = int.Parse(Option("port", "27990"));
 bool quiet = args.Contains("--no-window");
 if (args.Contains("--check")) return (await PageAsync("panel.html")).Length > 0 && (await PageAsync("HostPage.html")).Length > 0 ? 0 : 1;
+// For checks: everything of a release that happens on this computer, into a new folder. Nothing goes to a server.
+if (Option("try-build", "") is { Length: > 0 } trial)
+{
+    try
+    {
+        Directory.CreateDirectory(trial);
+        var made = await new Builder(project, Option("godot", "")).BuildAsync(trial, new Shelf(project).Login, "", "beta-v0.0.0", Console.WriteLine, default);
+        if (OperatingSystem.IsWindows()) await Builder.CopyAsync(made.Setup, default);
+        Console.WriteLine($"Setup: {made.Setup}\nGame: {made.Game}\nServer: {made.Server}\nProtocol: {made.Protocol}");
+        return 0;
+    }
+    catch (Problem problem) { Console.WriteLine("Failed: " + problem.Message); return 1; }
+}
 if (Option("after", "") is { Length: > 0 } before) Self.WaitFor(before);
 
 var setup = WebApplication.CreateSlimBuilder(new WebApplicationOptions { Args = [] });

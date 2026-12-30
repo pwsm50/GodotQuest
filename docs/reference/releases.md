@@ -60,4 +60,5 @@ The panel's key may write under `setups/`, not read or delete. The link itself, 
 - Push to `main` as before. Raising `Wire.Protocol` locks nobody out any more, because the server stays as it is until the release.
 - A release brings only the game. What lies in `tools/hosting` for the machine (service, firewall, `eq-control`) comes with `server.sh deploy`, which refuses the first server unless the host asked for it. If a change needs both, tell the host before the release.
 - The login of an older release has to understand the newest game and the other way round for the moment between the two steps. Raise `LoginServer.Version` only with a plan for that.
+- `dotnet run --project tools/CampCheck.Panel -- --project . --godot <Godot> --try-build <new folder>` does everything of a release that happens on this computer, and sends nothing. Delete the folder afterwards.
 - Code: `Builder.cs`, `Shelf.cs` and `MakeRelease` in `Desk.cs` of the panel, `tools/package.ps1`, `run.ps1`, `update` in `eq-control.py`.
