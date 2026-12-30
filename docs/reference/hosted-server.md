@@ -1,0 +1,40 @@
+# The hosted server
+
+A rented machine at Amazon (AWS) runs the server day and night, so nobody has to leave a computer on. Claude manages it from cloud sessions with `tools/hosting/server.sh`. For a server on your own computer, see [host a server](../hosting.md).
+
+## Managing it
+
+`server.sh` needs the variables `GAME_AWS_KEY_ID` and `GAME_AWS_SECRET`, which the cloud environment of the project has. It finds the machine by its name tag, so no address or id is in the repository.
+
+| Command | What it does |
+| --- | --- |
+| `server.sh deploy` | Builds the latest commit of this folder for Linux, installs it and starts it. Refuses while somebody plays, unless `--now` follows |
+| `server.sh status` | Machine, emergency stops, credit left, build, memory, dropped packets, players and load |
+| `server.sh say "who"` | Types any [server command](../hosting.md#commands) and prints the answer |
+| `server.sh on "uptime"` | Runs a shell command on the machine |
+| `server.sh backup` | Makes a backup and copies it to the private storage |
+| `server.sh start`, `server.sh stop` | Turns the machine on or off. It starts the server by itself |
+
+**Deploy after every change that raises `Wire.Protocol`**, right after the push. `play.cmd` always fetches the latest game, and a game cannot join a server with another protocol.
+
+A build that does not open its port within 90 seconds is replaced by the one before it.
+
+## On the machine
+
+- `eq-server.service` runs the exported game as the user `eq`, who has no other rights. It restarts after a crash. `systemctl stop eq-server` saves first.
+- Commands go into the pipe `/run/eq-console`. The answers are in `journalctl -u eq-server`.
+- Builds are in `/srv/eq/builds`, the server's files in `/srv/eq/data`, and the zones in `/srv/eq/data/world`.
+- The zones come from EverQuest's files. They are only in the private storage and on the machine, never on GitHub. After a change to the converter, `server-files.cmd` has to gather them again.
+
+## Protection
+
+| Threat | What stops it |
+| --- | --- |
+| Somebody logs in to the machine | There is no way in from the internet: SSH is off, and only the game's UDP port is open. Commands arrive through Amazon's own signed service |
+| A break-in through the game | The game's user cannot reach the internet, the machine's keys or other files (`nftables.conf`, `eq-server.service`) |
+| A flood of packets | One address may send 1,500 packets a second and start 60 connections a minute. The game has [limits of its own](online.md) |
+| A flood that costs money | Only outgoing traffic costs anything. It is capped at 20 Mbit/s, and the machine turns itself off above 5 GB in an hour or 25 GB in a day |
+| Costs that creep up | A budget turns the machine off at $40 in a month. Amazon's figures are some hours late, so the traffic limits come first |
+| A stolen or misused key | It works in one region only, cannot rent large machines, buy anything or switch the account to the paid plan. It is still an administrator's key, so keep it secret |
+
+A large flood can still make the server unreachable while it lasts. The limits decide what it costs, not whether it is felt.
