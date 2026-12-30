@@ -6,6 +6,7 @@
 - The old two are gone. Every zone line, travel spell and quest leads to The Commonlands, and characters who logged out in one of the old zones stand at the same spot of the new one.
 - `/loc` also gives the numbers of the old zone, as guides have them. See [joined zones](docs/reference/joined-zones.md).
 - Servers and games have to be updated together. A server on a computer without EverQuest needs `server-files.cmd` once more for the new zone.
+
 ## Unreleased — The pink plate in Cazic-Thule
 
 - The flat pink octagon under the bone fountain of the Temple of Cazic-Thule is gone. It was a stand-in picture in EverQuest's own files for something see-through, and did nothing. So is a blue strip reading TRANSPARENT on a floor in the Tower of Frozen Shadow. See [stand-in pictures](docs/reference/cutout-textures.md#stand-in-pictures).
