@@ -6,6 +6,12 @@
 - Trees that EverQuest itself had placed in the air are gone.
 - A server on a computer without EverQuest needs `server-files.cmd` once more.
 
+## Unreleased — Crystals, blocks and caves of ice
+
+- The crystals of the Crystal Caverns, Great Divide, Western Wastes, Thurgadin and Siren's Grotto are ice: blue and cloudy with depth, cracks, rime on the edges and a sheen, a denser version of the blocks in Vox's lair. So are the icicles of Velketor's Labyrinth and Thurgadin and the columns between Iceclad and the Eastern Wastes.
+- The ice blocks in the Dreadlands and the blue walls of its caves are the same ice. The picture on the walls no longer repeats.
+- Only the look changed. No zone has to be prepared again. See [dense ice](docs/reference/crystal-ice.md).
+
 ## Unreleased — The Commonlands, a trial
 
 - East and West Commonlands as one zone, without a zone line between them. The ground, the road and the walls run on where the border was. Creatures, merchants, quests, doors, waters and music stand where they always stood.

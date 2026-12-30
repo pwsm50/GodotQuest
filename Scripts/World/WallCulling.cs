@@ -283,7 +283,7 @@ internal sealed partial class WallCulling : Node3D
             for (int i = 0; i < from.Count; i++) Array.Copy(all, from[i] * each, some, i * each, each);
             return some;
         }
-        return new MeshSurfaceData { MaterialId = s.MaterialId, Indices = indices, Positions = Take(s.Positions, 3), Normals = Take(s.Normals, 3), Uvs = Take(s.Uvs, 2), Sway = Take(s.Sway, 2) };
+        return new MeshSurfaceData { MaterialId = s.MaterialId, Indices = indices, Positions = Take(s.Positions, 3), Normals = Take(s.Normals, 3), Uvs = Take(s.Uvs, 2), Sway = Take(s.Sway, 2), Ice = Take(s.Ice, CrystalIce.Each) };
     }
 
     // ----- In every frame.
