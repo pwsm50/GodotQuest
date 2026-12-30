@@ -12,7 +12,7 @@ machine() { aws ec2 describe-instances --filters Name=tag:Name,Values=eq-server 
 on() {
   local id call state=""; id=$(machine InstanceId)
   call=$(aws ssm send-command --instance-ids "$id" --document-name AWS-RunShellScript --query Command.CommandId --output text \
-    --parameters "$(python3 -c 'import json,sys;print(json.dumps({"commands":[sys.argv[1]],"executionTimeout":["900"]}))' "$1")")
+    --parameters "$(python3 -c 'import base64,json,sys;print(json.dumps({"commands":["echo "+base64.b64encode(sys.argv[1].encode()).decode()+" | base64 -d | bash"],"executionTimeout":["900"]}))' "$1")")
   while :; do
     sleep 1.5; state=$(aws ssm get-command-invocation --command-id "$call" --instance-id "$id" --query Status --output text 2>/dev/null || true)
     case "$state" in ""|Pending|InProgress|Delayed) ;; *) break ;; esac
