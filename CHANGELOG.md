@@ -28,7 +28,8 @@
 ## Unreleased — Four more joined zones to try out
 
 - The Cabilis Reach (Field of Bone, Warsliks Woods, Emerald Jungle, Swamp of No Hope), The Burning Dreadlands (Burning Woods, Dreadlands), The Overthere Frontier (Frontier Mountains, The Overthere) and The Wilds of Faydwer (Greater Faydark, Butcherblock, Lesser Faydark, Steamfont) can be walked through without zone lines.
-- In The Wilds of Faydwer the wall between Butcherblock and Lesser Faydark is gone. About 270 meters of open ground lead straight across, past the tower. The orc runner runs on from Greater Faydark into Butcherblock and back.
+- In The Wilds of Faydwer the wall between Butcherblock and Lesser Faydark is gone. About 270 meters of open ground lead straight across, past the tower.
+- The orc runner is in Butcherblock only. He starts by the first tree at the Greater Faydark line and runs to the docks and back west. The extra one in Greater Faydark is gone.
 - Heavy fog lies over the sea of The Cabilis Reach, so that the backs of far cliffs can't be seen from the islands.
 - They are on trial: only debug mode's list of zones leads to them, and the old zones stay as they are. No ships sail to them yet.
 - Each old zone in a joined one keeps its own light, fog, sky and weather, which change softly at the border. Only Greater and Lesser Faydark are dark in The Wilds of Faydwer. See [joined zones](docs/reference/joined-zones.md).
