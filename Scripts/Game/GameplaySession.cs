@@ -1519,7 +1519,12 @@ public partial class GameplaySession : Node
             }
             if (npc.IsAlive && mob.IsAlive) (npc.CurrentHp, npc.ManaPart) = (mob.Hp, mob.MaxMana > 0 ? (float)mob.Mana / mob.MaxMana : -1f);
             if (npc.IsRemote) TickRemote(npc, mob, step);
-            else TickPursuit(npc, mob, step);
+            else
+            {
+                if (Pace.Counts) Pace.Lap("combat mobs");
+                TickPursuit(npc, mob, step);
+                if (Pace.Counts) Pace.Lap(mob.Aggroed ? "combat mobs: after a player" : RivalOf(npc) != null ? "combat mobs: in a quarrel" : npc.Busy ? "combat mobs: on the way home" : npc.Def.Quarrels ? "combat mobs: looking for a quarrel" : "combat mobs: at peace");
+            }
             NoteBearings(npc, mob);
         }
         MendTownspeople(step);

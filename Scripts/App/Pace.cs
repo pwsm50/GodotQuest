@@ -65,6 +65,8 @@ internal static partial class Pace
     /// <summary>Set by the checks: what all laps of a name took together, and the longest of them.</summary>
     internal static void Count(Dictionary<string, (double Sum, double Most)>? into) => (_sums, _lap) = (into, Time.GetTicksUsec());
     private static Dictionary<string, (double Sum, double Most)>? _sums;
+    /// <summary>Whether laps are being added up, for those too small for anything else.</summary>
+    internal static bool Counts => _sums != null;
 
     private static ulong _lap;
 

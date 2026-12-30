@@ -32,7 +32,7 @@ internal static partial class ZoneCost
         WallCulling.On = false;
         var env = world.Sky.AirForTest;
         bool sun = world.Sun.ShadowEnabled;
-        var ways = new (string Name, Action Off, Action Back)[]
+        var ways = new List<(string Name, Action Off, Action Back)>
         {
             ("as in play", () => { }, () => { }),
             ("without sun shadows", () => world.Sun.ShadowEnabled = false, () => world.Sun.ShadowEnabled = sun),
@@ -41,6 +41,23 @@ internal static partial class ZoneCost
             ("without creatures and their work", () => (game.Actors!.Visible, game.Actors.ProcessMode) = (false, Node.ProcessModeEnum.Disabled), () => (game.Actors!.Visible, game.Actors.ProcessMode) = (true, Node.ProcessModeEnum.Inherit)),
             ("at half the resolution", () => root.Scaling3DScale = .5f, () => root.Scaling3DScale = 1f),
         };
+        await Wait(1500);
+        // CAMP_CHECK_COST_PARTS=1: without each part of the world and of the interface instead.
+        if (OS.GetEnvironment("CAMP_CHECK_COST_PARTS") != "")
+        {
+            ways.RemoveRange(1, ways.Count - 1);
+            foreach (var part in world.WorldRoot.GetChildren().OfType<Node3D>().Where(n => n.Visible && n is not CameraRig))
+                ways.Add(($"without {part.Name}", () => part.Visible = false, () => part.Visible = true));
+            foreach (var parent in new[] { (Node)root, game, game.GetParent() }.Distinct())
+                foreach (var part in parent.GetChildren().OfType<CanvasLayer>().Where(n => n.Visible && n.GetType().Name != "LoadingScreen"))
+                    ways.Add(($"without {part.GetType().Name} {part.Name}", () => part.Visible = false, () => part.Visible = true));
+            var layers = root.FindChildren("*", "CanvasLayer", true, false).OfType<CanvasLayer>().Where(n => n.Visible && n.GetType().Name != "LoadingScreen").ToArray();
+            ways.Add(("without the whole interface", () => { foreach (var l in layers) l.Visible = false; }, () => { foreach (var l in layers) if (GodotObject.IsInstanceValid(l)) l.Visible = true; }));
+            ways.Add(("without effects of the air", () => (env.GlowEnabled, env.SsaoEnabled, env.VolumetricFogEnabled) = (false, false, false), () => game.Settings.Apply()));
+            foreach (var view in root.FindChildren("*", "SubViewport", true, false).OfType<SubViewport>()) GD.Print($"COST picture {view.GetPath()} {view.Size} {view.RenderTargetUpdateMode}");
+            GD.Print($"COST lights {string.Join(", ", world.WorldRoot.FindChildren("*", "Light3D", true, false).OfType<Light3D>().GroupBy(l => $"{l.GetType().Name} {(l.IsVisibleInTree() ? "on" : "off")}{(l.ShadowEnabled ? " with shadow" : "")}").Select(g => $"{g.Count()} {g.Key}"))}");
+            GD.Print($"COST pieces {string.Join(", ", world.WorldRoot.FindChildren("*", "VisualInstance3D", true, false).OfType<VisualInstance3D>().GroupBy(l => $"{l.GetType().Name} {(l.IsVisibleInTree() ? "on" : "off")}").Select(g => $"{g.Count()} {g.Key}"))}");
+        }
         GD.Print($"COST {world.ZoneCode}: preset {GraphicsPreset.Of(game.Settings)?.Name}, {root.Size}, scale {root.Scaling3DScale}, blocks of {ZoneRenderer.BlockMeters} m, {world.Zone!.BlockCount} blocks, {world.Zone.DrawCount} surfaces, {world.Zone.Triangles} triangles, {game.Content.Npcs.Count(n => n.IsAlive)} creatures, sun shadows {sun} to {world.Sun.DirectionalShadowMaxDistance} m, {root.GetTree().GetNodeCount()} nodes");
         // What the zone's surfaces are, and how many would do.
         foreach (var kind in world.Zone.GetChildren().OfType<MeshInstance3D>().GroupBy(b => b.Name.ToString().EndsWith("solid")))
@@ -91,8 +108,8 @@ internal static partial class ZoneCost
             {
                 world.CameraRig.AddYaw(Mathf.Tau / 4);
                 var seen = ways.Select(_ => new List<double[]>()).ToArray();
-                for (int round = 0; round < 3; round++)
-                    for (int w = 0; w < ways.Length; w++)
+                for (int round = 0; round < (ways.Count > 6 ? 1 : 3); round++)
+                    for (int w = 0; w < ways.Count; w++)
                     {
                         ways[w].Off();
                         await Wait(250);
@@ -111,19 +128,19 @@ internal static partial class ZoneCost
                         Pace.Count(null);
                         ways[w].Back();
                     }
-                for (int w = 0; w < ways.Length; w++) all[w].Add(Enumerable.Range(0, 8).Select(k => seen[w].Select(t => t[k]).Order().ElementAt(seen[w].Count / 2)).ToArray());
+                for (int w = 0; w < ways.Count; w++) all[w].Add(Enumerable.Range(0, 8).Select(k => seen[w].Select(t => t[k]).Order().ElementAt(seen[w].Count / 2)).ToArray());
                 int busy = game.Content.Npcs.Count(n => game.Actors!.BodyOf(n.Id) != null && game.Actors.IsRigBusy(n.Id) == true);
                 GD.Print($"COST {busy} skeletons at work; view {turn} of {spot}: frame {all[0][^1][0]:0.00}, processor drawing {all[0][^1][2]:0.00}, graphics card {all[0][^1][3]:0.00} ms");
             }
         }
         RenderingServer.Singleton.FramePreDraw -= Before;
         RenderingServer.Singleton.FramePostDraw -= After;
-        for (int w = 0; w < ways.Length; w++)
+        for (int w = 0; w < ways.Count; w++)
         {
             double Of(int k) => all[w].Average(t => t[k]);
-            GD.Print($"COST {ways[w].Name,-34} frame {Of(0):0.00}, worst view {all[w].Max(t => t[0]):0.00}, game {Of(1):0.00}, processor drawing {Of(2):0.00}, graphics card {Of(3):0.00} ms; {Of(4):0} draw calls, {Of(5) / 1000:0}k triangles; shadows {Of(6):0} draw calls, {Of(7) / 1000:0}k triangles");
+            GD.Print($"COST {ways[w].Name,-46} frame {Of(0):0.00}, worst view {all[w].Max(t => t[0]):0.00}, game {Of(1):0.00}, processor drawing {Of(2):0.00}, graphics card {Of(3):0.00} ms; {Of(4):0} draw calls, {Of(5) / 1000:0}k triangles; shadows {Of(6):0} draw calls, {Of(7) / 1000:0}k triangles");
         }
-        foreach (var (name, (sum, most)) in work.OrderByDescending(p => p.Value.Sum).Take(28)) GD.Print($"COST work {sum / counted,7:0.000} ms a frame, at most {most,7:0.00}: {name}");
+        foreach (var (name, (sum, most)) in work.OrderByDescending(p => p.Value.Sum).Take(32)) GD.Print($"COST work {sum / counted,7:0.000} ms a frame, at most {most,7:0.00}: {name}");
         check(all[0].Count > 0, "measured");
 
         double Seen(RenderingServer.ViewportRenderInfoType type, RenderingServer.ViewportRenderInfo what) => RenderingServer.ViewportGetRenderInfo(rid, type, what);
