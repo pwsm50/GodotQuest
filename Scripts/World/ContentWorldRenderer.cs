@@ -353,7 +353,7 @@ public partial class ContentWorldRenderer : Node3D
         modelRoot.Scale = Vector3.One * scale;
         modelRoot.Position = new Vector3(0f, yOffset, 0f);
 
-        Node instance = template.Copy();
+        Node instance = Pace.Share("copies", template.Copy);
         modelRoot.AddChild(instance);
         var animPlayers = new List<ActorPlayer>();
         AvatarAnimState[] actorStates =
@@ -427,7 +427,7 @@ public partial class ContentWorldRenderer : Node3D
             Rig = NearMobTemplate.FindFirst<Skeleton3D>(instance), Template = template, AnimPlayers = animPlayers, LastX = npc.WorldX, LastY = npc.WorldY, LastZ = npc.WorldZ, HasLastPosition = true,
             CenterY = height * .58f, Span = height, LootSeed = npc.LootSeed, Gifts = npc.Gifts.Count
         };
-        FillHands(actor, held ?? LootTables.InHands(_models.Zone, npc));
+        Pace.Share("hands", () => { FillHands(actor, held ?? LootTables.InHands(_models.Zone, npc)); return true; });
         if (CampCheck.Game.ArenaFight.Flies(npc.Id)) GiveWings(actor);
         GiveLegs(actor);
 

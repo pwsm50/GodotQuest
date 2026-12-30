@@ -43,7 +43,7 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
         {
             if (stop.IsCancellationRequested) return;
             var model = Get(def);
-            if (model != fallback) model.FitStandingPose(null!, _ => { });
+            if (model != fallback) Pace.Share("standing", () => { model.FitStandingPose(null!, _ => { }); return true; });
         }
     }
 
@@ -126,12 +126,12 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
             var plain = Get(new NpcDef { Name = "", ModelCode = def.ModelCode, HeightFeet = def.HeightFeet, Face = face, Look = (0, 0), GearType = 0 });
             // The fallback is the human man himself. For anyone else it only stands in.
             if (plain == fallback && code != "hum") return fallback;
-            return _templates[worn] = plain.Dressed(body =>
+            return _templates[worn] = Pace.Share("dressing", () => plain.Dressed(body =>
             {
                 var armor = new ArmorTextures();
                 armor.Apply(body, gear.At, face);
                 if (armor.Missing > 0) GD.PushWarning($"EverQuest: {armor.Missing} pieces of what {def.Name} wears are missing ({worn}).");
-            });
+            }));
         }
         if (shadow) key += ":shadow";
         bool sleeper = SleeperLook.Is(def), asleep = sleeper && SleeperLook.IsAsleep(def);
@@ -157,7 +157,7 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
                     HeightMeters = EqRaceHeights.HeightMetersForRace(mob.Code, mob.Name),
                 };
                 string? teacher = Teachers.TryGetValue(code, out string? other) && _index.Mobs.TryGetValue(other, out EqMobRef? moves) && File.Exists(moves.FileFull) ? moves.FileFull : null;
-                result = NearMobTemplate.Load(meta, assetsRoot!, _ => { },skin,face,teacher);
+                result = Pace.Share("models", () => NearMobTemplate.Load(meta, assetsRoot!, _ => { },skin,face,teacher));
                 if (shadow)
                     foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(result.Template))
                         (part.MaterialOverride, part.CastShadow) = (Ghostly.Value, GeometryInstance3D.ShadowCastingSetting.Off);

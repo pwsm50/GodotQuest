@@ -46,6 +46,28 @@ internal static partial class Pace
         }
     }
 
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (int Times, long Ticks)> Shares = new();
+
+    /// <summary>Adds up what kinds of loading take, on any thread. Work inside other work counts for both.</summary>
+    internal static T Share<T>(string kind, Func<T> work)
+    {
+        long start = Stopwatch.GetTimestamp();
+        try { return work(); }
+        finally
+        {
+            long took = Stopwatch.GetTimestamp() - start;
+            Shares.AddOrUpdate(kind, (1, took), (_, s) => (s.Times + 1, s.Ticks + took));
+        }
+    }
+
+    /// <summary>What was added up since the last call.</summary>
+    internal static string TakeShares()
+    {
+        var all = Shares.ToArray();
+        Shares.Clear();
+        return string.Join(", ", all.OrderByDescending(s => s.Value.Ticks).Select(s => $"{s.Key} {s.Value.Times} x {s.Value.Ticks * 1000 / Stopwatch.Frequency} ms"));
+    }
+
     /// <summary>For finding out what a slow frame was busy with.</summary>
     internal static void Mark(string text) { if (Report) Marks.Enqueue($"EverQuest: step at {Time.GetTicksMsec()} {text}"); }
 

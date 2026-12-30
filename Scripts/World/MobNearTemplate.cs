@@ -256,7 +256,7 @@ public sealed class NearMobTemplate
         {
             // The disk cache is reusable, but the packed scene is disposed below.
             // Keep this load independent of resources still leaving the previous world.
-            var packed = ResourceLoader.Load<PackedScene>(userRel, cacheMode: ResourceLoader.CacheMode.Ignore);
+            var packed = Pace.Share("scene files", () => ResourceLoader.Load<PackedScene>(userRel, cacheMode: ResourceLoader.CacheMode.Ignore));
             if (packed != null)
             {
                 template = packed.Instantiate();
@@ -311,7 +311,7 @@ public sealed class NearMobTemplate
         }
 
         SleeperLook.Mend(template, mob.Code);
-        WorldTextures.FollowModel(template);
+        Pace.Share("pictures", () => { WorldTextures.FollowModel(template); return true; });
         var templateInfo = new NearMobTemplate
         {
             Template = template,
@@ -321,7 +321,7 @@ public sealed class NearMobTemplate
         // Beside the scene, and as old as that: a scene made anew just now may be another one.
         var meshes = FindAll<MeshInstance3D>(template).Select(part => part.Mesh).OfType<Mesh>().Distinct().ToArray();
         string shapesFile = Path.ChangeExtension(userAbs, ".shapes");
-        var shapes = BodyShape.Stored(shapesFile, meshes, anew: !fromCache);
+        var shapes = Pace.Share("shapes", () => BodyShape.Stored(shapesFile, meshes, anew: !fromCache));
         for (int i = 0; i < meshes.Length; i++) templateInfo._shapes[meshes[i].GetInstanceId()] = shapes[i];
         templateInfo.Inspect();
         log($"Near mob '{mob.Code}': {(fromCache ? "scene cache" : "glTF import")}, " +
