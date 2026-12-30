@@ -3,6 +3,7 @@ render_mode unshaded, blend_mix, cull_front, depth_test_disabled, depth_draw_nev
 
 // Hot air along a ring of fire: what stands behind the nearest stretch of the ring shimmers.
 #include "res://Shaders/fire.gdshaderinc"
+#include "res://Shaders/inside.gdshaderinc"
 uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear;
 
 uniform vec3 center; // base of the ring
@@ -43,6 +44,6 @@ void fragment() {
 	bend.y *= VIEWPORT_SIZE.x / VIEWPORT_SIZE.y;
 	vec2 bent = clamp(SCREEN_UV + bend, vec2(0.001), vec2(0.999));
 	if (scene_distance(bent, INV_PROJECTION_MATRIX) < away) discard; // something in front must not smear
-	ALBEDO = textureLod(screen_tex, bent, 0.0).rgb;
+	ALBEDO = textureLod(screen_tex, bent, 0.0).rgb * inside_light(bent, 1.0 / VIEWPORT_SIZE, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 	ALPHA = smoothstep(0.0, 0.25, heat);
 }

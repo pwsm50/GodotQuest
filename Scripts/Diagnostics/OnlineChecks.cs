@@ -630,6 +630,12 @@ internal static class OnlineChecks
                 await RaidGroupChecks.RunAsync(app, form, files, Restart, Tell, Said, Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "daylight")
+            {
+                // Each player's game works it out alone, from the same zone, so all that can differ is whether it runs here too.
+                await DaylightChecks.World(app.World!.Gameplay!, app.World, Check);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "fire")
             {
                 await OnlineFireChecks.Run(app, friend, guest.Id, look, Tell, moves, Check, Until, Wait);

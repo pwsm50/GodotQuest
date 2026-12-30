@@ -35,6 +35,9 @@ internal static partial class CrystalIce
 
     private static readonly ConditionalWeakTable<StandardMaterial3D, ShaderMaterial> Made = new();
     private static readonly ConditionalWeakTable<StandardMaterial3D, object> Wide = new();
+    /// <summary>Frozen lakes: where the snow around them lies, and which part of the zone that picture covers.</summary>
+    private static readonly ConditionalWeakTable<StandardMaterial3D, Shore> Lakes = new();
+    private sealed record Shore(Texture2D Snow, Vector4 Field);
 
     internal static bool IsCrystal(string? material) => material != null && Names().IsMatch(material.Trim().ToLowerInvariant());
 
@@ -57,8 +60,14 @@ internal static partial class CrystalIce
         var made = FireVolumes.Material("crystal_ice");
         made.ResourceName = from.ResourceName;
         made.SetShaderParameter("size", Size(from.ResourceName, Wide.TryGetValue(from, out var wide) ? (float)wide : 0f));
+        if (!Lakes.TryGetValue(from, out var shore)) return made;
+        made.SetShaderParameter("lake", true);
+        made.SetShaderParameter("shore_tex", shore.Snow);
+        made.SetShaderParameter("shore_field", shore.Field);
         return made;
     });
+
+    internal static bool IsLake(Material? material) => material is ShaderMaterial ice && Is(ice) && ice.GetShaderParameter("lake").AsBool();
 
     internal static StandardMaterial3D? PaintedForTest(ShaderMaterial ice) => Made.FirstOrDefault(m => m.Value == ice).Key;
 
@@ -156,7 +165,7 @@ internal static partial class CrystalIce
         return Enumerable.Range(0, triangles.Count).GroupBy(Root).Select(g => g.Select(i => triangles[i]).ToArray()).ToArray();
     }
 
-    /// <summary>Walls keep their corners and their round light. Pieces that lie flat are frozen lakes and keep their picture.</summary>
+    /// <summary>Walls keep their corners and their round light. Pieces that lie flat are frozen lakes and get a material of their own.</summary>
     private static void FreezeWalls(List<MeshSurfaceData>[] cells, List<Material> materials)
     {
         for (int m = 0, count = materials.Count; m < count; m++)
@@ -184,24 +193,92 @@ internal static partial class CrystalIce
                     }
                 }
             // Surfaces of one material are joined later, so the lakes need one of their own.
-            if (lakes.Count > 0) materials.Add((Material)materials[m].Duplicate());
+            if (lakes.Count > 0)
+            {
+                var own = (StandardMaterial3D)materials[m].Duplicate();
+                if (ShoreOf(cells, materials, lakes) is { } shore) Lakes.AddOrUpdate(own, shore);
+                materials.Add(own);
+            }
+            static float[] Deep(MeshSurfaceData s) => [.. Enumerable.Range(0, s.VertexCount * Each).Select(i => i % Each == 3 ? Thickest : NoEdge)];
             foreach (var surfaces in cells)
                 for (int n = surfaces.Count - 1; n >= 0; n--)
                 {
                     var s = surfaces[n];
                     if (s.MaterialId != m) continue;
                     var lake = lakes.GetValueOrDefault(s) ?? [];
-                    int[] Some(bool painted) => [.. Enumerable.Range(0, s.Indices.Length / 3).Where(t => lake.Contains(t * 3) == painted).SelectMany(t => s.Indices[(t * 3)..(t * 3 + 3)])];
-                    if (lake.Count > 0) surfaces.Add(new MeshSurfaceData { MaterialId = materials.Count - 1, Indices = Some(true), Positions = s.Positions, Normals = s.Normals, Uvs = s.Uvs });
+                    int[] Some(bool flat) => [.. Enumerable.Range(0, s.Indices.Length / 3).Where(t => lake.Contains(t * 3) == flat).SelectMany(t => s.Indices[(t * 3)..(t * 3 + 3)])];
+                    if (lake.Count > 0) surfaces.Add(new MeshSurfaceData { MaterialId = materials.Count - 1, Indices = Some(true), Positions = s.Positions, Normals = s.Normals, Uvs = s.Uvs, Ice = Deep(s) });
                     var ice = Some(false);
                     if (ice.Length == 0) { surfaces.RemoveAt(n); continue; }
                     surfaces[n] = new MeshSurfaceData
                     {
                         MaterialId = m, Indices = ice, Positions = s.Positions, Normals = s.Normals, Uvs = s.Uvs,
-                        Ice = [.. Enumerable.Range(0, s.VertexCount * Each).Select(i => i % Each == 3 ? Thickest : NoEdge)],
+                        Ice = Deep(s),
                     };
                 }
         }
+    }
+
+    /// <summary>A map of the ground that rises out of the ice, soft at its rim, so that snow can drift onto a lake from there.</summary>
+    private static Shore? ShoreOf(List<MeshSurfaceData>[] cells, List<Material> materials, Dictionary<MeshSurfaceData, HashSet<int>> lakes)
+    {
+        Rect2? found = null;
+        foreach (var (s, firsts) in lakes)
+            foreach (int first in firsts)
+                for (int k = 0; k < 3; k++)
+                {
+                    var at = FireVolumes.At(s, s.Indices[first + k]);
+                    var spot = new Vector2(at.X, at.Z);
+                    found = found?.Expand(spot) ?? new Rect2(spot, Vector2.Zero);
+                }
+        if (found is not { } field || field.Size.X <= 0f || field.Size.Y <= 0f) return null;
+        float cell = MathF.Max(1.2f, MathF.Max(field.Size.X, field.Size.Y) / 1024f);
+        int wide = Math.Max(1, Mathf.CeilToInt(field.Size.X / cell)), deep = Math.Max(1, Mathf.CeilToInt(field.Size.Y / cell));
+        field.Size = new Vector2(wide, deep) * cell;
+        float[] ice = new float[wide * deep], ground = new float[wide * deep];
+        Array.Fill(ice, float.MinValue);
+        Array.Fill(ground, float.MinValue);
+        void Lay(float[] tops, MeshSurfaceData s, int first)
+        {
+            Vector3 a = FireVolumes.At(s, s.Indices[first]), b = FireVolumes.At(s, s.Indices[first + 1]), c = FireVolumes.At(s, s.Indices[first + 2]);
+            Vector2 Spot(Vector3 p) => new((p.X - field.Position.X) / cell, (p.Z - field.Position.Y) / cell);
+            Vector2 p = Spot(a), q = Spot(b), r = Spot(c);
+            float area = (q - p).Cross(r - p);
+            if (MathF.Abs(area) < 1e-6f) return;
+            for (int z = Math.Max(0, (int)MathF.Min(p.Y, MathF.Min(q.Y, r.Y))); z <= Math.Min(deep - 1, (int)MathF.Max(p.Y, MathF.Max(q.Y, r.Y))); z++)
+                for (int x = Math.Max(0, (int)MathF.Min(p.X, MathF.Min(q.X, r.X))); x <= Math.Min(wide - 1, (int)MathF.Max(p.X, MathF.Max(q.X, r.X))); x++)
+                {
+                    var at = new Vector2(x + .5f, z + .5f);
+                    float u = (q - at).Cross(r - at) / area, v = (r - at).Cross(p - at) / area, w = 1f - u - v;
+                    if (u < 0f || v < 0f || w < 0f) continue;
+                    ref float top = ref tops[z * wide + x];
+                    top = MathF.Max(top, u * a.Y + v * b.Y + w * c.Y);
+                }
+        }
+        foreach (var (s, firsts) in lakes)
+            foreach (int first in firsts) Lay(ice, s, first);
+        foreach (var s in cells.SelectMany(c => c))
+        {
+            if (s.MaterialId < 0 || s.MaterialId >= materials.Count || materials[s.MaterialId] is not StandardMaterial3D { Transparency: BaseMaterial3D.TransparencyEnum.Disabled }) continue;
+            for (int i = 0; i + 2 < s.Indices.Length; i += 3) Lay(ground, s, i);
+        }
+        var snow = new float[wide * deep];
+        for (int i = 0; i < snow.Length; i++) snow[i] = ground[i] > ice[i] ? 1f : 0f;
+        // Twice the middle of five in both directions: half at the rim, nothing some 5 m out on the ice.
+        for (int pass = 0; pass < 4; pass++)
+        {
+            var next = new float[snow.Length];
+            int step = pass % 2 == 0 ? 1 : wide;
+            for (int z = 0; z < deep; z++)
+                for (int x = 0; x < wide; x++)
+                {
+                    int here = z * wide + x, along = pass % 2 == 0 ? x : z, last = (pass % 2 == 0 ? wide : deep) - 1;
+                    for (int k = -2; k <= 2; k++) next[here] += snow[here + (Math.Clamp(along + k, 0, last) - along) * step] / 5f;
+                }
+            snow = next;
+        }
+        var picture = Image.CreateFromData(wide, deep, false, Image.Format.R8, [.. snow.Select(v => (byte)Math.Clamp(v * 255f + .5f, 0f, 255f))]);
+        return new Shore(EngineWork.Texture(picture), new Vector4(field.Position.X, field.Position.Y, field.Size.X, field.Size.Y));
     }
 
     private static float WidestPiece(List<MeshSurfaceData>[] cells, int material)

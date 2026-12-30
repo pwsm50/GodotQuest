@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, specular_schlick_ggx;
+stencil_mode write, compare_always, 2; // glows by itself, so daylight_sheet.gdshader leaves it as it is
 #include "res://Shaders/molten.gdshaderinc"
 
 void fragment() {

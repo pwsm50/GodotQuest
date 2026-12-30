@@ -30,6 +30,9 @@ internal sealed partial class LightShadows : Node3D
     }
     private static readonly List<Carried> Bearers = new();
 
+    /// <summary>All lights that are carried.</summary>
+    internal static IEnumerable<OmniLight3D> Borne => Bearers.Select(b => b.Light);
+
     private sealed class Cast(OmniLight3D light, Node3D? bearer)
     {
         internal readonly OmniLight3D Light = light;
@@ -136,7 +139,7 @@ internal sealed partial class LightShadows : Node3D
     {
         if (Most == 0 && _casts.Count == 0) return;
         var chosen = new List<(OmniLight3D Light, Node3D? Bearer, float Away)>();
-        if (Most > 0 && FireLights.Strength > Dim && IsVisibleInTree() && GetViewport()?.GetCamera3D() is { } camera)
+        if (Most > 0 && IsVisibleInTree() && GetViewport()?.GetCamera3D() is { } camera && FireLights.StrengthAt(camera.GlobalPosition) > Dim)
         {
             var eye = camera.GlobalPosition;
             var world = GetWorld3D();
