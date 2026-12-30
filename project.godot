@@ -182,8 +182,8 @@ common/physics_jitter_fix=0.0
 
 [rendering]
 
-; Drawing has a thread of its own. Still experimental in Godot 4.8. "play.cmd -OneThread" starts without it.
-driver/threads/thread_model=2
+; Drawing has no thread of its own (thread_model=2): on December 30, 2026 the game froze and once crashed with it while it loaded a zone.
+driver/threads/thread_model=1
 renderer/rendering_method="forward_plus"
 renderer/rendering_method.mobile="forward_plus"
 anti_aliasing/quality/msaa_3d=0
