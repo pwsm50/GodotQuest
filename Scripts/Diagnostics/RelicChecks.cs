@@ -101,7 +101,6 @@ internal static class RelicChecks
         long over = Awakening.Of(WorldSave.DirectoryPath).OverMs;
         await Outside();
         await Enter();
-        GD.Print($"T {copy} {app.World!.Place} {Game().RaidPlaces.GetValueOrDefault("sleeper")} waits {string.Join(",", Game().RaidWaits)} debug {Game().Escape.DebugEnabled} {string.Join(" ", Directory.GetFiles(WorldSave.DirectoryPath).Select(Path.GetFileName))} warders {Living(Awakening.Warders)}");
         Check(app.World!.Place == copy && await Until(() => Game().AwakeSleeper != null, 20) && Living(Awakening.Warders) == 0 && Living(Awakening.Sleeper) <= 1, "whoever comes back finds him awake, and the warders dead");
         await Until(() => false, 1);
         Check(await Fell() && Lies() == 0 && Has() == 1, "he dies, but there is no second breastplate");

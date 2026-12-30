@@ -67,20 +67,7 @@ public partial class GameplaySession
 
     private void TickTomb(float dt)
     {
-        if (_awake == null && AwakeSleeper is { } risen && IsScripted(risen))
-        {
-            // His script has just brought him.
-            (_awake, _awakeAge, _wakeIn) = (risen, 0f, -1f);
-            if (_world.Copy != null) { _passed.Add(PassedAwake); Changed = true; }
-            else if (_awakening.WokeMs == 0)
-            {
-                (_awakening.WokeMs, _awakening.SeenMs) = (Awakening.Now, Awakening.Now);
-                _awakening.Keep();
-            }
-            RemoveSleepers();
-            WorldChanged?.Invoke();
-            return;
-        }
+        if (NoteAwake()) return;
         if (_awake is { } he)
         {
             if (he.IsAlive)
@@ -107,6 +94,22 @@ public partial class GameplaySession
         WakeSleeper(again: false);
     }
 
+    /// <summary>His script has just brought him. It is written down in the same moment, so that nobody finds an empty bed after leaving right then.</summary>
+    private bool NoteAwake()
+    {
+        if (_awake != null || AwakeSleeper is not { } risen || !IsScripted(risen)) return false;
+        (_awake, _awakeAge, _wakeIn) = (risen, 0f, -1f);
+        if (_world.Copy != null) { _passed.Add(PassedAwake); Changed = true; }
+        else if (_awakening.WokeMs == 0)
+        {
+            (_awakening.WokeMs, _awakening.SeenMs) = (Awakening.Now, Awakening.Now);
+            _awakening.Keep();
+        }
+        RemoveSleepers();
+        WorldChanged?.Invoke();
+        return true;
+    }
+
     private void WakeSleeper(bool again)
     {
         if (again && Content.Npcs.FirstOrDefault(n => n.Def.NpcTypeId == Awakening.Sleeper) is { } bed)
@@ -116,6 +119,7 @@ public partial class GameplaySession
             Content.Refill(bed);
         }
         foreach (var controller in Quests!.OfType(Awakening.Controller).ToList()) Quests.Signal(controller, 1);
+        NoteAwake();
     }
 
     /// <summary>The warders do not come back, and nobody lies down in his place.</summary>
