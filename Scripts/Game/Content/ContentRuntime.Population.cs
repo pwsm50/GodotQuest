@@ -467,6 +467,7 @@ public sealed partial class ContentRuntime
                 break;
             }
         }
+        if (npc.Def.RoamPathId == null) StepOutOfTrunk(npc);
         npc.HomeY = npc.WorldY;
         npc.HomeX = npc.OffsetX;
         npc.HomeZ = npc.OffsetZ;
@@ -527,9 +528,19 @@ public sealed partial class ContentRuntime
         }
         if (found && !(npc.Def.Creature is { Flies: true } && hint - floor > 1.2f)) npc.WorldY = floor;
         npc.Swimming = !Flies(npc) && IsDeep(npc, npc.WorldX, npc.WorldY, npc.WorldZ);
-        // EverQuest puts a few creatures inside trees, where nobody could see or reach them.
+        StepOutOfTrunk(npc);
+    }
+
+    /// <summary>EverQuest puts a few creatures inside trees, where nobody could see or reach them. One in the water keeps its depth.</summary>
+    private void StepOutOfTrunk(SpawnedNpc npc)
+    {
         Vector3 at = new(npc.WorldX, npc.WorldY, npc.WorldZ);
         if (_probe?.OutOfTrunk(at) is not { } beside || beside == at) return;
+        if (npc.Swimming)
+        {
+            beside.Y = Math.Max(beside.Y, at.Y);
+            if (_probe.InTrunk(beside) || !IsDeep(npc, beside.X, beside.Y, beside.Z)) return;
+        }
         (npc.WorldX, npc.WorldY, npc.WorldZ) = (beside.X, beside.Y, beside.Z);
         (npc.OffsetX, npc.OffsetZ) = (beside.X - OriginX, beside.Z - OriginZ);
     }

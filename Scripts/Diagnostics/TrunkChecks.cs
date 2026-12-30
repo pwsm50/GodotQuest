@@ -161,13 +161,14 @@ internal static class TrunkChecks
 
         // Somebody who logged out inside a tree while it was open.
         int free = 0, put = 0;
-        for (int k = 0; k < trees.Length && put < 50; k += Math.Max(1, trees.Length / 50))
+        for (int k = 0; k < trees.Length; k += Math.Max(1, trees.Length / 2000))
         {
             float floor = Beside(world, trees[k]);
             Vector3 place = new(trees[k].Middle.X, floor, trees[k].Middle.Y);
             if (float.IsNaN(floor) || !world.IsInTrunk(place)) continue;
             put++;
             if (!world.IsInTrunk(world.OutOfTrunk(place))) free++;
+            else GD.Print($"TRUNKS      no way out of {trees[k]}, floor {floor:0.0}, open ground 13 m around: {string.Join(' ', Enumerable.Range(0, 8).Select(i => world.OpenGround(place.X + MathF.Cos(i * MathF.Tau / 8f) * (trees[k].Radius + 13f), place.Z + MathF.Sin(i * MathF.Tau / 8f) * (trees[k].Radius + 13f)).ToString("0.0")))}");
         }
         Check(put > 0 && free == put, $"{free} of {put} places inside a trunk lead out of it");
 
@@ -177,11 +178,20 @@ internal static class TrunkChecks
         foreach (var n in inside)
         {
             Vector3 at = new(n.WorldX, n.WorldY, n.WorldZ), beside = world.OutOfTrunk(at);
-            var way = world.Paths?.Chase(at, beside, n.Swimming);
-            for (int i = 0; i < 100 && way is { IsKnown: false }; i++) await Wait(.1);
-            bool leaves = way is { IsKnown: true, Arrives: true };
+            // Back to where it came from is as good as the closest open ground.
+            Vector3 home = new(n.WorldX - n.OffsetX + n.HomeX, n.HomeY, n.WorldZ - n.OffsetZ + n.HomeZ);
+            string why = "";
+            bool leaves = false;
+            foreach (var goal in new[] { beside, home })
+            {
+                if (leaves || world.IsInTrunk(goal)) continue;
+                var way = world.Paths?.Chase(at, goal, n.Swimming);
+                for (int i = 0; i < 100 && way is { IsKnown: false }; i++) await Wait(.1);
+                leaves = way is { IsKnown: true, Arrives: true };
+                if (!leaves) why += $", to {goal}: {way?.Why ?? "no ways here"}";
+            }
             if (!leaves) stuck++;
-            GD.Print($"TRUNKS      {n.Def.Name} is between roots at {at}, {new Vector2(at.X, at.Z).DistanceTo(new Vector2(beside.X, beside.Z)):0.0} m from the open: {(leaves ? "finds its way out" : way == null ? "no ways here" : "stuck, " + way.Why)}");
+            GD.Print($"TRUNKS      {n.Def.Name} is between roots at {at}, {new Vector2(at.X, at.Z).DistanceTo(new Vector2(beside.X, beside.Z)):0.0} m from the open: {(leaves ? "finds its way out" : "stuck, in water " + n.Swimming)}{why}");
         }
         Check(stuck == 0, $"{game.Content.Npcs.Count} creatures, {inside.Count} of those without a route between roots, {stuck} stuck");
         return ok;

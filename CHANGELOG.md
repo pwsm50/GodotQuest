@@ -7,6 +7,11 @@
 - Kerafyrm is a raid fight for 24 players in the best gear, with attacks that must be answered in the right way. More players don't make it easier, and every death heals him.
 - He drops the Breastplate of the Sleeper. Only one can ever be looted in a world, and it can be traded. See [the Sleeper's Tomb](docs/reference/sleepers-tomb.md).
 
+## Unreleased — The Breastplate of the Sleeper
+
+- A black breastplate with cracks of light in every color, one for each server. Used while worn, it turns the wearer prismatic for 20 minutes: a film of color over the whole body, sunshine through ice crystals in the air, footprints of frost, and Kerafyrm's shadow in place of their own. Everybody nearby sees it.
+- It can be traded and sold to other players. No merchant takes it. See [its page](docs/reference/sleepers-breastplate.md).
+
 ## Unreleased — Five more joined zones to try out
 
 - The Desert of Ro (North Ro, Oasis, South Ro), The Cabilis Reach (Field of Bone, Warsliks Woods, Emerald Jungle, Swamp of No Hope), The Burning Dreadlands (Burning Woods, Dreadlands), The Overthere Frontier (Frontier Mountains, The Overthere) and The Wilds of Faydwer (Greater Faydark, Butcherblock, Lesser Faydark, Steamfont) can be walked through without zone lines.

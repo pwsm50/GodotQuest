@@ -310,7 +310,7 @@ internal sealed partial class GameServer : Node
                 var look = PlayerLook.Read(r);
                 if (guest.Look == null) break;
                 guest.Discord = look.Red;
-                guest.Look = Titled(guest.Character, look with { Name = guest.Look.Name, Trades = _stalls.ContainsKey(guest.Id), Red = IsRed(look.Red, look.Level) });
+                guest.Look = Titled(guest.Character, look with { Name = guest.Look.Name, Prismatic = MayShine(look), Trades = _stalls.ContainsKey(guest.Id), Red = IsRed(look.Red, look.Level) });
                 NoteMember(guest);
                 foreach (var other in Near(guest)) Show(other, guest);
                 if (_people.TryGetValue(guest.Id, out var person)) person.SetLevel(Math.Clamp((int)look.Level, 1, ClassicLeveling.LastLevel));
@@ -518,7 +518,7 @@ internal sealed partial class GameServer : Node
         guest.Underway = false;
         foreach (var other in _copies.Values) other.Coming.Remove(character);
         (guest.Discord, guest.Rivals, guest.KillingTold, guest.Condition) = (look.Red, [], null, null);
-        (guest.Character, guest.Zone, guest.Look, guest.Move, guest.Moved) = (character, zone, Titled(character, look with { Trades = false, Red = IsRed(look.Red, look.Level) }), move, true);
+        (guest.Character, guest.Zone, guest.Look, guest.Move, guest.Moved) = (character, zone, Titled(character, look with { Prismatic = MayShine(look), Trades = false, Red = IsRed(look.Red, look.Level) }), move, true);
         foreach (var other in Near(guest)) Show(other, guest);
         foreach (var other in InZone(guest).Where(g => Sees(guest, g))) Show(guest, other);
         foreach (var bot in _bots.Values.Where(b => b.Playing && b.Zone == zone)) Show(guest, bot);

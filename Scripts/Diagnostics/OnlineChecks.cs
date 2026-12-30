@@ -893,6 +893,11 @@ internal static class OnlineChecks
                 await LevitateChecks.Online(app.World, friend, p => Now(p, AvatarAnimState.Idle), Check, Wait);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "prism")
+            {
+                await PrismChecks.Online(app.World, friend, p => Now(p, AvatarAnimState.Idle), Check, Until, Wait, Picture);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "ghost")
             {
                 await GhostChecks.Online(app.World, friend, p => Now(p, AvatarAnimState.Idle), Check, Until, Wait, Picture);

@@ -1484,7 +1484,8 @@ public partial class GameplaySession : Node
         ulong actorStart = Time.GetTicksUsec();
         ShowClimbers();
         if (Actors != null) Actors.Sync(step, _world.CameraRig.Camera.GlobalPosition);
-Pace.Lap("actors");
+        TickPrismatic(step);
+        Pace.Lap("actors");
         ActorSyncMs = (Time.GetTicksUsec() - actorStart) / 1000.0;
         TickTracking(step, pp);
         Pace.Lap("tracking");

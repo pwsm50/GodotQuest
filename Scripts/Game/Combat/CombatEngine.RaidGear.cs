@@ -14,7 +14,7 @@ internal enum SilkHelp { Cocoon, Tie, Untie, Share }
 public sealed partial class CombatEngine
 {
     /// <summary>The kinds of effects in RaidGear.json. EverQuest's end far below.</summary>
-    internal const int SpiderKin = 1001, SilkTrail = 1002, CocoonFriend = 1003, ShareSilk = 1004, DragHere = 1005;
+    internal const int SpiderKin = 1001, SilkTrail = 1002, CocoonFriend = 1003, ShareSilk = 1004, DragHere = 1005, Prismatic = 1020;
 
     internal const string EggsEffect = "gear:eggs", LinkEffect = "gear:link", HairsEffect = "gear:hairs", BusyEffect = "gear:busy", TrailEffect = "gear:trail",
         SilkEffect = "gear:silk", TieEffect = "gear:tie", CocoonEffect = "gear:cocoon", WrappedEffect = "gear:wrapped";
