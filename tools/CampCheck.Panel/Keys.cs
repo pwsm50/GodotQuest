@@ -6,7 +6,15 @@ namespace CampCheck.Panel;
 /// <summary>The panel's own key for Amazon. It is kept outside the project, and on Windows only this Windows account can read it.</summary>
 internal static class Keys
 {
-    private static string File => Path.Combine(Environment.GetEnvironmentVariable("EQ_PANEL_FOLDER") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CampCheck"), "panel-key.bin");
+    private static string Folder => Environment.GetEnvironmentVariable("EQ_PANEL_FOLDER") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CampCheck");
+    private static string File => Path.Combine(Folder, "panel-key.bin");
+
+    /// <summary>The server that the panel showed last.</summary>
+    internal static string Chosen
+    {
+        get { try { return System.IO.File.ReadAllText(Path.Combine(Folder, "panel-server.txt")).Trim() is { Length: > 0 } id ? id : Fleet.First; } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return Fleet.First; } }
+        set { try { Directory.CreateDirectory(Folder); System.IO.File.WriteAllText(Path.Combine(Folder, "panel-server.txt"), value); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } }
+    }
 
     internal static (string Id, string Secret)? Read()
     {

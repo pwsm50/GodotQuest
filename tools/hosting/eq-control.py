@@ -165,9 +165,11 @@ def back_up(label=""):
     draft.replace(BACKUPS / name)
     thin()
     away = bucket()
+    # Several servers share the storage. The first one had it alone for a while.
+    own_ = f"{setting('SERVER')}/" if setting("SERVER") else ""
     if away:
         try:
-            aws("s3", "cp", "--only-show-errors", str(BACKUPS / name), f"s3://{away}/backups/{name}")
+            aws("s3", "cp", "--only-show-errors", str(BACKUPS / name), f"s3://{away}/backups/{own_}{name}")
         except Problem as problem:
             print(f"{name} is only on this machine: {problem}", file=sys.stderr)
     return name
@@ -293,10 +295,14 @@ def lay():
 
 # ---------------------------------------------------------------- builds
 
-def bucket():
-    file = Path("/etc/eq-server.env")
-    found = re.search(r"^BUCKET=[\"']?([a-z0-9.-]+)", file.read_text(), re.M) if file.exists() else None
+def setting(name):
+    file = Path(os.environ.get("EQ_ENV", "/etc/eq-server.env"))
+    found = re.search(rf"^{name}=[\"']?([a-z0-9.-]+)", file.read_text(), re.M) if file.exists() else None
     return found and found[1]
+
+
+def bucket():
+    return setting("BUCKET")
 
 
 def aws(*words, **more):
@@ -566,7 +572,7 @@ def strain(disk):
 def watch():
     """Every five minutes. Amazon mails the host when this turns to 1. The disk is not a matter of the machine's size."""
     tight = machine()["strain"]["tight"]
-    aws("cloudwatch", "put-metric-data", "--region", "us-east-2", "--namespace", "EverQuest", "--metric-name", "NeedsBigger", "--value", "1" if tight.keys() - {"disk"} else "0")
+    aws("cloudwatch", "put-metric-data", "--region", "us-east-2", "--namespace", "EverQuest", "--metric-name", "NeedsBigger", *(["--dimensions", f"Server={setting('SERVER')}"] if setting("SERVER") else []), "--value", "1" if tight.keys() - {"disk"} else "0")
 
 
 def discreet(state):

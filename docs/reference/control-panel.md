@@ -23,6 +23,7 @@ The key stays on that computer (`%APPDATA%\CampCheck\panel-key.bin`), readable o
 | Backups | Back up now, go back to a backup with the whole world or one character, reset the world |
 | Updates | What is new on GitHub, update, run an earlier version |
 | Command line | The server's log and every command |
+| All servers | Every server with its state and cost, making a new one, removing one, and bringing a removed one back |
 
 **Waiting.** Restart, close, update, going back and reset can warn the players up to 30 minutes ahead. The countdown can be called off. With nobody online it is skipped.
 
@@ -38,13 +39,25 @@ The key stays on that computer (`%APPDATA%\CampCheck\panel-key.bin`), readable o
 
 The machine has no door for this. The panel gives Amazon a signed order (Systems Manager), and Amazon's program on the machine runs `eq-control` (`tools/hosting/eq-control.py`) with one word from a fixed list and its data in base64. There is no way to pass a shell command.
 
-- `eq-panel` may give that order to that machine, turn the machine on and off, put builds under `panel-builds/`, and read the credit. It cannot open ports, read the storage or rent anything. It can read the results of other orders of the last 30 days, because Amazon has no finer right for that.
+- `eq-panel` may give that order to machines with the tag `eq=server`, turn them on and off, ask `eq-servers` for a new or removed server, put builds under `panel-builds/`, and read the credit. It cannot open ports, read the storage or rent anything by itself. It can read the results of other orders of the last 30 days, because Amazon has no finer right for that.
 - Of a build from the panel only the game is used, which runs as a user without rights. The service, the firewall and `eq-control` come only with `server.sh deploy`.
 - Whatever `eq-control` does with the game's files, it does as the game's user.
 - The page listens on this computer only, and only the window that `panel.cmd` opened has the word for it.
 - Amazon keeps orders and answers for 30 days in the account. So [private tells](game-masters.md#private-tells) cannot be opened here, only in the game. New passwords for players are in that history too, so players should change them.
 
 `tools/hosting/panel-access.sh` makes the order and the user, from a cloud session. Nobody but the host makes the key.
+
+## Several servers
+
+With more than one server, the name at the top of the panel becomes a list. Everything in the panel is about the server that is chosen there. The page sends the server's id with each order, and the panel refuses an order for another one, so a second window or a slow click never reaches the wrong server. A question that is still open closes when the server changes.
+
+| | What happens | What it still costs |
+| --- | --- | --- |
+| Close | The game saves and ends, the machine stays on | The same |
+| Turn the machine off | The machine turns off too | About $6 a month for disk and address |
+| Remove for good | A last backup is kept, then machine, disk and address are deleted | Nothing |
+
+New and removed servers come from the function `eq-servers` at Amazon ([hosted server](hosted-server.md)). It keeps the limits itself: three servers, one size, and no removal without a last backup. So a stolen panel key cannot rent more than that. Where the function does not answer, the panel still runs the servers that there are. Each server's backups go to `backups/<id>/`.
 
 ## Player history
 
@@ -68,7 +81,7 @@ The advice stays for seven days, or until the machine has another size. The numb
 
 ## In the code
 
-`tools/CampCheck.Panel`: `Desk` asks the server every 4 seconds while somebody looks, `Machine` gives the orders, `Builder` makes updates, `panel.html` is the page. World settings, petitions and cheating are the server's own `HostPage.html`. On the server, `GameServer.Panel.cs` answers `/panel` (players, accounts) and `/command`. A host command must answer with `Print`, not `GD.Print`, or the panel does not show it.
+`tools/CampCheck.Panel`: `Desk` asks the server every 4 seconds while somebody looks, `Machine` gives the orders and `Fleet` knows all servers, `Builder` makes updates, `panel.html` is the page. World settings, petitions and cheating are the server's own `HostPage.html`. On the server, `GameServer.Panel.cs` answers `/panel` (players, accounts) and `/command`. A host command must answer with `Print`, not `GD.Print`, or the panel does not show it.
 
 A new action on the server needs a verb in `eq-control.py`, in `Desk.Verbs` and in `panel-access.sh`.
 
