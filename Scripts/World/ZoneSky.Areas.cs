@@ -19,6 +19,9 @@ internal sealed partial class ZoneSky
     private readonly Area[] _areas;
     private readonly float[] _shares;
     private int _main;
+    private readonly SeaFog? _seaFog;
+    /// <summary>How deep the camera is in <see cref="SeaFog"/>, up to 1.</summary>
+    private float _atSea;
     private Vector3 _mixedAt = Vector3.Inf;
 
     /// <summary>The old zone that counts most here, for <see cref="Weather"/>. In any other zone it is that zone.</summary>
@@ -48,11 +51,17 @@ internal sealed partial class ZoneSky
         float x = at.Z / .3048f, y = -at.X / .3048f, all = 0f;
         for (int i = 0; i < areas.Length; i++)
         {
-            float away = areas[i].Part?.Lands.Min(l => new Vector2(Mathf.Max(0f, Mathf.Max(l.MinX - x, x - l.MaxX)), Mathf.Max(0f, Mathf.Max(l.MinY - y, y - l.MaxY))).Length()) ?? 0f;
+            float away = areas[i].Part is { } part ? Away(part.Lands, x, y) : 0f;
             all += shares[i] = Mathf.Max(0f, 1f - away / Mixed);
         }
         for (int i = 0; i < shares.Length; i++) shares[i] /= all;
     }
+
+    private static float Away(Land[] lands, float x, float y) =>
+        lands.Min(l => new Vector2(Mathf.Max(0f, Mathf.Max(l.MinX - x, x - l.MaxX)), Mathf.Max(0f, Mathf.Max(l.MinY - y, y - l.MaxY))).Length());
+
+    /// <summary>How deep a place of the world is in the fog of a sea. It comes and goes slowly, over some twenty seconds of running.</summary>
+    internal static float AtSea(SeaFog? fog, Vector3 at) => fog == null ? 0f : Mathf.SmoothStep(0f, 1f, Mathf.Clamp(1f - Away(fog.Lands, at.Z / .3048f, -at.X / .3048f) / fog.Edge, 0f, 1f));
 
     /// <summary>For the checks: how much each old zone counts at a place.</summary>
     internal static Dictionary<string, float> SharesForTest(string zone, Vector3 at)
@@ -73,6 +82,7 @@ internal sealed partial class ZoneSky
         _mixedAt = at;
         Share(_areas, at, _shares);
         _main = Array.IndexOf(_shares, _shares.Max());
+        _atSea = AtSea(_seaFog, at);
     }
 
     /// <summary>
@@ -112,7 +122,7 @@ internal sealed partial class ZoneSky
             sum += _shares[i];
             look = look is { } known ? known.Toward(own, _shares[i] / sum) : own;
         }
-        return look!.Value;
+        return _atSea > 0f ? look!.Value.In(_seaFog!.Density, _atSea) : look!.Value;
     }
 
     /// <summary>The dark air at the treetops here, and how much of it there is: it thins out on the way out of the forest.</summary>

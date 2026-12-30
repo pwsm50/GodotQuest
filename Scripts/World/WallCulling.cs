@@ -188,7 +188,8 @@ internal sealed partial class WallCulling : Node3D
     private static void Gather(MeshSurfaceData s, Material? material, List<Wall> into)
     {
         if (!Blocks(material)) return;
-        bool both = ((StandardMaterial3D)material!).CullMode == BaseMaterial3D.CullModeEnum.Disabled;
+        // Trunks and ice are drawn by shaders of their own that show only the front, whatever their material says.
+        bool both = s.Sway.Length == 0 && s.Ice.Length == 0 && ((StandardMaterial3D)material!).CullMode == BaseMaterial3D.CullModeEnum.Disabled;
         for (int i = 0; i + 2 < s.Indices.Length; i += 3)
         {
             int a = s.Indices[i], b = s.Indices[i + 1], c = s.Indices[i + 2];

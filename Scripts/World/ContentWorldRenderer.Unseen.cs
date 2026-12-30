@@ -13,6 +13,10 @@ public partial class ContentWorldRenderer
 
     /// <summary>The checks turn this off to compare.</summary>
     internal static bool RestsUnseen { get; set; } = true;
+    /// <summary>Before the zone is there, to compare.</summary>
+    internal static bool RigsRest { get; set; } = OS.GetEnvironment("CAMP_CHECK_RIGS") != "busy";
+    /// <summary>Whether its skeleton is worked out in every frame, or null if it has none that ever rests.</summary>
+    internal bool? IsRigBusy(string id) => _actors[id] is { Rig: { } rig, Legs: null } ? rig.ModifierCallbackModeProcess == Skeleton3D.ModifierCallbackModeProcessEnum.Idle : null;
     /// <summary>For measuring what it would be worth to leave these out.</summary>
     internal HashSet<string>? HiddenForTest { get; set; }
     /// <summary>What casts shadows. Those of unseen creatures may fall into view.</summary>
@@ -48,6 +52,13 @@ public partial class ContentWorldRenderer
     {
         bool moves = !a.Sleeping && !a.Resting;
         foreach (var ap in a.AnimPlayers) if (ap.Player.Active != moves) ap.Player.Active = moves;
+        // A skeleton with a modifier, even one that does nothing, is worked out again in every frame, and nearly every body has one.
+        if (a.Rig == null || !RigsRest || a.Legs != null) return;
+        var works = moves ? Skeleton3D.ModifierCallbackModeProcessEnum.Idle : Skeleton3D.ModifierCallbackModeProcessEnum.Manual;
+        if (a.Rig.ModifierCallbackModeProcess == works) return;
+        a.Rig.ModifierCallbackModeProcess = works;
+        // The skeletons of this frame have already had their turn.
+        if (moves) a.Rig.Advance(0);
     }
 
     /// <summary>Plays what an unseen body has missed. Call it before anything else changes what it plays.</summary>

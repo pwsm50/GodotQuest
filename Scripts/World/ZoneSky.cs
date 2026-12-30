@@ -84,6 +84,7 @@ internal sealed partial class ZoneSky : Node3D
     {
         (Name, _zone, _env, _sun, _pinned, _areas) = ("ZoneSky", zone, env, sun, pinned, AreasOf(zone));
         _shares = new float[_areas.Length];
+        _seaFog = JoinedZones.Find(zone)?.SeaFog;
         _shares[0] = 1f;
         if (Mood.Indoors)
         {
