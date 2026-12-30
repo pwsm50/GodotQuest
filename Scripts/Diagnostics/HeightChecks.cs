@@ -89,6 +89,21 @@ internal static class HeightChecks
             wrong[n] = (old.Seen + 1, old.Where ?? $"{n.Name} {n.Def.ModelCode} {n.Def.RoamPathId} {when} {(place == Place.Air ? "in the air" : place == Place.Treetop ? "on a treetop or roof" : "out of the water")} at {Loc(n.WorldPosition)}, {Under(n)}");
         }
 
+        // Below something that is only solid ground from above, and not on a floor its data knows: slipped through, or listed there.
+        var sunk = new Dictionary<SpawnedNpc, (int Seen, string Where)>();
+        float lowest = world.Bottom;
+        void Sunk(SpawnedNpc n, float start)
+        {
+            if (!n.IsAlive || n.Lost || n.Def.Point is not { } point) return;
+            var feet = new Vector3(n.WorldX, n.WorldY + .5f, n.WorldZ);
+            if (world.NextSurface(feet + Vector3.Up, true) is not { FacesUp: true } over) return;
+            // Inside a rock or a tree, which have no inner side, it still stands on the land.
+            if (MathF.Abs(world.OpenGround(n.WorldX, n.WorldZ, true) - n.WorldY) < .5f || world.IsLoose(over.Face)) return;
+            float known = MathF.Min(start, n.Route?.Points.Min(p => p.FloorHint) ?? float.MaxValue);
+            if (world.NextSurface(feet, false) is { } floor && floor.Y > lowest + 1f && (point.Box != null || n.WorldY > known - 3f)) return;
+            sunk[n] = (sunk.GetValueOrDefault(n).Seen + 1, sunk.GetValueOrDefault(n).Where ?? $"at {Loc(n.WorldPosition)}, {over.Y - n.WorldY:0} m under it");
+        }
+
         // ----- Every creature that can come up on every point.
         int stood = 0;
         if (content.Population is { } data)
@@ -132,6 +147,7 @@ internal static class HeightChecks
                 if (n.Swimming && PlaceOf(world, n) != Place.Liquid) liars++;
                 if (System.Numerics.Vector3.Distance(n.WorldPosition, from[n]) > 1f) moved.Add(n);
                 Look(n, "walks");
+                Sunk(n, from[n].Y);
             }
         }
         // A fish whose route leads out of the water has nowhere to go, which is worth knowing.
@@ -201,6 +217,12 @@ internal static class HeightChecks
         {
             under++;
             GD.Print($"HEIGHT {world.ZoneCode} ISSUE under the land: {n.Name} {n.Id} at {Loc(n.WorldPosition)}");
+        }
+        // Nor does anybody slip through a floor on the way.
+        foreach (var (n, (seen, where)) in sunk.OrderByDescending(p => p.Value.Seen))
+        {
+            under++;
+            GD.Print($"HEIGHT {world.ZoneCode} ISSUE {seen}x below the ground: {n.Name} {n.Id} {n.Def.RoamPathId} {where}");
         }
         if (ContentRuntime.IsOpenCountry(world.ZoneCode) && content.Populated.Count > 0)
         {
