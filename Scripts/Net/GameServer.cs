@@ -53,6 +53,9 @@ internal sealed partial class GameServer : Node
         internal readonly Queue<string> Overheard = new();
         /// <summary>Their guild window is open.</summary>
         internal bool WatchesGuild;
+        /// <summary>Whose points their guild window shows, whether their window for awards is open, and whether they know of items that wait.</summary>
+        internal string? WatchesDkp;
+        internal bool WatchesAwards, KnowsLots;
         /// <summary>They follow Discord, whatever this server makes of it.</summary>
         internal bool Discord;
         /// <summary>Whom they may attack, what they were told of the rule, and how their game says they are.</summary>
@@ -103,6 +106,7 @@ internal sealed partial class GameServer : Node
         OpenParties();
         LoadCopies();
         OpenRelic();
+        OpenDkp();
     }
 
     private static void Log(string text) => GD.Print($"{DateTime.Now:HH:mm:ss}  {text}");
@@ -150,6 +154,7 @@ internal sealed partial class GameServer : Node
         double now = Now;
         Timed("zones", () => TickZones(delta));
         SendGuildNews(now);
+        SendDkpNews(now);
         if (now >= _nextMoves)
         {
             _nextMoves = now + MoveSeconds;
@@ -164,6 +169,7 @@ internal sealed partial class GameServer : Node
             SweepStalls();
             SweepCalls();
             SweepGuilds();
+            SweepDkp();
             SweepDuels();
             SweepBodies();
             SweepWars();

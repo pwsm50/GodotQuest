@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — DKP and bidding for loot
+
+- Guilds on a server keep points for raiding: awards by zone, boss or time, items with winner and price, adjustments, decay and attendance, in a DKP tab of the guild window. Points can be hidden from members.
+- With the raid's loot set to DKP, items go up for bids in the loot window. When time is up, whoever keeps the points confirms who gets each item. See [DKP](docs/reference/dkp.md).
+
 ## Unreleased — Large zones run faster
 
 - Creatures far away or out of view no longer cost what their skeletons did: 3 ms less for each frame in The Wilds of Faydwer and 5 ms less in The Cabilis Reach.

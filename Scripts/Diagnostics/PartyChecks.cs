@@ -63,6 +63,8 @@ internal static class PartyChecks
         Check(r.Winner()==me && r.Winner()==a,"round robin");
         game.ChatInput("/raidloot roll 12");
         Check(r.Dice==12 && r.Raiders.Contains(r.Winner()),"roll");
+        game.ChatInput("/raidloot dkp");
+        Check(r.Mode==RaidLoot.Roll && game.Chat.Texts.Any(t=>t.Contains("DKP needs a guild on a server")),"no points alone");
         ui._Process(.2);
         game.ChatInput($"/bot {GameplaySession.MostBots-3}");
         foreach(var player in game.TestPlayers.Skip(3)) r.RaidInvite(me,player.State);

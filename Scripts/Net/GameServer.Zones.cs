@@ -64,6 +64,7 @@ internal sealed partial class GameServer
             (awake.Judge, awake.JudgeEffect) = (Judge, Judge);
             awake.Game.HasCompany = id => _people.TryGetValue(id, out var person) && (PartyOf(person) != null || InRaid(person));
             awake.Credit = (npc, shares, looter, extra, left) => Credit(npc, zone, shares, looter, extra, left);
+            awake.Auction = (npc, shares, looter, left, mythical, fought) => Auction(zone, npc, shares, looter, left, mythical, fought);
             awake.Slain = (npc, fought, most, items, corpse) => Slain(npc, zone, fought, most, items, corpse);
             (awake.LetsGo, awake.WhyNotLoot, awake.Moved) = (LetsGo, WhyNotLoot, MovedMythical);
             awake.Bought = (id, item, count) => { if (GuestOf(id) is { } buyer) RecordOf(buyer).Earned.Item(Now, item, count); };

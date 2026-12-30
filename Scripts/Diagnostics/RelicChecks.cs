@@ -202,6 +202,7 @@ internal static class RelicChecks
         var he = Game().Content.Npcs.First(n => n.IsAlive && Awakening.IsAwake(n));
         void Poke() => app.Online!.Tell(Msg.Hit, w => { w.Write(he.Number); w.Write(5); w.Write(false); w.Write(false); w.Write(false); });
         if (OS.GetEnvironment("CAMP_CHECK_RELIC") == "lost") { await Lost(); return; }
+        if (OS.GetEnvironment("CAMP_CHECK_RELIC") == "dkp") { await Bids(); return; }
         // The player strikes once and is somewhere else when he dies, like somebody who has died and woken up at home.
         Poke();
         await Wait(1.5);
@@ -308,6 +309,43 @@ internal static class RelicChecks
             server("gmfought Firsty");
             await Wait(1.5);
             Check(given == 1 && Has() == 0 && app.Online!.Looted[Relic.Number].Name == "Second" && Game().Loot.Free.Concat(Game().Loot.Pending).All(c => !Relic.LiesOn(c)), "it is given once, and never again");
+        }
+
+        // The raid bids for its loot. The player who decides is in another zone when he dies, so only the friend may have it. docs/reference/dkp.md.
+        async Task Bids()
+        {
+            bool Shown(string text) => Game().Chat.Texts.Any(t => t.Contains(text));
+            List<DkpLots.Lot> Lots() => [.. Game().LootPanel.LotsForTest.SelectMany(g => g.All).Where(l => l.Item == It)];
+            void Give(string name) => app.Online!.Tell(Msg.GuildAsk, w => { w.Write((byte)GuildAct.Dkp); w.Write(name); w.Write((byte)DkpAct.Give); w.Write(Lots()[0].Id); w.Write(0); });
+            string asked = "";
+            friend.Partied += (kind, r) => { if (kind == Msg.PartyOffer) asked = r.ReadString(); };
+            Game().ChatInput("/guildcreate Mythical Bidders");
+            Game().ChatInput("/raidcreate");
+            await Until(() => Game().GuildName != "" && Game().Parties.RaidLeader != null, "the guild and the raid", 5);
+            Game().ChatInput("/raidinvite Second");
+            await Until(() => asked != "", "the invitation", 5);
+            friend.Tell(Msg.PartyAnswer, w => w.Write(true));
+            await Until(() => Game().Parties.Raiders.Any(p => p.Name == "Second"), "the friend in the raid", 5);
+            Game().ChatInput("/raidloot dkp");
+            await Until(() => Game().Parties.Mode == RaidLoot.Dkp, "loot by points", 5);
+            ushort his = he.Number;
+            await app.TravelAsync(app.World!, "gfaydark", null);
+            await Until(() => app.World is { ZoneCode: "gfaydark", Gameplay.HasCreatures: true } && !app.Entering, "the other zone", 90);
+            friend.Tell(Msg.Hit, w => { w.Write(his); w.Write(5_000_000); w.Write(false); w.Write(false); w.Write(false); });
+            await Until(() => Lots().Count == 1, "the breastplate up for bids", 20);
+            Check(offered == 0 && given == 0 && Lots()[0].People.SequenceEqual(["Second"]), "a raid can bid for it, and only those who fought may have it");
+            app.Online!.Tell(Msg.GuildAsk, w => { w.Write((byte)GuildAct.Dkp); w.Write(""); w.Write((byte)DkpAct.Close); w.Write(Lots()[0].Id); w.Write(0); });
+            await Until(() => Lots()[0].LeftMs == 0, "the end of bidding", 5);
+            Give("Firsty");
+            await Until(() => Shown("Firsty was not there for it"), "the refusal for somebody who did not fight", 5);
+            server("gmfought Firsty");
+            await Until(() => Lots()[0].People.Count == 2, "a game master's word", 5);
+            Give("Firsty");
+            await Until(() => Has() == 1 && news != "" && Lots().Count == 0, "the breastplate", 10);
+            Check(given == 0 && Lots().Count == 0 && Game().FirstLooted(It) is { Name: "Firsty" }, "once a game master has counted them in they can win it, and it is there once");
+            server("gmgive Second Breastplate of the Sleeper");
+            await Wait(1);
+            Check(given == 0 && Has() == 1, "nobody can get another");
         }
 
         // Everybody sees them, wherever they are, and a stopped server does not lose count. In a private copy only those in it do.

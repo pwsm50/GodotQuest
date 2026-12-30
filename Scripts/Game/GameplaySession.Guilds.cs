@@ -27,6 +27,8 @@ public partial class GameplaySession
         Whisper = name => { Chat.Begin($"/tell {name} "); UpdateInputState(); },
         Nearby = name => _persons.Values.Any(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase)),
         InviteToGroup = name => ChatInput("/invite " + name),
+        About = id => Game.Items.ItemDatabase.Get(id) is { } item ? ItemCards.For(Character, item) : [],
+        OpenAwards = deed => Awards.Open(deed),
     };
 
     private void ShareGuilds(OnlineClient net)
@@ -34,6 +36,7 @@ public partial class GameplaySession
         AddChild(GuildPrompt);
         GuildPrompt.Answered += AnswerGuild;
         net.Guilded += HearGuild;
+        ShareDkp();
         WentOffline += () => net.Guilded -= HearGuild;
     }
 
@@ -72,7 +75,11 @@ public partial class GameplaySession
                 string word = r.ReadString();
                 Say(ChatKind.System, word);
                 GuildPanel.Notice(word);
+                Awards.Notice(word);
                 break;
+            case Msg.DkpPage: if (r.ReadAs<DkpView>() is { } points) GuildPanel.SetDkp(points); break;
+            case Msg.DkpPeople: if (r.ReadAs<DkpSheet>() is { } sheet) Awards.Set(sheet); break;
+            case Msg.DkpLoot: if (r.ReadAs<List<DkpLots>>() is { } lots) HearLots(lots); break;
         }
     }
 
@@ -87,6 +94,7 @@ public partial class GameplaySession
     private void GuildCommand(string cmd, string arg)
     {
         if (cmd == "/guild") { GuildPanel.Toggle(); return; }
+        if (cmd == "/dkp") { DkpCommand(arg); return; }
         if (cmd == "/guildevents") { GuildPanel.Open(GuildTab.Events); return; }
         if (Online is not { } net) { Say(ChatKind.System, "Guilds need a server. You are playing on your own."); return; }
         if (cmd == "/guildrank") { GiveGuildRank(net, arg); return; }

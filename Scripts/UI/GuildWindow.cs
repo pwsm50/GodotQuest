@@ -6,7 +6,7 @@ using static CampCheck.UI.Folio;
 
 namespace CampCheck.UI;
 
-internal enum GuildTab { Members, Events, Ranks, History }
+internal enum GuildTab { Members, Events, Dkp, Ranks, History }
 
 /// <summary>
 /// The guild of the player: members, calendar, ranks and history. It shows only the buttons that the player's rank may use,
@@ -62,15 +62,16 @@ internal sealed partial class GuildWindow : CanvasLayer, ILook
 
         ShowMottoField(false);
 
-        _tabs = Enum.GetValues<GuildTab>().Select((t, i) => Btn(_guild, t.ToString(), 48 + i * 178, 274, 170, 56, () => Open(t), size: 22)).ToArray();
-        _word = Txt(p, "", 776, 270, 560, 64, 21, White, align: Center, wrap: true);
+        _tabs = Enum.GetValues<GuildTab>().Select((t, i) => Btn(_guild, t == GuildTab.Dkp ? "DKP" : t.ToString(), 48 + i * 178, 274, 170, 56, () => Open(t), size: 22)).ToArray();
+        _word = Txt(p, "", 944, 270, 398, 64, 19, White, align: Center, wrap: true);
         _leave = Btn(_guild, "Leave guild", 1350, 274, 176, 56, () => AskFirst(Question.LeaveGuild, "Leave the guild?", "Somebody has to invite you again to come back.", "Leave", () => Ask(GuildAct.Remove, "", null)), size: 21);
         _end = Btn(_guild, "End guild", 1536, 274, 176, 56, () => AskFirst(Question.EndGuild, $"End {_guildName}?", $"It ends for all {_view?.Members.Count} members. This cannot be undone.", "End guild", () => Ask(GuildAct.Delete, _guildName, null)), size: 21);
         _pages = Enum.GetValues<GuildTab>().Select(_ => At(_guild, new Control { MouseFilter = Control.MouseFilterEnum.Ignore }, 0, PageTop, Wide, PageHigh)).ToArray();
         BuildMembers(_pages[0]);
         BuildEvents(_pages[1]);
-        BuildRanks(_pages[2]);
-        BuildHistory(_pages[3]);
+        BuildDkp(_pages[2]);
+        BuildRanks(_pages[3]);
+        BuildHistory(_pages[4]);
 
         _alone = At(p, new Control { MouseFilter = Control.MouseFilterEnum.Ignore }, 0, 0, Wide, High);
         Box(_alone, 430, 360, 900, 400);
@@ -82,7 +83,8 @@ internal sealed partial class GuildWindow : CanvasLayer, ILook
         Hide();
         _kept = new KeptChoices("guild", () => { if (Visible) Display(); }).Option("tab", () => _tab, v => _tab = v)
             .Flag("offline", () => _showOffline, v => _showOffline = v)
-            .Number("sort", () => _sort, v => _sort = (int)v, -1, Columns.Length - 1).Flag("backwards", () => _backwards, v => _backwards = v);
+            .Number("sort", () => _sort, v => _sort = (int)v, -1, Columns.Length - 1).Flag("backwards", () => _backwards, v => _backwards = v)
+            .Option("dkp", () => _dkpPart, v => _dkpPart = v).Number("dkpsort", () => _dkpSort, v => _dkpSort = (int)v, 0, DkpColumns.Length - 1).Flag("dkpbackwards", () => _dkpBack, v => _dkpBack = v);
         _kept.Read();
     }
 
@@ -111,6 +113,7 @@ internal sealed partial class GuildWindow : CanvasLayer, ILook
         CloseEditor();
         ShowMottoField(false);
         Hide();
+        WatchDkp();
         if (IsOnline()) Ask(GuildAct.Watch, "", null);
     }
 
@@ -119,7 +122,7 @@ internal sealed partial class GuildWindow : CanvasLayer, ILook
     {
         if (guild != _guildName)
         {
-            _view = null;
+            (_view, _points, _pointsOf, _watchesPoints) = (null, null, "", false);
             CloseEditor();
             if (guild != "" && Visible) Ask(GuildAct.List, "", null);
         }
@@ -212,12 +215,14 @@ internal sealed partial class GuildWindow : CanvasLayer, ILook
         _leave.Visible = _rank != 0;
         _editMotto.Visible = May(GuildMay.Motto);
         if (!_editMotto.Visible) ShowMottoField(false);
+        WatchDkp();
         if (_view is not { } view) return;
         _motto.Text = view.Motto == "" ? "—" : view.Motto;
         switch (_tab)
         {
             case GuildTab.Members: ShowMembers(view); break;
             case GuildTab.Events: ShowEvents(view); break;
+            case GuildTab.Dkp: ShowDkp(); break;
             case GuildTab.Ranks: ShowRanks(view); break;
             default: ShowHistory(view); break;
         }
@@ -274,7 +279,8 @@ internal sealed partial class GuildWindow : CanvasLayer, ILook
         return gone.TotalMinutes < 60 ? $"{Count(Math.Max(1, (int)gone.TotalMinutes), "minute")} ago" : gone.TotalHours < 24 ? $"{Count((int)gone.TotalHours, "hour")} ago" : $"{Count((int)gone.TotalDays, "day")} ago";
     }
 
-    internal static string ClassOf(GuildView.Person m) => Enum.IsDefined((ClassId)m.Class) ? ClassicCharacterData.GetClass((ClassId)m.Class).Name : "";
+    internal static string ClassOf(GuildView.Person m) => ClassOf(m.Class);
+    internal static string ClassOf(int id) => Enum.IsDefined((ClassId)id) ? ClassicCharacterData.GetClass((ClassId)id).Name : "";
 
     /// <summary>Fills a list anew and stays where the player had scrolled to.</summary>
     private static void Refill(ScrollContainer scroll, VBoxContainer list, Action fill)

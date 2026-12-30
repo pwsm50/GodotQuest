@@ -94,6 +94,7 @@ internal sealed partial class GameServer
         if (_guests.Values.FirstOrDefault(g => g.Playing && g.Character == character) is { } here) Owe(here, RelicDeed(item));
         else _store.Owe(character, RelicDeed(item));
         _relic.NoteGiven(loot);
+        DropLots(item);
         if (DroppedItems.FindId(item) is { } id) foreach (var zone in _zones.Values) zone.StripMythical(id);
         Log($"{name} has the one {NameOf(item)} of this server.");
         var all = _guests.Values.Where(g => g.Playing).ToList();
@@ -133,9 +134,10 @@ internal sealed partial class GameServer
         string where = $"{kill.Boss} in {ZoneName(kill.Zone)}, {DateTimeOffset.FromUnixTimeMilliseconds(kill.AtMs):yyyy-MM-dd HH:mm} UTC";
         if (!kill.Fought.TryAdd(person.Character, person.Name)) { say($"{person.Name} may loot it already: {what} of {where}."); return; }
         _relic.Keep();
+        bool bids = AddToLots(kill, person.Character, person.Name);
         NoteDeed(by, "counts in for the kill", person.Account, person.Name, where);
         Inform(person, $"{Signed(by)} says that you took part in the fight against {kill.Boss}. You may loot the {what}.");
-        say($"{person.Name} may loot the {what} of {where}.{(kill.Corpse == "" ? kill.Holder == "" ? " It lies on no corpse any more, so give it with gmgive." : $" {kill.Fought.GetValueOrDefault(kill.Holder, "Somebody")} has the corpse now." : "")}");
+        say($"{person.Name} may loot the {what} of {where}.{(bids ? " A raid bids for it, and whoever decides there can give it to them." : kill.Corpse == "" ? kill.Holder == "" ? " It lies on no corpse any more, so give it with gmgive." : $" {kill.Fought.GetValueOrDefault(kill.Holder, "Somebody")} has the corpse now." : "")}");
     }
 
     /// <summary>The corpse is gone, or its keeper does not come back. This counts as looting it, so there is still only one.</summary>

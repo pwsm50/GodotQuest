@@ -102,6 +102,11 @@ internal sealed partial class SharedZone : IZoneEar
     internal Action<ushort, SpawnedNpc, ActiveEffect> JudgeEffect = (_, _, _) => { };
     /// <summary>Somebody has honestly come by something: a creature's experience and loot, goods of a merchant, a stolen purse.</summary>
     internal Action<SpawnedNpc, IReadOnlyCollection<ushort>, ushort, IReadOnlyList<int>, LootRoll> Credit = (_, _, _, _, _) => { };
+    /// <summary>
+    /// A raid that bids for its loot: takes what a creature leaves and returns what of it lies there for everybody. Null when the loot is somebody's as usual.
+    /// Gets who shares the kill, whose loot it would be, all of it, what is mythical by number, and who took part in the fight. docs/reference/dkp.md.
+    /// </summary>
+    internal Func<SpawnedNpc, IReadOnlyCollection<ushort>, ushort, LootRoll, IReadOnlyList<int>, IReadOnlyCollection<ushort>, List<InventoryItem>?> Auction = (_, _, _, _, _, _) => null;
     internal Action<ushort, string, int> Bought = (_, _, _) => { };
     internal Action<ushort, int, string> Stole = (_, _, _) => { };
 
@@ -756,11 +761,16 @@ internal sealed partial class SharedZone : IZoneEar
         shares.RemoveWhere(id => _bots.ContainsKey(id) && !Allies(id).Any(a => _here.Contains(a) && shares.Contains(a)));
         ushort most = Looter(damage, _here);
         var extra = _game.QuestLootOf(npc);
-        Credit(npc, shares, most, extra, _game.LeftOn(npc));
-        if (_game.MythicalOf(npc) is { Count: > 0 } mythical)
+        var left = _game.LeftOn(npc);
+        var mythical = _game.MythicalOf(npc);
+        ushort[] fought = [.. _fought.GetValueOrDefault(npc.Id)?.Who ?? [], .. damage.Keys];
+        var free = most == 0 ? null : Auction(npc, shares, most, new(left.Copper, [.. left.Drops, .. extra.Select(DroppedItems.FindId).OfType<string>().Select(i => new InventoryItem { Id = i })]), mythical, fought);
+        if (free != null) (most, extra, mythical) = (0, [], []);
+        Credit(npc, shares, most, extra, left);
+        if (mythical.Count > 0)
         {
             var remains = Remains.Of(Zone, npc);
-            var (items, holds) = Slain(npc, [.. _fought.GetValueOrDefault(npc.Id)?.Who ?? [], .. damage.Keys], most, mythical, remains.Id);
+            var (items, holds) = Slain(npc, fought, most, mythical, remains.Id);
             if (holds) extra = [.. extra, .. items];
             else if (items.Count > 0)
             {
@@ -780,6 +790,19 @@ internal sealed partial class SharedZone : IZoneEar
                 w.Write((byte)Math.Min(255, own.Count));
                 foreach (int item in own.Take(255)) w.Write(item);
             });
+        if (free is { Count: > 0 }) LayFree(Remains.Of(Zone, npc), free, npc.Id);
+    }
+
+    /// <summary>Leaves things on a body for whoever takes them first.</summary>
+    /// <param name="source">The creature, if it has fallen just now.</param>
+    internal void LayFree(Remains body, List<InventoryItem> things, string source = "")
+    {
+        var what = body.Bare();
+        (what.Id, what.Drops) = (Guid.NewGuid().ToString("N"), things);
+        _game.FreeCorpses[what.Id] = what;
+        _game.Changed = true;
+        if (_game.FreeCorpses.Count > MostBodies) Bury(_game.FreeCorpses.Keys.First());
+        All(Msg.Bodies, w => WriteBodies(w, [new SharedBody { What = what, Free = true, Source = source }]));
     }
 
     public void Removed(SpawnedNpc npc)

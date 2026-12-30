@@ -9,7 +9,7 @@ namespace CampCheck.UI;
 internal partial class ChatUI
 {
     private static readonly string[] Commands = (
-        "help ? kill give bot summonmob repop summongroup summonraid invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot trade trader bazaar duel follow split inspect friend ignore petition report join list chat tellsound hidecorpses reply r afk anonymous roleplay lfg played surname autorun turnradius surrender pvp consent guild guildlist guildevents guildrank guildcreate guildinvite guildremove guildleave guildpromote guilddemote guildleader guildmotd guildstatus guildwar guildpeace guilddelete raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
+        "help ? kill give bot summonmob repop summongroup summonraid invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot trade trader bazaar duel follow split inspect friend ignore petition report join list chat tellsound hidecorpses reply r afk anonymous roleplay lfg played surname autorun turnradius surrender pvp consent guild guildlist guildevents dkp guildrank guildcreate guildinvite guildremove guildleave guildpromote guilddemote guildleader guildmotd guildstatus guildwar guildpeace guilddelete raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
         "say s em me emote sh shout ooc auc auction general yell y g gsay group gu guildsay t tell hail h " +
         "newchat renamechat clear ui tar target con consider faction factions assist ass attack autoattack cast doability melody stopsong " +
         "sit stand duck book inventory map bestiary journal lockouts loc location who w time weather random ran roll camp " +
@@ -95,7 +95,7 @@ internal partial class ChatUI
         "/raidinvite"=>"[name] · to your raid",
         "/raidkick"=>"[name] · out of your raid",
         "/raiddisband"=>"end the raid",
-        "/raidloot"=>"free / leader / roundrobin / random / roll 100",
+        "/raidloot"=>"free / leader / roundrobin / random / roll 100 / dkp",
         "/loot"=>"loot that waits for you",
         "/lootrules"=>"what to do with each item by itself",
         "/logs"=>"where reports and chat logs are",
@@ -158,6 +158,7 @@ internal partial class ChatUI
         "/surrender"=>"give up a duel",
         "/guild"=>"open the guild window",
         "/guildlist"=>"list the members of your guild",
+        "/dkp"=>"open your guild's DKP; award opens the window to give it",
         "/guildevents"=>"open the calendar of your guild",
         "/guildrank"=>"name rank · give somebody a rank",
         "/guildcreate"=>"name · found a guild",
