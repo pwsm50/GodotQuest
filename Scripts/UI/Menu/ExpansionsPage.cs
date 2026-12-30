@@ -44,15 +44,15 @@ internal sealed partial class ExpansionsPage : Control
             Txt(tick, "✓", 0, 0, 38, 36, 27, Gold, bold: true, align: Center).Name = "Tick";
             _boxes.Add(row);
         }
-        Txt(box, "Health and mana recovery", 60, 658, W - 120, 36, 22, "d8d0c0");
+        Txt(box, "Health and mana regeneration", 60, 658, W - 120, 36, 22, "d8d0c0");
         for (int i = 0; i < RecoveryRates.Names.Length; i++)
         {
             int which = i;
             var row = Btn(box, "", 60 + i % 2 * 465, 700 + i / 2 * 68, 455, 60, () => Hasten(which));
             row.Name = $"Recovery{i}";
             row.Disabled = server != null;
-            Txt(row, RecoveryRates.Names[i], 24, 0, 300, 58, 23, White);
-            var rate = Txt(row, "", 310, 0, 121, 58, 25, Gold, bold: true, align: Right);
+            Txt(row, RecoveryRates.Names[i], 24, 0, 320, 58, 22, White);
+            var rate = Txt(row, "", 341, 0, 90, 58, 25, Gold, bold: true, align: Right);
             rate.Name = "Rate";
             _rates.Add(rate);
         }
