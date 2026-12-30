@@ -152,7 +152,7 @@ internal sealed partial class WallCulling : Node3D
                 // The block that it belongs to goes on throwing the shadow.
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             });
-            ZoneRenderer.Limit(part.Node);
+            ZoneRenderer.Limit(part.Node, next.Block.Node.Mesh.GetAabb());
         }
         Ready = _hanging.Count == 0;
         return true;

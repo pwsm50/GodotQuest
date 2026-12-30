@@ -64,7 +64,7 @@ public partial class ZoneRenderer : Node3D
                 ExtraCullMargin = 3f,
                 CastShadow = block.Solid ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
             });
-            Limit(drawn);
+            Limit(drawn, null);
             Culling.Take(drawn, block);
             BlockCount++;
             DrawCount += block.Mesh.GetSurfaceCount();
@@ -97,11 +97,19 @@ public partial class ZoneRenderer : Node3D
     {
         _limited = _reach;
         // Other things hang here too, and have limits of their own.
-        foreach (var drawn in GetChildren().Concat(Culling.GetChildren()).OfType<MeshInstance3D>()) if (drawn.VisibilityRangeEnd > 0f) Limit(drawn);
+        foreach (var drawn in GetChildren().Concat(Culling.GetChildren()).OfType<MeshInstance3D>()) if (drawn.HasMeta(Beyond)) Limit(drawn);
     }
 
     /// <summary>Godot measures to the middle of a piece, so everything within reach stays for sure.</summary>
-    internal static void Limit(MeshInstance3D drawn) => drawn.VisibilityRangeEnd = RoundForTest ? RangeOf(drawn.Mesh.GetAabb(), _reach) : 0f;
-    private static float RangeOf(Aabb box, float reach) => reach + box.Size.Length() / 2f + 5f;
+    /// <param name="block">For a part of a block that takes its place: it shows wherever the block would.</param>
+    internal static void Limit(MeshInstance3D drawn, Aabb? block)
+    {
+        Aabb box = drawn.Mesh.GetAabb(), whole = block ?? box;
+        drawn.SetMeta(Beyond, whole.Size.Length() / 2f + whole.GetCenter().DistanceTo(box.GetCenter()) + 5f);
+        Limit(drawn);
+    }
+
+    private static readonly StringName Beyond = "beyond";
+    private static void Limit(MeshInstance3D drawn) => drawn.VisibilityRangeEnd = RoundForTest ? _reach + (float)drawn.GetMeta(Beyond) : 0f;
     internal static readonly bool RoundForTest = OS.GetEnvironment("CAMP_CHECK_REACH") != "flat";
 }
