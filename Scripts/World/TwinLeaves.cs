@@ -12,10 +12,58 @@ namespace CampCheck.World;
 internal static class TwinLeaves
 {
     /// <summary>The widest gap in EverQuest's trees is .3 m. The picture may differ by a twelfth, because the two are not cut quite alike.</summary>
-    private const float Gap = .35f, Picture = .08f, Opposite = -.7f, Bucket = 2f;
+    private const float Gap = .35f, Picture = .08f, Opposite = -.7f, Smallest = 2f;
     private static readonly Vector3[] Samples = [new(1 / 3f, 1 / 3f, 1 / 3f), new(.8f, .1f, .1f), new(.1f, .8f, .1f), new(.1f, .1f, .8f)];
 
-    private readonly record struct Leaf(MeshSurfaceData From, int First, Vector3 A, Vector3 B, Vector3 C, Vector3 Way);
+    private readonly record struct Leaf(Vector3 A, Vector3 B, Vector3 C, Vector3 Way, Vector2 Ua, Vector2 Ub, Vector2 Uc);
+
+    /// <summary>
+    /// The leaves that face up, by place. Each is noted in the cells of a grid that fits its size, so a sheet of a pine, 60 m long,
+    /// takes no more entries than a blade of grass.
+    /// </summary>
+    private sealed class Places(List<Leaf> leaves)
+    {
+        private readonly Dictionary<(int Size, int X, int Y, int Z), int> _first = new();
+        private readonly List<(int Leaf, int Next)> _entries = new(leaves.Count * 2);
+        private int _sizes;
+
+        internal void Add(int id)
+        {
+            var leaf = leaves[id];
+            Vector3 low = leaf.A.Min(leaf.B).Min(leaf.C) - Vector3.One * Gap, high = leaf.A.Max(leaf.B).Max(leaf.C) + Vector3.One * Gap, wide = high - low;
+            int size = 0;
+            float cell = Smallest;
+            while (cell < Mathf.Max(wide.X, Mathf.Max(wide.Y, wide.Z))) (size, cell) = (size + 1, cell * 2);
+            _sizes = Math.Max(_sizes, size + 1);
+            for (int x = At(low.X, cell); x <= At(high.X, cell); x++) for (int y = At(low.Y, cell); y <= At(high.Y, cell); y++) for (int z = At(low.Z, cell); z <= At(high.Z, cell); z++)
+            {
+                ref int first = ref CollectionsMarshal.GetValueRefOrAddDefault(_first, (size, x, y, z), out bool known);
+                _entries.Add((id, known ? first : -1));
+                first = _entries.Count - 1;
+            }
+        }
+
+        /// <summary>Whether a leaf that faces the other way shows the same spot of the picture close to this place.</summary>
+        internal bool Backs(Vector3 at, Vector3 way, Vector2 uv)
+        {
+            float cell = Smallest;
+            for (int size = 0; size < _sizes; size++, cell *= 2)
+            {
+                if (!_first.TryGetValue((size, At(at.X, cell), At(at.Y, cell), At(at.Z, cell)), out int entry)) continue;
+                for (; entry >= 0; entry = _entries[entry].Next)
+                {
+                    ref readonly var other = ref CollectionsMarshal.AsSpan(leaves)[_entries[entry].Leaf];
+                    if (Mathf.Abs((at - other.A).Dot(other.Way)) > Gap || other.Way.Dot(way) > Opposite) continue;
+                    var w = Weights(other, at);
+                    // A little past the edge counts, because the two sheets are not always of quite the same size.
+                    if (Mathf.Min(w.X, Mathf.Min(w.Y, w.Z)) >= -.05f && Uv(other, w).DistanceTo(uv) <= Picture) return true;
+                }
+            }
+            return false;
+        }
+
+        private static int At(float x, float cell) => Mathf.FloorToInt(x / cell);
+    }
 
     /// <summary>
     /// Drops each leaf that has the same part of the picture on the other side, right behind it. Of two, the one that faces up stays.
@@ -28,79 +76,45 @@ internal static class TwinLeaves
         var kinds = cells.SelectMany(c => c).Where(s => s.Sway.Length > 0 && s.Uvs.Length > 0 && cutout(s.MaterialId)).GroupBy(s => s.MaterialId).Select(g => g.ToList()).ToList();
         Parallel.ForEach(kinds, surfaces =>
         {
-            var up = new Dictionary<(int, int, int), List<Leaf>>();
+            var up = new List<Leaf>();
+            var places = new Places(up);
             foreach (var s in surfaces)
                 for (int i = 0; i + 2 < s.Indices.Length; i += 3)
                 {
                     if (Of(s, i) is not { } leaf || !Up(leaf.Way)) continue;
-                    var low = leaf.A.Min(leaf.B).Min(leaf.C) - Vector3.One * Gap;
-                    var high = leaf.A.Max(leaf.B).Max(leaf.C) + Vector3.One * Gap;
-                    for (int x = At(low.X); x <= At(high.X); x++) for (int y = At(low.Y); y <= At(high.Y); y++) for (int z = At(low.Z); z <= At(high.Z); z++)
-                        (CollectionsMarshal.GetValueRefOrAddDefault(up, (x, y, z), out _) ??= []).Add(leaf);
+                    up.Add(leaf);
+                    places.Add(up.Count - 1);
                 }
-            // All are looked at before any is changed, because one looks up the leaves of the others.
-            var kept = new int[surfaces.Count][];
-            Parallel.For(0, surfaces.Count, k =>
+            Parallel.ForEach(surfaces, s =>
             {
-                var s = surfaces[k];
                 var left = new List<int>(s.Indices.Length);
                 for (int i = 0; i + 2 < s.Indices.Length; i += 3)
-                    if (Of(s, i) is not { } leaf || Up(leaf.Way) || !Backed(leaf, up)) left.AddRange([s.Indices[i], s.Indices[i + 1], s.Indices[i + 2]]);
-                kept[k] = left.ToArray();
+                    if (Of(s, i) is not { } leaf || Up(leaf.Way) || !Samples.All(w => places.Backs(w.X * leaf.A + w.Y * leaf.B + w.Z * leaf.C, leaf.Way, Uv(leaf, w))))
+                        left.AddRange([s.Indices[i], s.Indices[i + 1], s.Indices[i + 2]]);
+                Interlocked.Add(ref dropped, (s.Indices.Length - left.Count) / 3);
+                s.Indices = left.ToArray();
             });
-            for (int k = 0; k < kept.Length; k++)
-            {
-                Interlocked.Add(ref dropped, (surfaces[k].Indices.Length - kept[k].Length) / 3);
-                surfaces[k].Indices = kept[k];
-            }
         });
         foreach (var surfaces in cells) surfaces.RemoveAll(s => s.Indices.Length == 0);
         return dropped;
     }
 
-    private static bool Backed(Leaf leaf, Dictionary<(int, int, int), List<Leaf>> up)
-    {
-        foreach (var sample in Samples)
-        {
-            var at = sample.X * leaf.A + sample.Y * leaf.B + sample.Z * leaf.C;
-            if (!up.TryGetValue((At(at.X), At(at.Y), At(at.Z)), out var near)) return false;
-            var uv = Uv(leaf, sample);
-            bool found = false;
-            foreach (var other in near)
-            {
-                if (other.Way.Dot(leaf.Way) > Opposite || Mathf.Abs((at - other.A).Dot(other.Way)) > Gap) continue;
-                var w = Weights(other, at);
-                // A little past the edge counts, because the two sheets are not always of quite the same size.
-                if (Mathf.Min(w.X, Mathf.Min(w.Y, w.Z)) < -.05f || Uv(other, w).DistanceTo(uv) > Picture) continue;
-                found = true;
-                break;
-            }
-            if (!found) return false;
-        }
-        return true;
-    }
-
     /// <summary>One of two opposite ways is up, always the same one, also for sheets that stand upright.</summary>
     private static bool Up(Vector3 way) => Mathf.Abs(way.Y) > .05f ? way.Y > 0 : Mathf.Abs(way.X) > .05f ? way.X > 0 : way.Z > 0;
-
-    private static int At(float x) => Mathf.FloorToInt(x / Bucket);
 
     private static Leaf? Of(MeshSurfaceData s, int first)
     {
         var points = MemoryMarshal.Cast<float, Vector3>(s.Positions.AsSpan());
-        Vector3 a = points[s.Indices[first]], b = points[s.Indices[first + 1]], c = points[s.Indices[first + 2]], way = (b - a).Cross(c - a);
-        return way.LengthSquared() > 1e-10f ? new(s, first, a, b, c, way.Normalized()) : null;
+        var uvs = MemoryMarshal.Cast<float, Vector2>(s.Uvs.AsSpan());
+        int i = s.Indices[first], j = s.Indices[first + 1], k = s.Indices[first + 2];
+        var way = (points[j] - points[i]).Cross(points[k] - points[i]);
+        return way.LengthSquared() > 1e-10f ? new(points[i], points[j], points[k], way.Normalized(), uvs[i], uvs[j], uvs[k]) : null;
     }
 
-    private static Vector2 Uv(Leaf l, Vector3 w)
-    {
-        var uvs = MemoryMarshal.Cast<float, Vector2>(l.From.Uvs.AsSpan());
-        var i = l.From.Indices;
-        return uvs[i[l.First]] * w.X + uvs[i[l.First + 1]] * w.Y + uvs[i[l.First + 2]] * w.Z;
-    }
+    private static Vector2 Uv(in Leaf l, Vector3 w) => l.Ua * w.X + l.Ub * w.Y + l.Uc * w.Z;
 
     /// <summary>What each corner counts at the point of the leaf that is closest to this one.</summary>
-    private static Vector3 Weights(Leaf l, Vector3 p)
+    private static Vector3 Weights(in Leaf l, Vector3 p)
     {
         Vector3 u = l.B - l.A, v = l.C - l.A, w = p - l.A;
         float uu = u.Dot(u), uv = u.Dot(v), vv = v.Dot(v), wu = w.Dot(u), wv = w.Dot(v), all = uu * vv - uv * uv;

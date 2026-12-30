@@ -71,6 +71,25 @@ internal static class SwayChecks
         }
         int all = TwinLeaves.Drop(forest, id => id == 1);
         Check(all == 32000 && forest.Sum(c => c[0].TriangleCount) == 32000, $"of 32,000 leaves with a back, {all} backs go");
+        // As many as The Cabilis Reach has, in trees with 80 sheets each, a few of them pines with sheets 60 m long.
+        var dice = new Random(5);
+        var great = Enumerable.Range(0, 200).Select(_ => new List<CampCheck.Shared.MeshSurfaceData>()).ToArray();
+        for (int tree = 0; tree < 6000; tree++)
+        {
+            Vector3 foot = new(dice.NextSingle() * 3000, 0, dice.NextSingle() * 5000);
+            float big = tree % 20 == 0 ? 30f : 1f + dice.NextSingle() * 2f;
+            var sheets = Enumerable.Range(0, 80).SelectMany(_ =>
+            {
+                var at = foot + new Vector3(dice.NextSingle() * 6, 4 + dice.NextSingle() * 10, dice.NextSingle() * 6);
+                return new[] { Sheet(at, false, 0, 0, big), Sheet(at + new Vector3(0, -.05f, 0), true, 1, 0, big) };
+            }).ToList();
+            great[tree % 200].Add(new() { MaterialId = 1 + tree % 12, Positions = [.. sheets.SelectMany(s => s.Positions)], Normals = [.. sheets.SelectMany(s => s.Normals)], Uvs = [.. sheets.SelectMany(s => s.Uvs)],
+                Sway = [.. sheets.SelectMany(s => s.Sway)], Indices = [.. sheets.SelectMany((s, n) => s.Indices.Select(i => i + n * 4))] });
+        }
+        long before = GC.GetTotalAllocatedBytes();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        all = TwinLeaves.Drop(great, _ => true);
+        Check(all >= 959000 && clock.Elapsed.TotalSeconds < 10, $"of 1,920,000 leaves, {all} backs go in {clock.ElapsedMilliseconds} ms, {(GC.GetTotalAllocatedBytes() - before) >> 20} MB asked for");
     }
 
     internal static async Task<bool> Run(GameplaySession game, WorldSession world, Func<string, double, Task>? capture)
