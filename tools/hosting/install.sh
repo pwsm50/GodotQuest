@@ -2,7 +2,9 @@
 # Runs on the server as root. install.sh <version>: takes that build from the private storage and starts it.
 set -euo pipefail
 version=$1; . /etc/eq-server.env
-cd /srv/eq; mkdir -p builds data /run/eq-control
+cd /srv/eq; mkdir -p builds data home /run/eq-control
+# The game may write to its data and its home only. Otherwise a break-in could put its own files where root takes them from.
+chown root:eq . && chmod 750 . && chown eq:eq home
 # Never while the control panel puts a backup back or changes the version.
 exec 9> /run/eq-control/lock; flock -w 900 9
 if [ ! -d "builds/$version" ]; then
