@@ -14,7 +14,7 @@ namespace CampCheck.Diagnostics;
 /// <summary>
 /// One player of the server's stress test: the real game, played at random for hours. tools/dev/stress.py starts a server and
 /// several of these, and compares afterwards what each of them had with what the server kept.
-/// CAMP_CHECK_STRESS is "name;folder;port;zones". The folder outlives the program, so that the player can come back.
+/// CAMP_CHECK_STRESS is "name;folder;port or address:port;zones". The folder outlives the program, so that the player can come back.
 /// </summary>
 internal static class StressPlayer
 {
@@ -30,7 +30,8 @@ internal static class StressPlayer
     internal static async Task<int> RunAsync(CampCheckApp app, Func<Task> select)
     {
         string[] told = OS.GetEnvironment("CAMP_CHECK_STRESS").Split(';');
-        var (name, folder, port, zones) = (told[0], told[1], int.Parse(told[2]), told[3].Split(','));
+        // The port of a server on this computer, or the whole address of one somewhere else.
+        var (name, folder, address, zones) = (told[0], told[1], told[2].Contains(':') ? told[2] : "127.0.0.1:" + told[2], told[3].Split(','));
         var luck = new Random(HashCode.Combine(name.GetHashCode(StringComparison.Ordinal), System.Environment.ProcessId));
         Directory.CreateDirectory(folder);
         CharacterSave.TestFolder = folder;
@@ -81,7 +82,7 @@ internal static class StressPlayer
         {
             app.OpenLogin();
             await Frame();
-            app.LoginPage!.Use($"127.0.0.1:{port}", name, Password, "");
+            app.LoginPage!.Use(address, name, Password, "");
             app.LoginPage.Submit(create);
             await Until(() => app.Online != null || app.LoginPage is { Status: not "Connecting…" }, "an answer to the login", 60);
             if (app.Online == null)

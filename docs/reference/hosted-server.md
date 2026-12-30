@@ -26,6 +26,10 @@ A build that does not open its port within 90 seconds is replaced by the one bef
 - Builds are in `/srv/eq/builds`, the server's files in `/srv/eq/data`, and the zones in `/srv/eq/data/world`.
 - The zones come from EverQuest's files. They are only in the private storage and on the machine, never on GitHub. After a change to the converter, `server-files.cmd` has to gather them again.
 
+## How much it can take
+
+Measured with the real zones: about 680 MB at the start, and about 75 MB more for each zone or raid copy that is awake (30 to 300, large outdoor zones most). The machine has 2 GB, so about ten zones may be awake at the same time before it starts to use the disk as memory. A zone sleeps five minutes after the last player has left. For more, change the type of the machine while it is off (`aws ec2 modify-instance-attribute`), which takes some minutes.
+
 ## Protection
 
 | Threat | What stops it |
