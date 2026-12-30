@@ -12,6 +12,7 @@
   <ItemGroup>
     <Compile Include="..\..\Shared\CacheModels.cs" Link="Shared\CacheModels.cs" />
     <Compile Include="..\..\Shared\OutdoorZones.cs" Link="Shared\OutdoorZones.cs" />
+    <Compile Include="..\..\Shared\JoinedZones.cs" Link="Shared\JoinedZones.cs" />
     <Compile Include="..\..\Shared\MapFileData.cs" Link="Shared\MapFileData.cs" />
     <Compile Include="..\..\Shared\ZoneBinary.cs" Link="Shared\ZoneBinary.cs" />
     <Compile Include="..\..\Shared\EqAssetsIndex.cs" Link="Shared\EqAssetsIndex.cs" />

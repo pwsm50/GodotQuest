@@ -7,7 +7,8 @@ using System.Text.Json;
 namespace CampCheck.World;
 
 // A scene-tree player can finish fading after the old zone is unloaded.
-internal sealed partial class ZoneMusic(string assets, string zone) : Node
+/// <param name="zone">The zone whose music plays. In a joined zone that changes on the way.</param>
+internal sealed partial class ZoneMusic(string assets, Func<string> zone) : Node
 {
     private ZonePlayer? _player;
     public override void _Ready()
@@ -26,7 +27,17 @@ internal sealed partial class ZoneMusic(string assets, string zone) : Node
             _player = new ZonePlayer { Name = "ZonePlayer", Bus = GameSettings.MusicBus };
             root.AddChild(_player);
         }
-        _player.Request(this, assets, zone);
+        _player.Request(this, assets, _playing = zone());
+    }
+
+    private string _playing = "";
+    private double _look;
+
+    public override void _Process(double delta)
+    {
+        if (_player == null || (_look += delta) < 2) return;
+        _look = 0;
+        if (zone() is var now && now != _playing) _player.Request(this, assets, _playing = now);
     }
 
     public override void _ExitTree()

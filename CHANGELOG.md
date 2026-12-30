@@ -6,6 +6,13 @@
 - The ice blocks in the Dreadlands and the blue walls of its caves are the same ice. The picture on the walls no longer repeats.
 - Only the look changed. No zone has to be prepared again. See [dense ice](docs/reference/crystal-ice.md).
 
+## Unreleased — The Commonlands, a trial
+
+- East and West Commonlands as one zone, without a zone line between them. The ground, the road and the walls run on where the border was. Creatures, merchants, quests, doors, waters and music stand where they always stood.
+- It is a zone of its own beside the old two, which are unchanged. To see it, enable debug mode and port to The Commonlands. The first visit prepares it from the EverQuest files on the computer.
+- `/loc` there also gives the numbers of the old zone, as guides have them. See [joined zones](docs/reference/joined-zones.md).
+- Servers and games have to be updated together. A server on a computer without EverQuest needs `server-files.cmd` once more for the new zone.
+
 ## Unreleased — The slime and the orb of Cazic-Thule
 
 - The green slime of the Temple of Cazic-Thule and of Runnyeye is murky water with drifting algae now, instead of a flat bright picture. Its falls in Runnyeye run like other waterfalls.
@@ -17,7 +24,6 @@
 - Light falls in through the skylights of the Hole: a bright opening, a beam with dust in it down to the floor, and real light on what it meets. The painted blue funnels are gone. See [skylights](docs/reference/skylights.md).
 - Shallow pools no longer look like holes. Their floor was drawn as water, and is stone now. This also covers Neriak, Paineel and the Temple of Cazic-Thule. See [beds](docs/reference/water.md#beds).
 - No zone has to be prepared again, and servers don't change.
-
 
 ## Unreleased — Nobody walks under the ground
 

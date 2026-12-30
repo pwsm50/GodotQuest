@@ -84,7 +84,7 @@ internal sealed partial class QuestEngine
     /// </summary>
     private string Named(string name) => World.CopyName != "" && (name == "time_instance" || name.StartsWith(Kills, StringComparison.Ordinal) || name.StartsWith("time_timers_", StringComparison.Ordinal)) ? name + CopyMark + World.CopyName : name;
     private IEnumerable<(string Name, string Value)> Marks(int type)
-        => World.Memory.For(type, World.ZoneId, World.Date).Where(m => m.Name.Contains(CopyMark) ? m.Name.EndsWith(CopyMark + World.CopyName, StringComparison.Ordinal) && World.CopyName != "" : Named(m.Name) == m.Name)
+        => World.Memory.For(type, ZoneId, World.Date).Where(m => m.Name.Contains(CopyMark) ? m.Name.EndsWith(CopyMark + World.CopyName, StringComparison.Ordinal) && World.CopyName != "" : Named(m.Name) == m.Name)
             .Select(m => (m.Name.Split(CopyMark)[0], m.Value));
 
     private string? Recall(string name, int type = 0)

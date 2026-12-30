@@ -1,3 +1,4 @@
+using CampCheck.Shared;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using MoonSharp.Interpreter;
@@ -23,6 +24,8 @@ internal sealed class Life(SpawnedNpc npc, int type, int id)
     public Life? Follows { get; set; }
     public bool FollowsPlayer { get; set; }
     public bool Safe { get; set; }
+    /// <summary>In a joined zone, the original one that its script knows.</summary>
+    public ZonePart? Part { get; set; }
     /// <summary>In a private copy it waits for the raid, also while the copy sleeps.</summary>
     public bool Waits { get; set; }
     /// <summary>It is back after the copy slept and no longer knows whose victory it was.</summary>
@@ -78,7 +81,7 @@ internal sealed partial class QuestEngine
         if (world.Zone == SecondHalf && !rehearses) _keeper = MakeKeeper();
         BuildLua();
         Load("global/script_init", "global/script_init");
-        if (QuestScripts.Exists(world.Zone + "/script_init")) Load(world.Zone + "/script_init", world.Zone + "/script_init");
+        foreach (string zone in QuestScripts.Folders(world.Zone)) if (QuestScripts.Exists(zone + "/script_init")) Load(zone + "/script_init", zone + "/script_init");
     }
 
     // ------------------------------------------------------------------------------------------------ creatures
@@ -89,6 +92,7 @@ internal sealed partial class QuestEngine
         if (_lives.TryGetValue(npc, out var life) && !life.Gone && life.Type == type) return life;
         if (life != null) End(life);
         life = new Life(npc, type, ++_nextId) { Script = Ignored?.Invoke(npc) == true ? null : QuestScripts.Find(npc == _keeper ? FirstHalf : npc.Def.HomeZone ?? World.Zone, type, npc.Name) };
+        life.Part = JoinedZones.Find(World.Zone)?.Part(JoinedContent.HomeOf(World.Zone, type));
         life.Safe = MobClassDatabase.Find(type, npc.Def.HomeZone ?? World.Zone, npc.Name, npc.Def.Level).Has(MobSpecial.PlayerImmune);
         _lives[npc] = _byId[life.Id] = life;
         // Some scripts count what they hand out from the moment the creature appears.
@@ -163,7 +167,7 @@ internal sealed partial class QuestEngine
     internal bool FirePlayer(string happening, Action<Table>? details = null)
     {
         bool any = false;
-        foreach (string path in new[] { World.Zone + "/player", "global/player" })
+        foreach (string path in QuestScripts.Folders(World.Zone).Select(z => z + "/player").Append("global/player"))
         {
             if (!QuestScripts.Exists(path) || Load(path, path)?.Get("event_" + happening) is not { Type: DataType.Function } handler) continue;
             any = true;
@@ -282,7 +286,7 @@ internal sealed partial class QuestEngine
     }
 
     internal static int Grid(SpawnedNpc npc)
-        => npc.Route is { } route && int.TryParse(route.Id[(route.Id.LastIndexOf('_') + 1)..], out int grid) ? grid : 0;
+        => npc.Route is { } route && int.TryParse(route.Id[(route.Id.LastIndexOf('_') + 1)..], out int grid) ? JoinedZones.Find(route.Id[..Math.Max(0, route.Id.IndexOf('_'))]) != null ? grid % JoinedZone.NumbersPerPart : grid : 0;
 
     internal void Tick(float dt)
     {
@@ -332,7 +336,7 @@ internal sealed partial class QuestEngine
                     if (life.Gone || !npc.IsAlive || life.Watch == null) break;
                     World.As(who, () =>
                     {
-                        var at = World.PlayerPlace;
+                        var at = Out(World.PlayerPlace, life.Part);
                         bool inside = World.PlayerAlive && at.X >= w.X1 && at.X <= w.X2 && at.Y >= w.Y1 && at.Y <= w.Y2 && at.Z >= w.Z1 && at.Z <= w.Z2;
                         return (inside ? life.Inside.Add(who) : life.Inside.Remove(who)) && Fire(npc, inside ? "enter" : "exit");
                     });

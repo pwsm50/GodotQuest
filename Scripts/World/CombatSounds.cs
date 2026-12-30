@@ -27,7 +27,7 @@ internal sealed partial class CombatSounds : Node3D
         _game = game;
         ClassicSounds.Open(world.AssetsRoot);
         AddChild(_underwater);
-        AddChild(new ZoneMusic(world.AssetsRoot, world.ZoneCode));
+        AddChild(new ZoneMusic(world.AssetsRoot, () => world.OldZoneAt(world.Player?.GlobalPosition)));
         if (DisplayServer.GetName() != "headless") AddChild(Ambience = new ZoneAmbience(world));
         if (world.Water is { } wet)
         {

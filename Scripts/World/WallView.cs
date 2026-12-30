@@ -64,7 +64,8 @@ internal sealed class WallView
         private readonly Vector3[] _corners = new Vector3[8], _flat = new Vector3[8];
         private readonly (float Top, float Bottom, double Lean, double At)[] _sides = new (float, float, double, double)[8];
         private readonly int[] _left = new int[Side], _right = new int[Side];
-        internal int Looked, Leaves;
+        internal int Looked, Leaves, Next;
+        internal bool Done;
 
         /// <summary>Whether these rows show nothing of a box.</summary>
         internal bool Skips(Aabb box) => view.Extent(box, out var on) && (on.Bottom <= from * Side || on.Top >= to * Side || on.Right <= 0f || on.Left >= view._wide || view.Behind(on.Left, on.Right, on.Top, on.Bottom, on.Near, from, to));
@@ -198,11 +199,82 @@ internal sealed class WallView
     internal Band[] Bands { get; private set; } = [];
     private const int BandCount = 6;
 
-    /// <summary>Whether walls cover all of a box. Not true either for one that is around the camera or beside the picture.</summary>
+    /// <summary>
+    /// Whether the picture shows nothing of a box: walls cover all of it, or it is beside the picture. The camera's own test
+    /// takes many a large box for one in view that only comes near a corner of it.
+    /// </summary>
     internal bool Hides(Aabb box)
-        => Extent(box, out var on) && on is { Right: >= 0f, Bottom: >= 0f } && on.Left <= _wide && on.Top <= _high
-           // One point more all around, because edges are smoothed over that.
-           && Behind(on.Left - 1f, on.Right + 1f, on.Top - 1f, on.Bottom + 1f, on.Near, 0, _down);
+    {
+        // One more point all around, because edges are smoothed over that.
+        if (Extent(box, out var on))
+        {
+            if (on.Right < -1f || on.Bottom < -1f || on.Left > _wide + 1f || on.Top > _high + 1f) return true;
+            if (Behind(on.Left - 1f, on.Right + 1f, on.Top - 1f, on.Bottom + 1f, on.Near, 0, _down)) return true;
+            // All of it is in the picture, so there is nothing to cut off.
+            if (on.Left >= 0f && on.Top >= 0f && on.Right <= _wide && on.Bottom <= _high) return false;
+        }
+        return !Within(box, out on) || Behind(on.Left - 1f, on.Right + 1f, on.Top - 1f, on.Bottom + 1f, on.Near, 0, _down);
+    }
+
+    private static readonly int[] Faces = [0, 1, 3, 2, 4, 5, 7, 6, 0, 1, 5, 4, 2, 3, 7, 6, 0, 2, 6, 4, 1, 3, 7, 5];
+
+    /// <summary>The same for the part of a box that is in view. False when none of it is.</summary>
+    private bool Within(Aabb box, out (float Left, float Right, float Top, float Bottom, float Near) on)
+    {
+        on = (float.MaxValue, float.MinValue, float.MaxValue, float.MinValue, 0f);
+        // Two points more than the picture on each side.
+        float wide = (_wide * .5f + 2f) / _zoom, high = (_high * .5f + 2f) / _zoom;
+        Span<Vector3> corners = stackalloc Vector3[8], face = stackalloc Vector3[12], next = stackalloc Vector3[12];
+        Vector3 low = See(box.Position), x = Along(box.Size.X, 0), y = Along(box.Size.Y, 1), z = Along(box.Size.Z, 2);
+        for (int i = 0; i < 8; i++) corners[i] = low + ((i & 1) != 0 ? x : default) + ((i & 2) != 0 ? y : default) + ((i & 4) != 0 ? z : default);
+        for (int f = 0; f < Faces.Length; f += 4)
+        {
+            int n = 4;
+            for (int i = 0; i < 4; i++) face[i] = corners[Faces[f + i]];
+            for (int side = 0; side < 5 && n > 0; side++)
+            {
+                int m = 0;
+                for (int i = 0, last = n - 1; i < n; last = i++)
+                {
+                    Vector3 p = face[last], q = face[i];
+                    float a = Inside(p, side), b = Inside(q, side);
+                    if (a >= 0f != b >= 0f) next[m++] = p.Lerp(q, a / (a - b));
+                    if (b >= 0f) next[m++] = q;
+                }
+                next[..m].CopyTo(face);
+                n = m;
+            }
+            for (int i = 0; i < n; i++)
+            {
+                float one = 1f / MathF.Max(face[i].Z, _near), h = _wide * .5f + face[i].X * one * _zoom, v = _high * .5f - face[i].Y * one * _zoom;
+                on = (MathF.Min(on.Left, h), MathF.Max(on.Right, h), MathF.Min(on.Top, v), MathF.Max(on.Bottom, v), MathF.Max(on.Near, one));
+            }
+        }
+        // The camera is in it, and what is in view of its faces is not where it begins.
+        var eye = _eye - _z * _near;
+        if (box.Grow(_near * 4f + .1f).HasPoint(eye)) on = (0f, _wide, 0f, _high, 1f / _near);
+        return on.Near > 0f;
+
+        float Inside(Vector3 p, int side) => side switch
+        {
+            0 => p.Z - _near,
+            1 => p.Z * wide + p.X,
+            2 => p.Z * wide - p.X,
+            3 => p.Z * high + p.Y,
+            _ => p.Z * high - p.Y,
+        };
+    }
+
+    /// <summary>For the checks: why a box is not hidden.</summary>
+    internal string WhyForTest(Aabb box)
+    {
+        if (!Within(box, out var on)) return "beside";
+        if (on.Near >= .99f / _near) return "around the camera";
+        int a = (int)MathF.Max(0f, on.Left) / Side, b = (int)Math.Clamp(on.Right, 0f, _wide - 1) / Side, c = (int)MathF.Max(0f, on.Top) / Side, d = (int)Math.Clamp(on.Bottom, 0f, _high - 1) / Side;
+        int open = 0, nearer = 0, all = 0;
+        for (int row = c; row <= d; row++) for (int t = a; t <= b; t++) { all++; float v = _covered[row * _across + t]; if (v == 0f) open++; else if (v < on.Near) nearer++; }
+        return $"{open} tiles open and {nearer} farther than its {1f / on.Near:0.0} m, of {all}";
+    }
 
     /// <summary>What a box takes up in the picture, and how near its nearest part is. False when it reaches behind the camera.</summary>
     private bool Extent(Aabb box, out (float Left, float Right, float Top, float Bottom, float Near) on)

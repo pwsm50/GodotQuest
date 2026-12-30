@@ -1,5 +1,6 @@
 using System.Text.Json;
 using CampCheck.Game.Characters;
+using CampCheck.Shared;
 
 namespace CampCheck.Game.Content;
 
@@ -170,16 +171,17 @@ internal sealed class ZonePopulation
 
     internal static JsonDocument? Open(string name, string from = "Populations")
     {
+        if (JoinedZones.Find(name) is { } joined) return JoinedContent.Open(joined, from);
         using var stream = typeof(ZonePopulation).Assembly.GetManifestResourceStream($"{from}.{name}.json");
         return stream == null ? null : JsonDocument.Parse(stream);
     }
 
-    /// <summary>Every zone with researched spawns or with quest creatures.</summary>
+    /// <summary>Every zone with researched spawns or with quest creatures. Joined zones have none of their own.</summary>
     internal static IEnumerable<string> Codes => typeof(ZonePopulation).Assembly.GetManifestResourceNames()
         .Where(n => n.StartsWith("Populations.") || n.StartsWith("Quests.") && n.EndsWith(".json"))
         .Select(n => n.Split('.')[1]).Where(n => n[0] != '_').Distinct();
 
-    internal static bool Exists(string zone) => typeof(ZonePopulation).Assembly.GetManifestResourceInfo($"Populations.{zone}.json") != null;
+    internal static bool Exists(string zone) => typeof(ZonePopulation).Assembly.GetManifestResourceInfo($"Populations.{JoinedZones.Like(zone)}.json") != null;
 
     public static ZonePopulation? Load(string zone)
     {

@@ -1,3 +1,4 @@
+using CampCheck.Shared;
 using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -15,7 +16,9 @@ internal static partial class QuestScripts
     });
 
     internal static IEnumerable<string> All => Files.Value.Keys;
-    internal static IEnumerable<string> In(string zone) => All.Where(f => f.StartsWith(zone + "/", StringComparison.OrdinalIgnoreCase));
+    internal static IEnumerable<string> In(string zone) => Folders(zone).SelectMany(z => All.Where(f => f.StartsWith(z + "/", StringComparison.OrdinalIgnoreCase)));
+    /// <summary>A joined zone has the scripts of all its parts.</summary>
+    internal static string[] Folders(string zone) => JoinedZones.Find(zone)?.Parts.Select(p => p.Code).ToArray() ?? [zone];
     internal static bool Exists(string path) => Files.Value.ContainsKey(path);
 
     internal static string? Read(string path)
@@ -47,6 +50,7 @@ internal static partial class QuestScripts
     /// <summary>The script of a creature: by number, then by name, first the zone's own and then the one for every zone.</summary>
     internal static string? Find(string zone, int type, string name)
     {
+        zone = Content.JoinedContent.HomeOf(zone, type);
         if (Own.Value.TryGetValue(type, out string? own)) return own.Length > 0 && Exists($"{zone}/{own}") ? $"{zone}/{own}" : null;
         string file = name.Trim().Replace(' ', '_').Replace('`', '-').Replace('\'', '-');
         foreach (string folder in new[] { zone, "global" })
