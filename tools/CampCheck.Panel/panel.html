@@ -19,6 +19,7 @@
   nav button:hover { background: #14161d; }
   nav button.on { border-color: var(--edge); background: #17171b; color: var(--bright); }
   nav button span { float: right; min-width: 22px; padding: 0 6px; border-radius: 11px; background: #5a4a30; color: var(--bright); font-size: 13px; line-height: 22px; text-align: center; }
+  #renew { width: 100%; margin-bottom: 12px; padding: 8px 10px; font-size: 15px; text-align: center; border-left: 1px solid var(--edge); background: #3a3020; }
   nav footer { margin-top: auto; padding: 0 20px; color: var(--dim); font-size: 14px; }
   main { display: flex; flex-direction: column; min-width: 0; height: 100vh; }
   #page { flex: 1; overflow: auto; padding: 28px 36px; }
@@ -79,7 +80,7 @@
   <select id="which" aria-label="Server" hidden></select>
   <div id="state">Connecting</div>
   <div id="tabs" style="display:contents"></div>
-  <footer id="foot"></footer>
+  <footer><button id="renew" type="button" class="do" hidden></button><div id="foot"></div></footer>
 </nav>
 <main>
   <div id="news" role="status" hidden><span></span><button class="do plain"></button></div>
@@ -200,7 +201,7 @@ function banner() {
 // ---------------------------------------------------------------- pages
 const tabs = {
   server: ['Server', serverPage], players: ['Players', playersPage], history: ['Player history', historyPage], accounts: ['Accounts', accountsPage], world: ['World settings', () => hostPage('world')], help: ['Petitions and GMs', () => hostPage('help')],
-  cheats: ['Cheating', () => hostPage('cheats')], backups: ['Backups', backupsPage], updates: ['Updates', updatesPage], console: ['Command line', consolePage],
+  cheats: ['Cheating', () => hostPage('cheats')], backups: ['Backups', backupsPage], updates: ['Game updates', updatesPage], console: ['Command line', consolePage],
   servers: ['All servers', serversPage],
 };
 for (const [id, [name]] of Object.entries(tabs)) $('tabs').append(el('button', { type: 'button', id: 'tab-' + id, textContent: name, click: () => { tab = id; drawn = ''; draw(); } }));
@@ -492,7 +493,7 @@ function backupsPage() {
 }
 
 function updatesPage() {
-  const look = now.look, box = el('div', {}, el('h2', { textContent: 'Updates' }));
+  const look = now.look, box = el('div', {}, el('h2', { textContent: 'Game updates' }));
   if (!look) { box.append(el('p', { textContent: closedNote() })); return box; }
   box.append(el('p', { textContent: `The server runs the version of ${versionText(look.version)}.` }));
   const fetchNews = async () => { news = 'asking'; drawn = ''; draw(); news = await call('api/news').catch(e => ({ problem: e.message })); drawn = ''; draw(); };
@@ -636,12 +637,16 @@ function draw() {
     : !look ? [now.problem ? 'No connection' : 'Connecting', now.problem ? 'bad' : 'wait'] : now.age > 25 ? ['No answer', 'bad'] : job ? ['Busy', 'wait'] : look.service === 'active' ? p ? ['Open', 'good'] : ['Starting', 'wait'] : look.service === 'failed' ? ['Crashed', 'bad'] : ['Closed', 'bad'];
   state.textContent = text; state.className = kind;
   selector();
+  const self = now.self || { news: [] }, renew = $('renew');
+  renew.hidden = !self.busy && !self.news.length; renew.disabled = !!self.busy;
+  renew.textContent = self.busy ? 'Updating the panel…' : 'Panel update available';
+  renew.title = self.busy ? self.text : 'New in this panel:\n' + self.news.slice(0, 12).join('\n') + '\n\nThe game server is not touched.';
   for (const id of Object.keys(tabs)) $('tab-' + id).className = id === tab ? 'on' : '';
   const count = (id, n) => $('tab-' + id).replaceChildren(tabs[id][0], ...(n ? [el('span', { textContent: n })] : []));
   count('server', needsBigger() ? '!' : 0);
   count('players', p && p.players.length);
   count('help', now.petitions); count('cheats', now.cases);
-  $('foot').textContent = look ? 'Version ' + versionText(look.version) : '';
+  $('foot').textContent = look ? 'Game version ' + versionText(look.version) : '';
   banner();
   // The page is only drawn again when what it shows has changed, and never under somebody's hands.
   const page = !now.key ? 'key' : tab, host = ['world', 'help', 'cheats', 'console'].includes(tab);
@@ -656,19 +661,26 @@ function draw() {
   box.scrollTop = top;
 }
 
+let renewed = 0;
+$('renew').addEventListener('click', () => attempt(async () => { await call('api/self', true); renewed = 0; now.self.busy = true; draw(); }));
 async function refresh() {
   try {
     const fresh = await call('api/state?after=' + last);
     if (fresh.last < last) { lines = []; last = 0; return; }
     last = fresh.last;
     lines = lines.concat(fresh.log).slice(-3000);
+    if (now.self && fresh.self.id !== now.self.id) return location.reload();
+    if (fresh.self.problem && !(now.self && now.self.problem)) say(fresh.self.problem, 'bad');
     if (now.server && fresh.server !== now.server) forget();
     now = { ...fresh };
     write(fresh.log);
     const job = now.look && now.look.job;
     if (job && job.phase === 'done' && job.at !== doneSeen) { if (doneSeen !== '' && job.text) say(job.text, job.ok ? 'good' : 'bad'); doneSeen = job.at; if (job.kind === 'update') news = null; }
     else if (!doneSeen && now.look) doneSeen = 'none';
-  } catch (e) { now.problem = e.message; }
+  } catch (e) {
+    // The old panel has ended and the new one is not there yet.
+    now.problem = now.self && now.self.busy && (renewed = renewed || Date.now()) > Date.now() - 45000 ? 'The new panel is starting…' : e.message;
+  }
   draw();
 }
 refresh();
