@@ -76,7 +76,7 @@ A character alone needs about 19 kills of their own level for level 10 in an out
 
 ## Unconscious
 
-At 0 health you fall down unconscious, and only below -10 are you dead. Meanwhile you can do nothing, your spell, song and attack end, and creatures go on hitting you. A friend's heal or bandage brings you back, and without one your health returns slowly by itself, a point every six seconds. Poison goes on as well. Most creatures hit too hard for it to matter, except at low levels and with poison. It is the same for test players. Whoever leaves the game unconscious comes back with one point of health.
+At 0 health you fall down unconscious, and only below -10 are you dead. Meanwhile you can do nothing, your spell and song end, and creatures go on hitting you. Auto-attack stays as you had it: it waits while you lie there and goes on when you get up, if the fight still does. A friend's heal or bandage brings you back, and without one your health returns slowly by itself, a point every six seconds. Poison goes on as well. Most creatures hit too hard for it to matter, except at low levels and with poison. It is the same for test players. Whoever leaves the game unconscious comes back with one point of health.
 
 On a server your own game decides this. The others see you lie on the ground with a last bit of health, and their heals reach you.
 
@@ -87,6 +87,8 @@ Code: `CharacterState.IsUnconscious`, `CombatEngine.Unconscious.cs`. `Hp` never 
 1. Everything worn, carried and all coin stays on a corpse where you fell. If you died in lava, it lies where you last stood safely.
 2. You owe experience: 10% of the level. While you owe, half of what you earn pays the debt, so the next 10% takes twice as long. The experience bar shows it in red.
 3. You wake at your bind point, or at your start place if you never bound.
+
+While you are dead only the corpse is shown. It takes over the pose of your body (`PlayerController.LeaveBody`, `ContentWorldRenderer.LastPose`), so somebody who already lay unconscious does not fall again. Only a corpse that lands elsewhere, from lava or a ship, leaves the body in sight. For other players, `GameplaySession.Bodies.cs` holds a new corpse back until they see its owner die. Tests: `CAMP_CHECK_DEATH_ONLY` with a zone, `CAMP_CHECK_ONLINE_ONLY=fainting`.
 
 A [tombstone](tracking.md#tombstones) on the map marks where your corpse lies until it is fully looted.
 

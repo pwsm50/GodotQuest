@@ -900,6 +900,11 @@ public sealed partial class CombatEngine
     public void StopAutoAttack()
     {
         _autoAttack = false;
+        HoldSwings();
+    }
+
+    private void HoldSwings()
+    {
         _swingGrace = 0f;
         _strikeTarget = _offStrikeTarget = null;
     }
@@ -979,6 +984,7 @@ public sealed partial class CombatEngine
         _engagedSinceArmed |= engaged;
         // Stay armed while closing in, and disarm once the fight is over.
         if (!engaged && (_engagedSinceArmed || Target is not { IsAlive: true })) { StopAutoAttack(); return; }
+        if (_player.IsUnconscious) return;
         if (_strikeTarget != null)
         {
             _strikeTimer -= dt;

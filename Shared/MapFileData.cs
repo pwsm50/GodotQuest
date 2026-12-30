@@ -33,7 +33,7 @@ public sealed class MapFileData
     /// <summary>Samples the baked height grid with bilinear filtering, falling back to nearby valid pixels.</summary>
     public float SampleHeight(float x, float z, float fallback)
     {
-        if (Width <= 0 || Height <= 0 || Heights.Length < Width * Height) return fallback;
+        if (Width <= 0 || Height <= 0 || (_small?.Length ?? Heights.Length) < Width * Height) return fallback;
 
         float spanX = MaxX - MinX;
         float spanZ = MaxZ - MinZ;
@@ -84,6 +84,23 @@ public sealed class MapFileData
     private float HeightAt(int x, int z)
     {
         if (x < 0 || z < 0 || x >= Width || z >= Height) return float.NaN;
-        return Heights[z * Width + x];
+        if (_small is not { } small) return Heights[z * Width + x];
+        return small[z * Width + x] is var step && step == ushort.MaxValue ? float.NaN : MinHeight + step * _step;
+    }
+
+    private ushort[]? _small;
+    private float _step;
+
+    /// <summary>Keeps the heights in half the memory, for a server with many zones. They are then a few centimeters off at most, and <see cref="Heights"/> is empty.</summary>
+    public void Shrink()
+    {
+        if (_small != null || Heights.Length < Width * Height) return;
+        float low = float.MaxValue, high = float.MinValue;
+        foreach (float h in Heights) if (float.IsFinite(h)) (low, high) = (MathF.Min(low, h), MathF.Max(high, h));
+        if (low > high) return;
+        (MinHeight, MaxHeight, _step) = (low, high, MathF.Max((high - low) / (ushort.MaxValue - 1), 1e-6f));
+        var small = new ushort[Heights.Length];
+        for (int i = 0; i < small.Length; i++) small[i] = float.IsFinite(Heights[i]) ? (ushort)MathF.Round((Heights[i] - low) / _step) : ushort.MaxValue;
+        (_small, Heights) = (small, Array.Empty<float>());
     }
 }

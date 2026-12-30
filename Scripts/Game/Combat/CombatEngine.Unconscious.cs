@@ -5,7 +5,6 @@ namespace CampCheck.Game.Combat;
 public sealed partial class CombatEngine
 {
     private bool _out;
-
     /// <summary>Notices when the character falls unconscious, and when they come to.</summary>
     private void WatchConsciousness()
     {
@@ -20,7 +19,8 @@ public sealed partial class CombatEngine
         Message?.Invoke("You have been knocked unconscious!");
         Dismount();
         StandUp();
-        StopAutoAttack();
+        // Auto-attack stays as the player had it, and waits until they get up.
+        HoldSwings();
         if (_casting != null) InterruptCast("Your spell is interrupted.");
         StopSong();
         EndShield();

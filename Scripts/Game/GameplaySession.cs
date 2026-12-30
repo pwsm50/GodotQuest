@@ -172,6 +172,7 @@ public partial class GameplaySession : Node
                 Ground = (x, z) => _world.OpenGround(x, z),
                 Steep = _world.ClosestSlope,
                 GroundOver = _world.GroundOver,
+                Routes = _world.Routes,
                 Way = (from, to, fish) => ZonePaths.IsOff ? null : _world.Paths?.Patrol(from, to, fish),
                 OutOfTrunk = at => _world.OutOfTrunk(new Vector3(at.X, at.Y, at.Z)) is var beside ? new(beside.X, beside.Y, beside.Z) : at,
                 InTrunk = at => _world.IsInTrunk(new Vector3(at.X, at.Y, at.Z)),
@@ -425,11 +426,12 @@ public partial class GameplaySession : Node
         if (!IsInsideTree() || _world == null) return true;
         try
         {
-            PhysicsDirectSpaceState3D space = _world.WorldRoot.GetWorld3D().DirectSpaceState;
             float height = EqModelSizes.Height(npc.Def.ModelCode, npc.Def.HeightFeet);
             Vector3 from = new(npc.WorldX, npc.WorldY + MathF.Min(1.4f, MathF.Max(0.5f, height * 0.65f)), npc.WorldZ);
             Vector3 to = new(playerPosition.X, playerPosition.Y + 1.0f, playerPosition.Z);
             if (from.DistanceSquaredTo(to) < 1e-4f) return true;
+            if (_world.IsShell) return !_world.Solid(from, to);
+            PhysicsDirectSpaceState3D space = _world.WorldRoot.GetWorld3D().DirectSpaceState;
             using PhysicsRayQueryParameters3D query = PhysicsRayQueryParameters3D.Create(from, to, 1);
             query.CollideWithAreas = false;
             query.CollideWithBodies = true;
@@ -463,9 +465,14 @@ public partial class GameplaySession : Node
     private bool IsOpenLine(Vector3 eyes, Vector3 at, float height, uint walls)
     {
         if (eyes.DistanceSquaredTo(at) < 1f) return true;
-        var space = _world.WorldRoot.GetWorld3D().DirectSpaceState;
+        var space = _world.IsShell ? null : _world.WorldRoot.GetWorld3D().DirectSpaceState;
         foreach (float part in (ReadOnlySpan<float>)[.6f, .95f, .2f])
         {
+            if (space == null)
+            {
+                if (!_world.Solid(eyes, at + Vector3.Up * height * part)) return true;
+                continue;
+            }
             using var query = PhysicsRayQueryParameters3D.Create(eyes, at + Vector3.Up * height * part, walls);
             if (space.IntersectRay(query).Count == 0) return true;
         }
@@ -690,10 +697,11 @@ public partial class GameplaySession : Node
         if (_world.Player != null)
         {
             _world.Player.InputEnabled = false;
-            _world.Player.PlayOneShot(AvatarAnimState.Death);
         }
         if (Combat.IsAutoAttacking) Combat.StopAutoAttack();
+        // The corpse goes on from the pose that the player still has.
         LeaveCorpse();
+        _world.Player?.PlayOneShot(AvatarAnimState.Death);
         _hudTimer = 1f;
     }
 
@@ -1029,6 +1037,7 @@ public partial class GameplaySession : Node
         DebugTools.AllAbilitiesChanged += SetAllAbilities;
         DebugTools.Give += GiveItem;
         DebugTools.Endow += GiveEffect;
+        DebugTools.EffectLevel = () => Character.Level;
         DebugTools.EndEffects += RemoveEffects;
         DebugTools.Look += item => ItemPanels.Open(new(Character, item, null, []));
         DebugTools.PickIcons += () =>

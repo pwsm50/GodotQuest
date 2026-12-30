@@ -135,8 +135,7 @@ public static class ZoneBinary
         int rgbaLen = map.Width * map.Height * 4;
         if (offset + rgbaLen > data.Length)
             throw new InvalidDataException("Map file is shorter than its header declares.");
-        map.Rgba = new byte[rgbaLen];
-        Buffer.BlockCopy(data, offset, map.Rgba, 0, rgbaLen);
+        // The shaded picture after the heights is left out: nobody looks at it, and a server would keep 4 MB of it for every zone.
         return map;
     }
 

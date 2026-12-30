@@ -46,9 +46,10 @@ public sealed partial class CombatEngine
     // ------------------------------------------------------------------------------------------------ better spells
 
     /// <summary>The level that a spell or song is cast with. Jam Fest lets a bard sing above their own, up to the highest there is.</summary>
-    private int CasterLevel(AbilityDef? ability)
-        => ability is { IsSong: true } && _player.Alternate.Value(AaEffect.SongLevel) is var more and > 0
-            ? Math.Max(_player.Level, Math.Min(CharacterState.MaxLevel, _player.Level + more)) : _player.Level;
+    private int CasterLevel(AbilityDef? ability) => CasterLevel(_player, ability);
+    internal static int CasterLevel(CharacterState who, AbilityDef? ability)
+        => ability is { IsSong: true } && who.Alternate.Value(AaEffect.SongLevel) is var more and > 0
+            ? Math.Max(who.Level, Math.Min(CharacterState.MaxLevel, who.Level + more)) : who.Level;
 
     private float SongReach => (1f + _player.Alternate.Value(AaEffect.SongRange) / 100f);
 

@@ -9,6 +9,8 @@ namespace CampCheck.UI;
 internal partial class DebugWindow
 {
     internal event Action<EffectDef>? Endow;
+    /// <summary>The level of the player, which decides how strong an effect is.</summary>
+    internal Func<int>? EffectLevel;
     internal event Action? EndEffects;
     private Button _effectTab=null!,_endow=null!,_endAll=null!;
     private LineEdit _effectSearch=null!;
@@ -96,7 +98,7 @@ internal partial class DebugWindow
             _foundEffects.Add(effect);
             int row=_effects.AddItem($"{entry.Label}   ·   {effect.Origin}");
             if(effect.IsDebuff) _effects.SetItemCustomFgColor(row,new Color("ffaaa2"));
-            _effects.SetItemTooltip(row,$"{effect.Name}\n{(effect.IsDebuff ? "Debuff" : "Buff")}   ·   {effect.Origin}\n{effect.Does}".Trim());
+            _effects.SetItemTooltip(row,$"{effect.Name}\n{(effect.IsDebuff ? "Debuff" : "Buff")}   ·   {effect.Origin}\n{effect.DoesAt(EffectLevel?.Invoke() ?? 1)}".Trim());
         }
         if(found.Count>0) _effects.Select(0);
         _effects.GetVScrollBar().Value=0;
