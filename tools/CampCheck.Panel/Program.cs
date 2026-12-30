@@ -56,26 +56,31 @@ static async Task Json(HttpContext http, object? what)
     await http.Response.WriteAsync(what is JsonNode node ? node.ToJsonString() : JsonSerializer.Serialize(what, JsonSerializerOptions.Web));
 }
 
+// The server that the page showed when somebody pressed something.
+static string Shown(HttpContext http) => http.Request.Headers["X-Server"].ToString();
+
 app.MapGet("/", async http => { http.Response.ContentType = "text/html; charset=utf-8"; await http.Response.WriteAsync(await PageAsync("panel.html")); });
 app.MapGet("/api/state", async http => await Json(http, desk.State(long.TryParse(http.Request.Query["after"], out long after) ? after : 0)));
-app.MapPost("/api/do/{verb}", async (HttpContext http, string verb) => await Json(http, await desk.DoAsync(verb, await BodyAsync(http), http.RequestAborted)));
-app.MapPost("/api/power", async http => { await desk.SwitchAsync((await BodyAsync(http))?.GetValue<bool>() == true); await Json(http, true); });
+app.MapPost("/api/do/{verb}", async (HttpContext http, string verb) => await Json(http, await desk.DoAsync(Shown(http), verb, await BodyAsync(http), http.RequestAborted)));
+app.MapPost("/api/power", async http => { await desk.SwitchAsync(Shown(http), (await BodyAsync(http))?.GetValue<bool>() == true); await Json(http, true); });
 app.MapPost("/api/key", async http => { var body = await BodyAsync(http); await desk.UseKeyAsync(body?["id"]?.GetValue<string>() ?? "", body?["secret"]?.GetValue<string>() ?? ""); await Json(http, true); });
+app.MapPost("/api/choose", async http => { desk.Choose((await BodyAsync(http))?.GetValue<string>() ?? ""); await Json(http, true); });
+app.MapPost("/api/fleet", async http => { await desk.FleetAsync(await BodyAsync(http), http.RequestAborted); await Json(http, true); });
 app.MapPost("/api/forget", async http => { desk.ForgetKey(); await Json(http, true); });
 app.MapGet("/api/news", async http => await Json(http, await desk.NewsAsync(http.RequestAborted)));
-app.MapPost("/api/update", async http => { desk.Update(await BodyAsync(http)); await Json(http, true); });
+app.MapPost("/api/update", async http => { desk.Update(Shown(http), await BodyAsync(http)); await Json(http, true); });
 app.MapPost("/api/update/cancel", async http => { desk.CancelBuild(); await Json(http, true); });
 
 // The server's own settings page, as it is there. Its requests go to the server, and come back without private tells.
-app.MapGet("/host/", async http => { http.Response.ContentType = "text/html; charset=utf-8"; await http.Response.WriteAsync(await PageAsync("HostPage.html")); });
-app.MapGet("/host/{**path}", async (HttpContext http, string path) =>
+app.MapGet("/host/{server}/", async http => { http.Response.ContentType = "text/html; charset=utf-8"; await http.Response.WriteAsync(await PageAsync("HostPage.html")); });
+app.MapGet("/host/{server}/{**path}", async (HttpContext http, string server, string path) =>
 {
-    if (path == "state") { await Json(http, await desk.HostStateAsync(http.RequestAborted)); return; }
-    var answer = await desk.DoAsync("page", new JsonObject { ["path"] = "/" + path }, http.RequestAborted);
+    if (path == "state") { await Json(http, await desk.HostStateAsync(server, http.RequestAborted)); return; }
+    var answer = await desk.DoAsync(server, "page", new JsonObject { ["path"] = "/" + path }, http.RequestAborted);
     http.Response.ContentType = "text/plain; charset=utf-8";
     await http.Response.WriteAsync(answer["text"]?.GetValue<string>() ?? "");
 });
-app.MapPost("/host/{**path}", async (HttpContext http, string path) => await Json(http, await desk.HostAsync("/" + path, await BodyAsync(http), http.RequestAborted)));
+app.MapPost("/host/{server}/{**path}", async (HttpContext http, string server, string path) => await Json(http, await desk.HostAsync(server, "/" + path, await BodyAsync(http), http.RequestAborted)));
 
 try { await app.StartAsync(); }
 catch (IOException) { Console.WriteLine($"The control panel is open already, or another program uses port {port}. Close the other window first."); return 1; }
