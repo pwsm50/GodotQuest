@@ -38,16 +38,21 @@ internal static class TwinLeaves
                     for (int x = At(low.X); x <= At(high.X); x++) for (int y = At(low.Y); y <= At(high.Y); y++) for (int z = At(low.Z); z <= At(high.Z); z++)
                         (CollectionsMarshal.GetValueRefOrAddDefault(up, (x, y, z), out _) ??= []).Add(leaf);
                 }
-            Parallel.ForEach(surfaces, s =>
+            // All are looked at before any is changed, because one looks up the leaves of the others.
+            var kept = new int[surfaces.Count][];
+            Parallel.For(0, surfaces.Count, k =>
             {
+                var s = surfaces[k];
                 var left = new List<int>(s.Indices.Length);
                 for (int i = 0; i + 2 < s.Indices.Length; i += 3)
                     if (Of(s, i) is not { } leaf || Up(leaf.Way) || !Backed(leaf, up)) left.AddRange([s.Indices[i], s.Indices[i + 1], s.Indices[i + 2]]);
-                int gone = (s.Indices.Length - left.Count) / 3;
-                if (gone == 0) return;
-                s.Indices = left.ToArray();
-                Interlocked.Add(ref dropped, gone);
+                kept[k] = left.ToArray();
             });
+            for (int k = 0; k < kept.Length; k++)
+            {
+                Interlocked.Add(ref dropped, (surfaces[k].Indices.Length - kept[k].Length) / 3);
+                surfaces[k].Indices = kept[k];
+            }
         });
         foreach (var surfaces in cells) surfaces.RemoveAll(s => s.Indices.Length == 0);
         return dropped;

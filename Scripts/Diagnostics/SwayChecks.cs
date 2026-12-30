@@ -61,6 +61,16 @@ internal static class SwayChecks
         Check(Left(Sheet(default, false, 0)) == 2 && Left(Sheet(default, true, 0)) == 2 && Left(Sheet(default, false, 0), Sheet(gap, false, 0)) == 4 && Left(Sheet(default, false, 0), Sheet(far, true, 0)) == 4
             && Left(Sheet(default, false, 0), Sheet(gap, true, 0, .4f)) == 4 && Left(Sheet(default, false, 0, 0, .5f), Sheet(gap, true, 0)) == 4,
             "single leaves stay, and so do those that face the same way, lie farther apart, show something else or stick out");
+        // A forest, with front and back mixed in the same surfaces, as many threads look at it at once.
+        var forest = new List<CampCheck.Shared.MeshSurfaceData>[8];
+        for (int c = 0; c < forest.Length; c++)
+        {
+            var sheets = Enumerable.Range(0, 2000).SelectMany(i => new[] { Sheet(new(i % 50 * 3, c, i / 50 * 3), i % 2 == 0, i % 2), Sheet(new(i % 50 * 3, c - .1f, i / 50 * 3), i % 2 == 1, 0) }).ToList();
+            forest[c] = [new() { MaterialId = 1, Positions = [.. sheets.SelectMany(s => s.Positions)], Normals = [.. sheets.SelectMany(s => s.Normals)], Uvs = [.. sheets.SelectMany(s => s.Uvs)], Sway = [.. sheets.SelectMany(s => s.Sway)],
+                Indices = [.. sheets.SelectMany((s, n) => s.Indices.Select(i => i + n * 4))] }];
+        }
+        int all = TwinLeaves.Drop(forest, id => id == 1);
+        Check(all == 32000 && forest.Sum(c => c[0].TriangleCount) == 32000, $"of 32,000 leaves with a back, {all} backs go");
     }
 
     internal static async Task<bool> Run(GameplaySession game, WorldSession world, Func<string, double, Task>? capture)
