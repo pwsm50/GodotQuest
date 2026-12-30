@@ -51,7 +51,7 @@ internal sealed class CreatureGear
 
     /// <summary>EverQuest's number for a kind of creature. Greater Faydark has numbers of another database, so there it goes by name.</summary>
     internal static int TypeOf(string zone, NpcDef npc)
-        => npc.NpcTypeId == 0 || npc.IsDisguised ? 0 : (npc.HomeZone ?? zone) == "gfaydark" ? LootTables.Find("gfaydark", npc)?.Type ?? 0 : npc.NpcTypeId;
+        => npc.NpcTypeId == 0 || npc.IsDisguised ? 0 : npc.IsOfFaydark(zone) ? LootTables.Find("gfaydark", npc)?.Type ?? 0 : npc.NpcTypeId;
 
     /// <summary>The model that an item shows when it lies on the ground.</summary>
     internal static string OnGround(int item)

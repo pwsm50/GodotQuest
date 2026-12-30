@@ -232,10 +232,10 @@ internal sealed partial class QuestEngine
     private ZonePart? Part => _current != null ? _current.Part : JoinedZones.Find(World.Zone) is { } joined ? joined.At(World.PlayerPlace.X, World.PlayerPlace.Y) : null;
     internal int ZoneId => Part is { } part ? World.NumberOf(part.Code) : World.ZoneId;
     /// <summary>From the coordinates of the script that runs to those of the zone.</summary>
-    internal EqPlace In(EqPlace at) => Part is { } part ? at with { X = at.X + part.ShiftX, Y = at.Y + part.ShiftY } : at;
+    internal EqPlace In(EqPlace at) => Part is { } part ? at with { X = at.X + part.ShiftX, Y = at.Y + part.ShiftY, Z = at.Z + part.ShiftZ } : at;
     /// <summary>And back.</summary>
     internal EqPlace Out(EqPlace at) => Out(at, Part);
-    private static EqPlace Out(EqPlace at, ZonePart? part) => part != null ? at with { X = at.X - part.ShiftX, Y = at.Y - part.ShiftY } : at;
+    private static EqPlace Out(EqPlace at, ZonePart? part) => part != null ? at with { X = at.X - part.ShiftX, Y = at.Y - part.ShiftY, Z = at.Z - part.ShiftZ } : at;
     internal int Number(int route) => Part is { } part ? JoinedZones.Find(World.Zone)!.Number(part, route) : route;
 
     private DynValue? _everyone;

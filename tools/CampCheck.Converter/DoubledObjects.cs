@@ -99,6 +99,9 @@ internal static class DoubledObjects
         private readonly Dictionary<(int, int, int), List<T>> _cells = new();
         private readonly float _size;
 
+        // .NET 10 replaces a long loop while it runs, and with this one it then reads wrong memory: 36,000 objects, as in a joined zone of
+        // Kunark, ended the converter every time. Compiled as a whole from the start it is right.
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
         public Near(List<T> all, Func<T, Vector3> where, float size)
         {
             _size = size;

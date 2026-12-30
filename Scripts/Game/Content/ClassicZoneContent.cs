@@ -38,7 +38,7 @@ public static partial class ClassicZoneContentDatabase
 
     public static string ZoneDisplayName(string zoneCode)
     {
-        return _zoneNames.TryGetValue(Shared.JoinedZones.Now(zoneCode), out string? name) ? name : zoneCode;
+        return _zoneNames.TryGetValue(Shared.JoinedZones.Now(zoneCode), out string? name) ? name : Shared.JoinedZones.Find(zoneCode)?.Name ?? zoneCode;
     }
 
     public static GuildHallDef? GetGuildHall(string zoneCode, string className)

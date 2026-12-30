@@ -13,7 +13,8 @@ internal static class ZoneRestorer
     /// <summary>Without EverQuest's files, or if anything fails, the zone stays as it is, which is better than none.</summary>
     internal static async Task RestoreAsync(string assetsRoot, EqZoneRef zone)
     {
-        if (!RestoredZones.IsOld(zone.Code, zone.FileFull)) return;
+        foreach (var part in zone.Parts) await RestoreAsync(assetsRoot, part);
+        if (zone.Parts.Length > 0 || !RestoredZones.IsOld(zone)) return;
         string draft = Path.Combine(assetsRoot, $"_again-{zone.Code}-{System.Environment.ProcessId}");
         try
         {

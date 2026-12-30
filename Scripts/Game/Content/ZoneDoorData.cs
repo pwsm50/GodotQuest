@@ -46,7 +46,7 @@ internal static class ZoneDoorData
     {
         // Each part gives the doors that stand on its own ground.
         if (JoinedZones.Find(zone) is { } joined)
-            return [.. joined.Parts.SelectMany(p => Load(p.Code).Select(d => d with { Id = joined.Number(p, d.Id), Trigger = joined.Number(p, d.Trigger), X = d.X + p.ShiftX, Y = d.Y + p.ShiftY })
+            return [.. joined.Parts.SelectMany(p => Load(p.Code).Select(d => d with { Id = joined.Number(p, d.Id), Trigger = joined.Number(p, d.Trigger), X = d.X + p.ShiftX, Y = d.Y + p.ShiftY, Z = d.Z + p.ShiftZ })
                 .Where(d => joined.At(d.X, d.Y) == p))];
         using var stream = typeof(ZoneDoorData).Assembly.GetManifestResourceStream($"Doors.{zone}.json");
         return stream == null ? [] : JsonSerializer.Deserialize<DoorDef[]>(stream, Format)!;
