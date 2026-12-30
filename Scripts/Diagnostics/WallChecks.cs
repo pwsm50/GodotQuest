@@ -102,7 +102,12 @@ internal static partial class WallChecks
                 if (settled) ahead++;
                 if (!actors.IsWalled(npc.Id)) continue;
                 if (settled) hiddenBodies++;
-                if (!WallGain.Behind(camera, depth, at, actors.GetActorHeight(npc.Id) * .7f)) { wrongBodies++; if (wrong.Length < 600) wrong += $" {npc.Name} {at} from {camera.GlobalPosition}"; }
+                var gaps = new List<(int Point, float Depth)>();
+                if (!WallGain.Behind(camera, depth, at, actors.GetActorHeight(npc.Id) * .7f, gaps))
+                {
+                    int[] open = gaps.Take(12).Select(g => WallGain.Open(camera, surfaces, g.Point, g.Depth)).ToArray();
+                    GD.Print($"WALLS {npc.Name}, {at.DistanceTo(camera.GlobalPosition):0} m away, {gaps.Count} points beside walls, open in {string.Join(" ", open)} of 961 places, {culling.WhyForTest(actors.WholeOf(npc.Id))}");
+                    if (gaps.Count <= 12 && open.All(o => o == 0)) { seams++; continue; } wrongBodies++; if (wrong.Length < 600) wrong += $" {npc.Name} {at} from {camera.GlobalPosition}"; }
             }
         }
 

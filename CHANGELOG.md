@@ -65,6 +65,7 @@
 - The crystals of the Crystal Caverns, Great Divide, Western Wastes, Thurgadin and Siren's Grotto are ice: blue and cloudy with depth, cracks, rime on the edges and a sheen, a denser version of the blocks in Vox's lair. So are the icicles of Velketor's Labyrinth and Thurgadin and the columns between Iceclad and the Eastern Wastes.
 - The ice blocks in the Dreadlands and the blue walls of its caves are the same ice. The picture on the walls no longer repeats.
 - The frozen lake of the Dreadlands is smooth ice with long cracks, and snow drifts onto it from the shore instead of ending in a hard edge.
+- The ice of crystals, blocks, caves and lakes takes far less work from the graphics card.
 - Only the look changed. No zone has to be prepared again. See [dense ice](docs/reference/crystal-ice.md).
 
 ## Unreleased — The slime and the orb of Cazic-Thule
@@ -343,6 +344,7 @@
 - Turning back frees the memory again. Only one zone at a time is loaded ahead.
 - The picture stands still for less time at the crossing, because closed windows and far creatures follow right after it, and because the graphics card has drawn the new zone before.
 - Cleaning up memory no longer holds up the picture for up to a tenth of a second now and then.
+- The first zone that loads ahead after an update no longer freezes the picture for up to three seconds. The graphics card gets ready for it behind the first loading screen.
 - Online, the guild window of the zone you left no longer gets in the way of the next one's.
 - Whole raid zones still use the loading screen, because the game first asks which copy you want.
 
