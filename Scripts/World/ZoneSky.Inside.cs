@@ -19,6 +19,8 @@ internal sealed partial class ZoneSky
     private readonly List<(float Away, OmniLight3D Light)> _near = new();
     private Image? _lampImage;
     private ImageTexture? _lampPicture;
+    private static ImageTexture? _lampsShown;
+    internal static readonly bool AlwaysTellForTest = OS.GetEnvironment("CAMP_CHECK_LAMPS") == "always";
 
     internal bool InsideForTest => _inside is { Visible: true };
     internal Vector3 InsideLightForTest { get; private set; }
@@ -83,7 +85,8 @@ internal sealed partial class ZoneSky
             _lampImage!.SetData(2, Lamps, false, Image.Format.Rgbaf, System.Runtime.InteropServices.MemoryMarshal.AsBytes(_lamps.AsSpan()));
             _lampPicture!.Update(_lampImage);
         }
-        RenderingServer.GlobalShaderParameterSet("day_lamps", _lampPicture!);
+        // Only when it is another one. Godot looks again at every piece in the zone whose shader reads it, seen or not, which is all water.
+        if (_lampsShown != _lampPicture || AlwaysTellForTest) RenderingServer.GlobalShaderParameterSet("day_lamps", _lampsShown = _lampPicture!);
         RenderingServer.GlobalShaderParameterSet("day_lamp_count", (float)count);
     }
 }

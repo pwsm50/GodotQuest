@@ -179,12 +179,10 @@ internal sealed class DaylightGrid
     }
 
     /// <summary>For the graphics card. Any thread may do this.</summary>
-    internal ImageTexture3D Picture()
+    internal Godot.Collections.Array<Image> Slices()
     {
         var slices = new Godot.Collections.Array<Image>();
         for (int y = 0; y < High; y++) slices.Add(Image.CreateFromData(Wide, Wide, false, Image.Format.Rg8, Cells.AsSpan(y * Layer * 2, Layer * 2).ToArray()));
-        var picture = new ImageTexture3D();
-        picture.Create(Image.Format.Rg8, Wide, Wide, High, false, slices);
-        return picture;
+        return slices;
     }
 }

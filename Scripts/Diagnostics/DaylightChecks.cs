@@ -44,6 +44,28 @@ internal static class DaylightChecks
             GD.Print($"DAYLIGHT a picture takes {Typical(costs[0]):F2} ms without and {Typical(costs[1]):F2} ms with the light inside");
         }
 
+        // Somebody else's eye 90 m away: the picture has to hold the new grid, without being another picture.
+        var kept = day.PictureForTest;
+        int past = day.Moves;
+        if (game.GetViewport().GetCamera3D() is { } eye)
+        {
+            var other = new Camera3D { Position = eye.GlobalPosition + new Vector3(90, 0, 40), Far = 20f };
+            game.AddChild(other);
+            other.MakeCurrent();
+            for (double waited = 0; day.Moves == past && waited < 20; waited += .1) await Wait(.1);
+            await Wait(.2);
+            bool same = day.Moves > past && day.PictureForTest == kept;
+            if (same && DisplayServer.GetName() != "headless")
+            {
+                var shown = kept!.GetData();
+                var meant = day.GridForTest!.Slices();
+                for (int i = 0; i < meant.Count; i++) same &= shown[i].GetData().AsSpan().SequenceEqual(meant[i].GetData());
+            }
+            check(same, $"after {day.Moves - past} move(s) of the grid the same picture holds the new one");
+            eye.MakeCurrent();
+            other.QueueFree();
+        }
+
         // Far above everything, so that only these shapes count.
         var walls = world.Zone.Walls;
         var ground = walls.Ground;
