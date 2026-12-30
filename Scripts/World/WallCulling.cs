@@ -23,6 +23,8 @@ internal sealed partial class WallCulling : Node3D
     private const int LeafTriangles = 64, Least = 800;
     /// <summary>After this long the walls left over wait for the next frame, if the camera then still stands. Fewer walls leave out less, never too much.</summary>
     private const double MostMilliseconds = 1.0;
+    /// <summary>The checks try another limit.</summary>
+    internal static double LimitForTest { get; set; } = MostMilliseconds;
     /// <summary>In how many boxes a part tells where it has anything.</summary>
     private const int BoxesPerPart = 8;
     private const float ReachMeters = 500f;
@@ -339,7 +341,7 @@ internal sealed partial class WallCulling : Node3D
         (band.Looked, band.Leaves) = (0, 0);
         while (band.Next < _ahead)
         {
-            if (band.Looked >= Least && Stopwatch.GetElapsedTime(_start).TotalMilliseconds > MostMilliseconds) return;
+            if (band.Looked >= Least && Stopwatch.GetElapsedTime(_start).TotalMilliseconds > LimitForTest) return;
             int k = band.Next++;
             var leaf = _leaves[_order[k]];
             if (_distances[k] > 1f && band.Skips(leaf.Box)) continue;

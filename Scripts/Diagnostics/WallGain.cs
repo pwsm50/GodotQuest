@@ -13,7 +13,7 @@ namespace CampCheck.Diagnostics;
 internal static class WallGain
 {
     internal const int Wide = 960, High = 402;
-    private static readonly string[] Ways = ["without", "with, camera at rest", "with, camera in motion"];
+    private static readonly string[] Ways = ["without", "with, camera at rest", "with, camera in motion", "the same, at most 0.3 ms", "the same, without light inside"];
 
     internal sealed record Surface(MeshInstance3D Block, int Index, Vector3[] Points, int[] Corners, bool Opaque, bool Both);
 
@@ -32,7 +32,7 @@ internal static class WallGain
         SpawnedNpc[] Living() => game.Content.Npcs.Where(n => n is { IsAlive: true, Unseen: false } && actors.BodyOf(n.Id) != null).ToArray();
         var spots = Named(world);
         // Where people hunt: beside creatures all over the zone, looking four ways.
-        int most = int.TryParse(OS.GetEnvironment("CAMP_CHECK_WALLGAIN_SPOTS"), out int wanted) ? wanted : 5;
+        int most = int.TryParse(OS.GetEnvironment("CAMP_CHECK_WALLGAIN_SPOTS"), out int wanted) ? wanted : 3;
         if (spots.Count == 0) foreach (var npc in Living().OrderBy(n => (n.Id + "x").Sum(c => c * 7919) % 1009).OrderByDescending(n => Living().Count(o => Vector3.Zero.DistanceTo(new(o.WorldX - n.WorldX, o.WorldY - n.WorldY, o.WorldZ - n.WorldZ)) < 60)))
         {
             var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
@@ -53,10 +53,12 @@ internal static class WallGain
                 world.CameraRig.AddYaw(Mathf.Tau / 4);
                 var times = new List<double[]>[Ways.Length];
                 for (int w = 0; w < Ways.Length; w++) times[w] = [];
-                for (int round = 0; round < 3; round++)
+                for (int round = 0; round < 2; round++)
                     for (int w = 0; w < Ways.Length; w++)
                     {
                         WallCulling.On = w > 0;
+                        WallCulling.LimitForTest = w == 3 ? .3 : 1.0;
+                        ZoneSky.InsideOffForTest = w == 4;
                         begun = Time.GetTicksMsec();
                         while (Time.GetTicksMsec() - begun < 450) await Frames(1);
                         for (int i = 0; i < 40; i++)
@@ -76,16 +78,20 @@ internal static class WallGain
             }
         }
         WallCulling.On = true;
+        WallCulling.LimitForTest = 1.0;
+        ZoneSky.InsideOffForTest = false;
         GD.Print($"WALLS {world.ZoneCode}: {total[0].Count} views, {root.Size}");
         for (int w = 0; w < Ways.Length; w++)
             GD.Print($"WALLS {Ways[w],-32} frame {total[w].Average(t => t[0]):0.000}  game {total[w].Average(t => t[1]):0.000}  drawing, processor {total[w].Average(t => t[2]):0.000}  graphics card {total[w].Average(t => t[3]):0.000} ms  {total[w].Average(t => t[4]):0} draw calls  finding out {total[w].Average(t => t[5]):0.000}, at worst {total[w].Max(t => t[5]):0.000}  worst view {total[w].Max(t => t[0]):0.00}");
         check(total[0].Count > 0, "measured");
     }
 
-    /// <summary>The places of CAMP_CHECK_WALLS_LOC="north,west;…", as the map and /loc give them, on every floor there.</summary>
+    /// <summary>The places of CAMP_CHECK_WALLS_AT="x,y,z;…", and of CAMP_CHECK_WALLS_LOC="north,west;…", as the map and /loc give them, on every floor there.</summary>
     internal static List<Vector3> Named(WorldSession world)
     {
         var spots = new List<Vector3>();
+        if (OS.GetEnvironment("CAMP_CHECK_WALLS_AT") is { Length: > 0 } places)
+            foreach (var one in places.Split(';')) { var n = one.Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); spots.Add(new(n[0], n[1], n[2])); }
         if (OS.GetEnvironment("CAMP_CHECK_WALLS_LOC") is not { Length: > 0 } text || EqZoneMapper.TryLoad(world.AssetsRoot, world.ZoneCode, world.Meta.UnitScale) is not { } mapper) return spots;
         foreach (var one in text.Split(';'))
         {

@@ -26,6 +26,6 @@ Each game decides for its own picture. Nothing is sent, and the server does not 
 
 ## Checks
 
-`CAMP_CHECK_FEEL_ONLY=walls` with `--self-test --zone`, and `CAMP_CHECK_ONLINE_ONLY=walls` on a server. For each view it draws every triangle of the zone and every creature point by point and fails if one that shows was left out. With a display it also compares pictures with and without. `CAMP_CHECK_WALLS_SPOTS` sets the number of places, `CAMP_CHECK_WALLS_AT="x,y,z;…"` names them. `CAMP_CHECK_WALLS_LOC="north,west;…"` names them as the map does. It also counts what is drawn needlessly and why, with `CAMP_CHECK_WALLS_SAY=1` piece by piece. `CAMP_CHECK_FEEL_ONLY=wallgain` measures the frame time with and without, at the same places.
+`CAMP_CHECK_FEEL_ONLY=walls` with `--self-test --zone`, and `CAMP_CHECK_ONLINE_ONLY=walls` on a server. For each view it draws every triangle of the zone and every creature point by point and fails if one that shows was left out. With a display it also compares pictures with and without. `CAMP_CHECK_WALLS_SPOTS` sets the number of places, `CAMP_CHECK_WALLS_AT="x,y,z;…"` names them. `CAMP_CHECK_WALLS_LOC="north,west;…"` names them as the map does. It also counts what is drawn needlessly and why, with `CAMP_CHECK_WALLS_SAY=1` piece by piece. `CAMP_CHECK_FEEL_ONLY=wallgain` measures the frame time with and without, at the same places, also with less time for the walls and without the dark inside of houses.
 
 [The detached camera](detached-camera.md) shows it in play.
