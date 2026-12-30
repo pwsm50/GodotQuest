@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Large zones run faster
+
+- Creatures far away or out of view no longer cost what their skeletons did: 3 ms less for each frame in The Wilds of Faydwer and 5 ms less in The Cabilis Reach.
+
 ## Unreleased — The Desert of Ro
 
 - North Ro, the Oasis of Marr and South Ro are one zone, The Desert of Ro. Ships, travel spells, quests and zone lines lead there. See [joined zones](docs/reference/joined-zones.md).
