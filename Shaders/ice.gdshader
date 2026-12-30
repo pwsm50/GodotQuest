@@ -4,6 +4,7 @@ render_mode cull_back, depth_draw_always, specular_schlick_ggx;
 // out at the far side, and gathers clouds, cracks and bubbles on the way. Only what the screen already shows can be seen through it.
 uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear_mipmap;
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
+#include "res://Shaders/inside.gdshaderinc"
 uniform sampler3D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform sampler2D painting : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 global uniform vec3 zone_light;
@@ -168,9 +169,10 @@ void fragment() {
 	// Ice splits the colors a little, and blurs what lies deep.
 	float blur = clamp(reach * 0.4 / max(1.0, away * 0.12), 0.0, 1.2);
 	vec2 split = (seen - SCREEN_UV) * 0.007;
-	vec3 behind = vec3(textureLod(screen_tex, seen - split, blur).r, textureLod(screen_tex, seen, blur).g, textureLod(screen_tex, seen + split, blur).b);
+	vec3 behind = vec3(textureLod(screen_tex, seen - split, blur).r, textureLod(screen_tex, seen, blur).g, textureLod(screen_tex, seen + split, blur).b) * inside_light(seen, 1.0 / VIEWPORT_SIZE, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 
-	vec3 lamp = max(zone_light, vec3(0.12));
+	float open = daylight(world + face * 0.8);
+	vec3 lamp = max(zone_light * inside_share(open), vec3(0.12));
 	float veil = 1.0 - exp(-(cloud * 0.30 * clouds + crack * 2.6 + reach * 0.05));
 	vec3 body = behind * exp(-absorption * reach);
 	body = mix(body, milk * lamp * 0.62, clamp(veil, 0.0, 0.62));
@@ -197,6 +199,6 @@ void fragment() {
 	ALBEDO = milk * rime;
 	EMISSION = body * (1.0 - rime) * (1.0 - mirror);
 	ROUGHNESS = mix(0.09, 0.8, rime);
-	SPECULAR = 0.5;
+	SPECULAR = 0.5 * mix(0.3, 1.0, open); // no sky to mirror in a cave
 	METALLIC = 0.0;
 }

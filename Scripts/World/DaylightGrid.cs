@@ -19,7 +19,7 @@ internal sealed class DaylightGrid
 
     /// <summary>The lowest corner. Always whole meters, so that a cell keeps its value when the grid moves on.</summary>
     internal Vector3 From { get; }
-    /// <summary>Two bytes for each cell: its light, and whether it is air at all. In the order x, z, y.</summary>
+    /// <summary>Two bytes for each cell: its light times how much it counts, and how much it counts. Rock does not at all. In the order x, z, y.</summary>
     internal byte[] Cells { get; }
     internal double Milliseconds { get; }
     internal int Covered { get; }
@@ -128,9 +128,13 @@ internal sealed class DaylightGrid
         for (int i = 0; i < Count; i++)
         {
             // Rock has no light of its own, and must not darken the ground above it.
-            if (light[i] < 1f && !known[i]) continue;
-            Cells[i * 2] = (byte)(Shown(light[i]) * 255f + .5f);
-            Cells[i * 2 + 1] = 255;
+            // Before a surface is air, though no light finds its way there.
+            if (light[i] < 1f && !known[i]) { if (faces[i] > 0) Cells[i * 2 + 1] = 255; continue; }
+            // Behind a wall, and where the zone has nothing at all, it is as light as under the sky. That only counts where nothing
+            // else is known, or it would shine through the walls of a tunnel that has nothing around it.
+            int weight = light[i] >= 1f && (faces[i] < 0 || tops[i % Layer] == float.MinValue) ? 8 : 255;
+            Cells[i * 2] = (byte)(Shown(light[i]) * weight + .5f);
+            Cells[i * 2 + 1] = (byte)weight;
         }
         Milliseconds = System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds;
     }
@@ -171,7 +175,7 @@ internal sealed class DaylightGrid
             light += share * Cells[i] / 255f;
             air += share * Cells[i + 1] / 255f;
         }
-        return (air > .02f ? light / air : 0f, air);
+        return (air > .003f ? light / air : 0f, air);
     }
 
     /// <summary>For the graphics card. Any thread may do this.</summary>
