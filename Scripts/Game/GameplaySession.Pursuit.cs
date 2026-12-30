@@ -256,9 +256,12 @@ public partial class GameplaySession
         else if (!mob.Aggroed)
         {
             // A boss that has given up ignores the player until it is home.
-            bool retreating = p?.ReturningAfterExit==true || npc.Def.IsRaidBoss && npc.Busy && !Awakening.IsAwake(npc) || mob.StaysOut;
-            if (!retreating && (mob.AttacksOnSight || mob.Wary)) TryAggro(npc, mob, at, player);
-            if (!retreating && !mob.Aggroed && mob.AttacksOnSight && _bots.Count > 0) NoticeBots(npc, mob, at);
+            if ((mob.AttacksOnSight || mob.Wary) && (_bots.Count > 0 || !IsBeyond(at, player, NoticeMeters(npc) * MostNoticed))
+                && !(p?.ReturningAfterExit==true || npc.Def.IsRaidBoss && npc.Busy && !Awakening.IsAwake(npc) || mob.StaysOut))
+            {
+                TryAggro(npc, mob, at, player);
+                if (!mob.Aggroed && mob.AttacksOnSight && _bots.Count > 0) NoticeBots(npc, mob, at);
+            }
         }
         else if (npc.Def.IsRaidBoss && !Awakening.IsAwake(npc) && !ArenaFight.Flies(npc.Id) && !NoLeashForTest && at.DistanceTo(Engage(npc).Home) > LeashOf(mob))
         {
@@ -320,9 +323,16 @@ public partial class GameplaySession
         else if (npc.Busy && mob.CanMove && mob.Casting == null) GoHome(npc, Engage(npc), ChaseSpeedOf(mob), dt);
     }
 
+    /// <summary>Nothing makes a creature notice somebody from farther away than this many times its own distance, see <see cref="CombatEngine.NoticedFrom"/>.</summary>
+    private const float MostNoticed = 2f;
+    private static float NoticeMeters(SpawnedNpc npc) => npc.Def.AggroRangeMeters > .1f ? npc.Def.AggroRangeMeters : 8f;
+    private static bool IsBeyond(Vector3 a, Vector3 b, float meters) => (a.X - b.X) * (a.X - b.X) + (a.Z - b.Z) * (a.Z - b.Z) > meters * meters;
+
     private void TryAggro(SpawnedNpc npc, CombatMob mob, Vector3 at, Vector3 player)
     {
-        float aggro = npc.Def.AggroRangeMeters > 0.1f ? npc.Def.AggroRangeMeters : 8f;
+        float aggro = NoticeMeters(npc);
+        // Nearly all of a zone ends here, in every frame, before anything that takes longer.
+        if (IsBeyond(at, player, aggro * MostNoticed)) return;
         if (mob.IsCharmed || mob.IsControlled || mob.IsLulled || mob.Aggroed && mob.Threat.ContainsKey(Combat) || Combat.GoesUnnoticedBy(mob)) return;
         aggro *= Combat.NoticedFrom(npc.Def.IsUndead || npc.Def.IsRaidBoss) * Combat.NoticeShare(mob);
         if (!Combat.PlayerSitting && npc.Def.LeavesAlone(Character.Level)) return;
@@ -341,11 +351,14 @@ public partial class GameplaySession
     /// <summary>What attacks the player on sight does the same to test players.</summary>
     private void NoticeBots(SpawnedNpc npc, CombatMob mob, Vector3 at)
     {
-        float usual = npc.Def.AggroRangeMeters > 0.1f ? npc.Def.AggroRangeMeters : 8f;
-        if (mob.IsCharmed || mob.IsControlled || mob.IsLulled) return;
+        float usual = NoticeMeters(npc);
+        bool fooled = false, asked = false;
         foreach (TestPlayer b in _bots)
         {
-            if (!b.Up || mob.Aggroed && mob.Threat.ContainsKey(b.Engine) || b.Engine.IsFeigned || b.Engine.GoesUnnoticedBy(mob) || !b.Engine.PlayerSitting && npc.Def.LeavesAlone(b.State.Level)) continue;
+            if (!b.Up || IsBeyond(at, At(b.Actor), usual * MostNoticed)) continue;
+            if (!asked) (asked, fooled) = (true, mob.IsCharmed || mob.IsControlled || mob.IsLulled);
+            if (fooled) return;
+            if ( mob.Aggroed && mob.Threat.ContainsKey(b.Engine) || b.Engine.IsFeigned || b.Engine.GoesUnnoticedBy(mob) || !b.Engine.PlayerSitting && npc.Def.LeavesAlone(b.State.Level)) continue;
             Vector3 there = At(b.Actor);
             float aggro = usual * b.Engine.NoticedFrom(npc.Def.IsUndead || npc.Def.IsRaidBoss) * b.Engine.NoticeShare(mob);
             if (Planar(at, there) > aggro || MathF.Abs(at.Y - there.Y) > AggroVerticalMeters + Planar(at, there) * 0.4f || !HasLineOfSight(npc, there)) continue;
@@ -499,7 +512,7 @@ public partial class GameplaySession
             // Neither a corpse nor the walk home keeps a guard from noticing the next intruder.
             if (p != null) p.ScanTimer -= dt;
             if (!onDuty && LookForQuarrel(guard, dt) is { } enemy) StartQuarrel(guard, enemy);
-            else if (onDuty && (p == null || p.ScanTimer <= 0f) && FindIntruder(guard, p) is { } intruder)
+            else if (onDuty && (p != null ? p.ScanTimer <= 0f : LooksAround(guard, dt)) && FindIntruder(guard, p) is { } intruder)
             {
                 p = Engage(guard);
                 p.Foe = intruder;
@@ -524,6 +537,14 @@ public partial class GameplaySession
             }
             else if (guard.Busy) GoHome(guard, Engage(guard), GuardSpeed, dt);
         }
+    }
+
+    /// <summary>A guard at its post looks at every creature of the zone, so some five times a second and not in every frame.</summary>
+    private static bool LooksAround(SpawnedNpc guard, float dt)
+    {
+        if ((guard.QuarrelWait -= dt) > 0f) return false;
+        guard.QuarrelWait = .15f + Random.Shared.NextSingle() * .1f;
+        return true;
     }
 
     /// <summary>Researched guards leave peaceful creatures alone. They go for their faction's foes and for whatever hunts the player.</summary>
