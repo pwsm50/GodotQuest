@@ -1,5 +1,11 @@
 # CampCheck changelog
 
+## Unreleased — Leaving, answering and news of friends
+
+- Whoever quits the game or closes its window leaves the group and raid at once, as with camping. Only a lost connection keeps the place for 4 minutes.
+- **R** begins an answer to whoever sent you the last tell, also after a change of zone. Factions are on **Alt+R** now. Keys that you have changed yourself stay as they are.
+- That somebody comes online or goes offline shows only for friends. A lost connection, and that somebody is back, also shows for your group and raid.
+
 ## Unreleased — The game is called CampCheck
 
 - The name in the game, the window, the setup file, its shortcuts and the control panel is **CampCheck**. EverQuest is only named where the real game is meant. Characters, settings and an installed copy stay where they are.

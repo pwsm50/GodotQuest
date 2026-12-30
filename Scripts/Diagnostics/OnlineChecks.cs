@@ -1326,10 +1326,10 @@ internal static class OnlineChecks
     /// <summary>Several raids at once, lost connections, and bans.</summary>
     private static async Task Places(CampCheckApp app, LoginForm form, string zone, Func<List<string>> said, Action<string> tell, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
     {
-        async Task<(OnlineClient, CharacterSave, PlayerLook)> Come(string account, string name)
+        async Task<(OnlineClient, CharacterSave, PlayerLook)> Come(string account, string name, CharacterSave? before = null)
         {
-            var client = await OnlineClient.LogInAsync(app, form with { Account = account, JoinPassword = "open sesame" });
-            var save = Make(name, zone);
+            var client = await OnlineClient.LogInAsync(app, form with { Account = account, JoinPassword = "open sesame", Create = before == null });
+            var save = before ?? Make(name, zone);
             var look = new PlayerLook(name, (byte)RaceId.Human, (byte)ClassId.Warrior, (byte)GenderId.Male, 0, 5);
             Check(await client.EnterAsync(save.Id, zone, look, At()) == null, $"{name} comes too");
             return (client, save, look);
@@ -1337,8 +1337,37 @@ internal static class OnlineChecks
         PlayerMove At() { var p = app.World!.Player!.GlobalPosition; return new((uint)Time.GetTicksMsec(), p.X + 2, p.Y, p.Z, 0, (byte)AvatarAnimState.Idle, 100); }
         bool Said(string text) { lock (said()) return said().Any(l => l.Contains(text)); }
         void Ask(OnlineClient who, PartyAct act, string name = "") => who.Tell(Msg.PartyAsk, w => { w.Write((byte)act); w.Write(name); w.Write(""); w.Write(0); });
+        var own = app.World!.Gameplay!;
+        bool Read(string text) => own.Chat.FeedForTest(0).Contains(text);
+        async Task Key(bool alt)
+        {
+            own.GetViewport().PushInput(new InputEventKey { PhysicalKeycode = Godot.Key.R, Keycode = Godot.Key.R, Unicode = 'r', AltPressed = alt, Pressed = true });
+            own.GetViewport().PushInput(new InputEventKey { PhysicalKeycode = Godot.Key.R, Keycode = Godot.Key.R, AltPressed = alt });
+            await Wait(.2);
+        }
+        own.Social.Toggle(own.Social.Friends, "Thirdy");
         var (third, thirdSave, thirdLook) = await Come("third", "Thirdy");
         var (fourth, _, _) = await Come("fourth", "Fourthy");
+        await Until(() => Read("Thirdy has come online"), "the news about a friend", 5);
+        await Wait(.5);
+        Check(!Read("Fourthy has come online"), "a friend who logs in is news, a stranger is not");
+        await Key(false);
+        Check(Read("Nobody has sent you a tell yet"), "R without a tell says so");
+        third.Say(ChatKind.Tell, own.Character.Name, "Where are you?");
+        await Until(() => Read("Where are you?"), "the tell", 5);
+        await Key(false);
+        var line = own.Chat.FindChildren("*", "LineEdit", true, false).OfType<LineEdit>().FirstOrDefault(e => e.HasFocus());
+        Check(line?.Text == "/tell Thirdy ", $"R begins an answer to whoever sent the last tell: \"{line?.Text}\"");
+        line?.Clear();
+        line?.ReleaseFocus();
+        await Wait(.2);
+        await Key(true);
+        Check(own.Standings.Visible, "Alt+R opens the factions");
+        await Key(true);
+        third.Close();
+        await Until(() => Read("Thirdy has gone offline"), "the news that a friend has left", 5);
+        own.Social.Toggle(own.Social.Friends, "Thirdy");
+        (third, thirdSave, thirdLook) = await Come("third", "Thirdy", thirdSave);
         try
         {
             // What each of them hears of a raid: the number of people in it, or 0.

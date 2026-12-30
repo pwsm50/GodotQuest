@@ -388,17 +388,24 @@ public partial class GameplaySession
         return true;
     }
 
+    /// <summary>Who comes and goes is news only about friends. That a connection broke, or is back, also matters to the group and raid.</summary>
+    private bool Concerns(string text)
+    {
+        if (Comings.Read(text) is not { } news || Game.Social.SocialLists.Has(Social.Friends, news.Name)) return true;
+        return news.Stays && (Parties.Own?.Members ?? []).Concat(Parties.InRaid(Character) ? Parties.Raiders : []).Any(m => m.Name.Equals(news.Name, StringComparison.OrdinalIgnoreCase));
+    }
+
     private void Hear(ChatKind kind, string from, string text, Tongue tongue)
     {
         string heard = kind == ChatKind.System ? text : Languages.Heard(text, tongue.Skill, Character.Speaks(tongue.Language));
         bool ignored = kind != ChatKind.System && Social.Ignores(from);
         // Also what the player does not get to read, because a shared conversation has to be whole.
         if (kind == ChatKind.Tell) TellMemory.Keep(TellOwner, new(DateTime.UtcNow, from, false, text, ignored ? "from somebody you ignore" : heard != text ? "in a language you do not fully know" : ""));
-        if (ignored) return;
+        if (ignored || kind == ChatKind.System && !Concerns(text)) return;
         if (kind == ChatKind.Yell) { HearYell(from); return; }
         if (kind == ChatKind.Tell)
         {
-            _toldBy = from;
+            Online!.ToldBy = from;
             if (Settings.TellSound) _chime.Ring();
         }
         Say(kind, kind == ChatKind.System ? text : Spoken(kind, from, heard, InTongue(tongue.Language)));

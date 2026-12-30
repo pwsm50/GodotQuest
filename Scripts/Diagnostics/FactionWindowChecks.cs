@@ -15,8 +15,8 @@ internal static class FactionWindowChecks
         async Task Frames(int count = 4) { for (int i = 0; i < count; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame); }
         async Task Press(Key key)
         {
-            game.GetViewport().PushInput(new InputEventKey { PhysicalKeycode = key, Keycode = key, Pressed = true });
-            game.GetViewport().PushInput(new InputEventKey { PhysicalKeycode = key, Keycode = key });
+            game.GetViewport().PushInput(new InputEventKey { PhysicalKeycode = key, Keycode = key, AltPressed = key == Key.R, Pressed = true });
+            game.GetViewport().PushInput(new InputEventKey { PhysicalKeycode = key, Keycode = key, AltPressed = key == Key.R });
             await Frames();
         }
         var before = game.Factions.Snapshot();
@@ -24,7 +24,7 @@ internal static class FactionWindowChecks
         game.SelectTarget(null);
 
         await Press(Key.R);
-        check(window.Visible && !window.RowsForTest.Any(), "R opens the window, empty before the first deed");
+        check(window.Visible && !window.RowsForTest.Any(), "Alt+R opens the window, empty before the first deed");
         await capture("factions-empty");
 
         // Two creatures of different factions fall one after the other.

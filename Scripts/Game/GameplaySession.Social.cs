@@ -23,7 +23,8 @@ public partial class GameplaySession
     internal ItemWindows ItemPanels { get; private set; } = null!;
     /// <summary>What to do with the next lists of players, in the order they were asked for. Null writes the list to the chat.</summary>
     private readonly Queue<Action<IReadOnlyList<(PlayerLook Look, string Zone)>>?> _whoFor = new();
-    private string _toldBy = "";
+    /// <summary>Whoever sent the last tell. The connection remembers it, because every zone has a session of its own.</summary>
+    private string ToldBy => Online?.ToldBy ?? "";
     private double _friendsIn;
 
     private void MakeSocial()

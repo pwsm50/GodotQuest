@@ -58,7 +58,7 @@ Scripts can move a character to another faction group, or to none, until it come
 
 ## The window
 
-**R**, the Factions button on the character sheet or `/factions` opens it (`UI/FactionWindow.cs`).
+**Alt+R**, the Factions button on the character sheet or `/factions` opens it (`UI/FactionWindow.cs`).
 
 - The last changes come first, with their points and age. Those of the latest kill are highlighted. A standing that could not move any further says "at its limit".
 - The top names the faction of the target, or of the last one, and what killing it changes. Names that only the data uses, such as "KOS_animal", count as no faction (`FactionTable.IsNamed`).

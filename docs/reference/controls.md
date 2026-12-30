@@ -27,6 +27,7 @@ For new code:
 | F2 to F6 | The others in your group, in the order of the group window |
 | F7 | The nearest player or test player within 70 m. Again takes the next one further out |
 | F10 | The nearest merchant, guard or other villager, in the same way |
+| R | Begins an answer to whoever sent you the last tell. Alt+R opens the factions |
 | T | The target before this one. Again swaps the two |
 | Tab | The next creature in front of you, up to 140 m away. A fight within 70 m goes first |
 

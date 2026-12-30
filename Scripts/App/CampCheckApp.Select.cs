@@ -70,6 +70,8 @@ public abstract partial class CampCheckApp
         // Whatever goes wrong here, the game still has to end: nobody can ask for it a second time.
         try
         {
+            // Whoever leaves on purpose says so. Otherwise the server takes it for a broken connection and keeps their place in the group.
+            _online?.Close();
             _startingZones?.Cancel();
             EqTools.Stop();
             foreach (var stage in _stages) stage.StopWarming();

@@ -29,7 +29,7 @@ internal sealed partial class GameServer
             _held.Remove(account);
             // They have logged in, but play somebody else or nobody yet.
             LeaveParties(place.Id);
-            Tell(MayHearOf(_store.CharacterNamed(place.Name) ?? "").ToList(), $"{place.Name} has gone offline.");
+            Tell(MayHearOf(_store.CharacterNamed(place.Name) ?? "").ToList(), Comings.Goes(place.Name));
         }
     }
 

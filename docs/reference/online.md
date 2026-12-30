@@ -38,6 +38,7 @@ Everyone sees the [pets](pets.md) of all players walk and fight.
 - What was changing hands at that moment is there [exactly once](duplication.md).
 - Whoever is sent away, banned, or logs in on another computer is not brought back.
 - A lost connection is noticed after 10 seconds to a minute.
+- Whoever camps, logs out, quits or closes the window leaves the group and raid at once: the game says goodbye and waits up to a second for the answer (`OnlineClient.Close`).
 
 ## The list of servers
 

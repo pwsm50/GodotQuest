@@ -54,6 +54,7 @@ The menu of another player has Follow, Inspect, Add friend and Ignore too.
 - The last name and marks are part of `PlayerLook`. The server refuses a wrong last name, and leaves level, race, class and zone of hidden players out of what it answers to `/who` (`PlayerLook.Listed`).
 - Channels are in `GameServer.Rooms.cs`, `GameplaySession.Rooms.cs` and `Msg.RoomJoin` to `Msg.RoomInvite`. The server keeps them in memory only. Each game remembers its character's channels and passwords (`Persona.Rooms`) and joins again after a zone line or a restart. Somebody who is away keeps their seat for four minutes.
 - Links need no message of their own: `ItemLinks` finds them in the text.
+- Who comes online or goes offline shows only for friends. A lost connection and a return also show for the own group and raid. The server tells everybody, and each game picks (`Comings.cs`, `GameplaySession.Concerns`).
 - Emotes, friends, ignoring and following are the matter of each game. The server only sees chat and steps.
 
 In a private world there are only test players, so `/split`, `/ignore`, channels and tells have nobody to work with.

@@ -92,7 +92,7 @@ internal sealed record LoginForm(string Address, int Port, string Account, strin
 /// <summary>The game's side of the connection. Lives as long as the player is logged in to a server. Main thread only, except where it says otherwise.</summary>
 internal sealed partial class OnlineClient : Node
 {
-    private const double AnswerSeconds = 12;
+    private const double AnswerSeconds = 12, GoodbyeSeconds = 1;
 
     private ENetConnection _host = new();
     private ENetPacketPeer? _peer;
@@ -108,6 +108,8 @@ internal sealed partial class OnlineClient : Node
 
     internal KnownServer Server { get; }
     internal ushort Id { get; private set; }
+    /// <summary>Whoever sent this character the last tell.</summary>
+    internal string ToldBy { get; set; } = "";
     /// <summary>The id its characters carry.</summary>
     internal string World { get; private set; } = "";
     internal double ClockAhead { get; private set; }
@@ -541,8 +543,14 @@ internal sealed partial class OnlineClient : Node
             _closed = true;
             if (_peer != null && _peer.GetState() == ENetPacketPeer.PeerState.Connected)
             {
-                _peer.PeerDisconnectNow(Wire.Goodbye);
-                _host.Flush();
+                // Waits for the server's answer. A goodbye that got lost would look like a broken connection, and the group would wait.
+                _peer.PeerDisconnectLater(Wire.Goodbye);
+                for (var clock = Stopwatch.StartNew(); clock.Elapsed.TotalSeconds < GoodbyeSeconds;)
+                {
+                    var got = (ENetConnection.EventType)(int)_host.Service(20)[0];
+                    if (got is ENetConnection.EventType.Disconnect or ENetConnection.EventType.Error) break;
+                    if (got == ENetConnection.EventType.Receive) _peer.GetPacket();
+                }
             }
             if (_peer != null) _host.Destroy();
         }
@@ -658,7 +666,7 @@ internal sealed partial class OnlineClient : Node
     {
         try
         {
-            if (character != _entered) Rank = null;
+            if (character != _entered) (Rank, ToldBy) = (null, "");
             var answer = Await(Msg.Entered);
             Send(Msg.Enter, w => { w.Write(character); w.Write(zone); look.Write(w); move.Write(w); });
             using var r = Wire.Open(await answer);
