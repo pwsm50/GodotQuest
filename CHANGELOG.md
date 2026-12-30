@@ -6,7 +6,6 @@
 - The key at the lower right of the character sheet opens it. A key can be picked up from there to give, trade, drop or destroy it.
 - The dead keep their keyring. See [the keyring](docs/reference/keyring.md).
 - The buttons of the character sheet stand in a footer as wide as the window.
-- Servers and games have to be updated together.
 
 ## Unreleased — The Keeper of Souls comes sooner
 
