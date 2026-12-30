@@ -34,7 +34,7 @@ before=$(readlink current || true)
 if run "builds/$version"; then
   echo "Running $version"
   # The last three builds stay, for going back.
-  ls -1dt builds/*/ | tail -n +4 | grep -v "/$version/" | xargs -r rm -rf
+  ls -1dt builds/*/ | tail -n +4 | grep -v "/$version/" | xargs -r rm -rf || true
   exit 0
 fi
 echo "$version did not start:"; journalctl -u eq-server -n 40 -o cat
