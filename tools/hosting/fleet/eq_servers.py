@@ -48,11 +48,17 @@ if [ -n "$old" ]; then
   /snap/bin/aws s3 cp --only-show-errors "s3://{bucket}/removed/$old.zip" /tmp/old.zip; chmod 644 /tmp/old.zip
   runuser -u eq -- python3 -I -c 'import zipfile; zipfile.ZipFile("/tmp/old.zip").extractall("/srv/eq/data")'; rm /tmp/old.zip
 fi
+# The public key of the shared login, if there is one.
+/snap/bin/aws s3 cp --only-show-errors s3://{bucket}/base/login.json /tmp/login.json || echo '{{}}' > /tmp/login.json
+chmod 644 /tmp/login.json
 runuser -u eq -- python3 -I - <<'P'
 import json, pathlib
 file = pathlib.Path("/srv/eq/data/server.json")
 now = json.loads(file.read_text()) if file.exists() else {{}}
 now["Name"] = "{name}"
+key = json.loads(pathlib.Path("/tmp/login.json").read_text()).get("LoginKey")
+if key:
+    now["LoginKey"] = key
 file.write_text(json.dumps(now))
 P
 bash builds/$version/hosting/install.sh $version
