@@ -326,7 +326,8 @@ internal static class StormChecks
         if (!dark) GD.Print($"STORM {zone}: nobody stands deep inside");
         Face(place, Vector3.Forward);
         for (int i = 0; i < 50 && sky.ShelterForTest >= .1f; i++) await Wait(.2);
-        Check(sky.ShelterForTest < .1f || OS.GetEnvironment("CAMP_CHECK_SKY_HEIGHT") != "", $"{zone}: outside again it storms");
+        await Picture("again");
+        Check(sky.ShelterForTest < .1f || OS.GetEnvironment("CAMP_CHECK_SKY_HEIGHT") != "", $"{zone}: outside again it storms, {sky.ShelterForTest:F2} sheltered at {world.CameraRig.Camera.GlobalPosition}, daylight {Daylight.At(world.CameraRig.Camera.GlobalPosition):F2} there and {Daylight.At(player.GlobalPosition + Vector3.Up * 2):F2} at the player {player.GlobalPosition}, {Daylight.Now?.Moves} grids");
         // Under a tree or a canopy: something solid is above, and the sky still comes in from all sides.
         var solid = game.GetViewport().World3D.DirectSpaceState;
         Vector3? shade = null;
