@@ -97,6 +97,8 @@ internal static class TempleChecks
             ("slime", At(752, -56, 494), At(757, -72, 550), At(740, -74, 520)), ("slimelow", At(740, -66, 500), At(765, -71, 540), At(745, -74, 515)),
             ("orb", At(1032, -80, 548), At(1091, -72, 588), heart + new Vector3(-2, -1.5f, 1)), ("orbnear", At(1062, -88, 588), At(1091, -70, 588), heart + new Vector3(2, -1.5f, -2)),
             ("orbroom", At(1140, -62, 645), At(1085, -74, 580), heart + Vector3.Down * 1.5f), ("inside", heart + new Vector3(2, 0, 2), At(1040, -80, 570), heart + new Vector3(4, -1, 1)),
+            // Where a magenta stand-in picture used to float, under the bone fountain. docs/reference/cutout-textures.md
+            ("fountain", At(995, -52, -240), At(950, -78, -285), At(1000, -70, -235)),
         })
         {
             if (only.Length > 0 && !only.Split(',').Contains(name)) continue;
