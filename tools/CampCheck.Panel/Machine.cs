@@ -42,7 +42,8 @@ internal abstract class Machine
     /// <summary>Whether the rented machine itself is on: "running", "stopped" or something between.</summary>
     internal abstract Task<string> PowerAsync(CancellationToken stop);
     internal abstract Task SwitchAsync(bool on, CancellationToken stop);
-    internal abstract Task UploadAsync(string file, string version, Action<int> percent, CancellationToken stop);
+    /// <summary>Puts a file into the private storage. The panel may only write under panel-builds and setups there, and read nothing.</summary>
+    internal abstract Task UploadAsync(string file, string key, Action<int> percent, CancellationToken stop);
 
     internal async Task<JsonObject> AskAsync(string verb, JsonNode? data, CancellationToken stop)
     {
@@ -182,10 +183,10 @@ internal sealed class Hosted(HostedFleet fleet, string server, AmazonEC2Client _
         return null;
     });
 
-    internal override Task UploadAsync(string file, string version, Action<int> percent, CancellationToken stop) => TryAsync<object?>(async () =>
+    internal override Task UploadAsync(string file, string key, Action<int> percent, CancellationToken stop) => TryAsync<object?>(async () =>
     {
         await IdAsync(stop);
-        var request = new TransferUtilityUploadRequest { BucketName = _bucket, Key = $"panel-builds/{version}.tar.gz", FilePath = file };
+        var request = new TransferUtilityUploadRequest { BucketName = _bucket, Key = key, FilePath = file };
         request.UploadProgressEvent += (_, e) => percent(e.PercentDone);
         using var transfer = new TransferUtility(_storage);
         await transfer.UploadAsync(request, stop);
@@ -196,7 +197,7 @@ internal sealed class Hosted(HostedFleet fleet, string server, AmazonEC2Client _
 /// <summary>For checks: servers on this computer, and an Amazon that is made up. EQ_PANEL_LOCAL names a script that takes the verb, the data and the server, and a folder for uploads after a "|".</summary>
 internal sealed class NearbyFleet(string script, string uploads) : Fleet
 {
-    private readonly List<JsonObject> _servers = [Entry(First, "EverQuest", "on"), Entry("beta", "Beta", "off")];
+    private readonly List<JsonObject> _servers = [Entry(First, "CampCheck", "on"), Entry("beta", "Beta", "off")];
     private readonly List<JsonObject> _removed = [];
 
     private static JsonObject Entry(string id, string name, string state) => new() { ["id"] = id, ["name"] = name, ["state"] = state, ["type"] = "t3.small", ["address"] = "10.0.0." + (id == First ? 1 : 1 + id.Length), ["monthlyOn"] = 20.8, ["monthlyOff"] = 5.6 };
@@ -244,5 +245,13 @@ internal sealed class Nearby(string script, string uploads, string server, Func<
     }
     internal override Task<string> PowerAsync(CancellationToken stop) => Task.FromResult(entry()?["state"]?.GetValue<string>() switch { "on" => "running", "off" => "stopped", null => throw new Problem("This server is gone. Choose another one."), _ => "pending" });
     internal override Task SwitchAsync(bool on, CancellationToken stop) { entry()!["state"] = on ? "on" : "off"; return Task.CompletedTask; }
-    internal override Task UploadAsync(string file, string version, Action<int> percent, CancellationToken stop) { File.Copy(file, Path.Combine(uploads, version + ".tar.gz"), true); percent(100); return Task.CompletedTask; }
+    internal override Task UploadAsync(string file, string key, Action<int> percent, CancellationToken stop)
+    {
+        // The setups go beside the folder with the builds.
+        string place = key.StartsWith("setups/") ? Path.Combine(Path.GetDirectoryName(uploads)!, key) : Path.Combine(uploads, Path.GetFileName(key));
+        if (!Directory.Exists(Path.GetDirectoryName(place))) throw new Problem("Amazon refuses this.");
+        File.Copy(file, place, true);
+        percent(100);
+        return Task.CompletedTask;
+    }
 }

@@ -1,6 +1,6 @@
 # The control panel
 
-`panel.cmd` opens a window to run the [hosted server](hosted-server.md) from your own computer. It needs no Claude: it builds updates itself and talks straight to Amazon. It needs the project folder, like `play.cmd`.
+`panel.cmd` opens a window to run the [hosted server](hosted-server.md) from your own computer. It needs no Claude: it builds [releases](releases.md) itself and talks straight to Amazon. It needs the project folder, like `play.cmd`.
 
 ## The first time
 
@@ -22,11 +22,11 @@ The key stays on that computer (`%APPDATA%\CampCheck\panel-key.bin`), readable o
 | World settings | [Expansions](expansions.md), server password, experience rate, [respawn times](respawn-times.md), health and mana regeneration, [player killing](player-killing.md), private raids, zones, weather |
 | Petitions and GMs, Cheating | As on the server's [settings page](../hosting.md) |
 | Backups | Back up now, go back to a backup with the whole world or one character, reset the world |
-| Game updates | What is new on GitHub, update, run an earlier version |
+| Releases | What is new on GitHub, one button that makes the setup file for the players and updates the server to the same version, the text of what is new, run an earlier version. See [releases](releases.md) |
 | Command line | The server's log and every command |
 | All servers | Every server with its state and cost, making a new one, removing one, and bringing a removed one back |
 
-**Waiting.** Restart, close, update, going back and reset can warn the players up to 30 minutes ahead. The countdown can be called off. With nobody online it is skipped.
+**Waiting.** Restart, close, going back and reset can warn the players up to 30 minutes ahead. The countdown can be called off. With nobody online it is skipped.
 
 **Going back.** Characters, guilds, raid waits, petitions and reports become what they were. Accounts made since are gone. Settings, passwords, bans and the game masters' log stay as they are now. A backup of the present is made first.
 
@@ -34,14 +34,14 @@ The key stays on that computer (`%APPDATA%\CampCheck\panel-key.bin`), readable o
 
 **Reset** deletes all characters, guilds and what belongs to them, or all accounts too. It asks for the word RESET and makes a backup first.
 
-**Updates.** The panel takes what is on GitHub's `main`, never what lies in the folder. It needs 3 GB of free space for a few minutes and deletes everything afterwards. A version that does not start within 90 seconds is replaced by the one before. The page says when players need the new game too.
+**Releases.** The panel takes what is on GitHub's `main`, never what lies in the folder. The page says when players need the new setup to join.
 
 ## How it reaches the server
 
 The machine has no door for this. The panel gives Amazon a signed order (Systems Manager), and Amazon's program on the machine runs `eq-control` (`tools/hosting/eq-control.py`) with one word from a fixed list and its data in base64. There is no way to pass a shell command.
 
 - `eq-panel` may give that order to machines with the tag `eq=server`, turn them on and off, ask `eq-servers` for a new or removed server, put builds under `panel-builds/`, and read the credit. It cannot open ports, read the storage or rent anything by itself. It can read the results of other orders of the last 30 days, because Amazon has no finer right for that.
-- Of a build from the panel only the game is used, which runs as a user without rights. The service, the firewall and `eq-control` come only with `server.sh deploy`.
+- Of a build from the panel only the game is used, which runs as a user without rights, for the server and for the common login. The login's user can read the key that signs tickets, so whoever has the panel's key could get at that too. The service, the firewall and `eq-control` come only with `server.sh deploy`.
 - Whatever `eq-control` does with the game's files, it does as the game's user.
 - The page listens on this computer only, and only the window that `panel.cmd` opened has the word for it.
 - Amazon keeps orders and answers for 30 days in the account. So [private tells](game-masters.md#private-tells) cannot be opened here, only in the game. New passwords for players are in that history too, so players should change them.
@@ -50,7 +50,7 @@ The machine has no door for this. The panel gives Amazon a signed order (Systems
 
 ## Updating the panel itself
 
-This has nothing to do with the page Game updates, and never touches the game server. While the window is open, the panel looks on GitHub every 20 minutes. When something about the panel has changed, a button **Panel update available** appears at the bottom left. It downloads and builds the new panel, and the same window goes on with it after about half a minute. If the new one cannot be built or started, the old one stays.
+This has nothing to do with the page Releases, and never touches the game server. While the window is open, the panel looks on GitHub every 20 minutes. When something about the panel has changed, a button **Panel update available** appears at the bottom left. It downloads and builds the new panel, and the same window goes on with it after about half a minute. If the new one cannot be built or started, the old one stays.
 
 The new panel lies in `%LOCALAPPDATA%\CampCheck\panel`, not in the project folder, which is only read. So unfinished work there cannot be lost. `panel.cmd` uses that copy until the project folder has caught up, as `play.cmd` does, and then deletes it. Until then, changes to the panel in the project folder do not show. `parts.txt` lists what the panel is made of: a file that it needs from elsewhere has to be added there. The code is `Self.cs`.
 
@@ -92,7 +92,7 @@ The advice stays for seven days, or until the machine has another size. The numb
 
 ## In the code
 
-`tools/CampCheck.Panel`: `Desk` asks the server every 4 seconds while somebody looks, `Machine` gives the orders and `Fleet` knows all servers, `Builder` makes updates, `panel.html` is the page. World settings, petitions and cheating are the server's own `HostPage.html`. On the server, `GameServer.Panel.cs` answers `/panel` (players, accounts) and `/command`. A host command must answer with `Print`, not `GD.Print`, or the panel does not show it.
+`tools/CampCheck.Panel`: `Desk` asks the server every 4 seconds while somebody looks, `Machine` gives the orders and `Fleet` knows all servers, `Builder` makes releases, `Shelf` keeps them, `panel.html` is the page. World settings, petitions and cheating are the server's own `HostPage.html`. On the server, `GameServer.Panel.cs` answers `/panel` (players, accounts) and `/command`. A host command must answer with `Print`, not `GD.Print`, or the panel does not show it.
 
 A new action on the server needs a verb in `eq-control.py`, in `Desk.Verbs` and in `panel-access.sh`.
 

@@ -10,7 +10,7 @@ namespace CampCheck.Net;
 /// </summary>
 internal static class FrontDoor
 {
-    private const string Reason = "EverQuest server";
+    private const string Reason = "CampCheck server";
 
     /// <summary>Opens the port. Returns what the host should read.</summary>
     internal static string Open(int port)

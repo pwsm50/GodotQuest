@@ -122,7 +122,9 @@ internal abstract partial class ScenePage : Control
     internal event Action<Vector2>? Dragged;
     internal event Action<float>? Zoomed;
 
-    protected float PanelScale => Mathf.Clamp(Size.Y / DrawnHeight, .5f, 1.35f);
+    protected float PanelScale => Mathf.Clamp(Size.Y / DrawnHeight, .5f, 1.35f) * PanelSize;
+    /// <summary>How large this page likes its panels.</summary>
+    protected virtual float PanelSize => 1f;
 
     public override void _GuiInput(InputEvent @event)
     {

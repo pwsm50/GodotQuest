@@ -609,6 +609,8 @@ public sealed partial class WorldSession
         if (Gameplay != null) gone.Add(Gameplay);
         if (Hud != null) gone.Add(Hud);
         (Gameplay, Hud, Mobs, Equipment) = (null, null!, null!, null);
+        // What was made ahead is gone with them. Whoever comes back needs everything anew.
+        _filling = null;
         foreach (Node child in WorldRoot.GetChildren())
         {
             if (_scenery.Contains(child)) continue;

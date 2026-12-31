@@ -1,5 +1,5 @@
 [Unit]
-Description=Back up the EverQuest server and copy it to the private storage
+Description=Back up the CampCheck server and copy it to the private storage
 
 [Service]
 Type=oneshot

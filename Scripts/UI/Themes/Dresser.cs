@@ -361,7 +361,7 @@ internal static class Dresser
     private static readonly Dictionary<ulong, (bool Title, bool Bold, int Spacing)> Looks = [];
 
     /// <summary>What kind of font a window chose: for headings or not, bold or not, and how wide it is spaced.</summary>
-    private static (bool Title, bool Bold, int Spacing) Look(Font font)
+    internal static (bool Title, bool Bold, int Spacing) Look(Font font)
     {
         ulong id = font.GetInstanceId();
         if (Looks.TryGetValue(id, out var look)) return look;

@@ -22,7 +22,7 @@ It is the game itself, started with `--login-server` (`--server-data <folder>` a
 
 **Remember Me** keeps no password. The login gives that computer a key, which Windows encrypts for the player's own Windows account (`login-kept.json`, `KeptLogin.cs`). It ends with a new password, a ban, or 90 days without use.
 
-A game server with a login key takes nothing but tickets. One without it keeps accounts of its own, as when somebody [hosts at home](../hosting.md), and is reached with **Another Server**. The private world on this computer needs no login and no internet.
+A game server with a login key takes nothing but tickets. One without it keeps accounts of its own, as when somebody [hosts at home](../hosting.md), and is reached with **Another Server**. The private world on this computer needs no login and no internet. Both are [only in the project](packaging.md#what-only-the-project-has).
 
 An account that a game server had before the login existed goes on with its characters: the login takes over the names and passwords from `import.json`, a copy of that server's `accounts.json`, and the first ticket for a name ties the two together.
 

@@ -9,7 +9,7 @@ public enum GameAction
     NextTarget, TargetSelf, Attack, Talk, UseDoor,
     Slot1, Slot2, Slot3, Slot4, Slot5, Slot6, Slot7, Slot8, Slot9, Slot10, Slot11, Slot12, PreviousHotbar, NextHotbar,
     CharacterSheet, SpellBook, Journal, WorldMap, Crafting, EditInterface, DebugWindow, Chat, ChatCommand, Advancement, Guild, Autorun, Friends, PetInventory,
-    TargetGroup1, TargetGroup2, TargetGroup3, TargetGroup4, TargetGroup5, NearestPlayer, NearestVillager, LastTarget, Help, Macros, Bags, Bestiary, Lockouts, Factions,
+    TargetGroup1, TargetGroup2, TargetGroup3, TargetGroup4, TargetGroup5, NearestPlayer, NearestVillager, LastTarget, Help, Macros, Bags, Bestiary, Lockouts, Factions, Reply,
     DetachCamera, DetachedKeys,
 }
 
@@ -153,10 +153,11 @@ public static class KeyBindings
         new(GameAction.WorldMap, "Windows", "World map", K(Key.M)),
         new(GameAction.Bestiary, "Windows", "Bestiary, every creature of every zone", K(Key.Y)),
         new(GameAction.Lockouts, "Windows", "Raid lockouts", K(Key.I)),
-        new(GameAction.Factions, "Windows", "Factions", K(Key.R)),
+        new(GameAction.Factions, "Windows", "Factions", new(Key.R, Alt: true)),
         new(GameAction.Macros, "Windows", "Macros", K(Key.L)),
         new(GameAction.Crafting, "Windows", "Crafting", K(Key.C), Alone: true),
         new(GameAction.Chat, "Windows", "Type in the chat", K(Key.Enter), Alone: true),
+        new(GameAction.Reply, "Windows", "Answer whoever sent you the last tell", K(Key.R), Alone: true),
         new(GameAction.ChatCommand, "Windows", "Type a command", K(Key.Slash), Alone: true),
         new(GameAction.Help, "Windows", "Help", K(Key.F11)),
         new(GameAction.EditInterface, "Windows", "Arrange the interface", K(Key.K)),
@@ -275,6 +276,8 @@ public static class KeyBindings
                         _now[e.Action][i] = default;
         Changed?.Invoke();
     }
+
+    internal static bool Knows(string section, string key) => section == Section && Enum.TryParse<GameAction>(key, out _);
 
     internal static void Save(ConfigFile file)
     {

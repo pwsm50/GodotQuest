@@ -10,6 +10,19 @@ string project = Option("project", Directory.GetCurrentDirectory());
 int port = int.Parse(Option("port", "27990"));
 bool quiet = args.Contains("--no-window");
 if (args.Contains("--check")) return (await PageAsync("panel.html")).Length > 0 && (await PageAsync("HostPage.html")).Length > 0 ? 0 : 1;
+// For checks: everything of a release that happens on this computer, into a new folder. Nothing goes to a server.
+if (Option("try-build", "") is { Length: > 0 } trial)
+{
+    try
+    {
+        Directory.CreateDirectory(trial);
+        var made = await new Builder(project, Option("godot", "")).BuildAsync(trial, new Shelf(project).Login, "", "beta-v0.0.0", Console.WriteLine, default);
+        if (OperatingSystem.IsWindows()) await Builder.CopyAsync(made.Setup, default);
+        Console.WriteLine($"Setup: {made.Setup}\nGame: {made.Game}\nServer: {made.Server}\nProtocol: {made.Protocol}");
+        return 0;
+    }
+    catch (Problem problem) { Console.WriteLine("Failed: " + problem.Message); return 1; }
+}
 if (Option("after", "") is { Length: > 0 } before) Self.WaitFor(before);
 
 var setup = WebApplication.CreateSlimBuilder(new WebApplicationOptions { Args = [] });
@@ -23,7 +36,7 @@ Environment.SetEnvironmentVariable(Self.WordKey, null);
 var self = new Self(project, Option("godot", ""), port, word, Option("own", "") is { Length: > 0 } own ? own : null);
 if (await self.HandOverAsync(args)) return 0;
 string site = $"http://localhost:{port}";
-using var desk = new Desk(new Builder(project, Option("godot", "")));
+using var desk = new Desk(new Builder(project, Option("godot", "")), new Shelf(project));
 
 app.Use(async (http, next) =>
 {
@@ -73,7 +86,7 @@ app.MapGet("/api/state", async http => {
 });
 app.MapPost("/api/self", async http =>
 {
-    if (desk.IsBuilding) throw new Problem("An update of the game server is being prepared. Wait for it, or call it off.");
+    if (desk.IsBuilding) throw new Problem("A release is being made. Wait for it, or call it off.");
     self.Update(() => app.StopAsync());
     await Json(http, true);
 });
@@ -85,8 +98,11 @@ app.MapPost("/api/choose", async http => { desk.Choose((await BodyAsync(http))?.
 app.MapPost("/api/fleet", async http => { await desk.FleetAsync(await BodyAsync(http), http.RequestAborted); await Json(http, true); });
 app.MapPost("/api/forget", async http => { desk.ForgetKey(); await Json(http, true); });
 app.MapGet("/api/news", async http => await Json(http, await desk.NewsAsync(http.RequestAborted)));
-app.MapPost("/api/update", async http => { if (self.Busy) throw new Problem("The panel is updating itself. Try again in a moment."); desk.Update(Shown(http), await BodyAsync(http)); await Json(http, true); });
-app.MapPost("/api/update/cancel", async http => { desk.CancelBuild(); await Json(http, true); });
+app.MapPost("/api/release", async http => { if (self.Busy) throw new Problem("The panel is updating itself. Try again in a moment."); desk.MakeRelease(Shown(http), (await BodyAsync(http))?["number"]?.GetValue<string>() ?? ""); await Json(http, true); });
+app.MapPost("/api/release/go", async http => { desk.GoOn(await BodyAsync(http)); await Json(http, true); });
+app.MapPost("/api/release/send", async http => { desk.SendAgain(); await Json(http, true); });
+app.MapPost("/api/release/show", async http => { desk.ShowSetup(); await Json(http, true); });
+app.MapPost("/api/release/cancel", async http => { desk.CancelBuild(); await Json(http, true); });
 
 // The server's own settings page, as it is there. Its requests go to the server, and come back without private tells.
 app.MapGet("/host/{server}/", async http => { http.Response.ContentType = "text/html; charset=utf-8"; await http.Response.WriteAsync(await PageAsync("HostPage.html")); });

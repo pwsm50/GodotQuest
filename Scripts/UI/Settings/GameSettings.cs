@@ -69,6 +69,8 @@ public sealed class GameSettings
     public CorpseView HiddenCorpses { get; set; }
     /// <summary>The questions that the player does not want to see again.</summary>
     private readonly HashSet<Question> _neverAsk = [];
+    /// <summary>Questions of a newer version of the game, kept for it.</summary>
+    private readonly HashSet<string> _neverAskUnknown = [];
     internal bool Asks(Question kind) => !_neverAsk.Contains(kind);
     internal void SetAsks(Question kind, bool on) { if (on) _neverAsk.Remove(kind); else _neverAsk.Add(kind); }
     /// <summary>How the pictures on bodies, gear and the world are drawn.</summary>
@@ -315,7 +317,10 @@ public sealed class GameSettings
             HiddenCorpses = (CorpseView)Math.Clamp(config.GetValue(Section, "hidden_corpses", 0).AsInt32(), 0, 3);
             MelodyHeardOnce = config.GetValue(Section, "melody_heard_once", true).AsBool();
             _neverAsk.Clear();
-            foreach (string name in config.GetValue(Section, "never_ask", "").AsString().Split(',')) if (Enum.TryParse(name, out Question kind)) _neverAsk.Add(kind);
+            _neverAskUnknown.Clear();
+            foreach (string name in config.GetValue(Section, "never_ask", "").AsString().Split(',', StringSplitOptions.RemoveEmptyEntries))
+                if (Enum.TryParse(name, out Question kind)) _neverAsk.Add(kind);
+                else _neverAskUnknown.Add(name);
             // The name of the only switch there was until December 2026.
             if (!config.GetValue(Section, "confirm_drop", true).AsBool()) ConfirmDrop = false;
             TextureLook = (TextureLook)Math.Clamp(config.GetValue(Section, "texture_look", 0).AsInt32(), 0, 4);
@@ -353,6 +358,8 @@ public sealed class GameSettings
             config.SetValue(Section, "fullscreen", Fullscreen);
             config.SetValue(Section, "vsync", VSync);
             config.SetValue(Section, "shadows", SunShadows != SunShadows.Off);
+            // What is left out here on purpose must not come back from the file. The last is a name from before.
+            var left = new HashSet<string> { "light_shadows", "theme", "confirm_drop" };
             // Left out while nobody chose it, so that a better default reaches everybody.
             if (LightShadows != DefaultLightShadows) config.SetValue(Section, "light_shadows", LightShadows);
             var usual = GraphicsPreset.Usual;
@@ -370,7 +377,7 @@ public sealed class GameSettings
             Chosen("flashes_less", Effects.FlashesLess, Effects.FlashesLess == 0);
             Chosen("storm_detail", (int)Effects.StormDetail, Effects.StormDetail == usual.Effects.StormDetail);
             Chosen("still_trees", Effects.StillTrees, Effects.StillTrees == usual.Effects.StillTrees);
-            void Chosen(string name, Variant value, bool untouched) { if (!untouched) config.SetValue(Section, name, value); }
+            void Chosen(string name, Variant value, bool untouched) { if (untouched) left.Add(name); else config.SetValue(Section, name, value); }
             config.SetValue(Section, "render_scale_percent", RenderScalePercent);
             config.SetValue(Section, "fov_degrees", FovDegrees);
             config.SetValue(Section, "view_distance_meters", ViewDistanceMeters);
@@ -392,7 +399,7 @@ public sealed class GameSettings
             config.SetValue(Section, "melody_heard_once", MelodyHeardOnce);
             config.SetValue(Section, "tell_sound", TellSound);
             config.SetValue(Section, "hidden_corpses", (int)HiddenCorpses);
-            config.SetValue(Section, "never_ask", string.Join(',', _neverAsk));
+            config.SetValue(Section, "never_ask", string.Join(',', _neverAsk.Select(q => q.ToString()).Concat(_neverAskUnknown)));
             config.SetValue(Section, "texture_look", (int)TextureLook);
             config.SetValue(Section, "bar_look", (int)BarLook);
             if (Theme != UiTheme.EverQuest) config.SetValue(Section, "theme", Theme.ToString());
@@ -401,6 +408,7 @@ public sealed class GameSettings
             config.SetValue(Section, "camera_distance", CameraDistance);
             config.SetValue(Section, "turn_radius", TurnRadius);
             config.SetValue(Section, "recenter_on_forward", RecenterOnForward);
+            config.KeepUnknown(ConfigPath, (section, key) => section == Section && left.Contains(key) || KeyBindings.Knows(section, key));
             Error err = config.SaveSafely(ConfigPath);
             if (err != Error.Ok) GD.PushWarning($"EverQuest settings: could not save {ConfigPath} ({err}).");
         }

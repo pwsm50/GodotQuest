@@ -225,8 +225,8 @@ public partial class GameplaySession
                 case "/friend": case "/friends": FriendCommand(arg); break;
                 case "/ignore": IgnoreCommand(arg); break;
                 case "/r": case "/reply":
-                    if (_toldBy=="") { Info("Nobody has sent you a tell yet."); break; }
-                    arg=arg.Length==0 ? "" : _toldBy+" "+arg; Social(ChatKind.Tell); break;
+                    if (ToldBy=="") { Info("Nobody has sent you a tell yet."); break; }
+                    arg=arg.Length==0 ? "" : ToldBy+" "+arg; Social(ChatKind.Tell); break;
                 case "/autorun": if(_world.Player is {} runner) { runner.Autorun=!runner.Autorun; StopFollowing(); } break;
                 case "/turnradius": TurnRadiusCommand(arg); break;
                 case "/pvp": TellKillingRules(); break;

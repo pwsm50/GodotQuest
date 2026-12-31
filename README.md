@@ -1,4 +1,4 @@
-# EverQuest — Godot Port (Classic Gameplay Slice)
+# CampCheck — EverQuest Godot Port (Classic Gameplay Slice)
 
 **Looking for work to pick up?** See the [to-do list](TODO.md) for known gaps and the working rules for AI assistants. The [roadmap](docs/roadmap.md) compares the whole game with EverQuest and proposes an order of work.
 
@@ -97,7 +97,7 @@ To also pull updates from GitHub before launching, use:
 .\play.cmd
 ```
 
-`play.cmd` checks that the repository is on `main`, runs `git pull --ff-only origin main`, then starts `run.cmd game`. If the update or the game fails, it shows the reason and waits for a key press. Extra options go to `run.ps1`, for example `.\play.cmd -Mobs 200`.
+`play.cmd` checks that the repository is on `main`, runs `git pull --ff-only origin main`, then starts `run.cmd game`. If the update or the game fails, it shows the reason and waits for a key press. Extra options go to `run.ps1`, for example `.\play.cmd -Mobs 200`. `.\play.cmd -Private` adds **This Computer** (the private world) and **Another Server** (by address) to the login page, for development.
 
 `panel.cmd` opens the [control panel](docs/reference/control-panel.md) of the hosted server.
 
@@ -245,7 +245,8 @@ Controls (Escape, Controls changes any key, see [keys and views](docs/reference/
 | **U** | Use the nearest door or lever |
 | **Y** | Bestiary: every creature of every zone. `/bestiary` opens it at your target, `/bestiary name` searches |
 | **I** | Lockouts: when you may fight raid bosses in private again |
-| **R** | Factions: how each regards you, what changed last, and which one your target belongs to |
+| **R** | Answers whoever sent you the last tell |
+| **Alt+R** | Factions: how each regards you, what changed last, and which one your target belongs to |
 | **J** | Quest journal |
 | **G** | Guild window, on a server |
 | **M** | World map (Esc closes) |

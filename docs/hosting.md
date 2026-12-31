@@ -6,14 +6,14 @@ This guide is for somebody who has never done this. It has four parts: [set up t
 
 **The idea.** One computer runs the server: a plain window with text, no game. It holds the world and the characters, so they are there whether the host plays or not. Everybody plays on their own computer and connects to it. A spare laptop is enough. With two zones in use the server took about 400 MB of memory and 6% of one processor core on a gaming laptop.
 
-**Players install one file.** It has the game and everything it needs to run, about 70 MB, with the server's address already in it. It has none of EverQuest's files: on the first launch the player chooses the folder that has them.
+**Players install one file.** It has the game and everything it needs to run, about 70 MB, with the login's address already in it. It has none of EverQuest's files: on the first launch the player chooses the folder that has them.
 
 ## 1. Set up the server
 
 One file to install and one to double-click. 🔸
 
 1. Run the setup file on the server computer, the same one that players get.
-2. In the Start menu, choose **EverQuest Fan Game → Host a server**.
+2. In the Start menu, choose **CampCheck → Host a server**.
 3. Answer four questions: the server's name, whether anybody plays from outside your home, whether the server starts when you sign in, and whether it keeps running with the lid closed.
 4. Allow it when Windows asks for permission. That is for the firewall and the lid.
 5. If the computer has none of the game's files yet, a window asks for a folder. Choose an EverQuest installation, prepared files, or a `world` folder (below).
@@ -69,8 +69,8 @@ A new server has only the classic game open.
 Do this on the computer that has the project.
 
 1. Double-click `package.cmd`. The first time it downloads two free tools, about 1.2 GB. 🔸
-2. It asks for the address and the name of your server, and for its password if you have set one. It remembers them outside the project. With them, players do not have to type anything. Leave the address empty for a setup without a server.
-3. A folder opens with `EverQuest-Setup-<date>.exe`. Hand it out yourself. Anybody who has it also has the address, and the password if there is one.
+2. It takes the place of the [login server](reference/login-server.md) from `eq-files/login.json` and stops without that file. Players only get to servers that this login lists.
+3. The folder `dist\by-hand` opens with `CampCheck-Setup-<date>.exe`. Hand it out yourself. Anybody who has it can make an account.
 
 [Packaging](reference/packaging.md) explains what is in it.
 
@@ -84,12 +84,10 @@ Do this on the computer that has the project.
    - **Files that are ready for this game.** These are used at once.
 
    The window lists what it found and what is missing. EverQuest Legends has the zones up to Kunark. Velious, Luclin and the Planes of Power come from the older client. **Game Files** on the first screen changes the folder later.
-3. The game starts with the login page. Choose an account name and a password, and press **Create Account**. Without a server in the setup, press **Change Server**, then **Another Server**, and enter the address. If the host has set a server password, the page asks for it.
+3. The game starts with the login page. Choose an account name and a password, and press **Create Account**. Then choose the server in the list and press **Play**. If the host has set a server password, the page asks for it.
 4. Make a character and enter the world. It lives on this server only.
 
-At home, a router may not let you use your own outside address. Then use the address that `ipconfig` shows on the server computer, such as `192.168.1.20`.
-
-After that, choose the server in the list, enter the password and press **Log In**. **This computer** in the same list leads back to your private world and the characters there. Everybody needs an account of their own. Two people cannot play on one account at the same time. **Change Password** stands above the list of your characters.
+Everybody needs an account of their own. Two people cannot play on one account at the same time. **Change Password** stands above the list of your characters.
 
 The first things to try: `/who` shows who is there, `/tell name hello` reaches them anywhere, and `/invite name` makes a group. [Online play](reference/online.md) explains groups, trading, loot and corpses.
 
@@ -146,7 +144,7 @@ A ban also stops new accounts from the same internet address. From another one t
 
 ### Updates
 
-Make a new setup file with `package.cmd`, and run it on the server computer and on every player's. It installs over the old one, and keeps characters, settings and prepared files. A running server saves, stops, and starts again by itself when the setup is done. 🔸
+The rented server gets its versions from the control panel, see [releases](reference/releases.md). For a server of your own, make a new setup file with `package.cmd`, and run it on the server computer and on every player's. It installs over the old one, and keeps characters, settings and prepared files. A running server saves, stops, and starts again by itself when the setup is done. 🔸
 
 After an update that changes online play, server and players must all have the new one. If somebody forgets, the game says whether the game or the server is too old.
 
@@ -181,7 +179,7 @@ Look at what the game says:
 1. Is the server window open on the server computer, without an error at its end?
 2. Is the laptop awake and on the network? Its address at home can change after a restart. Check with `ipconfig`.
 3. Can a game on the server computer itself, or on another one at home, connect? If yes, the server is fine and the network between is not.
-4. **At home:** Windows may be blocking it. Open **Windows Security → Firewall & network protection → Allow an app through firewall**, and look for EverQuest (or Godot, when it runs from the project). **Private** must be ticked. The home network must also be set to **Private network** in **Settings → Network & internet**. The game uses UDP port 27960.
+4. **At home:** Windows may be blocking it. Open **Windows Security → Firewall & network protection → Allow an app through firewall**, and look for CampCheck (or Godot, when it runs from the project). **Private** must be ticked. The home network must also be set to **Private network** in **Settings → Network & internet**. The game uses UDP port 27960.
 5. **Away from home:** type `internet on` again and read what the server says. Compare the address it names with what the DuckDNS name points to. Try from a phone's hotspot, not from the home network.
 
 If the connection works but **creatures are not shared**, the server has no files for that zone. Its window names the zone. Type `setup` and choose a folder that has it.

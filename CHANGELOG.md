@@ -1,4 +1,28 @@
-# EverQuest changelog
+# CampCheck changelog
+
+## Unreleased — New versions
+
+- If your game is too old for a server, the list of servers says **Update needed** and what to do. The new setup file installs over the old game, and your characters stay.
+- Logging out and in again in a zone that you had reached by a port or zone line no longer ends in "The game could not be started".
+- Settings that only a newer version knows are kept when an older one runs in between.
+- For hosts: the page **Releases** of the control panel makes the players' setup file and updates the server to the same version, as soon as nobody plays. See [releases](docs/reference/releases.md).
+
+## Unreleased — Leaving, answering and news of friends
+
+- Whoever quits the game or closes its window leaves the group and raid at once, as with camping. Only a lost connection keeps the place for 4 minutes.
+- **R** begins an answer to whoever sent you the last tell, also after a change of zone. Factions are on **Alt+R** now. Keys that you have changed yourself stay as they are.
+- That somebody comes online or goes offline shows only for friends. A lost connection, and that somebody is back, also shows for your group and raid.
+
+## Unreleased — The game is called CampCheck
+
+- The name in the game, the window, the setup file, its shortcuts and the control panel is **CampCheck**. EverQuest is only named where the real game is meant. Characters, settings and an installed copy stay where they are.
+
+## Unreleased — A title screen like EverQuest's
+
+- The login and the list of servers stand on EverQuest's own login painting, in windows that always look like the theme Clean Slate. **Back** is at the top, the anti-cheat measures are a link at the bottom. Without the painting there are mountains and firs at night. The sword on the violet disc is gone, from the Escape menu too.
+- Below the name it says that this is a fan-made remake. Red lines at the bottom say that Daybreak Games neither made nor endorses it, and that no money or offers are accepted.
+- The windows before the world are smaller, character select too.
+- **This Computer** and **Another Server** are only there for development, with `play.cmd -Private`. The game that players install has neither.
 
 ## Unreleased — Wolves on the ground
 

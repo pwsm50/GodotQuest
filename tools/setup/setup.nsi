@@ -3,9 +3,9 @@
 Unicode true
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
-Name "EverQuest"
+Name "CampCheck"
 OutFile "${OUTPUT}"
-InstallDir "$LOCALAPPDATA\Programs\EverQuest Fan Game"
+InstallDir "$LOCALAPPDATA\Programs\CampCheck"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 SetCompressorDictSize 64
@@ -15,9 +15,9 @@ BrandingText "Version ${VERSION}"
 
 !define MUI_ABORTWARNING
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_TITLE "EverQuest is ready"
+!define MUI_FINISHPAGE_TITLE "CampCheck is ready"
 !define MUI_FINISHPAGE_TEXT "Start it any time from the desktop."
-!define MUI_FINISHPAGE_RUN "$INSTDIR\EverQuest.exe"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\CampCheck.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Play now"
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -27,12 +27,31 @@ BrandingText "Version ${VERSION}"
 Var Served
 !define DATA "$APPDATA\Godot\app_userdata\Camp Check\server"
 
+; The game was called EverQuest before. A copy from then is updated in its old folder, and its old files and shortcuts go.
+!macro TakeOldAway
+  Delete "$INSTDIR\EverQuest.console.exe"
+  Delete "$INSTDIR\EverQuest.pck"
+  Delete "$DESKTOP\EverQuest Fan Game.lnk"
+  RMDir /r "$SMPROGRAMS\EverQuest Fan Game"
+!macroend
+
+; Takes the program away. The error flag says that it still runs, under either name.
+!macro DeleteProgram
+  ClearErrors
+  Delete "$INSTDIR\EverQuest.exe"
+  Delete "$INSTDIR\CampCheck.exe"
+!macroend
+
+Function .onInit
+  IfFileExists "$LOCALAPPDATA\Programs\EverQuest Fan Game\Uninstall.exe" 0 +2
+    StrCpy $INSTDIR "$LOCALAPPDATA\Programs\EverQuest Fan Game"
+FunctionEnd
+
 Section
   SetOutPath "$INSTDIR"
   ; A running game keeps its files locked.
   StrCpy $Served 0
-  ClearErrors
-  Delete "$INSTDIR\EverQuest.exe"
+  !insertmacro DeleteProgram
   IfErrors 0 free
   IfFileExists "${DATA}\server.json" 0 again
     ; A server on this computer ends by itself when it finds this file, and is started again below.
@@ -41,8 +60,7 @@ Section
     StrCpy $1 0
     waiting:
       Sleep 1000
-      ClearErrors
-      Delete "$INSTDIR\EverQuest.exe"
+      !insertmacro DeleteProgram
       IfErrors 0 stopped
       IntOp $1 $1 + 1
       IntCmp $1 25 0 waiting
@@ -58,26 +76,26 @@ Section
     StrCpy $Served 1
     Goto free
   again:
-  ClearErrors
-  Delete "$INSTDIR\EverQuest.exe"
+  !insertmacro DeleteProgram
   IfErrors 0 free
     MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "The game or its server is still running. Close it, then press Retry." /SD IDCANCEL IDRETRY again
     Abort
   free:
+  !insertmacro TakeOldAway
   ; Files of an older version must not stay among the new ones.
   RMDir /r "$INSTDIR\data_CampCheckGodot_windows_x86_64"
   RMDir /r "$INSTDIR\tools"
   RMDir /r "$INSTDIR\licenses"
   RMDir /r "$INSTDIR\host"
   File /r "${SOURCE}\*.*"
-  CreateDirectory "$SMPROGRAMS\EverQuest Fan Game"
-  CreateShortcut "$SMPROGRAMS\EverQuest Fan Game\EverQuest.lnk" "$INSTDIR\EverQuest.exe"
-  CreateShortcut "$SMPROGRAMS\EverQuest Fan Game\Host a server.lnk" "$INSTDIR\host\Host a server.cmd"
-  CreateShortcut "$DESKTOP\EverQuest Fan Game.lnk" "$INSTDIR\EverQuest.exe"
+  CreateDirectory "$SMPROGRAMS\CampCheck"
+  CreateShortcut "$SMPROGRAMS\CampCheck\CampCheck.lnk" "$INSTDIR\CampCheck.exe"
+  CreateShortcut "$SMPROGRAMS\CampCheck\Host a server.lnk" "$INSTDIR\host\Host a server.cmd"
+  CreateShortcut "$DESKTOP\CampCheck.lnk" "$INSTDIR\CampCheck.exe"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  WriteRegStr HKCU "${KEY}" "DisplayName" "EverQuest Fan Game"
+  WriteRegStr HKCU "${KEY}" "DisplayName" "CampCheck"
   WriteRegStr HKCU "${KEY}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\EverQuest.exe"
+  WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\CampCheck.exe"
   WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   WriteRegDWORD HKCU "${KEY}" "NoModify" 1
   WriteRegDWORD HKCU "${KEY}" "NoRepair" 1
@@ -89,8 +107,10 @@ SectionEnd
 
 Section "Uninstall"
   Delete "$INSTDIR\EverQuest.exe"
-  Delete "$INSTDIR\EverQuest.console.exe"
-  Delete "$INSTDIR\EverQuest.pck"
+  !insertmacro TakeOldAway
+  Delete "$INSTDIR\CampCheck.exe"
+  Delete "$INSTDIR\CampCheck.console.exe"
+  Delete "$INSTDIR\CampCheck.pck"
   Delete "$INSTDIR\server.txt"
   Delete "$INSTDIR\servers.txt"
   Delete "$INSTDIR\login.json"
@@ -101,8 +121,9 @@ Section "Uninstall"
   RMDir /r "$INSTDIR\host"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
-  Delete "$DESKTOP\EverQuest Fan Game.lnk"
-  RMDir /r "$SMPROGRAMS\EverQuest Fan Game"
+  Delete "$DESKTOP\CampCheck.lnk"
+  RMDir /r "$SMPROGRAMS\CampCheck"
+  Delete "$SMSTARTUP\CampCheck server.lnk"
   Delete "$SMSTARTUP\EverQuest server.lnk"
   DeleteRegKey HKCU "${KEY}"
   ; Characters are never deleted, and neither is what took an hour to prepare.

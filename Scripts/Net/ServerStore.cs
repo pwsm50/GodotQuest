@@ -10,7 +10,7 @@ namespace CampCheck.Net;
 /// <summary>What the host may change by hand, in server.json. The server reads it when it starts.</summary>
 internal sealed class ServerSettings
 {
-    public string Name { get; set; } = "EverQuest";
+    public string Name { get; set; } = "CampCheck";
     /// <summary>What everybody reads who comes online, or empty.</summary>
     public string Greeting { get; set; } = "";
     /// <summary>Tells this world from all others. Its characters carry it and are worth nothing elsewhere.</summary>

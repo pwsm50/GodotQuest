@@ -40,7 +40,7 @@ internal static class ServerListChecks
             check(!Field("Name or number").Visible && app.LoginPage!.Status.StartsWith("Welcome"), "whoever is new only has to choose an account");
             await until(() => Texts().Any(t => t == "0 playing"), "the count of a server without an account", 10);
             check(!KnownServer.Read().Any(), "looking at a server does not make it a known one");
-            check(Texts().Contains("EverQuest"), "the server's own name takes the place of the one in the file");
+            check(Texts().Contains("CampCheck"), "the server's own name takes the place of the one in the file");
             await picture("servers-new", .5);
             tell("servername Luclin");
             await Reopen();

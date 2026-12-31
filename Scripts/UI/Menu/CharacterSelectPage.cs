@@ -39,7 +39,7 @@ internal sealed partial class CharacterSelectPage : ScenePage
             AddChild(part);
         }
 
-        Txt(_left, "EverQuest", Margin, 64, 900, 112, 78, Gold, true, space: 4);
+        Txt(_left, "CampCheck", Margin, 64, 900, 112, 78, Gold, true, space: 4);
         Txt(_left, (server ?? "This computer").ToUpperInvariant(), Margin + 4, 176, RowWidth - 250, 40, 22, "c9a662", bold: true, space: 6).ClipText = true;
         if (server != null)
         {
@@ -106,6 +106,7 @@ internal sealed partial class CharacterSelectPage : ScenePage
         Select(0);
     }
 
+    protected override float PanelSize => .8f;
     private readonly Action _ready;
     public override void _Ready()
     {

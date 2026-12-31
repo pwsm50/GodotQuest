@@ -68,6 +68,7 @@ internal sealed partial class Skin
     private static Skin? _current;
     /// <summary>The theme in use, or null for the game's own look.</summary>
     internal static Skin? Current => _current;
+    internal static Skin Of(UiTheme theme) => All.First(s => s.Id == theme);
     internal static event Action? Changed;
 
     /// <summary>Dresses the whole interface at once. On the main thread.</summary>

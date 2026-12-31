@@ -1,6 +1,6 @@
 @echo off
 rem Sets up another Windows computer to play from this project: installs Git, the .NET 10 SDK and Godot where they are missing,
-rem gets the project from GitHub, puts "EverQuest" on the desktop and starts the game. This one file is enough. It can be run
+rem gets the project from GitHub, puts "CampCheck" on the desktop and starts the game. This one file is enough. It can be run
 rem again at any time and only does what is missing. docs/reference/new-computer.md
 setlocal
 set "SELF=%~f0"
@@ -76,14 +76,14 @@ try {
     }
 
     if ($Desktop) {
-        $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $Desktop "EverQuest.lnk"))
+        $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $Desktop "CampCheck.lnk"))
         $link.TargetPath = Join-Path $Folder "play.cmd"
         $link.WorkingDirectory = $Folder
         $link.IconLocation = "$(Join-Path $godot "$name\$name.exe"),0"
         $link.Save()
     }
     Write-Host ""
-    Write-Host "Ready. From now on, start the game with EverQuest on the desktop. It gets the newest version each time." -ForegroundColor Green
+    Write-Host "Ready. From now on, start the game with CampCheck on the desktop. It gets the newest version each time." -ForegroundColor Green
     if ($NoStart) { exit 0 }
 
     Step "Starting the game"

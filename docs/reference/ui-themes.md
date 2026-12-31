@@ -6,7 +6,9 @@ The choice belongs to the computer (`settings.cfg`, `theme`), so the menus befor
 
 ## The game's own look
 
-`EverQuest` is the default and is drawn exactly as before the themes. `Skin.Current` is null then, `Skin.Ink`, `Ground`, `Lines` and `Face` return what they are given, and the `Dresser` listens to nothing. Keep it that way: a theme must never need a change to the default look.
+`CampCheck` (`UiTheme.EverQuest` in the code and in `settings.cfg`) is the default and is drawn exactly as before the themes. `Skin.Current` is null then, `Skin.Ink`, `Ground`, `Lines` and `Face` return what they are given, and the `Dresser` listens to nothing. Keep it that way: a theme must never need a change to the default look.
+
+The login, the list of servers and the first page are the one exception: their windows always look like Clean Slate, whichever theme is chosen (`TitleLook.cs`).
 
 ## How it works
 

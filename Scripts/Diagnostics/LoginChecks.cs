@@ -171,8 +171,19 @@ internal static class LoginChecks
             File.Delete(Path.Combine(KnownServer.Folder, "online.json"));
 
             app.OpenLogin();
-            check(!Labels().Any(l => l.IsVisibleInTree()) && Button("ThisComputer").IsVisibleInTree() && Button("AnotherServer").IsVisibleInTree() && Field("3 to 20").IsVisibleInTree() && !Button("Play").IsVisibleInTree(), "the login comes first, without a list, and the private world is there");
-            await picture("login-1", .5);
+            check(!Labels().Any(l => l.IsVisibleInTree()) && !Button("ThisComputer").IsVisibleInTree() && !Button("AnotherServer").IsVisibleInTree() && Field("3 to 20").IsVisibleInTree() && !Button("Play").IsVisibleInTree(), "the login comes first, without a list, the private world or other servers");
+            await picture("login-1", 2.5);
+            var red = app.LoginPage!.FindChild("Notice", true, false).GetChild<Label>(0);
+            check(red.Text == string.Join("\n", TitleArt.Notice) && app.LoginPage.GetGlobalRect().Grow(1).Encloses(red.GetGlobalRect()) && red.Size.Y >= red.GetMinimumSize().Y, "the notice about Daybreak and money is all on the screen");
+            Rect2 Place(string text) => app.LoginPage!.FindChildren("*", "BaseButton", true, false).OfType<BaseButton>().First(b => b.IsVisibleInTree() && b.Get("text").AsString() == text).GetGlobalRect();
+            var (window, back, link, logs, makes) = (((Control)red.GetParent().GetParent()).FindChildren("*", "Panel", true, false).OfType<Panel>().First().GetGlobalRect(), Place("Back"), Place("Anti-Cheat Measures"), Place("Log In"), Place("Create Account"));
+            check(Mathf.Abs((logs.Position.X + makes.End.X) / 2 - window.GetCenter().X) < 2 && back.End.Y < logs.Position.Y && link.Position.Y > logs.End.Y && window.Encloses(link) && window.Encloses(back), "Log In and Create Account are in the middle, Back above them, the anti-cheat link below");
+            OnlinePage.SideDoors = true;
+            Press("Back");
+            await until(() => app.LoginPage == null, "the page to close", 5);
+            app.OpenLogin();
+            check(Button("ThisComputer").IsVisibleInTree() && Button("AnotherServer").IsVisibleInTree(), "play.cmd -Private offers both");
+            await picture("login-private", .5);
             Button("AnotherServer").EmitSignal(BaseButton.SignalName.Pressed);
             check(Field("Name or number").IsVisibleInTree(), "an address can still be typed");
             await picture("login-other", .5);

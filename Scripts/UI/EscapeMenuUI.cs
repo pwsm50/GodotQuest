@@ -314,8 +314,7 @@ public partial class EscapeMenuUI : CanvasLayer
     private PanelContainer BuildMainPage()
     {
         var box = UiKit.VBox(12);
-        box.AddChild(CourtTheme.Seal());
-        var title = CourtTheme.Heading("EverQuest", 53);
+        var title = CourtTheme.Heading("CampCheck", 53);
         title.AddThemeFontOverride("font", new FontVariation { BaseFont = CourtTheme.Serif(), SpacingGlyph = 12 });
         title.HorizontalAlignment = HorizontalAlignment.Center;
         box.AddChild(title);
@@ -772,7 +771,7 @@ public partial class EscapeMenuUI : CanvasLayer
 
     private string BuildFallbackDiagnostics()
     {
-        return "EVERQUEST DIAGNOSTICS REPORT\n" +
+        return "CAMPCHECK DIAGNOSTICS REPORT\n" +
                $"Generated (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}\n" +
                $"FPS (engine): {Engine.GetFramesPerSecond():0.0}\n";
     }

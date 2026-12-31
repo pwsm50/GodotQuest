@@ -144,10 +144,10 @@ def allow():
 
 def alarms(id, machine):
     for span, seconds, gigabytes in ("hour", 3600, 5), ("day", 86400, 25):
-        watch.put_metric_alarm(AlarmName=f"eq-server-{id}-stop-{span}", AlarmDescription=f"Your EverQuest server {id} sent more than {gigabytes} GB in one {span}, so it was turned off to protect your money.",
+        watch.put_metric_alarm(AlarmName=f"eq-server-{id}-stop-{span}", AlarmDescription=f"Your CampCheck server {id} sent more than {gigabytes} GB in one {span}, so it was turned off to protect your money.",
             Namespace="AWS/EC2", MetricName="NetworkOut", Dimensions=[{"Name": "InstanceId", "Value": machine}], Statistic="Sum", Period=seconds, EvaluationPeriods=1,
             Threshold=gigabytes * 1e9, ComparisonOperator="GreaterThanThreshold", TreatMissingData="notBreaching", AlarmActions=[f"arn:aws:automate:{REGION}:ec2:stop", NEWS])
-    watch.put_metric_alarm(AlarmName=f"eq-server-{id}-needs-bigger", AlarmDescription=f"Your EverQuest server {id} has been close to its limits and needs a bigger machine. Ask Claude to upgrade it.",
+    watch.put_metric_alarm(AlarmName=f"eq-server-{id}-needs-bigger", AlarmDescription=f"Your CampCheck server {id} has been close to its limits and needs a bigger machine. Ask Claude to upgrade it.",
         Namespace="EverQuest", MetricName="NeedsBigger", Dimensions=[{"Name": "Server", "Value": id}], Statistic="Maximum", Period=300, EvaluationPeriods=1,
         Threshold=.5, ComparisonOperator="GreaterThanThreshold", TreatMissingData="ignore", AlarmActions=[NEWS])
 
@@ -273,7 +273,7 @@ def too_much():
     if spent < limit or not on:
         return dict(stopped=[], spent=spent, limit=limit)
     ec2.stop_instances(InstanceIds=on)
-    boto3.client("sns", region_name=REGION).publish(TopicArn=NEWS, Subject="EverQuest servers turned off", Message=f"This month's costs reached ${spent:.0f}, over the limit of ${limit:.0f}. All servers were turned off. Nothing is lost.")
+    boto3.client("sns", region_name=REGION).publish(TopicArn=NEWS, Subject="CampCheck servers turned off", Message=f"This month's costs reached ${spent:.0f}, over the limit of ${limit:.0f}. All servers were turned off. Nothing is lost.")
     return dict(stopped=on, spent=spent, limit=limit)
 
 

@@ -29,7 +29,7 @@ cat > "$work/policy.json" <<J
  {"Effect": "Allow", "Action": ["ssm:GetCommandInvocation", "ec2:DescribeInstances", "freetier:GetAccountPlanState"], "Resource": "*"},
  {"Effect": "Allow", "Action": ["ec2:StartInstances", "ec2:StopInstances"], "Resource": "arn:aws:ec2:us-east-2:$account:instance/*", "Condition": {"StringEquals": {"ec2:ResourceTag/eq": "server"}}},
  {"Effect": "Allow", "Action": "lambda:InvokeFunction", "Resource": "arn:aws:lambda:us-east-2:$account:function:eq-servers"},
- {"Effect": "Allow", "Action": ["s3:PutObject", "s3:AbortMultipartUpload"], "Resource": "arn:aws:s3:::$bucket/panel-builds/*"}]}
+ {"Effect": "Allow", "Action": ["s3:PutObject", "s3:AbortMultipartUpload"], "Resource": ["arn:aws:s3:::$bucket/panel-builds/*", "arn:aws:s3:::$bucket/setups/*"]}]}
 J
 aws iam get-user --user-name eq-panel >/dev/null 2>&1 || aws iam create-user --user-name eq-panel --tags Key=Name,Value=eq-server >/dev/null
 aws iam put-user-policy --user-name eq-panel --policy-name eq-panel --policy-document "file://$work/policy.json"

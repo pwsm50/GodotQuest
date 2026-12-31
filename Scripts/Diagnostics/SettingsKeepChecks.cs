@@ -75,6 +75,20 @@ internal sealed class SettingsKeepChecks(CampCheckApp app, Action<bool, string> 
         _kept.Places = Places();
         int moved = _kept.Places.Count(p => before.GetValueOrDefault(p.Key) != p.Value);
         check(moved > 15, $"{moved} of {_kept.Places.Count} windows were moved");
+        // A newer version of the game shares the file, and this one saves over it. docs/reference/settings.md
+        using (var shared = new ConfigFile())
+        {
+            shared.Load(GameSettings.ConfigPath);
+            shared.SetValue("settings", "of_a_newer_game", 7);
+            shared.SetValue("a newer game", "thing", "yes");
+            shared.SetValue("settings", "confirm_drop", false);
+            shared.SaveSafely(GameSettings.ConfigPath);
+            Game().Settings.Save();
+            shared.Clear();
+            shared.Load(GameSettings.ConfigPath);
+            check(shared.GetValue("settings", "of_a_newer_game", 0).AsInt32() == 7 && shared.GetValue("a newer game", "thing", "").AsString() == "yes" && !shared.HasSectionKey("settings", "confirm_drop"),
+                "settings of a newer game stay in the file, and old names go");
+        }
         Same("at first");
     }
 

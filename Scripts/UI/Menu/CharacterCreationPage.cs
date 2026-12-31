@@ -64,7 +64,7 @@ internal sealed partial class CharacterCreationPage : ScenePage
             AddChild(part);
         }
 
-        Txt(_left, "EverQuest", Margin, 48, 900, 104, 72, Gold, true, space: 4);
+        Txt(_left, "CampCheck", Margin, 48, 900, 104, 72, Gold, true, space: 4);
         Txt(_left, "CREATE A CHARACTER", Margin + 4, 152, 700, 40, 22, "c9a662", bold: true, space: 6);
         Section(_left, "Race", Margin, 226, LeftWidth);
         int i = 0;

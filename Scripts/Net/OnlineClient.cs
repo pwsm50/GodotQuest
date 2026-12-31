@@ -92,7 +92,7 @@ internal sealed record LoginForm(string Address, int Port, string Account, strin
 /// <summary>The game's side of the connection. Lives as long as the player is logged in to a server. Main thread only, except where it says otherwise.</summary>
 internal sealed partial class OnlineClient : Node
 {
-    private const double AnswerSeconds = 12;
+    private const double AnswerSeconds = 12, GoodbyeSeconds = 1;
 
     private ENetConnection _host = new();
     private ENetPacketPeer? _peer;
@@ -108,6 +108,8 @@ internal sealed partial class OnlineClient : Node
 
     internal KnownServer Server { get; }
     internal ushort Id { get; private set; }
+    /// <summary>Whoever sent this character the last tell.</summary>
+    internal string ToldBy { get; set; } = "";
     /// <summary>The id its characters carry.</summary>
     internal string World { get; private set; } = "";
     internal double ClockAhead { get; private set; }
@@ -203,6 +205,7 @@ internal sealed partial class OnlineClient : Node
     /// <summary>Connects and logs in. The node is in the scene afterwards. Failure is an exception whose message is for the player.</summary>
     internal static async Task<OnlineClient> LogInAsync(Node parent, LoginForm form)
     {
+        if (!ProjectCopy.Is && form.Fingerprint == "") throw new OnlineException("Choose a server from the list.", final: true);
         var known = KnownServer.Read().Find(s => s.Address.Equals(form.Address, StringComparison.OrdinalIgnoreCase) && s.Port == form.Port);
         var server = new KnownServer { Address = form.Address, Port = form.Port, Account = form.Account, Certificate = form.Trust ? "" : known?.Certificate ?? "" };
         if (form.Fingerprint != "" && Ticket.Fingerprint(server.Certificate) != form.Fingerprint) server.Certificate = "";
@@ -322,8 +325,11 @@ internal sealed partial class OnlineClient : Node
             _login = r.BaseStream.Position < r.BaseStream.Length ? r.ReadShort() : "";
         }
         else
-            throw new OnlineException(protocol > Wire.Protocol ? "This game is older than the server. " + (EqTools.Packaged ? "Ask the host for the newest zip." : "Close it and start it with play.cmd to update.")
-                : "The server is older than this game. " + (EqTools.Packaged ? "The host has to update it with the newest zip." : "It has to be restarted with server.cmd to update."), final: true);
+            throw new OnlineException(protocol > Wire.Protocol
+                ? EqTools.Packaged ? $"This server needs a newer version of CampCheck than {GameVersion.Text}. Get the new setup file from whoever gave you the game, and run it. Your characters stay."
+                    : "The server is newer than this game. Close the game and start play.cmd again."
+                : EqTools.Packaged ? "This server still runs an older version of CampCheck than yours. Its host has to update it."
+                    : "The server still runs the version of the last release. Close the game and start play.cmd without -Private: it brings the fitting version.", final: true) { Outdated = protocol > Wire.Protocol };
         _trouble = "The connection to the server was lost.";
         return sent;
     }
@@ -540,8 +546,14 @@ internal sealed partial class OnlineClient : Node
             _closed = true;
             if (_peer != null && _peer.GetState() == ENetPacketPeer.PeerState.Connected)
             {
-                _peer.PeerDisconnectNow(Wire.Goodbye);
-                _host.Flush();
+                // Waits for the server's answer. A goodbye that got lost would look like a broken connection, and the group would wait.
+                _peer.PeerDisconnectLater(Wire.Goodbye);
+                for (var clock = Stopwatch.StartNew(); clock.Elapsed.TotalSeconds < GoodbyeSeconds;)
+                {
+                    var got = (ENetConnection.EventType)(int)_host.Service(20)[0];
+                    if (got is ENetConnection.EventType.Disconnect or ENetConnection.EventType.Error) break;
+                    if (got == ENetConnection.EventType.Receive) _peer.GetPacket();
+                }
             }
             if (_peer != null) _host.Destroy();
         }
@@ -657,7 +669,7 @@ internal sealed partial class OnlineClient : Node
     {
         try
         {
-            if (character != _entered) Rank = null;
+            if (character != _entered) (Rank, ToldBy) = (null, "");
             var answer = Await(Msg.Entered);
             Send(Msg.Enter, w => { w.Write(character); w.Write(zone); look.Write(w); move.Write(w); });
             using var r = Wire.Open(await answer);
@@ -703,6 +715,8 @@ internal sealed class OnlineException(string message, bool final = false) : Exce
 {
     /// <summary>The server has said no, so trying again does not help.</summary>
     internal bool Final => final;
+    /// <summary>This game is too old for the server.</summary>
+    internal bool Outdated { get; init; }
     /// <summary>A server with another certificate than the remembered one.</summary>
     internal bool Another { get; init; }
     /// <summary>The server lets nobody make an account without its password.</summary>

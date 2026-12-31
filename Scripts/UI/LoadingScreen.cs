@@ -29,10 +29,10 @@ public sealed partial class LoadingScreen : CanvasLayer
         AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         Fill(new ColorRect { Color = new Color("05070b") });
-        HasArt = AddPainting();
+        HasArt = TitleArt.Paint(_root);
 
         _card = Card(CardHeight);
-        _title = Txt(_card, "EverQuest", 60, 16, CardWidth - 120, 102, 78, Gold, true, Center, space: 6);
+        _title = Txt(_card, "CampCheck", 60, 16, CardWidth - 120, 102, 78, Gold, true, Center, space: 6);
         _subtitle = Txt(_card, subtitle.ToUpperInvariant(), 60, 116, CardWidth - 120, 42, 25, "d3ac5c", align: Center, bold: true, space: 5);
         Box(_card, 86, 206, CardWidth - 172, 32, "080b10", "4a3d28", 8);
         _progress = At(_card, UiKit.Progress(GaugeKind.Progress, 24), 90, 210, CardWidth - 180, 24);
@@ -50,60 +50,6 @@ public sealed partial class LoadingScreen : CanvasLayer
         control.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         return control;
     }
-
-    /// <summary>
-    /// The painting is 4:3, so it stands at full height in the middle and fades into the blurred colors of its own left and right edges, which fill wide screens.
-    /// </summary>
-    private bool AddPainting()
-    {
-        string path = Path.Combine(GameIcons.AssetsRoot, LoadingArt.Folder, LoadingArt.FileName);
-        if (!File.Exists(path)) return false;
-        using var art = new Image();
-        if (art.LoadPngFromBuffer(File.ReadAllBytes(path)) != Error.Ok || art.IsEmpty()) return false;
-        art.Convert(Image.Format.Rgb8);
-
-        const int strip = 24, bands = 5;
-        using var sides = Image.CreateEmpty(2, bands, false, Image.Format.Rgb8);
-        for (int i = 0; i < 2; i++)
-        {
-            using var edge = art.GetRegion(new Rect2I(i * (art.GetWidth() - strip), 0, strip, art.GetHeight()));
-            edge.Resize(1, bands, Image.Interpolation.Trilinear);
-            sides.BlitRect(edge, new Rect2I(0, 0, 1, bands), new Vector2I(i, 0));
-        }
-        sides.Resize(64, 480, Image.Interpolation.Cubic);
-        Fill(new TextureRect
-        {
-            Texture = ImageTexture.CreateFromImage(sides),
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.Scale,
-            Material = Shaded("COLOR.rgb *= 0.5 * smoothstep(-0.05, 0.3, side);"),
-        });
-
-        art.Resize(art.GetWidth() * 3, art.GetHeight() * 3, Image.Interpolation.Lanczos);
-        var painting = new TextureRect
-        {
-            Texture = ImageTexture.CreateFromImage(art),
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            Material = Shaded("COLOR.a *= smoothstep(0.0, 0.14, side); COLOR.rgb *= mix(1.0, 0.45, smoothstep(0.55, 1.0, UV.y));"),
-        };
-        _root.AddChild(painting);
-        float aspect = art.GetWidth() / (float)art.GetHeight();
-        void PlacePainting()
-        {
-            painting.Size = new Vector2(_root.Size.Y * aspect, _root.Size.Y);
-            painting.Position = new Vector2((_root.Size.X - painting.Size.X) / 2, 0);
-        }
-        _root.Resized += PlacePainting;
-        PlacePainting();
-        return true;
-    }
-
-    /// <param name="code">Shader lines. "side" is the distance to the nearest side edge, up to 0.5.</param>
-    private static ShaderMaterial Shaded(string code) => new()
-    {
-        Shader = new Shader { Code = $"shader_type canvas_item; void fragment() {{ float side = min(UV.x, 1.0 - UV.x); {code} }}" }
-    };
 
     private Control Card(int height)
     {

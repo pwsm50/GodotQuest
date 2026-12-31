@@ -32,6 +32,13 @@ login() { which=main on "t=\$(date +%s); echo $(printf %q "$1") > /run/eq-login-
 # The function that knows all servers. docs/reference/hosted-server.md
 fleet() { local out; out=$(mktemp); aws lambda invoke --function-name eq-servers --cli-binary-format raw-in-base64-out --payload "$1" "$out" >/dev/null; python3 -m json.tool "$out"; rm "$out"; }
 
+# People play on the first server, and their game fits its version. So only its host decides when it changes.
+released() {
+  [ "$which" != main ] || [ "${EQ_RELEASE:-}" = "the host asked for it" ] && return 0
+  echo "The first server is only updated when its host asks for it, usually with the panel's button, because the players need the same version."
+  echo "If the host has asked for this one, put EQ_RELEASE=\"the host asked for it\" before the command. For a test, make a server with: server.sh create"; exit 3
+}
+
 nobody() {
   local playing; playing=$(say who | grep -oE '^[0-9]+ playing' || true)
   [ -z "$playing" ] || [ "$playing" = "0 playing" ] && return 0
@@ -69,6 +76,7 @@ build() {
 
 case "${1:-}" in
   deploy)
+    released
     # Players are asked to wait or to leave, never thrown out by accident. Somebody may have come while it was built, so it looks twice.
     [ "${2:-}" = --now ] || nobody
     version=$(build | tail -1); echo "Built $version"
@@ -78,7 +86,7 @@ case "${1:-}" in
   on) on "${2:?which command}" ;;
   login) login "${2:?say what}" ;;
   # With the build that the game on the first machine runs. Whoever plays goes on, and logging in waits a few seconds.
-  login-update) which=main on 'v=$(basename "$(readlink /srv/eq/current)"); bash "/srv/eq/builds/$v/hosting/install-login.sh" "$v" again' ;;
+  login-update) which=main; released; on 'v=$(basename "$(readlink /srv/eq/current)"); bash "/srv/eq/builds/$v/hosting/install-login.sh" "$v" again' ;;
   # Rights of the machines: they may put the login's backups away but never read them, because its key is in them.
   login-fence)
     aws iam put-role-policy --role-name eq-server --policy-name eq-login-backups --policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Deny","Action":["s3:GetObject","s3:GetObjectVersion"],"Resource":["arn:aws:s3:::'"$bucket"'/backups/login/*","arn:aws:s3:::'"$bucket"'/login/*"]}]}' && echo Fenced ;;
@@ -89,11 +97,12 @@ case "${1:-}" in
     on 'readlink /srv/eq/current; systemctl is-active eq-server; free -m | sed -n 2,3p; df -h / | tail -1; uptime; nft list chain inet everquest game | grep counter'
     say who; say load ;;
   start) aws ec2 start-instances --instance-ids "$(machine InstanceId)" --query 'StartingInstances[].CurrentState.Name' --output text ;;
-  stop) on 'systemctl stop eq-server' || true; aws ec2 stop-instances --instance-ids "$(machine InstanceId)" --query 'StoppingInstances[].CurrentState.Name' --output text ;;
+  stop) released; on 'systemctl stop eq-server' || true; aws ec2 stop-instances --instance-ids "$(machine InstanceId)" --query 'StoppingInstances[].CurrentState.Name' --output text ;;
   servers) fleet '{"verb": "list"}' ;;
   create) fleet "$(python3 -c 'import json,sys; print(json.dumps(dict(zip(("verb","id","name","from"),sys.argv[1:]))))' create "${2:?short name}" "${3:?name}" "${4:-}")" ;;
   remove) fleet "$(python3 -c 'import json,sys; print(json.dumps(dict(verb="remove",id=sys.argv[1],confirm=sys.argv[2])))' "${2:?short name}" "${3:?the short name once more}")" ;;
   resize)
+    released
     type=${2:?machine type, such as m7i-flex.large}; id=$(machine InstanceId); before=$(machine InstanceType)
     on 'systemctl stop eq-server.socket eq-server'
     aws ec2 stop-instances --instance-ids "$id" >/dev/null; aws ec2 wait instance-stopped --instance-ids "$id"

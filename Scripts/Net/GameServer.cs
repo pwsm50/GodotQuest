@@ -550,7 +550,7 @@ internal sealed partial class GameServer : Node
         WelcomeStaff(guest, arrives);
         Log(arrives ? $"{look.Name} enters the world in {zone}." : $"{look.Name} is now in {zone}.");
         if (arrives && _store.Settings.Greeting != "") Tell([guest], _store.Settings.Greeting);
-        if (arrives) Tell(MayHearOf(character).Where(g => g != guest).ToList(), back ? $"{look.Name} is back." : $"{look.Name} has come online.");
+        if (arrives) Tell(MayHearOf(character).Where(g => g != guest).ToList(), back ? Comings.Returns(look.Name) : Comings.Comes(look.Name));
     }
 
     /// <summary>When a spell last ended the rain, for each zone where one has.</summary>
@@ -680,12 +680,12 @@ internal sealed partial class GameServer : Node
         {
             TellParties();
             Log($"{name} has lost the connection.");
-            Tell(MayHearOf(guest.Character).ToList(), $"{name} has lost the connection.");
+            Tell(MayHearOf(guest.Character).ToList(), Comings.Breaks(name));
             return;
         }
         LeaveParties(guest.Id);
         Log($"{name} has left.");
-        Tell(MayHearOf(guest.Character).ToList(), $"{name} has gone offline.");
+        Tell(MayHearOf(guest.Character).ToList(), Comings.Goes(name));
     }
 
     private void SendMoves()

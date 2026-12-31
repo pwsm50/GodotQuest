@@ -905,6 +905,11 @@ public partial class GameplaySession : Node
                 Chat.Begin(action == GameAction.Chat ? "" : "/");
                 UpdateInputState();
                 return true;
+            case GameAction.Reply:
+                if (ToldBy == "") { Say(ChatKind.System, "Nobody has sent you a tell yet."); return true; }
+                Chat.Begin($"/tell {ToldBy} ");
+                UpdateInputState();
+                return true;
             case GameAction.Crafting: _craft.Toggle(); return true;
             case GameAction.TargetSelf: SelectTarget(null, self: true); return true;
             case GameAction.NextTarget: return CycleTarget();
@@ -1675,7 +1680,7 @@ public partial class GameplaySession : Node
     private string BuildDiagnosticsReport()
     {
         var sb = new StringBuilder();
-        sb.AppendLine("EVERQUEST DIAGNOSTICS + TELEMETRY REPORT");
+        sb.AppendLine("CAMPCHECK DIAGNOSTICS + TELEMETRY REPORT");
         sb.AppendLine($"Generated (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}");
         sb.AppendLine();
         sb.AppendLine("=== ANIMATION ===");

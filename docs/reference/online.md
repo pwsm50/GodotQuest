@@ -38,12 +38,13 @@ Everyone sees the [pets](pets.md) of all players walk and fight.
 - What was changing hands at that moment is there [exactly once](duplication.md).
 - Whoever is sent away, banned, or logs in on another computer is not brought back.
 - A lost connection is noticed after 10 seconds to a minute.
+- Whoever camps, logs out, quits or closes the window leaves the group and raid at once: the game says goodbye and waits up to a second for the answer (`OnlineClient.Close`).
 
 ## The list of servers
 
 - Players log in once at the [login server](login-server.md) and pick a server by its name. The list shows how many play on each. Every server has its own characters.
-- The game knows that login from `login.json`. Without one, the login page offers the servers of `server.txt` and `servers.txt` beside an installed game, or of `eq-files/servers.txt` in the project, with a line for each, `address = name`, and each has its own accounts. Git leaves that folder out, so no address gets into the repository. `package.cmd` puts these files into the setup.
-- **Another Server** takes the address of a server that somebody else runs.
+- The game knows that login from `login.json`. Git leaves the folder it is in out, so no address gets into the repository. `package.cmd` puts it into the setup. In the project, without that file, the login page offers the servers of `eq-files/servers.txt`, with a line for each, `address = name`, and each has its own accounts.
+- **Another Server** takes the address of a server without the common login. It and the private world (**This Computer**) are only in the game from the project folder, after `play.cmd -Private` ([why](packaging.md#what-only-the-project-has)).
 - Each server says itself what it is called and how many play there, before anybody logs in.
 - A server that has moved keeps its certificate. The game then takes the account name and the zones it has seen along to the new address.
 - Code: `Scripts/Net/ServerList.cs`. Checks: `CAMP_CHECK_ONLINE_ONLY=servers` and `login`.
@@ -119,7 +120,7 @@ A server makes the characters that play on it, and they never leave it. It has a
 
 - The server takes a new character only at level 1 with [starting gear](character-select.md#create-a-character) and nothing else, on them or in their bags, and only with its own id.
 - The game shows only characters of the world it is on, even if somebody copies a file into the folder.
-- **This computer** in the server list is the private world of that computer. Characters without an id belong to it, which is every character made before online play.
+- **This Computer** on the login page is the private world of that computer. Characters without an id belong to it, which is every character made before online play.
 - Servers know nothing about each other. Accounts, names and zones are separate.
 
 ## Set up, join and look after a server
@@ -198,3 +199,12 @@ A server has no limit on players. `Wire.MostConnections` is the 4,095 that ENet 
 `CAMP_CHECK_ONLINE_ONLY=ground` (give it `--cache`) checks the [rounded ground](ground-rounding.md) in the Oasis and Butcherblock: creatures stand on it for both players, and characters saved below it come up.
 
 `CAMP_CHECK_ZONE_MEMORY=butcher,freportw` with `--self-test` goes back and forth between zones and prints what stays in memory.
+
+## A visitor
+
+`CAMP_CHECK_VISITOR="account;character;class"` with `--self-test --headless` is a second player for company on a real server, steered by whoever writes lines into a file (`Scripts/Diagnostics/Visitor.cs`). It logs in through the common login, makes the account and a wood elf the first time, starts as any new character does, walks every step, and has no debug tools. Without a window it takes about 1.1 GB and half a processor core in a stand-in zone.
+
+- `CAMP_CHECK_VISITOR_PASSWORD` is the account's password, `CAMP_CHECK_LOGIN_FILE` the `login.json` of the login, `CAMPCHECK_USER_FOLDER` its own folder. Never the player's. Keep it outside the system's temporary folder: there it is deleted at the end.
+- Orders go at the end of `orders.txt` in that folder, one a line: `go x y z`, `to <name>`, `fight <creature>`, `target <name>`, `face <name>`, `jump`, `accept` or `deny` (an invitation to a group or raid, which `state.txt` shows), `stop`, `quit`, and everything that begins with `/`, such as `/say Hello`, `/wave` or `/follow`. Places are those of the scene, in meters, as in `state.txt`.
+- `state.txt` says twice a second where it is and who is near. Its chat is in `logs/characters`.
+- It never takes a way that jumps down more than 2.5 m, and does not know the lifts of Kelethin. With `/follow` it rides one behind somebody else.
