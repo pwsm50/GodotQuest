@@ -1,5 +1,9 @@
 # CampCheck changelog
 
+## Unreleased — Memory after teleports
+
+- Teleports through a wormhole no longer leave every zone you came from in memory. Until now the game grew with each port until you restarted it.
+
 ## Unreleased — No Drop items won with DKP
 
 - No Drop items that you win with DKP arrive in your bags. Until now the points were taken and the item was lost.

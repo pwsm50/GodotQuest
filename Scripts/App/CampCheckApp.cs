@@ -783,8 +783,9 @@ public abstract partial class CampCheckApp : Node3D
             }
             if (OS.GetEnvironment("CAMP_CHECK_ZONE_MEMORY") is { Length: > 0 } remembered)
             {
+                WormholeInChecks = remembered.StartsWith("wormhole:");
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),null,null,"Memory checks");
-                Leave(_session?.Gameplay != null && await ZoneMemoryChecks.RunAsync(this, remembered.Split(',')) ? 0 : 1);
+                Leave(_session?.Gameplay != null && await ZoneMemoryChecks.RunAsync(this, remembered.Split(':')[^1].Split(','), WormholeInChecks) ? 0 : 1);
                 return;
             }
             string summons = OS.GetEnvironment("CAMP_CHECK_SUMMON_ONLY");

@@ -198,7 +198,7 @@ A server has no limit on players. `Wire.MostConnections` is the 4,095 that ENet 
 
 `CAMP_CHECK_ONLINE_ONLY=ground` (give it `--cache`) checks the [rounded ground](ground-rounding.md) in the Oasis and Butcherblock: creatures stand on it for both players, and characters saved below it come up.
 
-`CAMP_CHECK_ZONE_MEMORY=butcher,freportw` with `--self-test` goes back and forth between zones and prints what stays in memory.
+`CAMP_CHECK_ZONE_MEMORY=butcher,freportw` with `--self-test` goes back and forth between zones and prints what stays in memory, `wormhole:butcher,freportw` through wormholes. `CAMP_CHECK_ONLINE_ONLY=memory` goes through wormholes on a server.
 
 ## A visitor
 

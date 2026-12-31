@@ -467,6 +467,14 @@ internal static class OnlineChecks
                 await Places(app, form, zone, () => said, Tell, Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "memory")
+            {
+                CampCheckApp.WormholeInChecks = true;
+                // This check must not hold the first zone itself.
+                game = null!;
+                Check(await ZoneMemoryChecks.RunAsync(app, ["butcher", "gfaydark"], true), "zones left through a wormhole do not stay in memory");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "zoning")
             {
                 await ZoneChangeChecks.Online(app, friend, () => seen, () => said, Check, Until);

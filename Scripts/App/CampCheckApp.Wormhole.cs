@@ -37,6 +37,7 @@ public abstract partial class CampCheckApp
         internal string? Stamp;
         /// <summary>Somebody waits for it now, so it no longer spares the frames.</summary>
         internal volatile bool Hurry;
+        internal bool IsHurried() => Hurry;
         internal string? Problem;
         internal double KeptUntil = double.MaxValue;
     }
@@ -152,7 +153,8 @@ public abstract partial class CampCheckApp
             if (next.Dropped || _ending) return;
             var world = await EngineWork.Run(() => Pace.Gently(() => WorldSession.MakeArrival(this, opts, port.Zone, draft, port.Place, port.Place == null && !middle, gear), () => next.Hurry));
             next.World = world;
-            world.Hurry = () => next.Hurry;
+            // Not a lambda. One would share its variables with those above, and the new zone would keep the one that was left in memory, and that the one before.
+            world.Hurry = next.IsHurried;
             if (next.Dropped || _ending) return;
             // In crowded zones the creatures take longer than everything else.
             if (AheadStage >= 3) world.WarmUp();
