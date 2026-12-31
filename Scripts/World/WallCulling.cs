@@ -27,7 +27,7 @@ internal sealed partial class WallCulling : Node3D
     /// How many triangles of the walls that covered something in the view before each band draws first. As many in every view,
     /// however busy the computer is, or what they hide would come and go.
     /// </summary>
-    private static readonly int Known = int.TryParse(OS.GetEnvironment("CAMP_CHECK_WALLS_KNOWN"), out int known) ? known : 1000;
+    private static readonly int Known = int.TryParse(OS.GetEnvironment("CAMP_CHECK_WALLS_KNOWN"), out int known) ? known : 1600;
     /// <summary>A leaf that has covered nothing in so many views is no longer among the first.</summary>
     private const int IdleViews = 12;
     /// <summary>After this long the walls left over wait for the next frame, if the camera then still stands. Fewer walls leave out less, never too much.</summary>
