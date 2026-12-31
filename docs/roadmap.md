@@ -119,20 +119,6 @@ Zones, travel, races, levels, spells, recipes, merchants, creatures, loot and qu
 | Kunark | Veksar has no creatures in any source | S |
 | Planes of Power | The Plane of War never opened and has no creatures | S |
 
-## Later ideas
-
-Plans only. Work starts when Paul says so.
-
-**Riftwalker**, a class of our own (Paul, 2026-12-30), after the Riftstalker of Rift and the Bruiser of EverQuest 2.
-
-- **Role:** groups and off-tanking, not a raid's main tank. Deals damage until it has to tank at a moment's notice.
-- **Races:** Wood Elf, Halfling, Vah Shir (with Luclin open), Half Elf. Ratonga perhaps, if that race is ever added.
-- **Draft:** leather, half melee, half planar magic. Very short teleports behind or to a target feed the current form. Stone form has mitigation, threat and a shield; Shade form has damage from behind. Late on, it can swap places with a groupmate to take a hit.
-- **Mana and endurance:** abilities use mana. Endurance plays a part too, perhaps more threat while it is high.
-- **Rules to keep:** changing forms has a price, so that Warriors and Rogues keep their place. Teleports never pass doors, walls or into locked areas, and a server has to allow them.
-- **Open:** what exactly changing forms costs, whether endurance is spent, weapons, an epic.
-- **Needs:** spells to 65, AAs, disciplines, guild masters, starting gear, item lists and a balance check.
-
 ## Paul's decisions
 
 Made on 2026-12-27.
@@ -143,6 +129,7 @@ Made on 2026-12-27.
 4. **Online play** is part of v1. Its main parts are built.
 5. **World mood**, with day and night, weather and zones with a sky of their own, is built.
 6. **Scope** is everything up to and including Planes of Power, opened by the host expansion by expansion.
+7. **Classes and races** are only EverQuest's own (2026-12-30).
 
 ## Order to v1
 
