@@ -51,28 +51,6 @@ internal static partial class IconExtractor
         return 0;
     }
 
-    /// <summary>Joins the six login screen tiles (3 by 2, padded to 256 px) into the painting they were cut from.</summary>
-    public static int RunLoadingArt(string? eqFolder, string assetsRoot)
-    {
-        const int tile = 256;
-        string ui = Path.Combine(FindEverQuest(eqFolder, assetsRoot), "uifiles", "default");
-        var art = new byte[LoadingArt.Width * LoadingArt.Height * 4];
-        for (int i = 0; i < 6; i++)
-        {
-            string path = Path.Combine(ui, $"eqls_background_{i + 1:00}.tga");
-            var (width, height, rgba) = Decode(File.ReadAllBytes(path), path);
-            if (width != tile || height != tile) throw new InvalidDataException($"{path} is {width}x{height}, expected {tile}.");
-            int left = i % 3 * tile, top = i / 3 * tile, row = Math.Min(tile, LoadingArt.Width - left) * 4;
-            for (int y = 0; y < Math.Min(tile, LoadingArt.Height - top); y++)
-                Array.Copy(rgba, y * tile * 4, art, ((top + y) * LoadingArt.Width + left) * 4, row);
-        }
-        string target = Path.Combine(assetsRoot, LoadingArt.Folder, LoadingArt.FileName);
-        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-        File.WriteAllBytes(target, EncodePng(LoadingArt.Width, LoadingArt.Height, art));
-        Console.WriteLine($"Loading screen art written to {target}");
-        return 0;
-    }
-
     /// <summary>
     /// Puts the frames of each class picture from the character creation screen side by side, in the order and with the
     /// timing of the original animation.

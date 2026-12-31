@@ -1,12 +1,11 @@
 using static CampCheck.UI.Folio;
-using CampCheck.Shared;
 using Godot;
 
 namespace CampCheck.UI;
 
 /// <summary>
-/// What the title screen and the loading screen show behind their windows: the painting of EverQuest's own login screen, from the player's
-/// installation. Without it the title screen draws a night of its own. The name of the game and the notice about the project are here too.
+/// What the title screen and the loading screen show behind their windows: motes of light in the dark. Nothing of it may come from
+/// EverQuest (Paul's rule). The name of the game and the notice about the project are here too.
 /// </summary>
 internal static class TitleArt
 {
@@ -29,97 +28,87 @@ internal static class TitleArt
     }
 
     /// <summary>
-    /// The painting is 4:3, so it stands at full height in the middle and fades into the blurred colors of its own left and right edges, which fill wide screens.
+    /// Motes of light that rise through a slow mist in the dark. All of it is drawn by one shader and belongs to the project.
+    /// Each layer is a grid with one mote in each square, which strays only so far that its glow never reaches the edge of the square.
     /// </summary>
-    /// <param name="low">How bright its lower edge is.</param>
-    /// <returns>False when the painting is missing or unreadable.</returns>
-    internal static bool Paint(Control root, float low = .45f)
+    internal static void Motes(Control root)
     {
-        string path = Path.Combine(GameIcons.AssetsRoot, LoadingArt.Folder, LoadingArt.FileName);
-        if (!File.Exists(path)) return false;
-        using var art = new Image();
-        if (art.LoadPngFromBuffer(File.ReadAllBytes(path)) != Error.Ok || art.IsEmpty()) return false;
-        art.Convert(Image.Format.Rgb8);
-
-        const int strip = 24, bands = 5;
-        using var sides = Image.CreateEmpty(2, bands, false, Image.Format.Rgb8);
-        for (int i = 0; i < 2; i++)
-        {
-            using var edge = art.GetRegion(new Rect2I(i * (art.GetWidth() - strip), 0, strip, art.GetHeight()));
-            edge.Resize(1, bands, Image.Interpolation.Trilinear);
-            sides.BlitRect(edge, new Rect2I(0, 0, 1, bands), new Vector2I(i, 0));
-        }
-        sides.Resize(64, 480, Image.Interpolation.Cubic);
-        Fill(root, new TextureRect
-        {
-            Texture = ImageTexture.CreateFromImage(sides),
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.Scale,
-            Material = Shaded("COLOR.rgb *= 0.5 * smoothstep(-0.05, 0.3, side);"),
-        });
-
-        art.Resize(art.GetWidth() * 3, art.GetHeight() * 3, Image.Interpolation.Lanczos);
-        var painting = new TextureRect
-        {
-            Texture = ImageTexture.CreateFromImage(art),
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            Material = Shaded($"COLOR.a *= smoothstep(0.0, 0.14, side); COLOR.rgb *= mix(1.0, {low.ToString(System.Globalization.CultureInfo.InvariantCulture)}, smoothstep(0.55, 1.0, UV.y));"),
-        };
-        root.AddChild(painting);
-        float aspect = art.GetWidth() / (float)art.GetHeight();
-        void Place()
-        {
-            painting.Size = new Vector2(root.Size.Y * aspect, root.Size.Y);
-            painting.Position = new Vector2((root.Size.X - painting.Size.X) / 2, 0);
-        }
-        root.Resized += Place;
-        Place();
-        return true;
-    }
-
-    /// <param name="code">Shader lines. "side" is the distance to the nearest side edge, up to 0.5.</param>
-    private static ShaderMaterial Shaded(string code) => new()
-    {
-        Shader = new Shader { Code = $"shader_type canvas_item; void fragment() {{ float side = min(UV.x, 1.0 - UV.x); {code} }}" }
-    };
-
-    /// <summary>Mountains and firs under the stars, for a computer without the painting.</summary>
-    internal static void Night(Control root)
-    {
-        var night = Fill(root, new ColorRect());
-        var look = new ShaderMaterial { Shader = new Shader { Code = """
-            shader_type canvas_item;
-            uniform float aspect = 2.39;
-            float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-            float line(float x) { float i = floor(x), f = fract(x); return mix(hash(vec2(i, 7.0)), hash(vec2(i + 1.0, 7.0)), f); }
-            float ridge(float x, float seed) { x += seed; return line(x * 2.0) * 0.55 + line(x * 5.3) * 0.27 + line(x * 13.0) * 0.12 + line(x * 31.0) * 0.06; }
-            float firs(vec2 p, float wide, float seed) {
-                float n = floor(p.x / wide), tall = 0.045 + 0.075 * hash(vec2(n, seed)), x = abs(fract(p.x / wide) - 0.5) * wide;
-                float up = p.y / tall;
-                return step(x, wide * 0.62 * (1.0 - up) * (0.65 + 0.35 * fract(-up * 6.0))) * step(up, 1.0);
-            }
-            void fragment() {
-                vec2 p = vec2((UV.x - 0.5) * aspect, 1.0 - UV.y);
-                vec3 c = mix(vec3(0.10, 0.24, 0.36), vec3(0.012, 0.03, 0.085), smoothstep(0.25, 0.95, p.y));
-                vec2 cell = floor(p * 90.0), in_cell = fract(p * 90.0) - 0.5;
-                float star = step(0.965, hash(cell));
-                c += star * smoothstep(0.22, 0.0, length(in_cell)) * (0.45 + 0.4 * sin(TIME * (0.6 + hash(cell + 3.0)) + 40.0 * hash(cell + 9.0)));
-                float far = 0.24 + 0.24 * ridge(p.x * 1.1, 11.0), near = 0.17 + 0.13 * ridge(p.x * 1.6, 47.0);
-                if (p.y < far) {
-                    float snow = smoothstep(0.33, 0.42, p.y + 0.05 * line(p.x * 60.0));
-                    c = mix(vec3(0.05, 0.10, 0.17), vec3(0.30, 0.40, 0.52), snow) * (0.7 + 0.5 * line(p.x * 24.0 + p.y * 30.0));
-                }
-                if (p.y < near) c = vec3(0.022, 0.055, 0.075);
-                if (firs(vec2(p.x, p.y - near * 0.55), 0.042, 3.0) > 0.0 && p.y > near * 0.55 || p.y < near * 0.55) c = vec3(0.010, 0.030, 0.036);
-                COLOR = vec4(c * mix(0.4, 1.0, smoothstep(0.0, 0.2, p.y)), 1.0);
-            }
-            """ } };
-        night.Material = look;
+        var back = Fill(root, new ColorRect { Name = "Motes" });
+        var look = new ShaderMaterial { Shader = Dark };
+        back.Material = look;
         void Fit() => look.SetShaderParameter("aspect", root.Size.X / Math.Max(1, root.Size.Y));
         root.Resized += Fit;
         Fit();
     }
+
+    private static readonly Shader Dark = new() { Code = """
+        shader_type canvas_item;
+        uniform float aspect = 2.39;
+
+        float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+        float noise(vec2 p) {
+            vec2 i = floor(p), f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y);
+        }
+        float mist(vec2 p) { return noise(p) * 0.55 + noise(p * 2.1 + 7.3) * 0.3 + noise(p * 4.3 + 19.1) * 0.15; }
+
+        // size is that of the glow in squares, up to 0.4. sharp is how much of it gathers in the core.
+        vec3 motes(vec2 p, float squares, float seed, float rise, float size, float sharp, float many) {
+            p.y -= TIME * rise;
+            p.x += 0.05 * sin(p.y * 2.3 + TIME * 0.11 + seed);
+            p = p * squares + seed * 17.0;
+            vec2 cell = floor(p);
+            float who = hash(cell + seed), other = hash(cell + seed + 51.7), third = hash(cell + seed + 93.1);
+            if (who > many) return vec3(0.0);
+            vec2 stray = vec2(sin(TIME * (0.12 + 0.2 * other) + 6.28 * third), cos(TIME * (0.10 + 0.2 * third) + 6.28 * other)) * (0.48 - size);
+            float glow = max(0.0, 1.0 - length(fract(p) - 0.5 - stray) / size);
+            float breath = 0.5 + 0.5 * sin(TIME * (0.25 + 0.55 * third) + 40.0 * other);
+            // Moonlight, with some violet, and now and then a warm one.
+            vec3 hue = mix(vec3(0.42, 0.86, 0.95), vec3(0.60, 0.52, 1.0), smoothstep(0.55, 0.85, other));
+            hue = mix(hue, vec3(1.0, 0.80, 0.50), step(0.90, third));
+            return (hue + 0.5 * pow(glow, sharp * 5.0)) * pow(glow, sharp) * breath * breath;
+        }
+
+        // A band of light that winds across the screen, soft at both edges. x is the glow, y the thin thread in it.
+        vec2 wisp(vec2 p, float seed, float tilt, float wide) {
+            float way = tilt * p.x + 0.20 * sin(p.x * 1.7 + TIME * 0.05 + seed) + 0.09 * sin(p.x * 3.9 - TIME * 0.07 + seed * 2.3);
+            float off = (p.y - way) / (wide * (0.6 + 0.6 * noise(vec2(p.x * 1.4 + TIME * 0.03, seed))));
+            return vec2(exp(-off * off), exp(-off * off * 60.0));
+        }
+
+        void fragment() {
+            vec2 p = vec2((UV.x - 0.5) * aspect, 0.5 - UV.y);
+            float t = TIME * 0.014;
+            // The mist is bent by a mist of its own, so it curls.
+            float bend = mist(p * 1.6 + vec2(t, -t * 0.7));
+            float veil = smoothstep(0.30, 0.80, mist(p * vec2(1.8, 3.4) + vec2(bend * 2.6 - t * 1.6, bend * 1.9 + t * 0.6)));
+            vec2 q = p + (bend - 0.5) * vec2(0.10, 0.26);
+            vec2 one = wisp(q, 1.0, 0.16, 0.17), two = wisp(q, 4.4, -0.22, 0.12);
+            float light = one.x + 0.7 * two.x;
+
+            vec3 c = vec3(0.006, 0.009, 0.017);
+            c += vec3(0.020, 0.075, 0.095) * one.x * (0.25 + 1.25 * veil);
+            c += vec3(0.055, 0.036, 0.115) * two.x * (0.25 + 1.25 * veil);
+            c += vec3(0.012, 0.020, 0.036) * veil;
+            c += vec3(0.05, 0.11, 0.13) * one.y * veil * 0.55 + vec3(0.09, 0.07, 0.16) * two.y * veil * 0.45;
+
+            // The motes gather in the light, and few stray from it.
+            float near = 0.05 + smoothstep(0.05, 0.9, light);
+            c += motes(q, 30.0, 1.0, 0.006, 0.16, 1.5, 0.75) * 0.34 * near;
+            c += motes(q, 17.0, 2.0, 0.010, 0.20, 1.8, 0.70) * 0.50 * near;
+            c += motes(p, 9.0, 3.0, 0.016, 0.24, 2.6, 0.55) * 0.70 * (0.12 + 0.88 * near);
+            c += motes(p, 5.0, 4.0, 0.024, 0.30, 3.6, 0.42) * 0.80 * (0.25 + 0.75 * near);
+            // Close to the eye and out of focus.
+            c += motes(p, 3.1, 5.0, 0.034, 0.22, 0.55, 0.42) * 0.050;
+            c += motes(p, 1.9, 6.0, 0.045, 0.26, 0.45, 0.40) * 0.034;
+
+            c *= 1.0 - 0.55 * smoothstep(0.35, 1.0, length(vec2((UV.x - 0.5) * 1.5, UV.y - 0.5)) * 1.3);
+            // Grain, because so dark a slope of color would show steps.
+            c += (hash(FRAGCOORD.xy + fract(TIME) * 61.0) - 0.5) / 255.0;
+            COLOR = vec4(c, 1.0);
+        }
+        """ };
 
     /// <summary>The name of the game in beaten gold, with what it is below.</summary>
     internal const int NameWide = 1000, NameHigh = 236;
@@ -186,8 +175,4 @@ internal static class TitleArt
 
     /// <summary>The canvas is 1440 high, and higher on narrow screens.</summary>
     internal static float Scale(Vector2 screen) => Math.Clamp(Math.Min(screen.X / 2100f, screen.Y / 1440f), .4f, 1.6f);
-
-    /// <summary>The middle of name and window: over the lake and the sky of the painting, beside the lady.</summary>
-    internal static float Middle(Vector2 screen, bool painted, float wide) => !painted ? screen.X / 2
-        : Math.Clamp(screen.X / 2 + screen.Y * .16f, Math.Min(screen.X / 2, wide / 2 + 20), Math.Max(screen.X / 2, screen.X - wide / 2 - 20));
 }

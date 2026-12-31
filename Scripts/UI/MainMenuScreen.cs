@@ -82,14 +82,12 @@ public partial class MainMenuScreen : CanvasLayer
         var screen = new Control { Name = "Welcome", MouseFilter = Control.MouseFilterEnum.Ignore };
         _root.AddChild(screen);
         screen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        bool painted = TitleArt.Paint(screen, .7f);
-        if (!painted) TitleArt.Night(screen);
+        TitleArt.Motes(screen);
         var name = TitleArt.Name(screen);
-        // The buttons stand on a dark ground, because the painting is bright there.
         var page = Box(screen, 0, 0, 900, 262, "101219", "433a2c", 16);
         void CenterWelcome()
         {
-            float unit = TitleArt.Scale(screen.Size), wide = TitleArt.NameWide * unit, middle = TitleArt.Middle(screen.Size, painted, wide);
+            float unit = TitleArt.Scale(screen.Size), wide = TitleArt.NameWide * unit, middle = screen.Size.X / 2;
             name.Scale = Vector2.One * unit;
             name.Position = new Vector2(middle - wide / 2, 44 * unit);
             page.Scale = Vector2.One * .74f * unit;

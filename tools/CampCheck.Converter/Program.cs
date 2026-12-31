@@ -21,7 +21,6 @@ internal sealed class ConvertOptions
     /// <summary>Only names the trees that hang in the air, in all zones.</summary>
     public bool Hanging { get; set; }
     public bool Icons { get; set; }
-    public bool LoadingArt { get; set; }
     public bool ClassArt { get; set; }
     public bool SpellArt { get; set; }
     public bool FurArmor { get; set; }
@@ -60,7 +59,6 @@ internal static class Program
         if (opts.ClassArt) return IconExtractor.RunClassArt(opts.EqFolder, assetsRoot);
         if (opts.FurArmor) return IconExtractor.RunFurArmor(opts.EqFolder, assetsRoot);
         if (opts.SpellArt) return IconExtractor.RunSpellArt(opts.EqFolder, assetsRoot);
-        if (opts.LoadingArt) return IconExtractor.RunLoadingArt(opts.EqFolder, assetsRoot);
 
         EqAssetsIndex index;
         try
@@ -272,7 +270,6 @@ internal static class Program
             if (arg == "--list") { opts.List = true; continue; }
             if (arg == "--hanging") { opts.Hanging = true; continue; }
             if (arg == "--icons") { opts.Icons = true; continue; }
-            if (arg == "--loading-art") { opts.LoadingArt = true; continue; }
             if (arg == "--spell-art") { opts.SpellArt = true; continue; }
             if (arg == "--fur-armor") { opts.FurArmor = true; continue; }
             if (arg == "--class-art") { opts.ClassArt = true; continue; }
@@ -340,7 +337,6 @@ Options:
   --round-ground <m|off> Outdoor zones get round edges in the open ground, 3 m wide. For trials: another width, "3,down" never raises
                          the ground, "light" only changes the light, "off" leaves it alone (the game then converts the zone again).
   --icons                Copy the spell and item icon sheets from the EverQuest install to <assets>\icons, then stop.
-  --loading-art          Copy the loading screen painting from the EverQuest install to <assets>\screens, then stop.
   --class-art            Copy the moving class pictures from the EverQuest install to <assets>\classes, then stop.
   --fur-armor            Copy the armor of the Vah Shir from the EverQuest install next to their other pictures, then stop.
   --spell-art            Copy the spell effects and their pictures from the EverQuest install to <assets>\spells, then stop.

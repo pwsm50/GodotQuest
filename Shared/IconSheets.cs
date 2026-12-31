@@ -19,13 +19,6 @@ public sealed record IconSet(string Name, string Source, int Cell, int First, bo
     }
 }
 
-/// <summary>The painting behind the loading screen, put together from the EverQuest login screen tiles.</summary>
-public static class LoadingArt
-{
-    public const string Folder = "screens", FileName = "loading.png";
-    public const int Width = 640, Height = 480;
-}
-
 /// <summary>The moving pictures of the 14 classes from the EverQuest character creation screen, one strip of frames each.</summary>
 public static class ClassArt
 {

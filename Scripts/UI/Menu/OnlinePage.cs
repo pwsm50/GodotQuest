@@ -20,7 +20,6 @@ internal sealed partial class OnlinePage : Control
     private View _view = View.Other;
     private readonly Panel _box;
     private readonly Control _name, _notice;
-    private readonly bool _painted;
     /// <summary>Offers the private world and servers by address beside the common login: play.cmd -Private, never in the game that players get.</summary>
     internal static bool SideDoors { get; set; }
     private readonly ScrollContainer _list;
@@ -66,8 +65,7 @@ internal sealed partial class OnlinePage : Control
         var dark = Skin.Alone(new ColorRect { Color = new Color("05070b"), MouseFilter = MouseFilterEnum.Ignore });
         AddChild(dark);
         dark.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        _painted = TitleArt.Paint(this, .7f);
-        if (!_painted) TitleArt.Night(this);
+        TitleArt.Motes(this);
         _name = TitleArt.Name(this);
         _notice = TitleArt.Warn(this);
         var box = _box = Box(this, 0, 0, W, H, "101219", "433a2c", 16);
@@ -141,14 +139,14 @@ internal sealed partial class OnlinePage : Control
 
     private void Arrange()
     {
-        float unit = TitleArt.Scale(Size), wide = TitleArt.NameWide * unit, middle = TitleArt.Middle(Size, _painted, wide);
+        float unit = TitleArt.Scale(Size), wide = TitleArt.NameWide * unit, middle = Size.X / 2;
         _name.Scale = Vector2.One * unit;
         _name.Position = new Vector2(middle - wide / 2, 44 * unit);
-        // Between the name and the notice, low enough for the star on the lady's staff where there is room.
+        // Between the name and the notice.
         float top = _name.Position.Y + (TitleArt.NameHigh + 24) * unit, end = Size.Y - _notice.Size.Y - 30 * unit;
         float scale = Math.Min(Small * unit, Math.Min((Size.X - 40) / W, (end - top) / H));
         _box.Scale = Vector2.One * scale;
-        _box.Position = new Vector2(middle - W * scale / 2, Math.Min(top + (_painted ? 330 : 150) * unit, Math.Max(top, end - H * scale)));
+        _box.Position = new Vector2(middle - W * scale / 2, Math.Min(top + 190 * unit, Math.Max(top, end - H * scale)));
     }
 
     /// <summary>The login, or the list for whoever is logged in.</summary>

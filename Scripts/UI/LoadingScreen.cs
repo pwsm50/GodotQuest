@@ -6,7 +6,6 @@ namespace CampCheck.UI;
 
 /// <summary>
 /// Loading screen shown before the first frame. It also carries fatal setup errors with the fix.
-/// The painting comes from the local EverQuest install. Without it the background is plain.
 /// </summary>
 public sealed partial class LoadingScreen : CanvasLayer
 {
@@ -18,8 +17,6 @@ public sealed partial class LoadingScreen : CanvasLayer
     private readonly Gauge _progress;
     private Control _card;
 
-    /// <summary>False when the local painting is missing or unreadable.</summary>
-    public bool HasArt { get; }
     internal Rect2 CardRect => new(_card.Position, _card.Size * _card.Scale);
 
     public LoadingScreen(string subtitle)
@@ -29,7 +26,7 @@ public sealed partial class LoadingScreen : CanvasLayer
         AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         Fill(new ColorRect { Color = new Color("05070b") });
-        HasArt = TitleArt.Paint(_root);
+        TitleArt.Motes(_root);
 
         _card = Card(CardHeight);
         _title = Txt(_card, "CampCheck", 60, 16, CardWidth - 120, 102, 78, Gold, true, Center, space: 6);
@@ -60,14 +57,12 @@ public sealed partial class LoadingScreen : CanvasLayer
         return card;
     }
 
-    /// <summary>Low on the screen, so that it does not cover the painting. In the middle when there is none.</summary>
     private void PlaceCard()
     {
         var room = _root.Size;
         float scale = Math.Max(.1f, Math.Min(1, Math.Min((room.X - 32) / _card.Size.X, (room.Y - 36) / _card.Size.Y)));
         _card.Scale = Vector2.One * scale;
-        var free = room - _card.Size * scale;
-        _card.Position = new Vector2(free.X / 2, HasArt ? Math.Max(free.Y / 2, free.Y - 72) : free.Y / 2);
+        _card.Position = (room - _card.Size * scale) / 2;
     }
 
     /// <summary>The part of the bar, up to 1, that was filled before the zone began to load.</summary>

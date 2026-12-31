@@ -260,12 +260,8 @@ if (($Mode -in @("game", "visual", "bake")) -and -not (Test-Path -LiteralPath $h
     else { Write-Host "WARNING: the held items were not read again. Some weapons will be drawn far too large." -ForegroundColor Yellow }
 }
 
-# The painting behind the loading screen, from the same install. Without it the screen has a plain background.
-if (($Mode -in @("game", "visual", "bake")) -and -not (Test-Path -LiteralPath (Join-Path $Assets "screens\loading.png") -PathType Leaf)) {
-    Write-Step "Copying the loading screen painting from the EverQuest install"
-    & dotnet run --project $convProj -c Release --no-build -- --loading-art --assets $Assets
-    if ($LASTEXITCODE -ne 0) { Write-Host "WARNING: no loading screen painting. The loading screen will have a plain background." -ForegroundColor Yellow }
-}
+# EverQuest's login painting is not used any more. Earlier versions of this script made this copy of it.
+Remove-Item -LiteralPath (Join-Path $Assets "screens\loading.png") -Force -ErrorAction SilentlyContinue
 
 # The moving class pictures of the character creation screen, from the same install. Without them drawn symbols stay.
 if (($Mode -in @("game", "visual", "bake")) -and -not (Test-Path -LiteralPath (Join-Path $Assets "classes\class15.png") -PathType Leaf)) {
