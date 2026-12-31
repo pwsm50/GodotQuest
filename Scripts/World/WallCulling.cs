@@ -469,8 +469,9 @@ internal sealed partial class WallCulling : Node3D
         return true;
     }
 
-    /// <summary>What is drawn is asked about only every so many frames, because it stays for a while anyway. What is hidden, in each.</summary>
-    private const int Turns = 6;
+    /// <summary>What is drawn is asked about only every so many frames, because it stays for a while anyway. What is hidden, in each.
+    /// An odd number, or a camera that trembles would always be asked about at the same end of it.</summary>
+    private const int Turns = 7;
     private int _frame;
 
     private void Sort(float delta)
