@@ -95,8 +95,31 @@ internal static class AloneDkpChecks
         await Until(() => Page().Rules.PerBoss == 15, "the usual amount", 5);
         await picture("dkp-alone-2-bosses", .4);
 
-        // By hand: the window comes up by itself.
         Game().GuildPanel.Close();
+        // What is No Drop reaches whoever wins it, the player and a test player alike.
+        string bound = ItemDatabase.All.First(i => i is { InWorld: true, IsNoDrop: true, IsLore: false, IsNoRent: false, BagSlots: 0, StackLimit: <= 1, IsMythical: false }).Id;
+        var roll = Game().Loot.Roll;
+        Game().Loot.Roll = _ => new(0, [new() { Id = bound, Count = 1 }, new() { Id = bound, Count = 1 }]);
+        Game().Loot.Kill(Game().Content.Npcs.First(n => n.IsAlive && n.Def is { Kind: NpcKind.Mob, IsRaidBoss: false }));
+        Game().Loot.Roll = roll;
+        await Until(() => Game().LootPanel.LotsForTest is [{ All.Count: 2 }], "the No Drop items", 5);
+        string friend = Game().TestPlayers.First().State.Name;
+        foreach (string winner in new[] { me, friend })
+        {
+            int id = Game().LootPanel.LotsForTest[0].All[0].Id;
+            Press(Game().LootPanel.BidPartForTest(id, "Close"));
+            await Until(() => Game().LootPanel.LotsForTest[0].All.Find(l => l.Id == id) is { LeftMs: 0 }, "the end of bidding for it", 5);
+            var who = (Dropdown)Game().LootPanel.BidPartForTest(id, "Winner")!;
+            who.EmitSignal(OptionButton.SignalName.ItemSelected, Enumerable.Range(0, who.ItemCount).First(i => who.GetItemText(i).StartsWith(winner)));
+            await Wait(.1);
+            Type((LineEdit)Game().LootPanel.BidPartForTest(id, "Price")!, "0");
+            Press(Game().LootPanel.BidPartForTest(id, "Give"));
+            await Until(() => Game().LootPanel.LotsForTest.All(g => g.All.All(l => l.Id != id)), "its new owner", 5);
+        }
+        await Wait(.5);
+        Check(Game().Character.Inventory.AllIds().Count(i => i == bound) == 1 && Game().TestPlayers.First().State.Inventory.AllIds().Contains(bound), "No Drop items reach whoever wins them");
+
+        // By hand: the window comes up by itself.
         var boss = Summon();
         await Wait(.3);
         Game().Combat.DamageMob(Game().MobOf(boss)!, 5, "test");

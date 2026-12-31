@@ -320,6 +320,7 @@ internal static class DkpChecks
         // The server stops after it wrote down who gets it, and before it has sent it.
         int due = JsonNode.Parse(File.ReadAllText(ledger))!["Last"]!.GetValue<int>();
         string relic = DroppedItems.FindId(Relic.Number)!, own = Path.GetFileNameWithoutExtension(Directory.GetFiles(Path.Combine(files, "characters"), "*.json").First(f => File.ReadAllText(f).Contains("Firsty"))), lore = ItemDatabase.All.First(i => i.IsLore && !i.IsMythical && !Relic.Is(i.Id)).Id;
+        string bound = ItemDatabase.All.First(i => i is { InWorld: true, IsNoDrop: true, IsLore: false, IsNoRent: false, BagSlots: 0, StackLimit: <= 1, IsMythical: false }).Id;
         string book = Path.Combine(files, $"dkp-{guildName}.json");
         await restart(() =>
         {
@@ -327,7 +328,7 @@ internal static class DkpChecks
             var lot = stored["Lots"]!.AsArray().First(l => l!["Id"]!.GetValue<int>() == waiting.Id)!;
             (lot["Sold"], lot["Due"]) = (friendId, due + 1);
             // Two of an item that a player may have once, and the one breastplate.
-            foreach (var (id, item) in new[] { (9001, lore), (9002, lore), (9003, relic) })
+            foreach (var (id, item) in new[] { (9001, lore), (9002, lore), (9003, relic), (9004, bound) })
             {
                 var more = lot.DeepClone();
                 (more["Id"], more["Item"], more["Sold"], more["Due"], more["Closed"], more["Bids"]) = (id, item, "", 0, true, new JsonObject());
@@ -351,6 +352,18 @@ internal static class DkpChecks
         await Until(() => Own(lore) == 1, "the Lore item", 10);
         Give(9002, "Firsty");
         await Until(() => Shown("can only have one"), "the refusal of a second", 5);
+        // What is No Drop reaches its winner too, but nobody else after that.
+        Give(9004, "Firsty");
+        await Until(() => Own(bound) == 1, "the No Drop item", 10);
+        string goods = System.Text.Json.JsonSerializer.Serialize(new InventoryItem { Id = bound, Count = 1 });
+        var earned = new Earnings();
+        earned.Hear(0, Wire.Pack(Msg.Dropped, w => { w.Write((byte)DropNews.Won); GameplaySession.WriteDropped(w, new InventoryItem { Id = bound, Count = 1 }, 0); }), null);
+        Check(earned.UseItem(bound, 1) == 0, "a No Drop item that was won is in the bags, and the server knows where it comes from");
+        int lying = game.DroppedCountForTest;
+        game.Online!.Tell(Msg.LayDown, w => { var at = game.PlayerForTest; w.Write(at.X); w.Write(at.Y); w.Write(at.Z); GameplaySession.WriteDropped(w, new InventoryItem { Id = bound, Count = 1 }, 0); });
+        await Wait(1);
+        earned.Hear(0, Wire.Pack(Msg.Dropped, w => { w.Write((byte)DropNews.Yours); GameplaySession.WriteDropped(w, new InventoryItem { Id = bound, Count = 1 }, 0); }), null);
+        Check(game.DroppedCountForTest == lying && GameplaySession.ReadDropped(goods) == null && GameplaySession.ReadGoods($"[{goods}]").Count == 0 && earned.UseItem(bound, 1) == 1, "it still can't lie on the ground, be picked up or be traded");
         int last = Dues();
         Give(9002, "Second");
         await Until(() => Dues() == last + 1, "the item for a player who is away", 5);

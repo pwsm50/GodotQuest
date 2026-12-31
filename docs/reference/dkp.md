@@ -49,6 +49,7 @@ One to four of the test players who can use an item bid for it. What they win la
 - `SharedZone.Auction` gets the loot of a kill before it belongs to anybody. `Deliver` sends it through the ledger ([duplication](duplication.md)). Who gets an item is written with the number of their ledger (`DkpLot.Sold`, `Due`) before it is sent, so `OpenDkp` can tell after a crash whether it was.
 - In a private world the game runs this same server code for itself, without a port or zones: `GameServer.Alone.cs`, and `GameplaySession.Hall.cs` for the talk between the two. Its files are in `guilds` beside the world's saves. Test players of a guild have ids that begin with `test-`.
 - `CountKill` settles what a dead boss earns. Who took part comes from `SharedZone.WatchFights` on a server and `GameplaySession.WatchBosses` alone, with the same rules. `_raidedWith` still knows raiders who are gone. `BossBook` lists the bosses of each zone.
+- Items from other games never may be No Drop (`Inventory.Sound`). Only `DropNews.Won` reads them with `bound`, in the winner's game, for test players and in `SaveAudit`.
 - Mythical items keep the records of `GameServer.Relic.cs`: `Auction` notes the kill with `Slain`, and confirming goes through `LootMythical`.
 - Windows: `LootWindow.Bids.cs`, `DkpWindow.cs`, `GuildWindow.Dkp.cs`, `GuildWindow.Bosses.cs`. The game's side: `GameplaySession.Dkp.cs`.
 - One raid is one page in the book, across all zones. A raid that forms within three hours of the last entry continues that page, unless it belongs to another raid that is still together.

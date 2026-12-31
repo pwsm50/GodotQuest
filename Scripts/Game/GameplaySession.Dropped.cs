@@ -28,6 +28,7 @@ public partial class GameplaySession
 
     internal IReadOnlyDictionary<int, DroppedThing> Dropped => _dropped;
     internal Vector3 PlayerForTest => _world.Player!.GlobalPosition;
+    internal int DroppedCountForTest => _dropped.Count + _droppedShown.Count;
     internal ConfirmPrompt SureForTest => _sure;
     internal GroundThing DroppedThingForTest(int number) => _droppedShown[number];
 
@@ -278,16 +279,17 @@ public partial class GameplaySession
     }
 
     /// <summary>An item, or else coins.</summary>
-    internal static (InventoryItem? What, int Copper) ReadDropped(BinaryReader r)
+    /// <param name="bound">Only for what the server says that somebody has won in a raid: it may be No Drop. Nothing else may.</param>
+    internal static (InventoryItem? What, int Copper) ReadDropped(BinaryReader r, bool bound = false)
     {
         int copper = Math.Max(0, r.ReadInt32());
         string text = r.ReadText(Wire.MaxThings);
-        return copper > 0 ? (null, copper) : (ReadDropped(text), 0);
+        return copper > 0 ? (null, copper) : (ReadDropped(text, bound), 0);
     }
 
-    internal static InventoryItem? ReadDropped(string text)
+    internal static InventoryItem? ReadDropped(string text, bool bound = false)
     {
-        try { return Inventory.Sound(JsonSerializer.Deserialize<InventoryItem>(text)); }
+        try { return Inventory.Sound(JsonSerializer.Deserialize<InventoryItem>(text), bound: bound); }
         catch (JsonException) { return null; }
     }
 
@@ -326,9 +328,9 @@ public partial class GameplaySession
                 else Take(mine);
                 break;
             case DropNews.Won:
-                if (ReadDropped(r).What is not { } won) break;
-                // It is paid for. A second one of a kind that they can only have once lies before their feet.
-                if (HasTwinOf(won) && DropPlace() is { } feet && _dropped.Count < DroppedThing.Most && PutDown(won, 0, feet)) { ShowMessage(CannotCarry); break; }
+                if (ReadDropped(r, bound: true).What is not { } won) break;
+                // It is paid for. A second one of a kind that they can only have once lies before their feet. What is No Drop would be lost there.
+                if (HasTwinOf(won) && ItemDatabase.Get(won.Id)?.IsNoDrop != true && DropPlace() is { } feet && _dropped.Count < DroppedThing.Most && PutDown(won, 0, feet)) { ShowMessage(CannotCarry); break; }
                 Say(ChatKind.Loot, $"You receive {DroppedThing.NameOf(won)}.");
                 Character.Inventory.Receive(won);
                 Sheet.UpdateBag();

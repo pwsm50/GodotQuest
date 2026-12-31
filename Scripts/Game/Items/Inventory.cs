@@ -174,9 +174,10 @@ public sealed partial class Inventory
     }
 
     /// <summary>An item as another game or a save describes it. Only things that exist and may change hands, in amounts that exist.</summary>
-    internal static InventoryItem? Sound(InventoryItem? item,int depth=0)
+    /// <param name="bound">The server gives it to its first owner, so it may be No Drop.</param>
+    internal static InventoryItem? Sound(InventoryItem? item,int depth=0,bool bound=false)
     {
-        if(item==null || depth>9 || ItemDatabase.Get(item.Id) is not {IsNoDrop:false} def) return null;
+        if(item==null || depth>9 || ItemDatabase.Get(item.Id) is not {} def || def.IsNoDrop && !bound) return null;
         return new()
         {
             Id=item.Id, Count=Math.Clamp(item.Count,1,Math.Max(1,def.StackLimit)), Used=Math.Max(0,item.Used), Window=item.Window,

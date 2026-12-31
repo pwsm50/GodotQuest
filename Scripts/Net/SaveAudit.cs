@@ -75,8 +75,9 @@ internal sealed class Earnings
                 Coins(now, body.Copper);
                 break;
             case Msg.Dropped:
-                if ((DropNews)r.ReadByte() is not (DropNews.Yours or DropNews.Won)) break;
-                var dropped = GameplaySession.ReadDropped(r);
+                var news = (DropNews)r.ReadByte();
+                if (news is not (DropNews.Yours or DropNews.Won)) break;
+                var dropped = GameplaySession.ReadDropped(r, bound: news == DropNews.Won);
                 Things(now, dropped.What);
                 Coins(now, dropped.Copper);
                 break;

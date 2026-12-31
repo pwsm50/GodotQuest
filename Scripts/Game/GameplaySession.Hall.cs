@@ -110,7 +110,7 @@ public partial class GameplaySession
         using var r = Wire.Open(data);
         var kind = (Msg)r.ReadByte();
         if (kind == Msg.Split) { r.ReadString(); bot.Engine.AddCoins(r.ReadInt32()); }
-        else if (kind == Msg.Dropped && (DropNews)r.ReadByte() == DropNews.Won && ReadDropped(r).What is { } won) bot.State.Inventory.Gain(won.Id, won.Count);
+        else if (kind == Msg.Dropped && (DropNews)r.ReadByte() == DropNews.Won && ReadDropped(r, bound: true).What is { } won) bot.State.Inventory.Gain(won.Id, won.Count);
     }
 
     // ------------------------------------------------------------------------------------------------ who took part

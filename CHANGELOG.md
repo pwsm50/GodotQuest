@@ -1,5 +1,9 @@
 # CampCheck changelog
 
+## Unreleased — No Drop items won with DKP
+
+- No Drop items that you win with DKP arrive in your bags. Until now the points were taken and the item was lost.
+
 ## Unreleased — Lights in the dark
 
 - The login, the first page and the loading screen stand before a dark mist in which motes of light rise. EverQuest's login painting is gone, and the game no longer copies it from an installation.
